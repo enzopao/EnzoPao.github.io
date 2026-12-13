@@ -305,6 +305,9 @@
         .watermark { color: transparent; -webkit-text-stroke: 1.5px #e2e8f0; transition: -webkit-text-stroke-color .6s; }
         .group:hover .watermark { -webkit-text-stroke-color: #c7d2fe; }
 
+        /* Motif de points derrière un logo */
+        .logo-grid { background-image: radial-gradient(rgba(100, 116, 139, .2) 1px, transparent 1px); background-size: 18px 18px; }
+
         /* Bouton Contact actif dans la navigation */
         #nav-cta.active { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #a5b4fc; }
 
@@ -419,7 +422,7 @@
                     <a href="#accueil" class="nav-link px-3.5 py-2 rounded-xl hover:text-slate-900">Accueil</a>
                     <a href="#profil" class="nav-link px-3.5 py-2 rounded-xl hover:text-slate-900">Profil</a>
                     <a href="#sio" class="nav-link px-3.5 py-2 rounded-xl hover:text-slate-900">BTS SIO</a>
-                    <a href="#stages" class="nav-link px-3.5 py-2 rounded-xl hover:text-slate-900">Stages</a>
+                    <a href="#stages" class="nav-link px-3.5 py-2 rounded-xl hover:text-slate-900">Entreprise</a>
                     <a href="#realisations" class="nav-link px-3.5 py-2 rounded-xl hover:text-slate-900">Réalisations</a>
                     <a href="#synthese" class="nav-link px-3.5 py-2 rounded-xl hover:text-slate-900">Synthèse</a>
                 </div>
@@ -439,7 +442,7 @@
                 <a href="#accueil" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-50 hover:text-indigo-600"><i class="fas fa-house w-4 text-center text-slate-400"></i> Accueil</a>
                 <a href="#profil" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-50 hover:text-indigo-600"><i class="fas fa-user w-4 text-center text-slate-400"></i> Profil</a>
                 <a href="#sio" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-50 hover:text-indigo-600"><i class="fas fa-microchip w-4 text-center text-slate-400"></i> BTS SIO</a>
-                <a href="#stages" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-50 hover:text-indigo-600"><i class="fas fa-building w-4 text-center text-slate-400"></i> Stages</a>
+                <a href="#stages" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-50 hover:text-indigo-600"><i class="fas fa-building w-4 text-center text-slate-400"></i> Entreprise</a>
                 <a href="#realisations" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-50 hover:text-indigo-600"><i class="fas fa-folder-open w-4 text-center text-slate-400"></i> Réalisations</a>
                 <a href="#synthese" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-50 hover:text-indigo-600"><i class="fas fa-table-list w-4 text-center text-slate-400"></i> Synthèse</a>
                 <a href="#contact" class="mt-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl vibrant-gradient text-white font-bold">Contact <i class="fas fa-paper-plane text-xs"></i></a>
@@ -566,10 +569,10 @@
                         <ol class="timeline relative ml-3 space-y-8 md:space-y-9 pb-2" style="--tl-c:#6366f1">
                             <li class="tl-item reveal-child relative pl-7">
                                 <span class="tl-dot is-active is-pulse"></span>
-                                <div class="flex items-center gap-3 mb-2">
+                                <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mb-2">
                                     <img src="/Image/Epsi.jpeg" alt="Epsi" width="36" height="36" loading="lazy" class="tl-logo w-9 h-9 object-contain rounded-lg bg-white border border-slate-200 p-0.5 shadow-sm shrink-0">
                                     <p class="font-bold text-slate-900 text-base md:text-lg leading-tight">Licence pro.</p>
-                                    <span class="ml-auto inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-full whitespace-nowrap">
+                                    <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-full whitespace-nowrap">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> En cours
                                     </span>
                                 </div>
@@ -607,12 +610,24 @@
                         </h3>
                         <ol class="timeline relative ml-3 space-y-8 md:space-y-9 pb-2" style="--tl-c:#9333ea">
                             <li class="tl-item reveal-child relative pl-7">
-                                <span class="tl-dot is-active"></span>
+                                <span class="tl-dot is-active is-pulse"></span>
+                                <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mb-2">
+                                    <img src="/Image/PleinSud-mini.png" alt="Plein Sud" width="88" height="36" loading="lazy" class="tl-logo w-[5.5rem] h-9 object-contain rounded-lg bg-white border border-slate-200 px-1.5 py-1 shadow-sm shrink-0">
+                                    <p class="font-bold text-slate-900 text-base md:text-lg leading-tight">Plein Sud</p>
+                                    <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-full whitespace-nowrap">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> En cours
+                                    </span>
+                                </div>
+                                <p class="text-xs md:text-sm text-purple-600 font-semibold mb-1.5">Alternant • 2026/2027</p>
+                                <p class="text-xs md:text-sm text-slate-600 leading-relaxed">Support technique : prise en charge des appels clients, gestion des tickets et escalade vers le niveau supérieur.</p>
+                            </li>
+                            <li class="tl-item reveal-child relative pl-7">
+                                <span class="tl-dot"></span>
                                 <div class="flex items-center gap-3 mb-2">
                                     <img src="/Image/Nouvelle-Aquitaine.jpeg" alt="Eanna" width="36" height="36" loading="lazy" class="tl-logo w-9 h-9 object-contain rounded-lg bg-white border border-slate-200 p-0.5 shadow-sm shrink-0">
                                     <p class="font-bold text-slate-900 text-base md:text-lg leading-tight">N-A, Eanna</p>
                                 </div>
-                                <p class="text-xs md:text-sm text-purple-600 font-semibold mb-1.5">Stagiaire • 2025/2026</p>
+                                <p class="text-xs md:text-sm text-slate-500 font-medium mb-1.5">Stagiaire • 2025/2026</p>
                                 <p class="text-xs md:text-sm text-slate-600 leading-relaxed">Maintenance, optimisation et déploiement des infrastructures des lycées de Bordeaux Nord.</p>
                             </li>
                             <li class="tl-item reveal-child relative pl-7">
@@ -803,7 +818,35 @@
 
                 <div class="grid md:grid-cols-2 gap-6 md:gap-10">
 
-                    <article class="reveal card-hover spotlight group bg-white p-6 md:p-10 rounded-[2rem] border border-slate-200/70 relative overflow-hidden" style="--d:0s">
+                    <!-- Alternance (en cours) -->
+                    <article class="reveal card-hover spotlight group bg-white p-6 md:p-10 rounded-[2rem] border border-slate-200/70 relative overflow-hidden md:col-span-2" style="--d:0s">
+                        <span class="top-bar vibrant-gradient" aria-hidden="true"></span>
+                        <div class="absolute top-0 right-0 w-40 h-40 bg-pink-50 rounded-bl-full -z-10 transition-transform duration-700 group-hover:scale-[1.6]" aria-hidden="true"></div>
+
+                        <div class="grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 md:gap-12 items-center">
+                            <div class="relative flex items-center justify-center rounded-2xl bg-slate-50 border border-slate-100 px-6 py-8 sm:py-10 md:h-full overflow-hidden">
+                                <div class="absolute inset-0 logo-grid" aria-hidden="true"></div>
+                                <img src="/Image/PleinSud.png" alt="Logo Plein Sud, partenaire technologique" width="700" height="215" loading="lazy" class="relative w-full max-w-[17rem] h-auto transition-transform duration-700 group-hover:scale-105">
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2 mb-5">
+                                    <span class="inline-block px-3 py-1 vibrant-gradient text-white text-[10px] sm:text-xs font-bold rounded-md uppercase tracking-wider">Alternance • Sept. 2026 – 2027</span>
+                                    <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-1 rounded-full">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> En cours
+                                    </span>
+                                </div>
+                                <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">Plein Sud</h3>
+                                <p class="text-slate-500 font-medium mb-6 flex items-center gap-2"><i class="fas fa-headset shrink-0"></i> Support technique</p>
+                                <ul class="space-y-3 text-xs sm:text-sm text-slate-600">
+                                    <li class="reveal-child flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-pink-400 mt-1 shrink-0"></i> Prise en charge des appels clients et de leurs demandes d'assistance.</li>
+                                    <li class="reveal-child flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-pink-400 mt-1 shrink-0"></i> Création, suivi et traitement des tickets d'incident.</li>
+                                    <li class="reveal-child flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-pink-400 mt-1 shrink-0"></i> Escalade vers le niveau supérieur lorsqu'une demande dépasse mon périmètre.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="reveal card-hover spotlight group bg-white p-6 md:p-10 rounded-[2rem] border border-slate-200/70 relative overflow-hidden" style="--d:.1s">
                         <span class="top-bar bg-gradient-to-r from-indigo-500 to-violet-500" aria-hidden="true"></span>
                         <div class="absolute top-0 right-0 w-28 h-28 bg-indigo-50 rounded-bl-full -z-10 transition-transform duration-700 group-hover:scale-[1.8]" aria-hidden="true"></div>
                         <span class="absolute -bottom-10 right-5 watermark font-mono font-bold text-[7.5rem] leading-none -z-10 select-none" aria-hidden="true">01</span>
@@ -824,7 +867,7 @@
                         </ul>
                     </article>
 
-                    <article class="reveal card-hover spotlight group bg-white p-6 md:p-10 rounded-[2rem] border border-slate-200/70 relative overflow-hidden" style="--d:.12s">
+                    <article class="reveal card-hover spotlight group bg-white p-6 md:p-10 rounded-[2rem] border border-slate-200/70 relative overflow-hidden" style="--d:.2s">
                         <span class="top-bar bg-gradient-to-r from-purple-500 to-pink-500" aria-hidden="true"></span>
                         <div class="absolute top-0 right-0 w-28 h-28 bg-purple-50 rounded-bl-full -z-10 transition-transform duration-700 group-hover:scale-[1.8]" aria-hidden="true"></div>
                         <span class="absolute -bottom-10 right-5 watermark font-mono font-bold text-[7.5rem] leading-none -z-10 select-none" aria-hidden="true">02</span>
