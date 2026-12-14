@@ -308,6 +308,25 @@
         /* Motif de points derrière un logo */
         .logo-grid { background-image: radial-gradient(rgba(100, 116, 139, .2) 1px, transparent 1px); background-size: 18px 18px; }
 
+        /* Illustration agent-home : tuiles des services */
+        .agent-tile { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding: .4rem; border-radius: .5rem; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08); transition: background-color .4s, border-color .4s; }
+        .agent-tile:hover { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .18); }
+        .agent-icon { display: flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; border-radius: .375rem; font-size: .55rem; }
+        .agent-name { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .5rem; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        @media (min-width: 640px) {
+            .agent-tile { padding: .6rem; }
+            .agent-icon { width: 1.75rem; height: 1.75rem; font-size: .75rem; }
+            .agent-name { font-size: .68rem; }
+        }
+        .status-dot { width: 6px; height: 6px; border-radius: 9999px; background: #34d399; flex-shrink: 0; animation: status-ping 2.4s var(--ease-out) var(--sd, 0s) infinite; }
+        @keyframes status-ping { 0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, .6); } 100% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); } }
+        .meter { margin-top: .3rem; height: 3px; border-radius: 9999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+        .meter > span { display: block; height: 100%; width: var(--w, 50%); border-radius: inherit; transform-origin: left; animation: meter 3.2s ease-in-out var(--md, 0s) infinite alternate; }
+        @keyframes meter { from { transform: scaleX(.55); } to { transform: scaleX(1); } }
+
+        /* Boutons GitHub des projets : masqués tant que le lien est vide */
+        a[data-github][href=""], a[data-github]:not([href]) { display: none; }
+
         /* Bouton Contact actif dans la navigation */
         #nav-cta.active { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #a5b4fc; }
 
@@ -407,6 +426,7 @@
                     <a href="#sio" class="nav-link px-3.5 py-2 rounded-xl hover:text-slate-900">BTS SIO</a>
                     <a href="#stages" class="nav-link px-3.5 py-2 rounded-xl hover:text-slate-900">Entreprise</a>
                     <a href="#realisations" class="nav-link px-3.5 py-2 rounded-xl hover:text-slate-900">Réalisations</a>
+                    <a href="#projets" class="nav-link px-3.5 py-2 rounded-xl hover:text-slate-900">Projets perso</a>
                 </div>
 
                 <a href="#contact" id="nav-cta" class="hidden lg:inline-flex btn-shine vibrant-gradient text-white text-[13px] font-bold px-4 py-2.5 rounded-xl shadow-md shadow-indigo-500/25 hover:shadow-lg hover:shadow-indigo-500/40 hover:-translate-y-0.5 transition-all items-center gap-2 shrink-0">
@@ -426,6 +446,7 @@
                 <a href="#sio" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-50 hover:text-indigo-600"><i class="fas fa-microchip w-4 text-center text-slate-400"></i> BTS SIO</a>
                 <a href="#stages" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-50 hover:text-indigo-600"><i class="fas fa-building w-4 text-center text-slate-400"></i> Entreprise</a>
                 <a href="#realisations" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-50 hover:text-indigo-600"><i class="fas fa-folder-open w-4 text-center text-slate-400"></i> Réalisations</a>
+                <a href="#projets" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-50 hover:text-indigo-600"><i class="fas fa-laptop-code w-4 text-center text-slate-400"></i> Projets perso</a>
                 <a href="#contact" class="mt-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl vibrant-gradient text-white font-bold">Contact <i class="fas fa-paper-plane text-xs"></i></a>
             </div>
         </nav>
@@ -887,7 +908,7 @@
         <section id="realisations" class="py-20 md:py-28 px-4 sm:px-6 bg-white">
             <div class="max-w-7xl mx-auto">
                 <div class="reveal text-center mb-12 md:mb-16">
-                    <p class="eyebrow">04 · Projets</p>
+                    <p class="eyebrow">04 · Professionnel</p>
                     <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Réalisations Professionnelles</h2>
                     <div class="head-bar vibrant-gradient"></div>
                 </div>
@@ -978,6 +999,126 @@
             </div>
         </section>
 
+        <!-- Projets personnels -->
+        <section id="projets" class="py-20 md:py-28 px-4 sm:px-6 bg-slate-50">
+            <div class="max-w-6xl mx-auto">
+                <div class="reveal text-center mb-12 md:mb-16">
+                    <p class="eyebrow">05 · Personnel</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Projets Personnels</h2>
+                    <div class="head-bar vibrant-gradient"></div>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-6 md:gap-8">
+
+                    <!-- CloudOS -->
+                    <article class="reveal card-hover spotlight group bg-white rounded-[2rem] border border-slate-200/70 overflow-hidden flex flex-col" style="--d:0s">
+                        <div class="relative bg-slate-950 p-5 sm:p-7 overflow-hidden">
+                            <div class="absolute inset-0 dark-grid pointer-events-none" aria-hidden="true"></div>
+                            <div class="absolute -top-20 -right-16 w-64 h-64 rounded-full bg-indigo-600/40 blur-3xl pointer-events-none" aria-hidden="true"></div>
+                            <div class="relative rounded-xl overflow-hidden border border-white/10 shadow-2xl shadow-black/50 bg-[#0c0c10] transition-transform duration-700 group-hover:-translate-y-1 group-hover:scale-[1.02]">
+                                <div class="flex items-center gap-1.5 px-3 py-2 border-b border-white/10 bg-white/[.03]" aria-hidden="true">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400/80"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+                                    <span class="ml-3 flex-1 min-w-0 truncate rounded-md bg-white/5 px-2 py-0.5 font-mono text-[10px] text-slate-400"><i class="fas fa-lock text-emerald-400 mr-1.5"></i>cloudos · accueil</span>
+                                </div>
+                                <img src="/Image/cloudos-accueil.jpg" alt="Page d'accueil de CloudOS : grille des applications (Drive, PassVault, Finances, Assistant IA…)" width="1184" height="666" loading="lazy" class="block w-full h-auto">
+                            </div>
+                        </div>
+                        <div class="p-6 md:p-8 flex flex-col flex-1">
+                            <div class="flex items-center justify-between gap-3 mb-4">
+                                <span class="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-full px-2.5 py-1"><i class="fas fa-cloud"></i> Auto-hébergé</span>
+                                <span class="font-mono text-xs font-semibold text-slate-300">01</span>
+                            </div>
+                            <h3 class="text-2xl font-extrabold text-slate-900">CloudOS</h3>
+                            <p class="text-slate-500 font-medium mb-4">Portail familial auto-hébergé</p>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-5">Plateforme web qui regroupe une dizaine d'applications (drive, coffre-fort de mots de passe, finances, assistant IA, vidéothèque, nutrition, quiz, échecs…) avec une console d'administration complète.</p>
+                            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 mb-6">
+                                <li class="reveal-child flex items-start gap-3"><i class="fas fa-shield-halved text-indigo-500 mt-0.5 w-4 text-center shrink-0"></i> Double authentification (TOTP), mots de passe hachés, coffre chiffré, protection CSRF et pare-feu applicatif.</li>
+                                <li class="reveal-child flex items-start gap-3"><i class="fas fa-gauge-high text-indigo-500 mt-0.5 w-4 text-center shrink-0"></i> Console d'administration : utilisateurs, connexions, pare-feu, stockage et métriques du serveur.</li>
+                                <li class="reveal-child flex items-start gap-3"><i class="fas fa-robot text-indigo-500 mt-0.5 w-4 text-center shrink-0"></i> Assistant IA hébergé en local avec Ollama.</li>
+                                <li class="reveal-child flex items-start gap-3"><i class="fas fa-server text-indigo-500 mt-0.5 w-4 text-center shrink-0"></i> Mise en production avec Gunicorn derrière Nginx en HTTPS.</li>
+                            </ul>
+                            <div class="flex flex-wrap gap-1.5 mt-auto">
+                                <span class="font-mono text-[10px] font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-md px-2 py-0.5">Python</span>
+                                <span class="font-mono text-[10px] font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-md px-2 py-0.5">Flask</span>
+                                <span class="font-mono text-[10px] font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-md px-2 py-0.5">Gunicorn</span>
+                                <span class="font-mono text-[10px] font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-md px-2 py-0.5">Nginx</span>
+                                <span class="font-mono text-[10px] font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-md px-2 py-0.5">HTTPS</span>
+                                <span class="font-mono text-[10px] font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-md px-2 py-0.5">TOTP</span>
+                                <span class="font-mono text-[10px] font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-md px-2 py-0.5">Ollama</span>
+                            </div>
+                            <!-- LIEN GITHUB CLOUDOS : colle l'adresse du dépôt entre les guillemets de href="" (le bouton s'affiche tout seul) -->
+                            <a href="" data-github target="_blank" rel="noopener" class="group/btn mt-6 flex items-center justify-center gap-2 w-full bg-slate-900 text-white px-4 py-3 rounded-xl text-sm font-bold hover:bg-indigo-600 hover:shadow-lg hover:shadow-indigo-500/25 hover:-translate-y-0.5 transition-all duration-300">
+                                <i class="fab fa-github text-base"></i> Voir le code sur GitHub <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover/btn:translate-x-1"></i>
+                            </a>
+                        </div>
+                    </article>
+
+                    <!-- agent-home -->
+                    <article class="reveal card-hover spotlight group bg-white rounded-[2rem] border border-slate-200/70 overflow-hidden flex flex-col" style="--d:.12s">
+                        <div class="relative bg-slate-950 p-5 sm:p-7 overflow-hidden">
+                            <div class="absolute inset-0 dark-grid pointer-events-none" aria-hidden="true"></div>
+                            <div class="absolute -top-20 -left-16 w-64 h-64 rounded-full bg-fuchsia-600/30 blur-3xl pointer-events-none" aria-hidden="true"></div>
+                            <!-- Illustration du tableau de bord (les 8 services) -->
+                            <div class="relative rounded-xl overflow-hidden border border-white/10 shadow-2xl shadow-black/50 bg-[#0c0c10] transition-transform duration-700 group-hover:-translate-y-1 group-hover:scale-[1.02]" role="img" aria-label="Illustration du tableau de bord d'agent-home : huit services en ligne">
+                                <div class="flex items-center gap-1.5 px-3 py-2 border-b border-white/10 bg-white/[.03]" aria-hidden="true">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400/80"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+                                    <span class="ml-3 flex-1 min-w-0 truncate rounded-md bg-white/5 px-2 py-0.5 font-mono text-[10px] text-slate-400"><i class="fas fa-lock text-emerald-400 mr-1.5"></i>agent-home · dashboard</span>
+                                </div>
+                                <div class="aspect-[1184/666] p-3 sm:p-4 flex flex-col" aria-hidden="true">
+                                    <div class="flex items-center justify-between gap-2 mb-2 sm:mb-3">
+                                        <p class="text-white text-[11px] sm:text-sm font-bold truncate">Tableau de bord</p>
+                                        <span class="inline-flex items-center gap-1.5 whitespace-nowrap font-mono text-[9px] sm:text-[10px] text-emerald-300 bg-emerald-400/10 border border-emerald-400/20 rounded-full px-2 py-0.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> 8/8 en ligne</span>
+                                    </div>
+                                    <div class="grid grid-cols-4 grid-rows-2 gap-1.5 sm:gap-2 flex-1 min-h-0">
+                                        <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-indigo-500/15 text-indigo-300"><i class="fas fa-gauge-high"></i></span><span class="status-dot" style="--sd:0s"></span></div><div class="min-w-0"><p class="agent-name">dashboard</p><div class="meter"><span class="bg-indigo-400" style="--w:70%; --md:0s"></span></div></div></div>
+                                        <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-violet-500/15 text-violet-300"><i class="fas fa-route"></i></span><span class="status-dot" style="--sd:-.3s"></span></div><div class="min-w-0"><p class="agent-name">opti</p><div class="meter"><span class="bg-violet-400" style="--w:55%; --md:-.8s"></span></div></div></div>
+                                        <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-sky-500/15 text-sky-300"><i class="fas fa-network-wired"></i></span><span class="status-dot" style="--sd:-.6s"></span></div><div class="min-w-0"><p class="agent-name">monitoring</p><div class="meter"><span class="bg-sky-400" style="--w:80%; --md:-1.6s"></span></div></div></div>
+                                        <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-purple-500/15 text-purple-300"><i class="fas fa-server"></i></span><span class="status-dot" style="--sd:-.9s"></span></div><div class="min-w-0"><p class="agent-name">supervision</p><div class="meter"><span class="bg-purple-400" style="--w:65%; --md:-2.2s"></span></div></div></div>
+                                        <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-fuchsia-500/15 text-fuchsia-300"><i class="fas fa-tv"></i></span><span class="status-dot" style="--sd:-1.2s"></span></div><div class="min-w-0"><p class="agent-name">domotique</p><div class="meter"><span class="bg-fuchsia-400" style="--w:45%; --md:-.4s"></span></div></div></div>
+                                        <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-pink-500/15 text-pink-300"><i class="fas fa-envelope"></i></span><span class="status-dot" style="--sd:-1.5s"></span></div><div class="min-w-0"><p class="agent-name">mail</p><div class="meter"><span class="bg-pink-400" style="--w:60%; --md:-1.2s"></span></div></div></div>
+                                        <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-emerald-500/15 text-emerald-300"><i class="fas fa-shield-halved"></i></span><span class="status-dot" style="--sd:-1.8s"></span></div><div class="min-w-0"><p class="agent-name">secu</p><div class="meter"><span class="bg-emerald-400" style="--w:85%; --md:-2s"></span></div></div></div>
+                                        <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-amber-500/15 text-amber-300"><i class="fas fa-triangle-exclamation"></i></span><span class="status-dot" style="--sd:-2.1s"></span></div><div class="min-w-0"><p class="agent-name">incidents</p><div class="meter"><span class="bg-amber-400" style="--w:50%; --md:-2.6s"></span></div></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-6 md:p-8 flex flex-col flex-1">
+                            <div class="flex items-center justify-between gap-3 mb-4">
+                                <span class="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-fuchsia-600 bg-fuchsia-50 border border-fuchsia-100 rounded-full px-2.5 py-1"><i class="fas fa-robot"></i> Homelab</span>
+                                <span class="font-mono text-xs font-semibold text-slate-300">02</span>
+                            </div>
+                            <h3 class="text-2xl font-extrabold text-slate-900">agent-home</h3>
+                            <p class="text-slate-500 font-medium mb-4">Agents de supervision et tableau de bord</p>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-5">Huit services Python (Flask) indépendants, réunis dans un tableau de bord unique et déployés sur Debian 13 avec systemd et Nginx.</p>
+                            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 mb-6">
+                                <li class="reveal-child flex items-start gap-3"><i class="fas fa-server text-fuchsia-500 mt-0.5 w-4 text-center shrink-0"></i> Supervision par SSH des serveurs et postes (Linux, macOS, Windows) : ressources, stockages Proxmox, services, mises à jour, Wake-on-LAN.</li>
+                                <li class="reveal-child flex items-start gap-3"><i class="fas fa-network-wired text-fuchsia-500 mt-0.5 w-4 text-center shrink-0"></i> Monitoring réseau : appareils du réseau local, Tailscale, NetBird et DNS, avec alertes.</li>
+                                <li class="reveal-child flex items-start gap-3"><i class="fas fa-shield-halved text-fuchsia-500 mt-0.5 w-4 text-center shrink-0"></i> Sécurité : audit SSH, ports exposés, score de sécurité et veille des incidents (CERT-FR).</li>
+                                <li class="reveal-child flex items-start gap-3"><i class="fas fa-house text-fuchsia-500 mt-0.5 w-4 text-center shrink-0"></i> Domotique et productivité : téléviseurs, caméras, tri des mails (IMAP) et planning (CalDAV).</li>
+                            </ul>
+                            <div class="flex flex-wrap gap-1.5 mt-auto">
+                                <span class="font-mono text-[10px] font-semibold text-fuchsia-600 bg-fuchsia-50 border border-fuchsia-100 rounded-md px-2 py-0.5">Python</span>
+                                <span class="font-mono text-[10px] font-semibold text-fuchsia-600 bg-fuchsia-50 border border-fuchsia-100 rounded-md px-2 py-0.5">Flask</span>
+                                <span class="font-mono text-[10px] font-semibold text-fuchsia-600 bg-fuchsia-50 border border-fuchsia-100 rounded-md px-2 py-0.5">Debian 13</span>
+                                <span class="font-mono text-[10px] font-semibold text-fuchsia-600 bg-fuchsia-50 border border-fuchsia-100 rounded-md px-2 py-0.5">systemd</span>
+                                <span class="font-mono text-[10px] font-semibold text-fuchsia-600 bg-fuchsia-50 border border-fuchsia-100 rounded-md px-2 py-0.5">Nginx</span>
+                                <span class="font-mono text-[10px] font-semibold text-fuchsia-600 bg-fuchsia-50 border border-fuchsia-100 rounded-md px-2 py-0.5">SSH</span>
+                                <span class="font-mono text-[10px] font-semibold text-fuchsia-600 bg-fuchsia-50 border border-fuchsia-100 rounded-md px-2 py-0.5">CalDAV</span>
+                            </div>
+                            <!-- LIEN GITHUB AGENT-HOME : colle l'adresse du dépôt entre les guillemets de href="" (le bouton s'affiche tout seul) -->
+                            <a href="" data-github target="_blank" rel="noopener" class="group/btn mt-6 flex items-center justify-center gap-2 w-full bg-slate-900 text-white px-4 py-3 rounded-xl text-sm font-bold hover:bg-fuchsia-600 hover:shadow-lg hover:shadow-fuchsia-500/25 hover:-translate-y-0.5 transition-all duration-300">
+                                <i class="fab fa-github text-base"></i> Voir le code sur GitHub <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover/btn:translate-x-1"></i>
+                            </a>
+                        </div>
+                    </article>
+
+                </div>
+            </div>
+        </section>
     </main>
 
     <!-- Footer / Contact -->
@@ -988,7 +1129,7 @@
 
         <div class="max-w-5xl mx-auto text-center relative z-10 px-4 sm:px-6">
             <div class="reveal mb-12">
-                <p class="eyebrow eyebrow-dark">05 · Contact</p>
+                <p class="eyebrow eyebrow-dark">06 · Contact</p>
                 <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Me Contacter</h2>
                 <div class="head-bar vibrant-gradient"></div>
             </div>
