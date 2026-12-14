@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>agent-home | Projet personnel · Enzo Paolini Bouillé</title>
+    <meta name="description" content="agent-home : huit agents Python (Flask) de supervision, de domotique et d'organisation réunis dans un tableau de bord, déployés sur Debian 13 avec systemd et Nginx. Projet personnel d'Enzo Paolini Bouillé.">
+    <meta name="theme-color" content="#020617">
+    <link rel="icon" type="image/jpeg" href="/Image/photo-portrait.jpg">
+
+    <script>document.documentElement.classList.add('js');</script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+                    },
+                },
+            },
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/projets/projet.css">
+</head>
+<body class="theme-fuchsia antialiased selection:bg-fuchsia-500 selection:text-white">
+
+    <div id="scroll-progress" class="fixed top-0 left-0 w-full h-[3px] vibrant-gradient z-[60]" aria-hidden="true"></div>
+
+    <!-- Navigation -->
+    <header id="navbar" class="fixed w-full z-50 top-3 sm:top-4 px-3 sm:px-4">
+        <nav class="max-w-6xl mx-auto glass-nav px-3 sm:px-4 py-2.5 rounded-2xl flex items-center justify-between gap-3" aria-label="Navigation du projet">
+            <a href="/#projets" class="flex items-center gap-3 group min-w-0">
+                <span class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl accent-gradient text-white flex items-center justify-center shadow-lg shadow-fuchsia-500/30 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110"><i class="fas fa-robot"></i></span>
+                <span class="leading-tight min-w-0">
+                    <span class="nav-text block font-extrabold tracking-tight text-[15px] sm:text-base">agent-home</span>
+                    <span class="nav-sub block font-mono text-[10px] tracking-wide truncate">projet personnel · Enzo P.B.</span>
+                </span>
+            </a>
+            <div class="hidden lg:flex items-center gap-1 text-[13px] font-semibold">
+                <a href="#agents" class="nav-sub px-3 py-2 rounded-xl hover:text-fuchsia-500 transition-colors">Agents</a>
+                <a href="#architecture" class="nav-sub px-3 py-2 rounded-xl hover:text-fuchsia-500 transition-colors">Architecture</a>
+                <a href="#securite" class="nav-sub px-3 py-2 rounded-xl hover:text-fuchsia-500 transition-colors">Sécurité</a>
+                <a href="#deploiement" class="nav-sub px-3 py-2 rounded-xl hover:text-fuchsia-500 transition-colors">Déploiement</a>
+            </div>
+            <a href="/#projets" class="nav-back shrink-0 inline-flex items-center gap-2 border rounded-xl px-3 sm:px-4 py-2 text-[13px] font-bold">
+                <i class="fas fa-arrow-left text-xs nav-arrow"></i> <span class="hidden sm:inline">Retour au</span> portfolio
+            </a>
+        </nav>
+    </header>
+
+    <main>
+        <!-- ============ HÉROS ============ -->
+        <section data-hero class="relative bg-slate-950 pt-32 sm:pt-40 px-4 sm:px-6">
+            <!-- Décor (rogné ici pour que la capture puisse déborder sur la section suivante) -->
+            <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+                <div class="absolute inset-0 dark-grid"></div>
+                <div class="blob w-[30rem] h-[30rem] bg-fuchsia-600 !opacity-30 -top-40 -right-32"></div>
+                <div class="blob w-[26rem] h-[26rem] bg-violet-600 !opacity-30 top-24 -left-32" style="animation-delay:-7s"></div>
+            </div>
+
+            <div class="relative max-w-4xl mx-auto text-center">
+                <p class="hero-in inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[.2em] text-fuchsia-200 bg-white/5 border border-white/10 rounded-full px-3.5 py-1.5 mb-7" style="--d:.1s">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Projet personnel · Homelab
+                </p>
+                <h1 class="text-5xl sm:text-7xl lg:text-8xl font-extrabold tracking-tight text-white">
+                    <span class="line"><span style="--d:.2s"><span class="text-vibrant">agent-home</span></span></span>
+                </h1>
+                <p class="hero-in mt-5 text-xl sm:text-2xl font-bold text-slate-200" style="--d:.45s">Huit agents pour superviser et piloter la maison.</p>
+                <p class="hero-in mt-4 max-w-2xl mx-auto text-slate-400 leading-relaxed text-sm sm:text-base" style="--d:.55s">Des services Python indépendants qui surveillent mes serveurs et mon réseau, pilotent les appareils de la maison et organisent mes journées, réunis dans un tableau de bord unique sur un serveur Debian 13.</p>
+                <div class="hero-in mt-8 flex flex-wrap items-center justify-center gap-3" style="--d:.7s">
+                    <a href="#agents" class="btn-shine accent-gradient text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-lg shadow-fuchsia-500/30 hover:shadow-fuchsia-500/50 hover:-translate-y-0.5 transition-all inline-flex items-center gap-2">
+                        Découvrir les agents <i class="fas fa-arrow-down text-xs"></i>
+                    </a>
+                    <a data-github="agent-home" hidden href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-white/5 border border-white/15 text-white font-bold text-sm px-6 py-3.5 rounded-xl hover:bg-white/10 hover:-translate-y-0.5 transition-all">
+                        <i class="fab fa-github text-base"></i> Voir le code
+                    </a>
+                </div>
+                <div class="hero-in mt-8 flex flex-wrap justify-center gap-2" style="--d:.85s">
+                    <span class="font-mono text-[11px] text-slate-300 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1"><i class="fab fa-python text-sky-300 mr-1"></i> Python</span>
+                    <span class="font-mono text-[11px] text-slate-300 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1"><i class="fas fa-flask text-slate-300 mr-1"></i> Flask</span>
+                    <span class="font-mono text-[11px] text-slate-300 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1"><i class="fab fa-debian text-rose-300 mr-1"></i> Debian 13</span>
+                    <span class="font-mono text-[11px] text-slate-300 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1"><i class="fas fa-gears text-emerald-300 mr-1"></i> systemd</span>
+                    <span class="font-mono text-[11px] text-slate-300 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1"><i class="fas fa-server text-green-300 mr-1"></i> Nginx</span>
+                    <span class="font-mono text-[11px] text-slate-300 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1"><i class="fas fa-terminal text-amber-300 mr-1"></i> Bash</span>
+                    <span class="font-mono text-[11px] text-slate-300 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1"><i class="fas fa-key text-fuchsia-300 mr-1"></i> SSH</span>
+                </div>
+            </div>
+
+            <!-- Tableau de bord (illustration en HTML) -->
+            <div class="hero-stage relative max-w-5xl mx-auto mt-14 sm:mt-16 -mb-24 sm:-mb-40 z-10">
+                <div class="screen-glow" aria-hidden="true"></div>
+                <div class="hero-screen browser relative" role="img" aria-label="Illustration du tableau de bord d'agent-home : les huit services en ligne, l'état du serveur et l'activité récente">
+                    <div class="browser-bar" aria-hidden="true">
+                        <i class="bg-rose-400/80"></i><i class="bg-amber-400/80"></i><i class="bg-emerald-400/80"></i>
+                        <span class="browser-url"><i class="fas fa-lock text-emerald-400 mr-1.5"></i>agent-home · tableau de bord</span>
+                    </div>
+                    <div class="p-3 sm:p-5 grid gap-2.5 sm:gap-4 text-left" aria-hidden="true">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-1 sm:gap-1.5 min-w-0 overflow-hidden">
+                                <span class="shrink-0 font-semibold text-[9px] sm:text-xs text-white bg-white/10 rounded-md px-2 py-1">Accueil</span>
+                                <span class="shrink-0 font-semibold text-[9px] sm:text-xs text-slate-400 px-2 py-1">Réseau</span>
+                                <span class="shrink-0 font-semibold text-[9px] sm:text-xs text-slate-400 px-2 py-1">Supervision</span>
+                                <span class="shrink-0 font-semibold text-[9px] sm:text-xs text-slate-400 px-2 py-1 hidden sm:inline">Maison</span>
+                                <span class="shrink-0 font-semibold text-[9px] sm:text-xs text-slate-400 px-2 py-1 hidden md:inline">Mails</span>
+                                <span class="shrink-0 font-semibold text-[9px] sm:text-xs text-slate-400 px-2 py-1 hidden md:inline">Sécurité</span>
+                            </div>
+                            <span class="shrink-0 inline-flex items-center gap-1.5 whitespace-nowrap font-mono text-[9px] sm:text-[11px] text-emerald-300 bg-emerald-400/10 border border-emerald-400/20 rounded-full px-2 py-0.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> 8/8 en ligne</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1.5 sm:gap-2.5">
+                            <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-indigo-500/15 text-indigo-300"><i class="fas fa-gauge-high"></i></span><span class="status-dot" style="--sd:0s"></span></div><div class="min-w-0 mt-2"><p class="agent-name">dashboard</p><p class="agent-val">7 agents suivis</p><div class="meter"><span class="bg-indigo-400" style="--w:70%; --md:0s"></span></div></div></div>
+                            <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-violet-500/15 text-violet-300"><i class="fas fa-route"></i></span><span class="status-dot" style="--sd:-.3s"></span></div><div class="min-w-0 mt-2"><p class="agent-name">opti</p><p class="agent-val">planning · trajets</p><div class="meter"><span class="bg-violet-400" style="--w:55%; --md:-.8s"></span></div></div></div>
+                            <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-sky-500/15 text-sky-300"><i class="fas fa-network-wired"></i></span><span class="status-dot" style="--sd:-.6s"></span></div><div class="min-w-0 mt-2"><p class="agent-name">monitoring</p><p class="agent-val">réseau · VPN · DNS</p><div class="meter"><span class="bg-sky-400" style="--w:80%; --md:-1.6s"></span></div></div></div>
+                            <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-purple-500/15 text-purple-300"><i class="fas fa-server"></i></span><span class="status-dot" style="--sd:-.9s"></span></div><div class="min-w-0 mt-2"><p class="agent-name">supervision</p><p class="agent-val">machines · SSH</p><div class="meter"><span class="bg-purple-400" style="--w:65%; --md:-2.2s"></span></div></div></div>
+                            <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-fuchsia-500/15 text-fuchsia-300"><i class="fas fa-tv"></i></span><span class="status-dot" style="--sd:-1.2s"></span></div><div class="min-w-0 mt-2"><p class="agent-name">domotique</p><p class="agent-val">TV · caméras</p><div class="meter"><span class="bg-fuchsia-400" style="--w:45%; --md:-.4s"></span></div></div></div>
+                            <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-pink-500/15 text-pink-300"><i class="fas fa-envelope"></i></span><span class="status-dot" style="--sd:-1.5s"></span></div><div class="min-w-0 mt-2"><p class="agent-name">mail</p><p class="agent-val">tri IMAP</p><div class="meter"><span class="bg-pink-400" style="--w:60%; --md:-1.2s"></span></div></div></div>
+                            <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-emerald-500/15 text-emerald-300"><i class="fas fa-shield-halved"></i></span><span class="status-dot" style="--sd:-1.8s"></span></div><div class="min-w-0 mt-2"><p class="agent-name">secu</p><p class="agent-val">audit · score</p><div class="meter"><span class="bg-emerald-400" style="--w:85%; --md:-2s"></span></div></div></div>
+                            <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-amber-500/15 text-amber-300"><i class="fas fa-triangle-exclamation"></i></span><span class="status-dot" style="--sd:-2.1s"></span></div><div class="min-w-0 mt-2"><p class="agent-name">incidents</p><p class="agent-val">CERT-FR · statuts</p><div class="meter"><span class="bg-amber-400" style="--w:50%; --md:-2.6s"></span></div></div></div>
+                        </div>
+                        <div class="grid grid-cols-5 gap-1.5 sm:gap-2.5">
+                            <div class="col-span-5 sm:col-span-3 rounded-lg sm:rounded-xl bg-white/[.04] border border-white/[.08] p-2.5 sm:p-4">
+                                <div class="flex items-center justify-between mb-1 sm:mb-2">
+                                    <p class="text-[10px] sm:text-sm font-bold text-white">Serveur</p>
+                                    <p class="font-mono text-[8px] sm:text-[10px] text-slate-500">processeur · 24 h</p>
+                                </div>
+                                <svg class="spark" viewBox="0 0 300 40" preserveAspectRatio="none">
+                                    <defs><linearGradient id="spark-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d946ef" stop-opacity=".35"/><stop offset="1" stop-color="#d946ef" stop-opacity="0"/></linearGradient></defs>
+                                    <path d="M0 30 L20 27 L40 29 L60 22 L80 24 L100 15 L120 19 L140 12 L160 17 L180 21 L200 14 L220 18 L240 9 L260 13 L280 11 L300 16 L300 40 L0 40 Z" fill="url(#spark-fill)" stroke="none" style="animation:none; stroke-dasharray:none"/>
+                                    <path pathLength="100" d="M0 30 L20 27 L40 29 L60 22 L80 24 L100 15 L120 19 L140 12 L160 17 L180 21 L200 14 L220 18 L240 9 L260 13 L280 11 L300 16" fill="none" stroke="#e879f9" stroke-width="1.6" stroke-linejoin="round"/>
+                                </svg>
+                                <div class="grid grid-cols-3 gap-2 sm:gap-4 mt-1.5 sm:mt-3">
+                                    <div><p class="font-mono text-[8px] sm:text-[10px] text-slate-400">CPU</p><div class="meter"><span class="bg-fuchsia-400" style="--w:42%; --md:-.5s"></span></div></div>
+                                    <div><p class="font-mono text-[8px] sm:text-[10px] text-slate-400">Mémoire</p><div class="meter"><span class="bg-violet-400" style="--w:63%; --md:-1.5s"></span></div></div>
+                                    <div><p class="font-mono text-[8px] sm:text-[10px] text-slate-400">Disque</p><div class="meter"><span class="bg-sky-400" style="--w:51%; --md:-2.5s"></span></div></div>
+                                </div>
+                            </div>
+                            <div class="hidden sm:block col-span-2 rounded-xl bg-white/[.04] border border-white/[.08] p-4">
+                                <p class="text-sm font-bold text-white mb-2">Activité récente</p>
+                                <ul class="space-y-2 text-[11px] text-slate-300">
+                                    <li class="hero-in flex gap-2" style="--d:1.3s"><span class="w-1.5 h-1.5 mt-1.5 rounded-full bg-emerald-400 shrink-0"></span><span class="truncate">supervision · machines opérationnelles</span></li>
+                                    <li class="hero-in flex gap-2" style="--d:1.5s"><span class="w-1.5 h-1.5 mt-1.5 rounded-full bg-pink-400 shrink-0"></span><span class="truncate">mail · nouveaux mails classés</span></li>
+                                    <li class="hero-in flex gap-2" style="--d:1.7s"><span class="w-1.5 h-1.5 mt-1.5 rounded-full bg-amber-400 shrink-0"></span><span class="truncate">incidents · veille CERT-FR à jour</span></li>
+                                    <li class="hero-in flex gap-2" style="--d:1.9s"><span class="w-1.5 h-1.5 mt-1.5 rounded-full bg-emerald-400 shrink-0"></span><span class="truncate">secu · audit SSH terminé</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Pastilles flottantes -->
+                <div data-depth="22" class="parallax hidden sm:block absolute -left-2 xl:-left-16 top-[20%] z-20" style="transition: translate .7s var(--ease-out)">
+                    <div class="chip flex items-center gap-2.5 bg-white rounded-2xl shadow-2xl shadow-slate-900/30 px-3.5 py-2.5" style="--d:1.2s; --fd:0s">
+                        <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm"><i class="fas fa-rotate-right"></i></span>
+                        <span class="text-left leading-tight"><span class="block text-xs font-bold text-slate-900">systemd</span><span class="block font-mono text-[10px] text-slate-500">relance en 5 s</span></span>
+                    </div>
+                </div>
+                <div data-depth="-26" class="parallax hidden sm:block absolute -right-2 xl:-right-14 top-[48%] z-20" style="transition: translate .7s var(--ease-out)">
+                    <div class="chip flex items-center gap-2.5 bg-white rounded-2xl shadow-2xl shadow-slate-900/30 px-3.5 py-2.5" style="--d:1.4s; --fd:-2s">
+                        <span class="w-8 h-8 rounded-xl bg-fuchsia-50 text-fuchsia-600 flex items-center justify-center text-sm"><i class="fas fa-key"></i></span>
+                        <span class="text-left leading-tight"><span class="block text-xs font-bold text-slate-900">SSH durci</span><span class="block font-mono text-[10px] text-slate-500">clés · post-quantique</span></span>
+                    </div>
+                </div>
+                <div data-depth="16" class="parallax hidden md:block absolute left-[12%] -bottom-5 z-20" style="transition: translate .7s var(--ease-out)">
+                    <div class="chip flex items-center gap-2.5 bg-white rounded-2xl shadow-2xl shadow-slate-900/30 px-3.5 py-2.5" style="--d:1.6s; --fd:-4s">
+                        <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-sm"><i class="fas fa-house-lock"></i></span>
+                        <span class="text-left leading-tight"><span class="block text-xs font-bold text-slate-900">LAN + VPN</span><span class="block font-mono text-[10px] text-slate-500">accès privé uniquement</span></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ CHIFFRES CLÉS ============ -->
+        <section class="relative bg-slate-50 pt-36 sm:pt-56 pb-16 px-4 sm:px-6">
+            <div class="max-w-5xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 reveal">
+                <div class="lift spotlight bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 text-center">
+                    <p class="stat-num text-3xl sm:text-4xl font-extrabold text-slate-900" data-count="8">8</p>
+                    <p class="mt-1 text-xs sm:text-sm text-slate-500 font-medium">services indépendants</p>
+                </div>
+                <div class="lift spotlight bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 text-center">
+                    <p class="stat-num text-3xl sm:text-4xl font-extrabold text-slate-900" data-count="18000" data-suffix="+">18 000+</p>
+                    <p class="mt-1 text-xs sm:text-sm text-slate-500 font-medium">lignes de Python</p>
+                </div>
+                <div class="lift spotlight bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 text-center">
+                    <p class="stat-num text-3xl sm:text-4xl font-extrabold text-slate-900" data-count="1900" data-suffix="+">1 900+</p>
+                    <p class="mt-1 text-xs sm:text-sm text-slate-500 font-medium">lignes de Bash</p>
+                </div>
+                <div class="lift spotlight bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 text-center">
+                    <p class="stat-num text-3xl sm:text-4xl font-extrabold text-slate-900">0</p>
+                    <p class="mt-1 text-xs sm:text-sm text-slate-500 font-medium">logiciel à installer sur les machines suivies</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ LE PROJET ============ -->
+        <section class="bg-slate-50 pb-20 md:pb-28 px-4 sm:px-6">
+            <div class="max-w-6xl mx-auto grid lg:grid-cols-5 gap-8 lg:gap-12 items-start">
+                <div class="lg:col-span-2 reveal">
+                    <p class="eyebrow">01 · Le projet</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">Un assistant maison, fait maison</h2>
+                    <p class="mt-5 text-slate-600 leading-relaxed">agent-home regroupe des agents spécialisés : chacun est un service Flask autonome, avec sa propre page web et une API commune (<code class="font-mono text-sm text-fuchsia-600">/api/health</code>, <code class="font-mono text-sm text-fuchsia-600">/api/summary</code>).</p>
+                    <p class="mt-4 text-slate-600 leading-relaxed">Le tableau de bord interroge les agents en parallèle et réunit leurs synthèses sur une seule page. Si un agent s'arrête, les autres continuent de s'afficher.</p>
+                </div>
+                <div class="lg:col-span-3 grid gap-4 reveal" style="--d:.1s">
+                    <div class="lift card-hover spotlight group bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 flex gap-4">
+                        <span class="icon-tile w-12 h-12 shrink-0 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg"><i class="fas fa-binoculars"></i></span>
+                        <div><h3 class="font-bold text-slate-900">Superviser</h3><p class="mt-1 text-sm text-slate-600 leading-relaxed">Serveurs, PC et réseau surveillés en continu, avec des alertes claires et un historique sur 24 h et 7 jours.</p></div>
+                    </div>
+                    <div class="lift card-hover spotlight group bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 flex gap-4">
+                        <span class="icon-tile w-12 h-12 shrink-0 rounded-2xl bg-fuchsia-50 text-fuchsia-600 flex items-center justify-center text-lg"><i class="fas fa-sliders"></i></span>
+                        <div><h3 class="font-bold text-slate-900">Piloter</h3><p class="mt-1 text-sm text-slate-600 leading-relaxed">Allumer, éteindre ou redémarrer une machine, commander les téléviseurs et les caméras depuis le tableau de bord.</p></div>
+                    </div>
+                    <div class="lift card-hover spotlight group bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 flex gap-4">
+                        <span class="icon-tile w-12 h-12 shrink-0 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center text-lg"><i class="fas fa-calendar-check"></i></span>
+                        <div><h3 class="font-bold text-slate-900">Organiser</h3><p class="mt-1 text-sm text-slate-600 leading-relaxed">Planning, trajets et heure de départ, tri des mails, actions programmées qui s'ajoutent au calendrier.</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ LES AGENTS ============ -->
+        <section id="agents" class="bg-white py-20 md:py-28 px-4 sm:px-6">
+            <div class="max-w-6xl mx-auto">
+                <div class="reveal text-center mb-12 md:mb-16">
+                    <p class="eyebrow">02 · Les agents</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">Huit services, un rôle chacun</h2>
+                    <div class="head-bar vibrant-gradient"></div>
+                </div>
+
+                <div class="reveal grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <article class="lift card-hover card-dark spotlight spot-dark group sm:col-span-2 rounded-2xl bg-slate-900 border border-slate-800 p-5 sm:p-6">
+                        <div class="flex items-center gap-3 mb-3"><span class="icon-tile w-11 h-11 shrink-0 rounded-xl accent-gradient text-white flex items-center justify-center shadow-md shadow-fuchsia-500/40"><i class="fas fa-gauge-high"></i></span><div><h3 class="font-bold text-white font-mono">dashboard</h3><p class="text-xs text-slate-400">Le chef d'orchestre</p></div></div>
+                        <p class="text-sm text-slate-300 leading-relaxed">Interroge les 7 agents en parallèle (délai maximal, cache de 5 s), affiche leur synthèse dans des onglets (Accueil, Réseau, Supervision, Maison, Mails…) et relaie les commandes. Il sert aussi la page de connexion.</p>
+                    </article>
+                    <article class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5 sm:p-6 sm:col-span-2">
+                        <div class="flex items-center gap-3 mb-3"><span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-purple-400 to-purple-600 text-white flex items-center justify-center shadow-md shadow-purple-500/25"><i class="fas fa-server"></i></span><div><h3 class="font-bold text-slate-900 font-mono">agent-supervision</h3><p class="text-xs text-slate-500">Serveurs et PC</p></div></div>
+                        <p class="text-sm text-slate-600 leading-relaxed">Linux, macOS et Windows par SSH, sans rien installer sur les machines : processeur, mémoire, disques et stockages Proxmox, température, services, mises à jour. Allumage (Wake-on-LAN), extinction et redémarrage, à la demande ou programmés avec un événement dans le calendrier.</p>
+                    </article>
+                    <article class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5">
+                        <div class="flex items-center gap-3 mb-3"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-sky-400 to-sky-600 text-white flex items-center justify-center shadow-md shadow-sky-500/25"><i class="fas fa-network-wired"></i></span><h3 class="font-bold text-slate-900 font-mono text-sm">agent-monitoring</h3></div>
+                        <p class="text-sm text-slate-600 leading-relaxed">Appareils du réseau local classés par catégorie, VPN Tailscale et NetBird, DNS, débit et alertes.</p>
+                    </article>
+                    <article class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5">
+                        <div class="flex items-center gap-3 mb-3"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/25"><i class="fas fa-shield-halved"></i></span><h3 class="font-bold text-slate-900 font-mono text-sm">agent-secu</h3></div>
+                        <p class="text-sm text-slate-600 leading-relaxed">Audit SSH des machines, ports exposés, connexions refusées et score de sécurité.</p>
+                    </article>
+                    <article class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5">
+                        <div class="flex items-center gap-3 mb-3"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-md shadow-amber-500/25"><i class="fas fa-triangle-exclamation"></i></span><h3 class="font-bold text-slate-900 font-mono text-sm">agent-incidents</h3></div>
+                        <p class="text-sm text-slate-600 leading-relaxed">Pannes de services en ligne, veille CERT-FR, pages de statut et presse spécialisée.</p>
+                    </article>
+                    <article class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5">
+                        <div class="flex items-center gap-3 mb-3"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-fuchsia-400 to-fuchsia-600 text-white flex items-center justify-center shadow-md shadow-fuchsia-500/25"><i class="fas fa-tv"></i></span><h3 class="font-bold text-slate-900 font-mono text-sm">agent-domotique</h3></div>
+                        <p class="text-sm text-slate-600 leading-relaxed">Téléviseurs (LG, Samsung, Sony, Philips, Android TV, infrarouge), Chromecast et caméras ONVIF : commandes, direct, détection de mouvement.</p>
+                    </article>
+                    <article class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5 lg:col-span-2">
+                        <div class="flex items-center gap-3 mb-3"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-violet-400 to-violet-600 text-white flex items-center justify-center shadow-md shadow-violet-500/25"><i class="fas fa-route"></i></span><h3 class="font-bold text-slate-900 font-mono text-sm">agent-opti</h3></div>
+                        <p class="text-sm text-slate-600 leading-relaxed">Planning iCloud (CalDAV), trajets, heure de départ conseillée et météo. Il signale aussi les absences, utilisées pour armer automatiquement la surveillance des caméras.</p>
+                    </article>
+                    <article class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5 lg:col-span-2">
+                        <div class="flex items-center gap-3 mb-3"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-pink-400 to-rose-600 text-white flex items-center justify-center shadow-md shadow-pink-500/25"><i class="fas fa-envelope"></i></span><h3 class="font-bold text-slate-900 font-mono text-sm">agent-mail</h3></div>
+                        <p class="text-sm text-slate-600 leading-relaxed">Relève IMAP, classement automatique par catégorie, actions sur chaque mail (lu, favori, classer, supprimer) et alertes dans le calendrier.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ ARCHITECTURE ============ -->
+        <section id="architecture" class="relative bg-slate-950 py-20 md:py-28 px-4 sm:px-6 overflow-hidden">
+            <div class="absolute inset-0 dark-grid pointer-events-none" aria-hidden="true"></div>
+            <div class="blob w-[24rem] h-[24rem] bg-fuchsia-700 !opacity-20 -bottom-24 -right-24" aria-hidden="true"></div>
+            <div class="relative max-w-6xl mx-auto">
+                <div class="reveal text-center mb-12 md:mb-16">
+                    <p class="eyebrow eyebrow-dark">03 · Architecture</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Un tableau de bord, des agents</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-slate-400 text-sm sm:text-base">Nginx expose tout sur un seul port, réservé au réseau local et aux VPN. Le tableau de bord interroge chaque agent, qui va chercher l'information à la source.</p>
+                    <div class="head-bar vibrant-gradient"></div>
+                </div>
+
+                <div class="reveal">
+                    <div class="flow max-w-4xl mx-auto">
+                        <div class="flow-node reveal-child">
+                            <span class="flow-icon bg-sky-500/15 text-sky-300 mb-3"><i class="fas fa-laptop"></i></span>
+                            <p class="font-bold text-white">Navigateur</p>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">Sur le réseau local ou via VPN (Tailscale, NetBird).</p>
+                        </div>
+                        <span class="flow-link" style="--fd:0s" aria-hidden="true"></span>
+                        <div class="flow-node reveal-child">
+                            <span class="flow-icon bg-emerald-500/15 text-emerald-300 mb-3"><i class="fas fa-filter"></i></span>
+                            <p class="font-bold text-white">Nginx</p>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">Un seul port ; toute adresse publique reçoit une erreur 403.</p>
+                        </div>
+                        <span class="flow-link" style="--fd:-.5s" aria-hidden="true"></span>
+                        <div class="flow-node reveal-child !border-fuchsia-400/30 !bg-fuchsia-500/[.07]">
+                            <span class="flow-icon accent-gradient text-white mb-3"><i class="fas fa-gauge-high"></i></span>
+                            <p class="font-bold text-white">Tableau de bord</p>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">Connexion, synthèse des agents, relais des commandes.</p>
+                        </div>
+                    </div>
+
+                    <span class="flow-link v my-1" style="--fd:-.2s" aria-hidden="true"></span>
+                    <p class="text-center font-mono text-[10px] sm:text-[11px] text-slate-500 mb-3">GET /api/summary · en parallèle, cache de 5 s</p>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+                        <div class="reveal-child flex items-center gap-2 rounded-xl bg-white/[.04] border border-white/10 px-3 py-2.5 min-w-0"><span class="agent-icon bg-violet-500/15 text-violet-300 shrink-0"><i class="fas fa-route"></i></span><span class="font-mono text-xs text-slate-200 truncate">opti</span><span class="status-dot ml-auto" style="--sd:-.2s"></span></div>
+                        <div class="reveal-child flex items-center gap-2 rounded-xl bg-white/[.04] border border-white/10 px-3 py-2.5 min-w-0"><span class="agent-icon bg-sky-500/15 text-sky-300 shrink-0"><i class="fas fa-network-wired"></i></span><span class="font-mono text-xs text-slate-200 truncate">monitoring</span><span class="status-dot ml-auto" style="--sd:-.5s"></span></div>
+                        <div class="reveal-child flex items-center gap-2 rounded-xl bg-white/[.04] border border-white/10 px-3 py-2.5 min-w-0"><span class="agent-icon bg-purple-500/15 text-purple-300 shrink-0"><i class="fas fa-server"></i></span><span class="font-mono text-xs text-slate-200 truncate">supervision</span><span class="status-dot ml-auto" style="--sd:-.8s"></span></div>
+                        <div class="reveal-child flex items-center gap-2 rounded-xl bg-white/[.04] border border-white/10 px-3 py-2.5 min-w-0"><span class="agent-icon bg-fuchsia-500/15 text-fuchsia-300 shrink-0"><i class="fas fa-tv"></i></span><span class="font-mono text-xs text-slate-200 truncate">domotique</span><span class="status-dot ml-auto" style="--sd:-1.1s"></span></div>
+                        <div class="reveal-child flex items-center gap-2 rounded-xl bg-white/[.04] border border-white/10 px-3 py-2.5 min-w-0"><span class="agent-icon bg-pink-500/15 text-pink-300 shrink-0"><i class="fas fa-envelope"></i></span><span class="font-mono text-xs text-slate-200 truncate">mail</span><span class="status-dot ml-auto" style="--sd:-1.4s"></span></div>
+                        <div class="reveal-child flex items-center gap-2 rounded-xl bg-white/[.04] border border-white/10 px-3 py-2.5 min-w-0"><span class="agent-icon bg-emerald-500/15 text-emerald-300 shrink-0"><i class="fas fa-shield-halved"></i></span><span class="font-mono text-xs text-slate-200 truncate">secu</span><span class="status-dot ml-auto" style="--sd:-1.7s"></span></div>
+                        <div class="reveal-child flex items-center gap-2 rounded-xl bg-white/[.04] border border-white/10 px-3 py-2.5 min-w-0 col-span-2 sm:col-span-1"><span class="agent-icon bg-amber-500/15 text-amber-300 shrink-0"><i class="fas fa-triangle-exclamation"></i></span><span class="font-mono text-xs text-slate-200 truncate">incidents</span><span class="status-dot ml-auto" style="--sd:-2s"></span></div>
+                    </div>
+
+                    <span class="flow-link v my-1" style="--fd:-.9s" aria-hidden="true"></span>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3">
+                        <div class="reveal-child rounded-xl border border-dashed border-white/15 px-3 py-3 text-center"><i class="fas fa-terminal text-purple-300"></i><p class="mt-1.5 text-xs font-semibold text-white">Machines</p><p class="font-mono text-[10px] text-slate-500">SSH</p></div>
+                        <div class="reveal-child rounded-xl border border-dashed border-white/15 px-3 py-3 text-center"><i class="fas fa-calendar-days text-violet-300"></i><p class="mt-1.5 text-xs font-semibold text-white">Calendrier</p><p class="font-mono text-[10px] text-slate-500">CalDAV</p></div>
+                        <div class="reveal-child rounded-xl border border-dashed border-white/15 px-3 py-3 text-center"><i class="fas fa-inbox text-pink-300"></i><p class="mt-1.5 text-xs font-semibold text-white">Boîte mail</p><p class="font-mono text-[10px] text-slate-500">IMAP</p></div>
+                        <div class="reveal-child rounded-xl border border-dashed border-white/15 px-3 py-3 text-center"><i class="fas fa-video text-fuchsia-300"></i><p class="mt-1.5 text-xs font-semibold text-white">TV et caméras</p><p class="font-mono text-[10px] text-slate-500">ONVIF · Cast · IR</p></div>
+                        <div class="reveal-child rounded-xl border border-dashed border-white/15 px-3 py-3 text-center col-span-2 sm:col-span-1"><i class="fas fa-rss text-amber-300"></i><p class="mt-1.5 text-xs font-semibold text-white">Veille</p><p class="font-mono text-[10px] text-slate-500">CERT-FR · statuts</p></div>
+                    </div>
+                </div>
+
+                <div class="mt-12 md:mt-16 grid md:grid-cols-3 gap-4 reveal">
+                    <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-5 flex gap-4"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center"><i class="fas fa-rotate-right"></i></span><div><p class="font-bold text-white">Toujours en ligne</p><p class="text-sm text-slate-400 mt-1 leading-relaxed">Un service systemd par agent : démarrage avec le serveur, relance 5 s après tout arrêt imprévu.</p></div></div>
+                    <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-5 flex gap-4"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-sky-500/15 text-sky-300 flex items-center justify-center"><i class="fas fa-diagram-project"></i></span><div><p class="font-bold text-white">Répartissable</p><p class="text-sm text-slate-400 mt-1 leading-relaxed">Les agents peuvent tourner sur plusieurs serveurs : le tableau de bord suit leurs adresses.</p></div></div>
+                    <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-5 flex gap-4"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-fuchsia-500/15 text-fuchsia-300 flex items-center justify-center"><i class="fas fa-feather"></i></span><div><p class="font-bold text-white">Pages légères</p><p class="text-sm text-slate-400 mt-1 leading-relaxed">Chaque page tient en un seul fichier, sans framework ni bibliothèque externe.</p></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ SÉCURITÉ ============ -->
+        <section id="securite" class="bg-white py-20 md:py-28 px-4 sm:px-6">
+            <div class="max-w-6xl mx-auto">
+                <div class="reveal text-center mb-12 md:mb-16">
+                    <p class="eyebrow">04 · Sécurité</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">Des agents qui ont la main… et des garde-fous</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-slate-500 text-sm sm:text-base">Les agents peuvent éteindre une machine ou afficher une caméra : l'accès est donc verrouillé à chaque étage.</p>
+                    <div class="head-bar vibrant-gradient"></div>
+                </div>
+
+                <div class="grid lg:grid-cols-5 gap-5 sm:gap-6">
+                    <!-- Durcissement SSH -->
+                    <article class="reveal card-hover card-dark spotlight spot-dark group lg:col-span-3 relative overflow-hidden rounded-[2rem] bg-slate-950 border border-slate-800 p-6 sm:p-8">
+                        <div class="absolute inset-0 dark-grid pointer-events-none" aria-hidden="true"></div>
+                        <div class="relative">
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                                <div class="flex items-center gap-3">
+                                    <span class="icon-tile w-12 h-12 shrink-0 rounded-2xl accent-gradient text-white flex items-center justify-center text-lg shadow-lg shadow-fuchsia-500/30"><i class="fas fa-key"></i></span>
+                                    <div><h3 class="font-bold text-white text-lg">Durcissement SSH</h3><p class="font-mono text-xs text-slate-400">securiser-ssh.sh</p></div>
+                                </div>
+                                <span class="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-emerald-300 bg-emerald-400/10 border border-emerald-400/20 rounded-full px-2.5 py-1"><i class="fas fa-circle-check"></i> ssh-audit : 0 avertissement</span>
+                            </div>
+                            <ul class="space-y-2.5 text-sm text-slate-300">
+                                <li class="reveal-child flex gap-3"><i class="fas fa-check text-fuchsia-400 mt-1 shrink-0"></i> <span>Connexion par clé uniquement : plus aucun mot de passe accepté.</span></li>
+                                <li class="reveal-child flex gap-3"><i class="fas fa-check text-fuchsia-400 mt-1 shrink-0"></i> <span>Échange de clés post-quantique en premier (ML-KEM, sinon sntrup761), puis curve25519 ; chiffrement AES-GCM ; ni SHA-1, ni chacha20-poly1305 (attaque Terrapin).</span></li>
+                                <li class="reveal-child flex gap-3"><i class="fas fa-check text-fuchsia-400 mt-1 shrink-0"></i> <span>Anti-force brute : 3 essais par connexion, 30 s pour s'identifier, adresse fautive refusée un moment.</span></li>
+                                <li class="reveal-child flex gap-3"><i class="fas fa-check text-fuchsia-400 mt-1 shrink-0"></i> <span>X11, transfert d'agent, tunnels inverses et tunnels VPN coupés.</span></li>
+                                <li class="reveal-child flex gap-3"><i class="fas fa-check text-fuchsia-400 mt-1 shrink-0"></i> <span>S'adapte à la version d'OpenSSH ; retour automatique à l'ancienne configuration sans confirmation sous 10 min.</span></li>
+                            </ul>
+                            <div class="terminal mt-6" data-type>
+                                <div class="term-body !py-3"><span class="term-line" data-cmd><span class="text-emerald-400">#</span> bash securiser-ssh.sh --simuler   <span class="text-slate-500"># aperçu, rien n'est modifié</span></span><span class="term-line" data-cmd><span class="text-emerald-400">#</span> bash securiser-ssh.sh             <span class="text-slate-500"># applique, sessions ouvertes gardées</span></span><span class="term-line" data-cmd><span class="text-emerald-400">#</span> bash securiser-ssh.sh --valider   <span class="text-slate-500"># après test d'une nouvelle connexion</span></span><span class="term-line"><span class="text-emerald-400">#</span> <span class="caret" aria-hidden="true"></span></span></div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <div class="lg:col-span-2 grid gap-4 reveal" style="--d:.1s">
+                        <div class="lift card-hover spotlight group bg-slate-50/60 rounded-2xl border border-slate-200/70 p-5 flex gap-4">
+                            <span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i class="fas fa-house-lock"></i></span>
+                            <div><h3 class="font-bold text-slate-900">Accès privé uniquement</h3><p class="mt-1 text-sm text-slate-600 leading-relaxed">Nginx n'accepte que le réseau local et les VPN ; toute autre adresse reçoit une erreur 403.</p></div>
+                        </div>
+                        <div class="lift card-hover spotlight group bg-slate-50/60 rounded-2xl border border-slate-200/70 p-5 flex gap-4">
+                            <span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center"><i class="fas fa-user-lock"></i></span>
+                            <div><h3 class="font-bold text-slate-900">Connexion protégée</h3><p class="mt-1 text-sm text-slate-600 leading-relaxed">Mot de passe haché ; après 5 essais faux en 5 minutes, la connexion est bloquée une minute.</p></div>
+                        </div>
+                        <div class="lift card-hover spotlight group bg-slate-50/60 rounded-2xl border border-slate-200/70 p-5 flex gap-4">
+                            <span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-fuchsia-50 text-fuchsia-600 flex items-center justify-center"><i class="fas fa-signature"></i></span>
+                            <div><h3 class="font-bold text-slate-900">Commandes signées</h3><p class="mt-1 text-sm text-slate-600 leading-relaxed">Piloter un appareil exige une session valide ; les appels entre agents sont signés et une commande venue d'un autre site est refusée.</p></div>
+                        </div>
+                        <div class="lift card-hover spotlight group bg-slate-50/60 rounded-2xl border border-slate-200/70 p-5 flex gap-4">
+                            <span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fas fa-file-shield"></i></span>
+                            <div><h3 class="font-bold text-slate-900">Fichiers protégés</h3><p class="mt-1 text-sm text-slate-600 leading-relaxed">Fichiers sensibles lisibles par root seul, écritures JSON atomiques, certificats TLS vérifiés.</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ DÉPLOIEMENT ============ -->
+        <section id="deploiement" class="relative bg-slate-950 py-20 md:py-28 px-4 sm:px-6 overflow-hidden">
+            <div class="absolute inset-0 dark-grid pointer-events-none" aria-hidden="true"></div>
+            <div class="blob w-[24rem] h-[24rem] bg-violet-700 !opacity-25 -top-24 -left-24" aria-hidden="true"></div>
+            <div class="relative max-w-6xl mx-auto grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
+                <div class="reveal">
+                    <p class="eyebrow eyebrow-dark">05 · Déploiement</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Installé en une commande</h2>
+                    <p class="mt-5 text-slate-400 leading-relaxed">Un script Bash unique installe les huit services systemd, les active au démarrage, les lance et vérifie que chaque API répond. Il peut aussi écrire le site Nginx.</p>
+                    <ul class="mt-6 space-y-3 text-sm text-slate-300">
+                        <li class="reveal-child flex gap-3"><i class="fas fa-check text-emerald-400 mt-1"></i> <span>S'arrête sans rien modifier s'il manque un paquet Python, et affiche la commande à lancer.</span></li>
+                        <li class="reveal-child flex gap-3"><i class="fas fa-check text-emerald-400 mt-1"></i> <span>Signale un port déjà pris et le programme qui l'occupe.</span></li>
+                        <li class="reveal-child flex gap-3"><i class="fas fa-check text-emerald-400 mt-1"></i> <span>Garde une copie de tout ce qu'il remplace.</span></li>
+                        <li class="reveal-child flex gap-3"><i class="fas fa-check text-emerald-400 mt-1"></i> <span>Fait valider Nginx par <code class="font-mono text-fuchsia-300">nginx -t</code> et remet tout comme avant en cas d'échec.</span></li>
+                    </ul>
+                </div>
+                <div class="reveal terminal" data-type style="--d:.1s">
+                    <div class="browser-bar" aria-hidden="true">
+                        <i class="bg-rose-400/80"></i><i class="bg-amber-400/80"></i><i class="bg-emerald-400/80"></i>
+                        <span class="browser-url">bash · installer-services.sh</span>
+                    </div>
+<div class="term-body"><span class="term-line" data-cmd><span class="text-emerald-400">#</span> /opt/bash/installer-services.sh</span><span class="term-line text-slate-500">  SERVICE             AU DÉMARRAGE  ÉTAT     API</span><span class="term-line" data-wait="110">  dashboard           <span class="text-sky-300">activé</span>        <span class="text-emerald-300">actif</span>    <span class="text-emerald-300">OK</span></span><span class="term-line" data-wait="110">  agent-opti          <span class="text-sky-300">activé</span>        <span class="text-emerald-300">actif</span>    <span class="text-emerald-300">OK</span></span><span class="term-line" data-wait="110">  agent-monitoring    <span class="text-sky-300">activé</span>        <span class="text-emerald-300">actif</span>    <span class="text-emerald-300">OK</span></span><span class="term-line" data-wait="110">  agent-supervision   <span class="text-sky-300">activé</span>        <span class="text-emerald-300">actif</span>    <span class="text-emerald-300">OK</span></span><span class="term-line" data-wait="110">  agent-domotique     <span class="text-sky-300">activé</span>        <span class="text-emerald-300">actif</span>    <span class="text-emerald-300">OK</span></span><span class="term-line" data-wait="110">  agent-mail          <span class="text-sky-300">activé</span>        <span class="text-emerald-300">actif</span>    <span class="text-emerald-300">OK</span></span><span class="term-line" data-wait="110">  agent-secu          <span class="text-sky-300">activé</span>        <span class="text-emerald-300">actif</span>    <span class="text-emerald-300">OK</span></span><span class="term-line" data-wait="400">  agent-incidents     <span class="text-sky-300">activé</span>        <span class="text-emerald-300">actif</span>    <span class="text-emerald-300">OK</span></span><span class="term-line text-fuchsia-200">Tout est en place : les services démarrent avec le serveur</span><span class="term-line text-fuchsia-200">et redémarrent seuls en 5 s s'ils s'arrêtent.</span><span class="term-line" data-cmd><span class="text-emerald-400">#</span> /opt/bash/installer-services.sh --nginx</span><span class="term-line text-fuchsia-200">nginx est en place : tout passe par http://serveur/</span><span class="term-line"><span class="text-emerald-400">#</span> <span class="caret" aria-hidden="true"></span></span></div>
+                </div>
+            </div>
+
+            <!-- Tests -->
+            <div class="relative max-w-6xl mx-auto mt-16 md:mt-20">
+                <p class="reveal text-center font-mono text-xs uppercase tracking-[.2em] text-slate-400 mb-6">Tests réalisés</p>
+                <div class="reveal grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="lift spotlight spot-dark rounded-2xl bg-white/[.04] border border-white/10 p-5 text-center"><p class="stat-num text-3xl font-extrabold text-white" data-count="255">255</p><p class="mt-1 text-xs text-slate-400 leading-relaxed">vérifications domotique contre des appareils simulés</p></div>
+                    <div class="lift spotlight spot-dark rounded-2xl bg-white/[.04] border border-white/10 p-5 text-center"><p class="stat-num text-3xl font-extrabold text-white" data-count="51">51</p><p class="mt-1 text-xs text-slate-400 leading-relaxed">vérifications du système de connexion</p></div>
+                    <div class="lift spotlight spot-dark rounded-2xl bg-white/[.04] border border-white/10 p-5 text-center"><p class="stat-num text-3xl font-extrabold text-white" data-count="4">4</p><p class="mt-1 text-xs text-slate-400 leading-relaxed">systèmes pour le script SSH (Debian 11, 12, 13, Ubuntu 24.04)</p></div>
+                    <div class="lift spotlight spot-dark rounded-2xl bg-white/[.04] border border-white/10 p-5 text-center"><p class="stat-num text-3xl font-extrabold text-white" data-count="5" data-suffix=" s">5 s</p><p class="mt-1 text-xs text-slate-400 leading-relaxed">pour redémarrer un service après un <code class="font-mono whitespace-nowrap">kill -9</code></p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ SUITE ============ -->
+        <section class="bg-white py-20 md:py-24 px-4 sm:px-6">
+            <div class="max-w-5xl mx-auto grid md:grid-cols-5 gap-5">
+                <a href="/projets/cloudos.html" class="reveal card-hover spotlight group md:col-span-3 relative overflow-hidden rounded-[2rem] bg-slate-950 p-7 sm:p-9 text-white" style="--accent:#6366f1">
+                    <div class="absolute inset-0 dark-grid pointer-events-none" aria-hidden="true"></div>
+                    <div class="absolute -top-16 -right-10 w-56 h-56 rounded-full bg-indigo-600/40 blur-3xl pointer-events-none" aria-hidden="true"></div>
+                    <div class="relative">
+                        <p class="font-mono text-[11px] uppercase tracking-[.2em] text-indigo-300">Autre projet</p>
+                        <p class="mt-3 text-3xl sm:text-4xl font-extrabold">CloudOS</p>
+                        <p class="mt-2 text-slate-400 text-sm sm:text-base">Portail familial auto-hébergé : drive, coffre-fort, finances, assistant IA…</p>
+                        <span class="mt-6 inline-flex items-center gap-2 font-bold text-sm">Voir la présentation <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover:translate-x-1.5"></i></span>
+                    </div>
+                </a>
+                <a href="/#projets" class="reveal card-hover spotlight group md:col-span-2 rounded-[2rem] border border-slate-200/70 bg-slate-50 p-7 sm:p-9 flex flex-col justify-between" style="--d:.1s">
+                    <span class="icon-tile w-12 h-12 rounded-2xl bg-fuchsia-50 text-fuchsia-600 flex items-center justify-center text-lg"><i class="fas fa-arrow-left"></i></span>
+                    <div class="mt-8">
+                        <p class="text-xl font-extrabold text-slate-900">Retour au portfolio</p>
+                        <p class="mt-1 text-sm text-slate-500">Formations, expériences, compétences et contact.</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-950 border-t border-white/5 py-8 px-4 text-center">
+        <p class="text-slate-500 text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em]">&copy; 2026 Enzo Paolini Bouillé · <a href="/#contact" class="hover:text-fuchsia-300 transition-colors">Me contacter</a></p>
+    </footer>
+
+    <a href="#" id="back-to-top" class="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 w-12 h-12 rounded-full bg-white text-fuchsia-600 border border-slate-200 shadow-xl shadow-fuchsia-500/15 flex items-center justify-center hover:text-white hover:bg-fuchsia-600 hover:border-fuchsia-600" aria-label="Retour en haut de la page">
+        <i class="fas fa-arrow-up"></i>
+    </a>
+
+    <script src="/projets/liens.js"></script>
+    <script src="/projets/projet.js"></script>
+</body>
+</html>

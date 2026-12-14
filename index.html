@@ -324,8 +324,11 @@
         .meter > span { display: block; height: 100%; width: var(--w, 50%); border-radius: inherit; transform-origin: left; animation: meter 3.2s ease-in-out var(--md, 0s) infinite alternate; }
         @keyframes meter { from { transform: scaleX(.55); } to { transform: scaleX(1); } }
 
-        /* Boutons GitHub des projets : masqués tant que le lien est vide */
-        a[data-github][href=""], a[data-github]:not([href]) { display: none; }
+        /* Boutons GitHub des projets : masqués tant que le lien n'est pas renseigné dans projets/liens.js */
+        [data-github][hidden] { display: none !important; }
+
+        /* Lien étiré : toute la carte du projet mène à sa page de présentation */
+        .stretched-link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 
         /* Bouton Contact actif dans la navigation */
         #nav-cta.active { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #a5b4fc; }
@@ -1030,7 +1033,7 @@
                                 <span class="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-full px-2.5 py-1"><i class="fas fa-cloud"></i> Auto-hébergé</span>
                                 <span class="font-mono text-xs font-semibold text-slate-300">01</span>
                             </div>
-                            <h3 class="text-2xl font-extrabold text-slate-900">CloudOS</h3>
+                            <h3 class="text-2xl font-extrabold text-slate-900"><a href="/projets/cloudos.html" class="stretched-link hover:text-indigo-600 transition-colors">CloudOS</a></h3>
                             <p class="text-slate-500 font-medium mb-4">Portail familial auto-hébergé</p>
                             <p class="text-sm text-slate-600 leading-relaxed mb-5">Plateforme web qui regroupe une dizaine d'applications (drive, coffre-fort de mots de passe, finances, assistant IA, vidéothèque, nutrition, quiz, échecs…) avec une console d'administration complète.</p>
                             <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 mb-6">
@@ -1048,10 +1051,15 @@
                                 <span class="font-mono text-[10px] font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-md px-2 py-0.5">TOTP</span>
                                 <span class="font-mono text-[10px] font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-md px-2 py-0.5">Ollama</span>
                             </div>
-                            <!-- LIEN GITHUB CLOUDOS : colle l'adresse du dépôt entre les guillemets de href="" (le bouton s'affiche tout seul) -->
-                            <a href="" data-github target="_blank" rel="noopener" class="group/btn mt-6 flex items-center justify-center gap-2 w-full bg-slate-900 text-white px-4 py-3 rounded-xl text-sm font-bold hover:bg-indigo-600 hover:shadow-lg hover:shadow-indigo-500/25 hover:-translate-y-0.5 transition-all duration-300">
-                                <i class="fab fa-github text-base"></i> Voir le code sur GitHub <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover/btn:translate-x-1"></i>
-                            </a>
+                            <div class="mt-6 flex gap-2.5">
+                                <a href="/projets/cloudos.html" class="group/btn relative z-10 flex-1 flex items-center justify-center gap-2 bg-slate-900 text-white px-4 py-3 rounded-xl text-sm font-bold hover:bg-indigo-600 hover:shadow-lg hover:shadow-indigo-500/25 hover:-translate-y-0.5 transition-all duration-300">
+                                    Découvrir le projet <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover/btn:translate-x-1"></i>
+                                </a>
+                                <!-- Lien GitHub : à renseigner dans projets/liens.js (le bouton s'affiche alors tout seul) -->
+                                <a data-github="cloudos" hidden href="#" target="_blank" rel="noopener" aria-label="Code source de CloudOS sur GitHub" class="relative z-10 shrink-0 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 hover:-translate-y-0.5 transition-all duration-300">
+                                    <i class="fab fa-github text-base"></i> <span class="hidden sm:inline">GitHub</span>
+                                </a>
+                            </div>
                         </div>
                     </article>
 
@@ -1091,7 +1099,7 @@
                                 <span class="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-fuchsia-600 bg-fuchsia-50 border border-fuchsia-100 rounded-full px-2.5 py-1"><i class="fas fa-robot"></i> Homelab</span>
                                 <span class="font-mono text-xs font-semibold text-slate-300">02</span>
                             </div>
-                            <h3 class="text-2xl font-extrabold text-slate-900">agent-home</h3>
+                            <h3 class="text-2xl font-extrabold text-slate-900"><a href="/projets/agent-home.html" class="stretched-link hover:text-fuchsia-600 transition-colors">agent-home</a></h3>
                             <p class="text-slate-500 font-medium mb-4">Agents de supervision et tableau de bord</p>
                             <p class="text-sm text-slate-600 leading-relaxed mb-5">Huit services Python (Flask) indépendants, réunis dans un tableau de bord unique et déployés sur Debian 13 avec systemd et Nginx.</p>
                             <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 mb-6">
@@ -1109,10 +1117,15 @@
                                 <span class="font-mono text-[10px] font-semibold text-fuchsia-600 bg-fuchsia-50 border border-fuchsia-100 rounded-md px-2 py-0.5">SSH</span>
                                 <span class="font-mono text-[10px] font-semibold text-fuchsia-600 bg-fuchsia-50 border border-fuchsia-100 rounded-md px-2 py-0.5">CalDAV</span>
                             </div>
-                            <!-- LIEN GITHUB AGENT-HOME : colle l'adresse du dépôt entre les guillemets de href="" (le bouton s'affiche tout seul) -->
-                            <a href="" data-github target="_blank" rel="noopener" class="group/btn mt-6 flex items-center justify-center gap-2 w-full bg-slate-900 text-white px-4 py-3 rounded-xl text-sm font-bold hover:bg-fuchsia-600 hover:shadow-lg hover:shadow-fuchsia-500/25 hover:-translate-y-0.5 transition-all duration-300">
-                                <i class="fab fa-github text-base"></i> Voir le code sur GitHub <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover/btn:translate-x-1"></i>
-                            </a>
+                            <div class="mt-6 flex gap-2.5">
+                                <a href="/projets/agent-home.html" class="group/btn relative z-10 flex-1 flex items-center justify-center gap-2 bg-slate-900 text-white px-4 py-3 rounded-xl text-sm font-bold hover:bg-fuchsia-600 hover:shadow-lg hover:shadow-fuchsia-500/25 hover:-translate-y-0.5 transition-all duration-300">
+                                    Découvrir le projet <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover/btn:translate-x-1"></i>
+                                </a>
+                                <!-- Lien GitHub : à renseigner dans projets/liens.js (le bouton s'affiche alors tout seul) -->
+                                <a data-github="agent-home" hidden href="#" target="_blank" rel="noopener" aria-label="Code source d'agent-home sur GitHub" class="relative z-10 shrink-0 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 bg-white border border-slate-200 hover:border-fuchsia-300 hover:text-fuchsia-600 hover:-translate-y-0.5 transition-all duration-300">
+                                    <i class="fab fa-github text-base"></i> <span class="hidden sm:inline">GitHub</span>
+                                </a>
+                            </div>
                         </div>
                     </article>
 
@@ -1177,8 +1190,17 @@
         <i class="fas fa-arrow-up"></i>
     </a>
 
+    <!-- Liens GitHub des projets (fichier à modifier : projets/liens.js) -->
+    <script src="/projets/liens.js"></script>
     <script>
     (() => {
+        /* ---------- Liens GitHub des projets ---------- */
+        const liens = window.LIENS_GITHUB || {};
+        document.querySelectorAll('[data-github]').forEach((a) => {
+            const url = (liens[a.dataset.github] || '').trim();
+            if (/^https?:\/\//i.test(url)) { a.href = url; a.hidden = false; }
+        });
+
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 

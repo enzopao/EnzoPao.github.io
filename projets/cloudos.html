@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudOS | Projet personnel · Enzo Paolini Bouillé</title>
+    <meta name="description" content="CloudOS : portail familial auto-hébergé (drive, coffre-fort de mots de passe, finances, assistant IA…) développé en Python / Flask et mis en production derrière Nginx en HTTPS. Projet personnel d'Enzo Paolini Bouillé.">
+    <meta name="theme-color" content="#020617">
+    <link rel="icon" type="image/jpeg" href="/Image/photo-portrait.jpg">
+
+    <script>document.documentElement.classList.add('js');</script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+                    },
+                },
+            },
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/projets/projet.css">
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white">
+
+    <div id="scroll-progress" class="fixed top-0 left-0 w-full h-[3px] vibrant-gradient z-[60]" aria-hidden="true"></div>
+
+    <!-- Navigation -->
+    <header id="navbar" class="fixed w-full z-50 top-3 sm:top-4 px-3 sm:px-4">
+        <nav class="max-w-6xl mx-auto glass-nav px-3 sm:px-4 py-2.5 rounded-2xl flex items-center justify-between gap-3" aria-label="Navigation du projet">
+            <a href="/#projets" class="flex items-center gap-3 group min-w-0">
+                <span class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl accent-gradient text-white flex items-center justify-center shadow-lg shadow-indigo-500/30 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110"><i class="fas fa-cloud"></i></span>
+                <span class="leading-tight min-w-0">
+                    <span class="nav-text block font-extrabold tracking-tight text-[15px] sm:text-base">CloudOS</span>
+                    <span class="nav-sub block font-mono text-[10px] tracking-wide truncate">projet personnel · Enzo P.B.</span>
+                </span>
+            </a>
+            <div class="hidden lg:flex items-center gap-1 text-[13px] font-semibold">
+                <a href="#applications" class="nav-sub px-3 py-2 rounded-xl hover:text-indigo-500 transition-colors">Applications</a>
+                <a href="#architecture" class="nav-sub px-3 py-2 rounded-xl hover:text-indigo-500 transition-colors">Architecture</a>
+                <a href="#securite" class="nav-sub px-3 py-2 rounded-xl hover:text-indigo-500 transition-colors">Sécurité</a>
+                <a href="#apercu" class="nav-sub px-3 py-2 rounded-xl hover:text-indigo-500 transition-colors">Aperçu</a>
+            </div>
+            <a href="/#projets" class="nav-back shrink-0 inline-flex items-center gap-2 border rounded-xl px-3 sm:px-4 py-2 text-[13px] font-bold">
+                <i class="fas fa-arrow-left text-xs nav-arrow"></i> <span class="hidden sm:inline">Retour au</span> portfolio
+            </a>
+        </nav>
+    </header>
+
+    <main>
+        <!-- ============ HÉROS ============ -->
+        <section data-hero class="relative bg-slate-950 pt-32 sm:pt-40 px-4 sm:px-6">
+            <!-- Décor (rogné ici pour que la capture puisse déborder sur la section suivante) -->
+            <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+                <div class="absolute inset-0 dark-grid"></div>
+                <div class="blob w-[30rem] h-[30rem] bg-indigo-600 !opacity-40 -top-40 -left-32"></div>
+                <div class="blob w-[26rem] h-[26rem] bg-purple-600 !opacity-30 top-20 -right-32" style="animation-delay:-7s"></div>
+            </div>
+
+            <div class="relative max-w-4xl mx-auto text-center">
+                <p class="hero-in inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[.2em] text-indigo-200 bg-white/5 border border-white/10 rounded-full px-3.5 py-1.5 mb-7" style="--d:.1s">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Projet personnel · Auto-hébergé
+                </p>
+                <h1 class="text-5xl sm:text-7xl lg:text-8xl font-extrabold tracking-tight text-white">
+                    <span class="line"><span style="--d:.2s"><span class="text-vibrant">CloudOS</span></span></span>
+                </h1>
+                <p class="hero-in mt-5 text-xl sm:text-2xl font-bold text-slate-200" style="--d:.45s">Un cloud privé, sécurisé et unifié.</p>
+                <p class="hero-in mt-4 max-w-2xl mx-auto text-slate-400 leading-relaxed text-sm sm:text-base" style="--d:.55s">Un portail familial qui réunit fichiers, mots de passe, finances et outils du quotidien dans un seul espace, hébergé sur mon propre serveur : les données restent sous mon contrôle.</p>
+                <div class="hero-in mt-8 flex flex-wrap items-center justify-center gap-3" style="--d:.7s">
+                    <a href="#applications" class="btn-shine accent-gradient text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 hover:-translate-y-0.5 transition-all inline-flex items-center gap-2">
+                        Découvrir le projet <i class="fas fa-arrow-down text-xs"></i>
+                    </a>
+                    <a data-github="cloudos" hidden href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-white/5 border border-white/15 text-white font-bold text-sm px-6 py-3.5 rounded-xl hover:bg-white/10 hover:-translate-y-0.5 transition-all">
+                        <i class="fab fa-github text-base"></i> Voir le code
+                    </a>
+                </div>
+                <div class="hero-in mt-8 flex flex-wrap justify-center gap-2" style="--d:.85s">
+                    <span class="font-mono text-[11px] text-slate-300 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1"><i class="fab fa-python text-sky-300 mr-1"></i> Python</span>
+                    <span class="font-mono text-[11px] text-slate-300 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1"><i class="fas fa-flask text-slate-300 mr-1"></i> Flask</span>
+                    <span class="font-mono text-[11px] text-slate-300 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1"><i class="fas fa-gears text-emerald-300 mr-1"></i> Gunicorn</span>
+                    <span class="font-mono text-[11px] text-slate-300 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1"><i class="fas fa-server text-green-300 mr-1"></i> Nginx</span>
+                    <span class="font-mono text-[11px] text-slate-300 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1"><i class="fab fa-js text-amber-300 mr-1"></i> JavaScript</span>
+                    <span class="font-mono text-[11px] text-slate-300 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1"><i class="fas fa-robot text-violet-300 mr-1"></i> Ollama</span>
+                </div>
+            </div>
+
+            <!-- Capture de l'accueil, inclinée puis redressée au défilement -->
+            <div class="hero-stage relative max-w-5xl mx-auto mt-14 sm:mt-16 -mb-24 sm:-mb-40 z-10">
+                <div class="screen-glow" aria-hidden="true"></div>
+                <div class="hero-screen browser relative">
+                    <div class="browser-bar" aria-hidden="true">
+                        <i class="bg-rose-400/80"></i><i class="bg-amber-400/80"></i><i class="bg-emerald-400/80"></i>
+                        <span class="browser-url"><i class="fas fa-lock text-emerald-400 mr-1.5"></i>cloudos · accueil</span>
+                    </div>
+                    <img src="/Image/cloudos/accueil.jpg" alt="Page d'accueil de CloudOS : grille des applications" width="1184" height="666" class="block w-full h-auto">
+                </div>
+                <!-- Pastilles flottantes -->
+                <div data-depth="22" class="parallax hidden sm:block absolute -left-2 xl:-left-16 top-[18%] z-20" style="transition: translate .7s var(--ease-out)">
+                    <div class="chip flex items-center gap-2.5 bg-white rounded-2xl shadow-2xl shadow-slate-900/30 px-3.5 py-2.5" style="--d:1.2s; --fd:0s">
+                        <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm"><i class="fas fa-shield-halved"></i></span>
+                        <span class="text-left leading-tight"><span class="block text-xs font-bold text-slate-900">Double authentification</span><span class="block font-mono text-[10px] text-slate-500">TOTP + codes de secours</span></span>
+                    </div>
+                </div>
+                <div data-depth="-26" class="parallax hidden sm:block absolute -right-2 xl:-right-14 top-[46%] z-20" style="transition: translate .7s var(--ease-out)">
+                    <div class="chip flex items-center gap-2.5 bg-white rounded-2xl shadow-2xl shadow-slate-900/30 px-3.5 py-2.5" style="--d:1.4s; --fd:-2s">
+                        <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-sm"><i class="fas fa-wand-magic-sparkles"></i></span>
+                        <span class="text-left leading-tight"><span class="block text-xs font-bold text-slate-900">IA locale</span><span class="block font-mono text-[10px] text-slate-500">Ollama, sans cloud tiers</span></span>
+                    </div>
+                </div>
+                <div data-depth="16" class="parallax hidden md:block absolute left-[12%] -bottom-5 z-20" style="transition: translate .7s var(--ease-out)">
+                    <div class="chip flex items-center gap-2.5 bg-white rounded-2xl shadow-2xl shadow-slate-900/30 px-3.5 py-2.5" style="--d:1.6s; --fd:-4s">
+                        <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-sm"><i class="fas fa-lock"></i></span>
+                        <span class="text-left leading-tight"><span class="block text-xs font-bold text-slate-900">HTTPS</span><span class="block font-mono text-[10px] text-slate-500">Nginx · reverse proxy</span></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ CHIFFRES CLÉS ============ -->
+        <section class="relative bg-slate-50 pt-36 sm:pt-56 pb-16 px-4 sm:px-6">
+            <div class="max-w-5xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 reveal">
+                <div class="lift spotlight bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 text-center">
+                    <p class="stat-num text-3xl sm:text-4xl font-extrabold text-slate-900" data-count="11">11</p>
+                    <p class="mt-1 text-xs sm:text-sm text-slate-500 font-medium">applications intégrées</p>
+                </div>
+                <div class="lift spotlight bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 text-center">
+                    <p class="stat-num text-3xl sm:text-4xl font-extrabold text-slate-900" data-count="10">10</p>
+                    <p class="mt-1 text-xs sm:text-sm text-slate-500 font-medium">rubriques d'administration</p>
+                </div>
+                <div class="lift spotlight bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 text-center">
+                    <p class="stat-num text-3xl sm:text-4xl font-extrabold text-slate-900" data-count="3000" data-suffix="+">3 000+</p>
+                    <p class="mt-1 text-xs sm:text-sm text-slate-500 font-medium">lignes de Python</p>
+                </div>
+                <div class="lift spotlight bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 text-center">
+                    <p class="stat-num text-3xl sm:text-4xl font-extrabold text-slate-900" data-count="5700" data-suffix="+">5 700+</p>
+                    <p class="mt-1 text-xs sm:text-sm text-slate-500 font-medium">lignes de JavaScript</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ LE PROJET ============ -->
+        <section class="bg-slate-50 pb-20 md:pb-28 px-4 sm:px-6">
+            <div class="max-w-6xl mx-auto grid lg:grid-cols-5 gap-8 lg:gap-12 items-start">
+                <div class="lg:col-span-2 reveal">
+                    <p class="eyebrow">01 · Le projet</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">Tous les outils de la famille, au même endroit</h2>
+                    <p class="mt-5 text-slate-600 leading-relaxed">CloudOS est une application web que j'ai conçue, développée et mise en production sur mon serveur. Chaque membre de la famille dispose de son compte et retrouve ses applications dans une interface unique, en thème clair ou sombre, sur ordinateur comme sur téléphone.</p>
+                    <p class="mt-4 text-slate-600 leading-relaxed">Côté administrateur, une console permet de gérer les comptes, de surveiller les connexions et le serveur, et de suspendre une application le temps d'une maintenance.</p>
+                </div>
+                <div class="lg:col-span-3 grid gap-4 reveal" style="--d:.1s">
+                    <div class="lift card-hover spotlight group bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 flex gap-4">
+                        <span class="icon-tile w-12 h-12 shrink-0 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg"><i class="fas fa-user-shield"></i></span>
+                        <div><h3 class="font-bold text-slate-900">Chiffrement et contrôle d'accès</h3><p class="mt-1 text-sm text-slate-600 leading-relaxed">Coffre-fort chiffré, code PIN, appareils de confiance et double authentification pour chaque compte.</p></div>
+                    </div>
+                    <div class="lift card-hover spotlight group bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 flex gap-4">
+                        <span class="icon-tile w-12 h-12 shrink-0 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center text-lg"><i class="fas fa-layer-group"></i></span>
+                        <div><h3 class="font-bold text-slate-900">Applications intégrées</h3><p class="mt-1 text-sm text-slate-600 leading-relaxed">Drive, finances, assistant IA, vidéothèque, sport, jeux… onze applications qui partagent le même compte et le même design.</p></div>
+                    </div>
+                    <div class="lift card-hover spotlight group bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 flex gap-4">
+                        <span class="icon-tile w-12 h-12 shrink-0 rounded-2xl bg-fuchsia-50 text-fuchsia-600 flex items-center justify-center text-lg"><i class="fas fa-gauge-high"></i></span>
+                        <div><h3 class="font-bold text-slate-900">Administration centralisée</h3><p class="mt-1 text-sm text-slate-600 leading-relaxed">Supervision du serveur, pare-feu, quotas de stockage, tickets, annonces et maintenance en un coup d'œil.</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ APPLICATIONS ============ -->
+        <section id="applications" class="bg-white py-20 md:py-28 px-4 sm:px-6">
+            <div class="max-w-6xl mx-auto">
+                <div class="reveal text-center mb-12 md:mb-16">
+                    <p class="eyebrow">02 · Applications</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">Onze applications, un seul compte</h2>
+                    <div class="head-bar vibrant-gradient"></div>
+                </div>
+
+                <div class="reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                    <div class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-4 sm:p-5 flex items-start gap-4"><span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/25"><i class="fas fa-cloud"></i></span><div><h3 class="font-bold text-slate-900">Drive</h3><p class="text-sm text-slate-500 leading-relaxed">Stockage sécurisé de fichiers avec partage familial et quota par utilisateur.</p></div></div>
+                    <div class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-4 sm:p-5 flex items-start gap-4"><span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-teal-400 to-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/25"><i class="fas fa-key"></i></span><div><h3 class="font-bold text-slate-900">PassVault</h3><p class="text-sm text-slate-500 leading-relaxed">Coffre-fort chiffré pour les mots de passe, déverrouillé par code PIN.</p></div></div>
+                    <div class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-4 sm:p-5 flex items-start gap-4"><span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-green-400 to-emerald-600 text-white flex items-center justify-center shadow-md shadow-green-500/25"><i class="fas fa-wallet"></i></span><div><h3 class="font-bold text-slate-900">Finances</h3><p class="text-sm text-slate-500 leading-relaxed">Gestion du budget, des comptes et du patrimoine, avec graphiques.</p></div></div>
+                    <div class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-4 sm:p-5 flex items-start gap-4"><span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-violet-400 to-purple-600 text-white flex items-center justify-center shadow-md shadow-purple-500/25"><i class="fas fa-wand-magic-sparkles"></i></span><div><h3 class="font-bold text-slate-900">Assistant IA</h3><p class="text-sm text-slate-500 leading-relaxed">Assistant conversationnel hébergé localement : rien ne quitte le serveur.</p></div></div>
+                    <div class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-4 sm:p-5 flex items-start gap-4"><span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-indigo-400 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/25"><i class="fas fa-server"></i></span><div><h3 class="font-bold text-slate-900">Services</h3><p class="text-sm text-slate-500 leading-relaxed">Inventaire documenté des micro-services qui font tourner le serveur.</p></div></div>
+                    <div class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-4 sm:p-5 flex items-start gap-4"><span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-rose-400 to-red-600 text-white flex items-center justify-center shadow-md shadow-red-500/25"><i class="fas fa-film"></i></span><div><h3 class="font-bold text-slate-900">CinéVerse</h3><p class="text-sm text-slate-500 leading-relaxed">Vidéothèque personnelle et suivi de visionnage, affiches remplies automatiquement.</p></div></div>
+                    <div class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-4 sm:p-5 flex items-start gap-4"><span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-lime-400 to-green-600 text-white flex items-center justify-center shadow-md shadow-lime-500/25"><i class="fas fa-heart-pulse"></i></span><div><h3 class="font-bold text-slate-900">Fitness</h3><p class="text-sm text-slate-500 leading-relaxed">Suivi des performances sportives et de leur évolution.</p></div></div>
+                    <div class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-4 sm:p-5 flex items-start gap-4"><span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-md shadow-amber-500/25"><i class="fas fa-apple-whole"></i></span><div><h3 class="font-bold text-slate-900">Nutrition</h3><p class="text-sm text-slate-500 leading-relaxed">Calculateur de calories et journal alimentaire.</p></div></div>
+                    <div class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-4 sm:p-5 flex items-start gap-4"><span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-orange-400 to-amber-600 text-white flex items-center justify-center shadow-md shadow-orange-500/25"><i class="fas fa-trophy"></i></span><div><h3 class="font-bold text-slate-900">Paris Sportifs</h3><p class="text-sm text-slate-500 leading-relaxed">Pronostics avec des points virtuels et classement général.</p></div></div>
+                    <div class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-4 sm:p-5 flex items-start gap-4"><span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-pink-400 to-rose-600 text-white flex items-center justify-center shadow-md shadow-pink-500/25"><i class="fas fa-circle-question"></i></span><div><h3 class="font-bold text-slate-900">Quiz</h3><p class="text-sm text-slate-500 leading-relaxed">Affrontez vos proches sur des quiz de culture générale.</p></div></div>
+                    <div class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-4 sm:p-5 flex items-start gap-4"><span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-slate-500 to-slate-700 text-white flex items-center justify-center shadow-md shadow-slate-500/25"><i class="fas fa-chess-knight"></i></span><div><h3 class="font-bold text-slate-900">Échecs</h3><p class="text-sm text-slate-500 leading-relaxed">Parties d'échecs en ligne entre membres.</p></div></div>
+
+                    <!-- Console d'administration -->
+                    <div class="lift card-hover card-dark spotlight spot-dark group rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="icon-tile w-11 h-11 shrink-0 rounded-xl accent-gradient text-white flex items-center justify-center shadow-md shadow-indigo-500/40"><i class="fas fa-sliders"></i></span>
+                            <div><h3 class="font-bold text-white">Console d'administration</h3><p class="text-xs text-slate-400">10 rubriques réservées à l'admin</p></div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="font-mono text-[10px] text-slate-300 bg-white/5 border border-white/10 rounded-md px-2 py-0.5">Vue d'ensemble</span>
+                            <span class="font-mono text-[10px] text-slate-300 bg-white/5 border border-white/10 rounded-md px-2 py-0.5">Utilisateurs</span>
+                            <span class="font-mono text-[10px] text-slate-300 bg-white/5 border border-white/10 rounded-md px-2 py-0.5">Connexions</span>
+                            <span class="font-mono text-[10px] text-slate-300 bg-white/5 border border-white/10 rounded-md px-2 py-0.5">Pare-feu</span>
+                            <span class="font-mono text-[10px] text-slate-300 bg-white/5 border border-white/10 rounded-md px-2 py-0.5">Stockage</span>
+                            <span class="font-mono text-[10px] text-slate-300 bg-white/5 border border-white/10 rounded-md px-2 py-0.5">Maintenance</span>
+                            <span class="font-mono text-[10px] text-slate-300 bg-white/5 border border-white/10 rounded-md px-2 py-0.5">Tickets</span>
+                            <span class="font-mono text-[10px] text-slate-300 bg-white/5 border border-white/10 rounded-md px-2 py-0.5">Annonces</span>
+                            <span class="font-mono text-[10px] text-slate-300 bg-white/5 border border-white/10 rounded-md px-2 py-0.5">Streaming</span>
+                            <span class="font-mono text-[10px] text-slate-300 bg-white/5 border border-white/10 rounded-md px-2 py-0.5">Jeux</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ ARCHITECTURE ============ -->
+        <section id="architecture" class="relative bg-slate-950 py-20 md:py-28 px-4 sm:px-6 overflow-hidden">
+            <div class="absolute inset-0 dark-grid pointer-events-none" aria-hidden="true"></div>
+            <div class="blob w-[24rem] h-[24rem] bg-indigo-700 !opacity-25 -bottom-24 -left-24" aria-hidden="true"></div>
+            <div class="relative max-w-6xl mx-auto">
+                <div class="reveal text-center mb-12 md:mb-16">
+                    <p class="eyebrow eyebrow-dark">03 · Architecture</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Du navigateur au serveur</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-slate-400 text-sm sm:text-base">Le trajet d'une requête : Nginx chiffre la connexion, Gunicorn fait tourner l'application Flask, qui n'écoute qu'en local.</p>
+                    <div class="head-bar vibrant-gradient"></div>
+                </div>
+
+                <!-- Schéma -->
+                <div class="reveal flow" role="list" aria-label="Chaîne de traitement d'une requête">
+                    <div class="flow-node reveal-child" role="listitem">
+                        <span class="flow-icon bg-sky-500/15 text-sky-300 mb-3"><i class="fas fa-laptop"></i></span>
+                        <p class="font-bold text-white">Navigateur</p>
+                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">Ordinateur ou téléphone, interface en thème clair ou sombre.</p>
+                    </div>
+                    <span class="flow-link" style="--fd:0s" aria-hidden="true"></span>
+                    <div class="flow-node reveal-child" role="listitem">
+                        <span class="flow-icon bg-emerald-500/15 text-emerald-300 mb-3"><i class="fas fa-lock"></i></span>
+                        <p class="font-bold text-white">Nginx</p>
+                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">Reverse proxy, certificats et chiffrement HTTPS.</p>
+                    </div>
+                    <span class="flow-link" style="--fd:-.4s" aria-hidden="true"></span>
+                    <div class="flow-node reveal-child" role="listitem">
+                        <span class="flow-icon bg-teal-500/15 text-teal-300 mb-3"><i class="fas fa-gears"></i></span>
+                        <p class="font-bold text-white">Gunicorn</p>
+                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">Serveur WSGI de production, accessible uniquement en local.</p>
+                    </div>
+                    <span class="flow-link" style="--fd:-.8s" aria-hidden="true"></span>
+                    <div class="flow-node reveal-child" role="listitem">
+                        <span class="flow-icon bg-indigo-500/15 text-indigo-300 mb-3"><i class="fas fa-flask"></i></span>
+                        <p class="font-bold text-white">Flask</p>
+                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">Une route par domaine (blueprints), sessions, droits, CSRF, pare-feu.</p>
+                    </div>
+                    <span class="flow-link" style="--fd:-1.2s" aria-hidden="true"></span>
+                    <div class="flow-node reveal-child !p-3 grid gap-2" role="listitem">
+                        <div class="flex items-center gap-3 rounded-xl bg-white/[.04] px-3 py-2"><span class="flow-icon !w-8 !h-8 !text-xs bg-amber-500/15 text-amber-300"><i class="fas fa-database"></i></span><div class="min-w-0"><p class="text-sm font-bold text-white">Données JSON</p><p class="text-[11px] text-slate-400">écritures atomiques, verrous</p></div></div>
+                        <div class="flex items-center gap-3 rounded-xl bg-white/[.04] px-3 py-2"><span class="flow-icon !w-8 !h-8 !text-xs bg-violet-500/15 text-violet-300"><i class="fas fa-robot"></i></span><div class="min-w-0"><p class="text-sm font-bold text-white">Ollama</p><p class="text-[11px] text-slate-400">modèle d'IA local</p></div></div>
+                        <div class="flex items-center gap-3 rounded-xl bg-white/[.04] px-3 py-2"><span class="flow-icon !w-8 !h-8 !text-xs bg-pink-500/15 text-pink-300"><i class="fas fa-plug"></i></span><div class="min-w-0"><p class="text-sm font-bold text-white">API externes</p><p class="text-[11px] text-slate-400">clés gardées côté serveur</p></div></div>
+                    </div>
+                </div>
+
+                <!-- Organisation du code + choix techniques -->
+                <div class="mt-12 md:mt-16 grid lg:grid-cols-2 gap-6">
+                    <div class="reveal terminal" style="--d:.05s">
+                        <div class="browser-bar" aria-hidden="true">
+                            <i class="bg-rose-400/80"></i><i class="bg-amber-400/80"></i><i class="bg-emerald-400/80"></i>
+                            <span class="browser-url">organisation du code</span>
+                        </div>
+                        <div class="tree p-5 overflow-x-auto whitespace-pre"><b>opt/</b>
+├── <b>app.py</b>              <em># point d'entrée (Flask / Gunicorn)</em>
+└── <b>cloudos/</b>
+    ├── __init__.py       <em># en-têtes de sécurité, pare-feu, CSRF</em>
+    ├── config.py         <em># configuration lue depuis .env</em>
+    ├── core.py           <em># sessions, droits, réponses JSON</em>
+    ├── storage.py        <em># écritures atomiques + verrous</em>
+    ├── crypto.py         <em># hachage, chiffrement du coffre</em>
+    ├── twofa.py          <em># double authentification (TOTP)</em>
+    ├── system.py         <em># métriques du serveur (admin)</em>
+    └── <b>blueprints/</b>       <em># auth, cloud, vault, admin…</em>
+<b>templates/</b>            <em># 31 pages Jinja</em>
+<b>static/</b>               <em># design system, JS par page</em></div>
+                    </div>
+                    <div class="reveal grid gap-3" style="--d:.15s">
+                        <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-5 flex gap-4"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-indigo-500/15 text-indigo-300 flex items-center justify-center"><i class="fas fa-cubes"></i></span><div><p class="font-bold text-white">Code découpé par domaine</p><p class="text-sm text-slate-400 mt-1 leading-relaxed">Chaque application a ses routes (blueprint), son gabarit, sa feuille de style et son script.</p></div></div>
+                        <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-5 flex gap-4"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-fuchsia-500/15 text-fuchsia-300 flex items-center justify-center"><i class="fas fa-palette"></i></span><div><p class="font-bold text-white">Design system maison</p><p class="text-sm text-slate-400 mt-1 leading-relaxed">Thèmes clair et sombre, bibliothèque UI commune (modales, notifications, onglets) en JavaScript sans framework.</p></div></div>
+                        <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-5 flex gap-4"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center"><i class="fas fa-box-archive"></i></span><div><p class="font-bold text-white">Aucune dépendance à un CDN</p><p class="text-sm text-slate-400 mt-1 leading-relaxed">Chart.js, chess.js, marked, DOMPurify et highlight.js sont hébergés sur le serveur.</p></div></div>
+                        <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-5 flex gap-4"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-amber-500/15 text-amber-300 flex items-center justify-center"><i class="fas fa-file-shield"></i></span><div><p class="font-bold text-white">Données fiables</p><p class="text-sm text-slate-400 mt-1 leading-relaxed">Fichiers JSON écrits de façon atomique, avec un verrou par fichier pour éviter toute corruption.</p></div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ SÉCURITÉ ============ -->
+        <section id="securite" class="bg-white py-20 md:py-28 px-4 sm:px-6">
+            <div class="max-w-6xl mx-auto">
+                <div class="reveal text-center mb-12 md:mb-16">
+                    <p class="eyebrow">04 · Sécurité</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">La sécurité au cœur du projet</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-slate-500 text-sm sm:text-base">Des données familiales sensibles (mots de passe, finances, fichiers) : chaque couche est protégée.</p>
+                    <div class="head-bar vibrant-gradient"></div>
+                </div>
+                <div class="reveal grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                    <div class="lift card-hover spotlight group bg-slate-50/60 rounded-2xl border border-slate-200/70 p-6">
+                        <span class="icon-tile w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg mb-4"><i class="fas fa-mobile-screen-button"></i></span>
+                        <h3 class="font-bold text-slate-900">Double authentification</h3>
+                        <p class="mt-2 text-sm text-slate-600 leading-relaxed">Codes TOTP compatibles avec toutes les applications d'authentification, activation par QR code et 8 codes de secours à usage unique.</p>
+                    </div>
+                    <div class="lift card-hover spotlight group bg-slate-50/60 rounded-2xl border border-slate-200/70 p-6">
+                        <span class="icon-tile w-12 h-12 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center text-lg mb-4"><i class="fas fa-vault"></i></span>
+                        <h3 class="font-bold text-slate-900">Coffre-fort chiffré</h3>
+                        <p class="mt-2 text-sm text-slate-600 leading-relaxed">Chiffrement Fernet (AES + HMAC-SHA256) avec une clé dérivée du code PIN par PBKDF2 (200 000 itérations).</p>
+                    </div>
+                    <div class="lift card-hover spotlight group bg-slate-50/60 rounded-2xl border border-slate-200/70 p-6">
+                        <span class="icon-tile w-12 h-12 rounded-2xl bg-fuchsia-50 text-fuchsia-600 flex items-center justify-center text-lg mb-4"><i class="fas fa-hashtag"></i></span>
+                        <h3 class="font-bold text-slate-900">Mots de passe hachés</h3>
+                        <p class="mt-2 text-sm text-slate-600 leading-relaxed">Mots de passe et codes PIN jamais stockés en clair ; les anciens comptes sont migrés automatiquement à la connexion suivante.</p>
+                    </div>
+                    <div class="lift card-hover spotlight group bg-slate-50/60 rounded-2xl border border-slate-200/70 p-6">
+                        <span class="icon-tile w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg mb-4"><i class="fas fa-fire-flame-curved"></i></span>
+                        <h3 class="font-bold text-slate-900">Pare-feu et anti-force brute</h3>
+                        <p class="mt-2 text-sm text-slate-600 leading-relaxed">Blocage d'adresses IP depuis la console et limitation des tentatives de connexion échouées.</p>
+                    </div>
+                    <div class="lift card-hover spotlight group bg-slate-50/60 rounded-2xl border border-slate-200/70 p-6">
+                        <span class="icon-tile w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg mb-4"><i class="fas fa-cookie-bite"></i></span>
+                        <h3 class="font-bold text-slate-900">Sessions et requêtes protégées</h3>
+                        <p class="mt-2 text-sm text-slate-600 leading-relaxed">Jeton CSRF sur chaque envoi de formulaire, cookies HttpOnly, SameSite et Secure, en-têtes HTTP de sécurité.</p>
+                    </div>
+                    <div class="lift card-hover spotlight group bg-slate-50/60 rounded-2xl border border-slate-200/70 p-6">
+                        <span class="icon-tile w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg mb-4"><i class="fas fa-clipboard-list"></i></span>
+                        <h3 class="font-bold text-slate-900">Actions sensibles tracées</h3>
+                        <p class="mt-2 text-sm text-slate-600 leading-relaxed">Redémarrage, pare-feu ou quotas demandent le PIN administrateur, et chaque action est inscrite dans un journal d'audit.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ APERÇU ============ -->
+        <section id="apercu" class="bg-slate-50 py-20 md:py-28 px-4 sm:px-6">
+            <div class="max-w-6xl mx-auto">
+                <div class="reveal text-center mb-12 md:mb-16">
+                    <p class="eyebrow">05 · Aperçu</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">L'interface en images</h2>
+                    <p class="mt-4 text-slate-500 text-sm sm:text-base">Cliquez sur une capture pour l'agrandir.</p>
+                    <div class="head-bar vibrant-gradient"></div>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-5 sm:gap-6">
+                    <figure class="reveal zoom lg:col-span-2">
+                        <button type="button" class="shot browser !rounded-2xl" data-shot="/Image/cloudos/connexion.jpg" data-caption="Écran de connexion">
+                            <span class="browser-bar" aria-hidden="true"><i class="bg-rose-400/80"></i><i class="bg-amber-400/80"></i><i class="bg-emerald-400/80"></i><span class="browser-url"><i class="fas fa-lock text-emerald-400 mr-1.5"></i>cloudos · connexion</span></span>
+                            <span class="block overflow-hidden"><img src="/Image/cloudos/connexion.jpg" alt="Écran de connexion de CloudOS" width="1280" height="800" loading="lazy" class="block w-full h-auto"></span>
+                            <span class="shot-zoom" aria-hidden="true"><i class="fas fa-expand"></i></span>
+                        </button>
+                        <figcaption class="mt-3 text-sm text-slate-500"><b class="text-slate-800">Connexion</b> · identifiant et mot de passe, puis code A2F si activé.</figcaption>
+                    </figure>
+
+                    <figure class="reveal zoom flex flex-col items-center justify-center rounded-[2rem] bg-gradient-to-br from-indigo-100 via-white to-fuchsia-100 border border-slate-200/70 p-8" style="--d:.1s">
+                        <div class="phone phone-float">
+                            <div class="phone-screen">
+                                <span class="phone-notch" aria-hidden="true"></span>
+                                <button type="button" class="shot" data-shot="/Image/cloudos/mobile.jpg" data-caption="Version mobile">
+                                    <img src="/Image/cloudos/mobile.jpg" alt="CloudOS sur téléphone" width="390" height="529" loading="lazy" class="block w-full h-auto">
+                                </button>
+                            </div>
+                        </div>
+                        <figcaption class="mt-6 text-sm text-slate-500 text-center"><b class="text-slate-800">Responsive</b> · la même interface sur téléphone.</figcaption>
+                    </figure>
+
+                    <figure class="reveal zoom">
+                        <button type="button" class="shot browser !rounded-2xl" data-shot="/Image/cloudos/assistant-ia.jpg" data-caption="Assistant IA hébergé localement">
+                            <span class="browser-bar" aria-hidden="true"><i class="bg-rose-400/80"></i><i class="bg-amber-400/80"></i><i class="bg-emerald-400/80"></i><span class="browser-url">cloudos · assistant IA</span></span>
+                            <span class="block overflow-hidden"><img src="/Image/cloudos/assistant-ia.jpg" alt="Assistant IA de CloudOS" width="1280" height="800" loading="lazy" class="block w-full h-auto"></span>
+                            <span class="shot-zoom" aria-hidden="true"><i class="fas fa-expand"></i></span>
+                        </button>
+                        <figcaption class="mt-3 text-sm text-slate-500"><b class="text-slate-800">Assistant IA</b> · modèle exécuté sur le serveur.</figcaption>
+                    </figure>
+                    <figure class="reveal zoom" style="--d:.1s">
+                        <button type="button" class="shot browser !rounded-2xl" data-shot="/Image/cloudos/services.jpg" data-caption="Inventaire des services du serveur">
+                            <span class="browser-bar" aria-hidden="true"><i class="bg-rose-400/80"></i><i class="bg-amber-400/80"></i><i class="bg-emerald-400/80"></i><span class="browser-url">cloudos · services</span></span>
+                            <span class="block overflow-hidden"><img src="/Image/cloudos/services.jpg" alt="Inventaire des services du serveur dans CloudOS" width="1280" height="800" loading="lazy" class="block w-full h-auto"></span>
+                            <span class="shot-zoom" aria-hidden="true"><i class="fas fa-expand"></i></span>
+                        </button>
+                        <figcaption class="mt-3 text-sm text-slate-500"><b class="text-slate-800">Services</b> · inventaire de l'infrastructure.</figcaption>
+                    </figure>
+                    <figure class="reveal zoom" style="--d:.2s">
+                        <button type="button" class="shot browser !rounded-2xl" data-shot="/Image/cloudos/maintenance.jpg" data-caption="Console d'administration : maintenance">
+                            <span class="browser-bar" aria-hidden="true"><i class="bg-rose-400/80"></i><i class="bg-amber-400/80"></i><i class="bg-emerald-400/80"></i><span class="browser-url">cloudos · administration</span></span>
+                            <span class="block overflow-hidden"><img src="/Image/cloudos/maintenance.jpg" alt="Console d'administration de CloudOS, rubrique maintenance" width="1280" height="800" loading="lazy" class="block w-full h-auto"></span>
+                            <span class="shot-zoom" aria-hidden="true"><i class="fas fa-expand"></i></span>
+                        </button>
+                        <figcaption class="mt-3 text-sm text-slate-500"><b class="text-slate-800">Administration</b> · bandeau d'information et suspension d'applications.</figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ MISE EN PRODUCTION ============ -->
+        <section class="relative bg-slate-950 py-20 md:py-28 px-4 sm:px-6 overflow-hidden">
+            <div class="absolute inset-0 dark-grid pointer-events-none" aria-hidden="true"></div>
+            <div class="blob w-[24rem] h-[24rem] bg-fuchsia-700 !opacity-20 -top-24 -right-24" aria-hidden="true"></div>
+            <div class="relative max-w-6xl mx-auto grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
+                <div class="reveal">
+                    <p class="eyebrow eyebrow-dark">06 · Mise en production</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Déployé sur mon serveur</h2>
+                    <p class="mt-5 text-slate-400 leading-relaxed">L'application tourne dans un environnement Python isolé, servie par Gunicorn qui n'écoute qu'en local. Nginx se place devant, gère le HTTPS et transmet les requêtes.</p>
+                    <ul class="mt-6 space-y-3 text-sm text-slate-300">
+                        <li class="reveal-child flex gap-3"><i class="fas fa-check text-emerald-400 mt-1"></i> <span>Configuration par variables d'environnement (fichier <code class="font-mono text-indigo-300">.env</code>), aucun secret dans le code.</span></li>
+                        <li class="reveal-child flex gap-3"><i class="fas fa-check text-emerald-400 mt-1"></i> <span>Cookies « Secure » activés derrière HTTPS.</span></li>
+                        <li class="reveal-child flex gap-3"><i class="fas fa-check text-emerald-400 mt-1"></i> <span>Clés d'API (cotes sportives, affiches de films) conservées côté serveur, jamais envoyées au navigateur.</span></li>
+                    </ul>
+                </div>
+                <div class="reveal terminal" data-type style="--d:.1s">
+                    <div class="browser-bar" aria-hidden="true">
+                        <i class="bg-rose-400/80"></i><i class="bg-amber-400/80"></i><i class="bg-emerald-400/80"></i>
+                        <span class="browser-url">bash · déploiement</span>
+                    </div>
+<div class="term-body"><span class="term-line" data-cmd><span class="text-emerald-400">$</span> python3 -m venv .venv &amp;&amp; . .venv/bin/activate</span><span class="term-line" data-cmd><span class="text-emerald-400">$</span> pip install -r requirements.txt</span><span class="term-line text-slate-500">Successfully installed flask gunicorn cryptography segno …</span><span class="term-line" data-cmd><span class="text-emerald-400">$</span> cp .env.example .env   <span class="text-slate-500"># secrets et options</span></span><span class="term-line" data-cmd><span class="text-emerald-400">$</span> gunicorn -w 2 -b 127.0.0.1:5001 app:app</span><span class="term-line text-sky-300">[INFO] Starting gunicorn</span><span class="term-line text-sky-300">[INFO] Listening at: http://127.0.0.1:5001</span><span class="term-line" data-cmd><span class="text-emerald-400">$</span> sudo nginx -t &amp;&amp; sudo systemctl reload nginx</span><span class="term-line text-emerald-300">nginx: configuration file /etc/nginx/nginx.conf test is successful</span><span class="term-line"><span class="text-emerald-400">$</span> <span class="caret" aria-hidden="true"></span></span></div>
+                </div>
+            </div>
+
+            <!-- Évolution -->
+            <div class="relative max-w-6xl mx-auto mt-16 md:mt-20 grid md:grid-cols-2 gap-4 sm:gap-6 reveal">
+                <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-6">
+                    <div class="flex items-center gap-3 mb-3"><span class="font-mono text-xs font-bold text-slate-400 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1">v1</span><p class="font-bold text-white">Première version</p></div>
+                    <p class="text-sm text-slate-400 leading-relaxed">Des pages HTML monolithiques, chacune avec sa logique. Elles sont conservées dans le dépôt pour référence, mais ne sont plus servies.</p>
+                </div>
+                <div class="lift spotlight spot-dark group rounded-2xl bg-gradient-to-br from-indigo-500/15 to-fuchsia-500/10 border border-indigo-400/25 p-6">
+                    <div class="flex items-center gap-3 mb-3"><span class="font-mono text-xs font-bold text-white accent-gradient rounded-lg px-2.5 py-1">v2.0</span><p class="font-bold text-white">Refonte complète</p></div>
+                    <p class="text-sm text-slate-300 leading-relaxed">Nouvelle architecture en blueprints, nouveau design system et sécurité renforcée : hachage des mots de passe, nouveau chiffrement du coffre, double authentification. Les données existantes ont été migrées sans perte.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ SUITE ============ -->
+        <section class="bg-white py-20 md:py-24 px-4 sm:px-6">
+            <div class="max-w-5xl mx-auto grid md:grid-cols-5 gap-5">
+                <a href="/projets/agent-home.html" class="reveal card-hover spotlight group md:col-span-3 relative overflow-hidden rounded-[2rem] bg-slate-950 p-7 sm:p-9 text-white" style="--accent:#d946ef">
+                    <div class="absolute inset-0 dark-grid pointer-events-none" aria-hidden="true"></div>
+                    <div class="absolute -top-16 -right-10 w-56 h-56 rounded-full bg-fuchsia-600/35 blur-3xl pointer-events-none" aria-hidden="true"></div>
+                    <div class="relative">
+                        <p class="font-mono text-[11px] uppercase tracking-[.2em] text-fuchsia-300">Projet suivant</p>
+                        <p class="mt-3 text-3xl sm:text-4xl font-extrabold">agent-home</p>
+                        <p class="mt-2 text-slate-400 text-sm sm:text-base">Agents de supervision et tableau de bord pour mon homelab.</p>
+                        <span class="mt-6 inline-flex items-center gap-2 font-bold text-sm">Voir la présentation <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover:translate-x-1.5"></i></span>
+                    </div>
+                </a>
+                <a href="/#projets" class="reveal card-hover spotlight group md:col-span-2 rounded-[2rem] border border-slate-200/70 bg-slate-50 p-7 sm:p-9 flex flex-col justify-between" style="--d:.1s">
+                    <span class="icon-tile w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg"><i class="fas fa-arrow-left"></i></span>
+                    <div class="mt-8">
+                        <p class="text-xl font-extrabold text-slate-900">Retour au portfolio</p>
+                        <p class="mt-1 text-sm text-slate-500">Formations, expériences, compétences et contact.</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-950 border-t border-white/5 py-8 px-4 text-center">
+        <p class="text-slate-500 text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em]">&copy; 2026 Enzo Paolini Bouillé · <a href="/#contact" class="hover:text-indigo-300 transition-colors">Me contacter</a></p>
+    </footer>
+
+    <!-- Visionneuse -->
+    <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Capture d'écran agrandie" aria-hidden="true">
+        <button type="button" class="lb-btn lb-close" aria-label="Fermer"><i class="fas fa-xmark"></i></button>
+        <button type="button" class="lb-btn lb-prev" aria-label="Image précédente"><i class="fas fa-chevron-left"></i></button>
+        <button type="button" class="lb-btn lb-next" aria-label="Image suivante"><i class="fas fa-chevron-right"></i></button>
+        <figure>
+            <img alt="">
+            <div class="flex items-center gap-3 text-sm text-slate-300"><span data-lb-count class="font-mono text-xs text-slate-500"></span><figcaption></figcaption></div>
+        </figure>
+    </div>
+
+    <a href="#" id="back-to-top" class="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 w-12 h-12 rounded-full bg-white text-indigo-600 border border-slate-200 shadow-xl shadow-indigo-500/15 flex items-center justify-center hover:text-white hover:bg-indigo-600 hover:border-indigo-600" aria-label="Retour en haut de la page">
+        <i class="fas fa-arrow-up"></i>
+    </a>
+
+    <script src="/projets/liens.js"></script>
+    <script src="/projets/projet.js"></script>
+</body>
+</html>
