@@ -197,7 +197,7 @@
                                 <li>Une synthèse par onglet : Accueil, Réseau, Supervision, Maison, Sécurité, Incidents, Optimisation, Mails &amp; Alertes.</li>
                                 <li>Relaie les commandes vers les agents : tout se pilote depuis une seule page.</li>
                                 <li>Page de connexion : mot de passe vérifié en PBKDF2-SHA256 (300 000 itérations), cookie signé HttpOnly gardé 30 jours.</li>
-                                <li>Limite les essais : au-delà de 5 échecs par adresse ou de 20 en tout par minute, il faut patienter.</li>
+                                <li>Limite les essais : après 5 échecs en 5 minutes depuis une même adresse, ou 20 échecs en une minute au total, la connexion est bloquée environ une minute.</li>
                             </ul>
                             <p data-tags>Python · Flask · ThreadPoolExecutor · PBKDF2 · JavaScript</p>
                         </template>
