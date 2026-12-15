@@ -92,15 +92,15 @@
                 </div>
             </div>
 
-            <!-- Tableau de bord (capture réelle, page d'accueil) -->
+            <!-- Tableau de bord (instance de démonstration, données fictives) -->
             <div class="hero-stage relative max-w-5xl mx-auto mt-14 sm:mt-16 -mb-24 sm:-mb-40 z-10">
                 <div class="screen-glow" aria-hidden="true"></div>
                 <div class="hero-screen browser relative">
                     <div class="browser-bar" aria-hidden="true">
                         <i class="bg-rose-400/80"></i><i class="bg-amber-400/80"></i><i class="bg-emerald-400/80"></i>
-                        <span class="browser-url"><i class="fas fa-lock text-emerald-400 mr-1.5"></i>agent-home · tableau de bord</span>
+                        <span class="browser-url"><i class="fas fa-lock text-emerald-400 mr-1.5"></i>agent-home · tableau de bord</span><span class="demo-pill">Données fictives</span>
                     </div>
-                    <img src="/Image/agent-home/accueil.jpg" alt="Accueil du tableau de bord d'agent-home : 7 agents sur 7 au vert, avec une tuile par agent (réseau, supervision, maison, sécurité, incidents, optimisation, mails et alertes)" width="1127" height="737" class="block w-full h-auto">
+                    <img src="/Image/agent-home/accueil.jpg" alt="Accueil du tableau de bord d'agent-home sur une instance de démonstration : 5 agents sur 7 au vert, 2 points d'attention et une tuile par agent (réseau, supervision, maison, sécurité, incidents, optimisation, mails et alertes)" width="1280" height="800" class="block w-full h-auto">
                 </div>
                 <!-- Pastilles flottantes -->
                 <div data-depth="22" class="parallax hidden xl:block absolute -left-28 top-[36%] z-20" style="transition: translate .7s var(--ease-out)">
@@ -179,40 +179,152 @@
                     <p class="eyebrow">02 · Les agents</p>
                     <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">Huit services, un rôle chacun</h2>
                     <div class="head-bar vibrant-gradient"></div>
+                    <p class="mt-4 text-slate-500 text-sm sm:text-base">Cliquez sur un agent pour voir son aperçu.</p>
+                    <p class="demo-note mt-3"><i class="fas fa-flask"></i> Captures réalisées sur une instance de démonstration : toutes les données affichées sont fictives.</p>
                 </div>
 
                 <div class="reveal grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                    <article class="lift card-hover card-dark spotlight spot-dark group sm:col-span-2 rounded-2xl bg-slate-900 border border-slate-800 p-5 sm:p-6">
-                        <div class="flex items-center gap-3 mb-3"><span class="icon-tile w-11 h-11 shrink-0 rounded-xl accent-gradient text-white flex items-center justify-center shadow-md shadow-fuchsia-500/40"><i class="fas fa-gauge-high"></i></span><div><h3 class="font-bold text-white font-mono">dashboard</h3><p class="text-xs text-slate-400">Le chef d'orchestre</p></div></div>
+                    <article class="app-card lift card-hover card-dark spotlight spot-dark group sm:col-span-2 rounded-2xl bg-slate-900 border border-slate-800 p-5 sm:p-6">
+                        <div class="flex items-center gap-3 mb-3 pr-8"><span class="icon-tile w-11 h-11 shrink-0 rounded-xl accent-gradient text-white flex items-center justify-center shadow-md shadow-fuchsia-500/40"><i class="fas fa-gauge-high"></i></span><div><h3 class="font-bold text-white font-mono"><button type="button" class="app-open" aria-haspopup="dialog">dashboard</button></h3><p class="text-xs text-slate-400">Le chef d'orchestre</p></div></div>
                         <p class="text-sm text-slate-300 leading-relaxed">Interroge les 7 agents en parallèle (délai maximal, cache de 5 s), affiche leur synthèse dans des onglets (Accueil, Réseau, Supervision, Maison, Mails…) et relaie les commandes. Il sert aussi la page de connexion.</p>
+                        <span class="app-peek app-peek-dark" aria-hidden="true"><i class="fas fa-expand"></i></span>
+                        <template class="app-data">
+                            <p data-desc>Le chef d'orchestre : la synthèse des 7 agents réunie sur une seule page.</p>
+                            <img src="/Image/agent-home/accueil.jpg" width="1280" height="800" alt="Accueil du tableau de bord d'agent-home (démonstration) : 5 agents sur 7 au vert, 2 points d'attention et une tuile par agent" data-url="agent-home · tableau de bord" data-label="Accueil">
+                            <img src="/Image/agent-home/apps/connexion.jpg" width="1280" height="800" alt="Page de connexion d'agent-home : un seul champ mot de passe, session gardée 30 jours sur l'appareil" data-url="agent-home · connexion" data-label="Connexion">
+                            <ul>
+                                <li>Interroge les 7 agents en parallèle, un fil par agent, avec un délai maximal de 3 s et un cache de 5 s : un agent lent ou arrêté ne bloque pas la page.</li>
+                                <li>Une synthèse par onglet : Accueil, Réseau, Supervision, Maison, Sécurité, Incidents, Optimisation, Mails &amp; Alertes.</li>
+                                <li>Relaie les commandes vers les agents : tout se pilote depuis une seule page.</li>
+                                <li>Page de connexion : mot de passe vérifié en PBKDF2-SHA256 (300 000 itérations), cookie signé HttpOnly gardé 30 jours.</li>
+                                <li>Limite les essais : au-delà de 5 échecs par adresse ou de 20 en tout par minute, il faut patienter.</li>
+                            </ul>
+                            <p data-tags>Python · Flask · ThreadPoolExecutor · PBKDF2 · JavaScript</p>
+                        </template>
                     </article>
-                    <article class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5 sm:p-6 sm:col-span-2">
-                        <div class="flex items-center gap-3 mb-3"><span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-purple-400 to-purple-600 text-white flex items-center justify-center shadow-md shadow-purple-500/25"><i class="fas fa-server"></i></span><div><h3 class="font-bold text-slate-900 font-mono">agent-supervision</h3><p class="text-xs text-slate-500">Serveurs et PC</p></div></div>
+                    <article class="app-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5 sm:p-6 sm:col-span-2">
+                        <div class="flex items-center gap-3 mb-3 pr-8"><span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-purple-400 to-purple-600 text-white flex items-center justify-center shadow-md shadow-purple-500/25"><i class="fas fa-server"></i></span><div><h3 class="font-bold text-slate-900 font-mono"><button type="button" class="app-open" aria-haspopup="dialog">agent-supervision</button></h3><p class="text-xs text-slate-500">Serveurs et PC</p></div></div>
                         <p class="text-sm text-slate-600 leading-relaxed">Linux, macOS et Windows par SSH, sans rien installer sur les machines : processeur, mémoire, disques et stockages Proxmox, température, services, mises à jour. Allumage (Wake-on-LAN), extinction et redémarrage, à la demande ou programmés avec un événement dans le calendrier.</p>
+                        <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
+                        <template class="app-data">
+                            <p data-desc>Serveurs et PC suivis par SSH, sans rien installer sur les machines.</p>
+                            <img src="/Image/agent-home/apps/supervision.jpg" width="1280" height="800" alt="Page d'agent-supervision (démonstration) : 3 machines opérationnelles sur 4 allumées, une à surveiller et une éteinte, avec processeur, mémoire, disque et température" data-url="agent-home · supervision" data-label="Vue d'ensemble">
+                            <img src="/Image/agent-home/apps/supervision-graphes.jpg" width="1280" height="800" alt="Historique d'une machine sur 24 h : courbes du processeur, de la mémoire, du disque, de la charge et de la température" data-url="agent-home · supervision" data-label="Historique">
+                            <img src="/Image/agent-home/apps/dash-supervision.jpg" width="1280" height="800" alt="Onglet Supervision du tableau de bord : 3 machines opérationnelles sur 5 et une carte par machine" data-url="agent-home · tableau de bord" data-label="Tableau de bord">
+                            <ul>
+                                <li>Relevés par SSH sur Linux, macOS et Windows (PowerShell), sans agent à installer : processeur, mémoire, disques, température et services.</li>
+                                <li>Stockages Proxmox et mises à jour en attente, dont celles de sécurité.</li>
+                                <li>Historique sur 24 h et 7 jours, avec des seuils de surveillance et d'alerte.</li>
+                                <li>Allumage par Wake-on-LAN, extinction et redémarrage, à la demande ou programmés.</li>
+                                <li>Chaque action programmée ajoute un événement au calendrier (CalDAV).</li>
+                            </ul>
+                            <p data-tags>Python · Flask · SSH · PowerShell · Wake-on-LAN · CalDAV</p>
+                        </template>
                     </article>
-                    <article class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5">
-                        <div class="flex items-center gap-3 mb-3"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-sky-400 to-sky-600 text-white flex items-center justify-center shadow-md shadow-sky-500/25"><i class="fas fa-network-wired"></i></span><h3 class="font-bold text-slate-900 font-mono text-sm">agent-monitoring</h3></div>
+                    <article class="app-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5">
+                        <div class="flex items-center gap-3 mb-3 pr-8"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-sky-400 to-sky-600 text-white flex items-center justify-center shadow-md shadow-sky-500/25"><i class="fas fa-network-wired"></i></span><h3 class="font-bold text-slate-900 font-mono text-sm"><button type="button" class="app-open" aria-haspopup="dialog">agent-monitoring</button></h3></div>
                         <p class="text-sm text-slate-600 leading-relaxed">Appareils du réseau local classés par catégorie, VPN Tailscale et NetBird, DNS, débit et alertes.</p>
+                        <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
+                        <template class="app-data">
+                            <img src="/Image/agent-home/apps/monitoring.jpg" width="1280" height="800" alt="Page d'agent-monitoring (démonstration) : 5 serveurs et équipements joignables sur 5, appareils, débit et alertes" data-url="agent-home · monitoring" data-label="Vue d'ensemble">
+                            <img src="/Image/agent-home/apps/monitoring-schema.jpg" width="1280" height="800" alt="Schéma du réseau : Internet, le serveur, puis le réseau local, Tailscale et NetBird avec leurs appareils et leurs temps de réponse" data-url="agent-home · monitoring" data-label="Schéma du réseau">
+                            <img src="/Image/agent-home/apps/dash-reseau.jpg" width="1280" height="800" alt="Onglet Réseau du tableau de bord : 5 sur 5, VPN, serveurs DNS et débit reçu" data-url="agent-home · tableau de bord" data-label="Tableau de bord">
+                            <ul>
+                                <li>Scan toutes les 30 s des appareils du réseau local, classés par catégorie : serveurs, équipements réseau, PC, téléphones…</li>
+                                <li>Suivi des VPN Tailscale et NetBird : appareils joignables et temps de réponse.</li>
+                                <li>Contrôle des serveurs DNS et mesure du débit du serveur.</li>
+                                <li>Schéma du réseau dessiné à partir des appareils connus.</li>
+                                <li>Alerte après deux scans en échec, avec historique : panne, rétablissement, coupure volontaire.</li>
+                            </ul>
+                            <p data-tags>Python · Flask · ping · dig · Tailscale · NetBird</p>
+                        </template>
                     </article>
-                    <article class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5">
-                        <div class="flex items-center gap-3 mb-3"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/25"><i class="fas fa-shield-halved"></i></span><h3 class="font-bold text-slate-900 font-mono text-sm">agent-secu</h3></div>
+                    <article class="app-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5">
+                        <div class="flex items-center gap-3 mb-3 pr-8"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/25"><i class="fas fa-shield-halved"></i></span><h3 class="font-bold text-slate-900 font-mono text-sm"><button type="button" class="app-open" aria-haspopup="dialog">agent-secu</button></h3></div>
                         <p class="text-sm text-slate-600 leading-relaxed">Audit SSH des machines, ports exposés, connexions refusées et score de sécurité.</p>
+                        <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
+                        <template class="app-data">
+                            <img src="/Image/agent-home/apps/secu.jpg" width="1280" height="800" alt="Page d'agent-secu (démonstration) : score de sécurité de 92 sur 100, accès SSH à vérifier, ports exposés, événements et serveurs audités" data-url="agent-home · sécurité" data-label="Page de l'agent">
+                            <img src="/Image/agent-home/apps/dash-securite.jpg" width="1280" height="800" alt="Onglet Sécurité du tableau de bord : score de 92 sur 100 et deux points à vérifier, des échecs de connexion SSH" data-url="agent-home · tableau de bord" data-label="Tableau de bord">
+                            <ul>
+                                <li>Un seul aller-retour SSH par serveur, toutes les 60 s : journaux d'authentification, connexions établies et ports en écoute.</li>
+                                <li>Échecs de connexion lus dans le journal systemd (journalctl), avec repli sur auth.log.</li>
+                                <li>Score de sécurité sur 100 et liste des points à vérifier.</li>
+                                <li>Événements filtrables par gravité, par type et par serveur, avec export CSV.</li>
+                            </ul>
+                            <p data-tags>Python · Flask · SSH · journalctl · Bash</p>
+                        </template>
                     </article>
-                    <article class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5">
-                        <div class="flex items-center gap-3 mb-3"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-md shadow-amber-500/25"><i class="fas fa-triangle-exclamation"></i></span><h3 class="font-bold text-slate-900 font-mono text-sm">agent-incidents</h3></div>
+                    <article class="app-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5">
+                        <div class="flex items-center gap-3 mb-3 pr-8"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-md shadow-amber-500/25"><i class="fas fa-triangle-exclamation"></i></span><h3 class="font-bold text-slate-900 font-mono text-sm"><button type="button" class="app-open" aria-haspopup="dialog">agent-incidents</button></h3></div>
                         <p class="text-sm text-slate-600 leading-relaxed">Pannes de services en ligne, veille CERT-FR, pages de statut et presse spécialisée.</p>
+                        <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
+                        <template class="app-data">
+                            <img src="/Image/agent-home/apps/incidents.jpg" width="1280" height="800" alt="Page d'agent-incidents (démonstration) : 2 incidents actifs, un technique et un de sécurité, 6 services sur 6 en ligne" data-url="agent-home · incidents" data-label="Page de l'agent">
+                            <img src="/Image/agent-home/apps/dash-incidents.jpg" width="1280" height="800" alt="Onglet Incidents du tableau de bord : 2 incidents en cours et journal des incidents" data-url="agent-home · tableau de bord" data-label="Tableau de bord">
+                            <ul>
+                                <li>Services en ligne testés toutes les 30 s.</li>
+                                <li>Veille externe toutes les 5 min : pages de statut des fournisseurs, avis du CERT-FR et presse spécialisée (flux RSS).</li>
+                                <li>Incidents classés technique ou sécurité, à résoudre, modifier ou déclarer à la main.</li>
+                                <li>Historique des incidents résolus.</li>
+                            </ul>
+                            <p data-tags>Python · Flask · RSS · ElementTree · Statuspage</p>
+                        </template>
                     </article>
-                    <article class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5">
-                        <div class="flex items-center gap-3 mb-3"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-fuchsia-400 to-fuchsia-600 text-white flex items-center justify-center shadow-md shadow-fuchsia-500/25"><i class="fas fa-tv"></i></span><h3 class="font-bold text-slate-900 font-mono text-sm">agent-domotique</h3></div>
+                    <article class="app-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5">
+                        <div class="flex items-center gap-3 mb-3 pr-8"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-fuchsia-400 to-fuchsia-600 text-white flex items-center justify-center shadow-md shadow-fuchsia-500/25"><i class="fas fa-tv"></i></span><h3 class="font-bold text-slate-900 font-mono text-sm"><button type="button" class="app-open" aria-haspopup="dialog">agent-domotique</button></h3></div>
                         <p class="text-sm text-slate-600 leading-relaxed">Téléviseurs (LG, Samsung, Sony, Philips, Android TV, infrarouge), Chromecast et caméras ONVIF : commandes, direct, détection de mouvement.</p>
+                        <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
+                        <template class="app-data">
+                            <img src="/Image/agent-home/apps/domotique-cameras.jpg" width="1280" height="800" alt="Caméras d'agent-domotique (démonstration) : entrée, jardin et garage, images illustrées fictives, détection active" data-url="agent-home · domotique" data-label="Caméras">
+                            <img src="/Image/agent-home/apps/domotique-tele.jpg" width="1280" height="800" alt="Télécommande d'un téléviseur : alimentation, son, source HDMI, applications et flèches de navigation" data-url="agent-home · domotique" data-label="Télécommande">
+                            <img src="/Image/agent-home/apps/domotique.jpg" width="1280" height="800" alt="Page d'agent-domotique : 7 appareils joignables sur 7, mode de surveillance, téléviseurs et Chromecast" data-url="agent-home · domotique" data-label="Appareils">
+                            <img src="/Image/agent-home/apps/domotique-automatismes.jpg" width="1280" height="800" alt="Automatismes : alerte si quelqu'un entre, télé éteinte au départ, lumière du soir, et idées d'automatismes" data-url="agent-home · domotique" data-label="Automatismes">
+                            <img src="/Image/agent-home/apps/dash-maison.jpg" width="1280" height="800" alt="Onglet Maison du tableau de bord : images des trois caméras et derniers mouvements détectés" data-url="agent-home · tableau de bord" data-label="Tableau de bord">
+                            <ul>
+                                <li>Téléviseurs LG (webOS), Samsung (Tizen), Sony (Bravia), Philips et Android TV, plus les appareils infrarouges via Broadlink.</li>
+                                <li>Télécommande complète dans le navigateur : alimentation, son, source, applications et flèches.</li>
+                                <li>Chromecast piloté avec pychromecast.</li>
+                                <li>Caméras ONVIF : image, direct (RTSP et ffmpeg) et événements de mouvement (personne, animal, véhicule).</li>
+                                <li>Surveillance désarmée, armée ou automatique : elle s'arme pendant l'absence signalée par agent-opti.</li>
+                                <li>Automatismes et notifications avec image sur le téléphone (ntfy).</li>
+                            </ul>
+                            <p data-tags>Python · Flask · ONVIF · ffmpeg · pychromecast · Broadlink · ntfy</p>
+                        </template>
                     </article>
-                    <article class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5 lg:col-span-2">
-                        <div class="flex items-center gap-3 mb-3"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-violet-400 to-violet-600 text-white flex items-center justify-center shadow-md shadow-violet-500/25"><i class="fas fa-route"></i></span><h3 class="font-bold text-slate-900 font-mono text-sm">agent-opti</h3></div>
+                    <article class="app-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5 lg:col-span-2">
+                        <div class="flex items-center gap-3 mb-3 pr-8"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-violet-400 to-violet-600 text-white flex items-center justify-center shadow-md shadow-violet-500/25"><i class="fas fa-route"></i></span><h3 class="font-bold text-slate-900 font-mono text-sm"><button type="button" class="app-open" aria-haspopup="dialog">agent-opti</button></h3></div>
                         <p class="text-sm text-slate-600 leading-relaxed">Planning iCloud (CalDAV), trajets, heure de départ conseillée et météo. Il signale aussi les absences, utilisées pour armer automatiquement la surveillance des caméras.</p>
+                        <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
+                        <template class="app-data">
+                            <img src="/Image/agent-home/apps/opti.jpg" width="1280" height="800" alt="Page d'agent-opti (démonstration) : départ conseillé à 11 h 21 pour un cours de guitare à 12 h, en bus puis en tram" data-url="agent-home · opti" data-label="Page de l'agent">
+                            <img src="/Image/agent-home/apps/dash-optimisation.jpg" width="1280" height="800" alt="Onglet Optimisation du tableau de bord : prochain événement, départ conseillé, météo à destination et état des calendriers" data-url="agent-home · tableau de bord" data-label="Tableau de bord">
+                            <ul>
+                                <li>Lit les calendriers iCloud (CalDAV) pour trouver le prochain rendez-vous et son lieu.</li>
+                                <li>Calcule le trajet en transports en commun (Transitous) ou en voiture (Waze), avec les lignes à prendre.</li>
+                                <li>Donne l'heure de départ conseillée, avec un compte à rebours.</li>
+                                <li>Affiche la météo à destination (Open-Meteo).</li>
+                                <li>Signale les absences prévues pour armer automatiquement la surveillance des caméras.</li>
+                            </ul>
+                            <p data-tags>Python · Flask · CalDAV · Transitous · Waze · Open-Meteo</p>
+                        </template>
                     </article>
-                    <article class="lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5 lg:col-span-2">
-                        <div class="flex items-center gap-3 mb-3"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-pink-400 to-rose-600 text-white flex items-center justify-center shadow-md shadow-pink-500/25"><i class="fas fa-envelope"></i></span><h3 class="font-bold text-slate-900 font-mono text-sm">agent-mail</h3></div>
+                    <article class="app-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5 lg:col-span-2">
+                        <div class="flex items-center gap-3 mb-3 pr-8"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-pink-400 to-rose-600 text-white flex items-center justify-center shadow-md shadow-pink-500/25"><i class="fas fa-envelope"></i></span><h3 class="font-bold text-slate-900 font-mono text-sm"><button type="button" class="app-open" aria-haspopup="dialog">agent-mail</button></h3></div>
                         <p class="text-sm text-slate-600 leading-relaxed">Relève IMAP, classement automatique par catégorie, actions sur chaque mail (lu, favori, classer, supprimer) et alertes dans le calendrier.</p>
+                        <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
+                        <template class="app-data">
+                            <img src="/Image/agent-home/apps/mail.jpg" width="1280" height="800" alt="Page d'agent-mail (démonstration) : 2 mails importants non lus, répartition par gravité et boîte de réception classée par catégorie" data-url="agent-home · mail" data-label="Page de l'agent">
+                            <img src="/Image/agent-home/apps/dash-mails.jpg" width="1280" height="800" alt="Onglet Mails &amp; Alertes du tableau de bord : 3 mails non lus dont 2 importants et derniers messages" data-url="agent-home · tableau de bord" data-label="Tableau de bord">
+                            <ul>
+                                <li>Relève IMAP de plusieurs boîtes, toutes les 15 min par défaut.</li>
+                                <li>Classement automatique par catégorie et par gravité (critique, grave, moyen) grâce à des règles.</li>
+                                <li>Actions sur chaque mail : marquer comme lu, favori, classer, supprimer.</li>
+                                <li>Alertes ajoutées au calendrier Apple (CalDAV) pour les mails graves ou critiques.</li>
+                                <li>Filtres par gravité et par compte, recherche, export CSV ou JSON.</li>
+                            </ul>
+                            <p data-tags>Python · Flask · imaplib · CalDAV · JavaScript</p>
+                        </template>
                     </article>
                 </div>
             </div>
@@ -404,6 +516,46 @@
     <footer class="bg-slate-950 border-t border-white/5 py-8 px-4 text-center">
         <p class="text-slate-500 text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em]">&copy; 2026 Enzo Paolini Bouillé · <a href="/#contact" class="hover:text-fuchsia-300 transition-colors">Me contacter</a></p>
     </footer>
+
+    <!-- Aperçu d'un agent (contenu tiré du <template class="app-data"> de chaque carte) -->
+    <div id="app-modal" class="app-modal" role="dialog" aria-modal="true" aria-labelledby="am-title" aria-hidden="true" data-prev-label="Agent précédent" data-next-label="Agent suivant">
+        <div class="am-panel">
+            <header class="am-head">
+                <span class="am-icon" aria-hidden="true"></span>
+                <div class="min-w-0 flex-1">
+                    <p class="am-kicker">agent-home · <span data-am-count></span></p>
+                    <h3 id="am-title" class="am-title font-mono"></h3>
+                    <p class="am-desc"></p>
+                </div>
+                <button type="button" class="am-close" aria-label="Fermer l'aperçu"><i class="fas fa-xmark"></i></button>
+            </header>
+            <div class="am-body">
+                <div class="am-stage">
+                    <div class="absolute inset-0 dark-grid pointer-events-none" aria-hidden="true"></div>
+                    <div class="am-glow" aria-hidden="true"></div>
+                    <div class="am-frame browser">
+                        <div class="browser-bar" aria-hidden="true">
+                            <i class="bg-rose-400/80"></i><i class="bg-amber-400/80"></i><i class="bg-emerald-400/80"></i>
+                            <span class="browser-url"><i class="fas fa-lock text-emerald-400 mr-1.5"></i><span data-am-url></span></span><span class="demo-pill">Données fictives</span>
+                        </div>
+                        <a class="am-shot" href="#" target="_blank" rel="noopener" aria-label="Ouvrir la capture en grand dans un nouvel onglet"><img alt=""><span class="shot-zoom" aria-hidden="true"><i class="fas fa-expand"></i></span></a>
+                    </div>
+                    <div class="am-thumbs" role="group" aria-label="Captures de l'agent"></div>
+                </div>
+                <div class="am-info">
+                    <p class="am-label">Ce que fait l'agent</p>
+                    <ul class="am-list"></ul>
+                    <p class="am-label mt-7">Technologies</p>
+                    <div class="am-tags"></div>
+                    <p class="am-note"><i class="fas fa-flask"></i><span>Capture réalisée sur une instance de démonstration d'agent-home : machines, adresses, mails, rendez-vous et images des caméras sont fictifs.</span></p>
+                </div>
+            </div>
+            <footer class="am-foot">
+                <button type="button" class="am-nav am-prev"><i class="fas fa-arrow-left"></i><span><small>Précédent</small><b></b></span></button>
+                <button type="button" class="am-nav am-next"><span><small>Suivant</small><b></b></span><i class="fas fa-arrow-right"></i></button>
+            </footer>
+        </div>
+    </div>
 
     <a href="#" id="back-to-top" class="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 w-12 h-12 rounded-full bg-white text-fuchsia-600 border border-slate-200 shadow-xl shadow-fuchsia-500/15 flex items-center justify-center hover:text-white hover:bg-fuchsia-600 hover:border-fuchsia-600" aria-label="Retour en haut de la page">
         <i class="fas fa-arrow-up"></i>

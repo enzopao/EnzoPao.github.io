@@ -180,7 +180,7 @@
         });
     }
 
-    /* ---------- Aperçu des applications (CloudOS) ---------- */
+    /* ---------- Aperçu des applications (CloudOS) et des agents (agent-home) ---------- */
     const modal = document.getElementById('app-modal');
     const cards = [...document.querySelectorAll('.app-card')];
     if (modal && cards.length) {
@@ -200,7 +200,7 @@
             return {
                 card,
                 name: card.querySelector('.app-open').textContent.trim(),
-                desc: card.querySelector('p')?.textContent.trim() || '',
+                desc: (c.querySelector('[data-desc]') || card.querySelector('p'))?.textContent.trim() || '',
                 icon: card.querySelector('.icon-tile'),
                 shots: [...c.querySelectorAll('img')].map((i) => ({
                     src: i.getAttribute('src'), w: i.getAttribute('width'), h: i.getAttribute('height'),
@@ -249,8 +249,8 @@
             tags.replaceChildren(...a.tags.map((t) => make('span', '', t)));
             q('.am-prev b').textContent = prev.name;
             q('.am-next b').textContent = next.name;
-            q('.am-prev').setAttribute('aria-label', `Application précédente : ${prev.name}`);
-            q('.am-next').setAttribute('aria-label', `Application suivante : ${next.name}`);
+            q('.am-prev').setAttribute('aria-label', `${modal.dataset.prevLabel || 'Application précédente'} : ${prev.name}`);
+            q('.am-next').setAttribute('aria-label', `${modal.dataset.nextLabel || 'Application suivante'} : ${next.name}`);
             modal.querySelectorAll('.am-body, .am-stage, .am-info').forEach((el) => { el.scrollTop = 0; });
             // Précharge la première capture des applications voisines
             [prev, next].forEach((n) => { if (n.shots[0]) new Image().src = n.shots[0].src; });
