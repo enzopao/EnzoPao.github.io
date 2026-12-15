@@ -12,23 +12,9 @@
     <!-- Active les animations d'apparition uniquement si JavaScript est disponible -->
     <script>document.documentElement.classList.add('js');</script>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
-                    },
-                },
-            },
-        };
-    </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Polices et icônes hébergées sur le site : aucune requête vers un service tiers -->
+    <link rel="stylesheet" href="/assets/fonts/fonts.css">
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css">
 
     <style>
         /* =========================================================
@@ -380,6 +366,9 @@
             .marquee-group[aria-hidden="true"] { display: none; }
         }
     </style>
+    <!-- Tailwind compilé (placé en dernier, comme le faisait le CDN). Après avoir ajouté des classes :
+         npx tailwindcss@3.4.17 -i assets/css/tailwind.src.css -o assets/css/tailwind.css --minify -->
+    <link rel="stylesheet" href="/assets/css/tailwind.css">
 </head>
 <body class="antialiased selection:bg-indigo-500 selection:text-white relative">
 
@@ -1144,7 +1133,7 @@
             </div>
 
             <div class="border-t border-white/10 pt-8">
-                <p class="text-slate-500 text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em]">&copy; 2026 Enzo Paolini Bouillé - Tous droits réservés.</p>
+                <p class="text-slate-500 text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em]">&copy; 2026 Enzo Paolini Bouillé - Tous droits réservés. · <a href="/mentions-legales.html" class="hover:text-indigo-300 transition-colors">Mentions légales</a></p>
             </div>
         </div>
     </footer>

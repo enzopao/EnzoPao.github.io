@@ -1,0 +1,6 @@
+# Fichiers système macOS / Windows
+.DS_Store
+Thumbs.db
+
+# Dépendances locales (génération du CSS Tailwind)
+node_modules/

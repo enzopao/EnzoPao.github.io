@@ -1,21 +1,19 @@
-# Security Policy
+# Politique de sécurité
 
-## Supported Versions
+Ce dépôt contient le code de mon portfolio, publié avec GitHub Pages sur <https://enzopao.github.io>.
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+## Signaler une vulnérabilité
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+Merci de **ne pas ouvrir d'issue publique**. Écrivez-moi plutôt à **enzopao.pro@gmail.com** en précisant :
 
-## Reporting a Vulnerability
+- la page ou le fichier concerné ;
+- la nature du problème et son impact possible ;
+- les étapes pour le reproduire.
 
-Use this section to tell people how to report a vulnerability.
+Je réponds et je corrige au plus vite. Le même contact vaut pour signaler un contenu qui ne devrait pas être publié (donnée personnelle, information sensible).
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+## Périmètre
+
+Le site est entièrement statique : pas de compte, pas de formulaire, pas de base de données, aucun cookie et aucune mesure d'audience. Les polices, icônes et feuilles de style sont hébergées dans le dépôt, sans appel à un service tiers.
+
+Les captures d'écran des projets (CloudOS, agent-home) proviennent d'instances de démonstration : toutes les données affichées sont fictives.

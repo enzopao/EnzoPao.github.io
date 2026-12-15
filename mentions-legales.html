@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentions légales et confidentialité | Enzo Paolini Bouillé</title>
+    <meta name="description" content="Mentions légales et politique de confidentialité du portfolio d'Enzo Paolini Bouillé : éditeur, hébergeur, données personnelles, cookies et droits RGPD.">
+    <meta name="theme-color" content="#020617">
+    <link rel="icon" type="image/jpeg" href="/Image/photo-portrait.jpg">
+
+    <script>document.documentElement.classList.add('js');</script>
+    <!-- Polices et icônes hébergées sur le site : aucune requête vers un service tiers -->
+    <link rel="stylesheet" href="/assets/fonts/fonts.css">
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="/projets/projet.css">
+    <style>
+        .legal h2 { display: flex; align-items: center; gap: .75rem; font-size: 1.25rem; font-weight: 800; letter-spacing: -.01em; color: #0f172a; }
+        .legal h2 i { width: 2.25rem; height: 2.25rem; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: .75rem; font-size: .85rem; color: #fff; background-image: linear-gradient(135deg, #6366f1, #8b5cf6); box-shadow: 0 8px 18px -8px rgba(99, 102, 241, .6); }
+        .legal h3 { margin-top: 1.4rem; font-size: .95rem; font-weight: 700; color: #1e293b; }
+        .legal p, .legal li { color: #475569; line-height: 1.75; font-size: .95rem; }
+        .legal p + p { margin-top: .75rem; }
+        .legal ul { margin-top: .6rem; display: grid; gap: .4rem; }
+        .legal li { position: relative; padding-left: 1.25rem; }
+        .legal li::before { content: ""; position: absolute; left: .2rem; top: .7em; width: .4rem; height: .4rem; border-radius: 9999px; background: #a5b4fc; }
+        .legal a:not(.btn-link) { color: #4f46e5; font-weight: 600; text-decoration: underline; text-decoration-color: #c7d2fe; text-underline-offset: 3px; }
+        .legal a:not(.btn-link):hover { text-decoration-color: currentColor; }
+        .legal dl { display: grid; grid-template-columns: max-content 1fr; gap: .45rem 1.25rem; margin-top: .9rem; font-size: .95rem; }
+        .legal dt { color: #94a3b8; font-weight: 600; }
+        .legal dd { color: #334155; margin: 0; }
+        @media (max-width: 520px) { .legal dl { grid-template-columns: 1fr; gap: .1rem; } .legal dd { margin-bottom: .6rem; } }
+    </style>
+    <!-- Tailwind compilé (placé en dernier, comme le faisait le CDN). Après avoir ajouté des classes :
+         npx tailwindcss@3.4.17 -i assets/css/tailwind.src.css -o assets/css/tailwind.css --minify -->
+    <link rel="stylesheet" href="/assets/css/tailwind.css">
+</head>
+<body class="antialiased bg-slate-50 selection:bg-indigo-500 selection:text-white">
+
+    <div id="scroll-progress" class="fixed top-0 left-0 w-full h-[3px] vibrant-gradient z-[60]" aria-hidden="true"></div>
+
+    <!-- Navigation -->
+    <header id="navbar" class="fixed w-full z-50 top-3 sm:top-4 px-3 sm:px-4">
+        <nav class="max-w-6xl mx-auto glass-nav px-3 sm:px-4 py-2.5 rounded-2xl flex items-center justify-between gap-3" aria-label="Navigation de la page">
+            <a href="/" class="flex items-center gap-3 group min-w-0">
+                <span class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl accent-gradient text-white flex items-center justify-center shadow-lg shadow-indigo-500/30 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110"><i class="fas fa-scale-balanced"></i></span>
+                <span class="leading-tight min-w-0">
+                    <span class="nav-text block font-extrabold tracking-tight text-[15px] sm:text-base">Mentions légales</span>
+                    <span class="nav-sub block font-mono text-[10px] tracking-wide truncate">portfolio · Enzo P.B.</span>
+                </span>
+            </a>
+            <div class="hidden lg:flex items-center gap-1 text-[13px] font-semibold">
+                <a href="#editeur" class="nav-sub px-3 py-2 rounded-xl hover:text-indigo-500 transition-colors">Éditeur</a>
+                <a href="#donnees" class="nav-sub px-3 py-2 rounded-xl hover:text-indigo-500 transition-colors">Données personnelles</a>
+                <a href="#droits" class="nav-sub px-3 py-2 rounded-xl hover:text-indigo-500 transition-colors">Vos droits</a>
+                <a href="#propriete" class="nav-sub px-3 py-2 rounded-xl hover:text-indigo-500 transition-colors">Propriété</a>
+            </div>
+            <a href="/" class="nav-back shrink-0 inline-flex items-center gap-2 border rounded-xl px-3 sm:px-4 py-2 text-[13px] font-bold">
+                <i class="fas fa-arrow-left text-xs nav-arrow"></i> <span class="hidden sm:inline">Retour au</span> portfolio
+            </a>
+        </nav>
+    </header>
+
+    <main>
+        <!-- ============ EN-TÊTE ============ -->
+        <section class="relative bg-slate-950 pt-32 sm:pt-40 pb-16 sm:pb-20 px-4 sm:px-6 overflow-hidden">
+            <div class="absolute inset-0 dark-grid pointer-events-none" aria-hidden="true"></div>
+            <div class="blob w-[26rem] h-[26rem] bg-indigo-600 !opacity-30 -top-40 -left-32" aria-hidden="true"></div>
+            <div class="blob w-[22rem] h-[22rem] bg-purple-600 !opacity-25 -bottom-40 -right-24" style="animation-delay:-7s" aria-hidden="true"></div>
+
+            <div class="relative max-w-3xl mx-auto text-center">
+                <p class="hero-in inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[.2em] text-indigo-200 bg-white/5 border border-white/10 rounded-full px-3.5 py-1.5">
+                    <i class="fas fa-shield-halved text-[10px]"></i> Informations légales
+                </p>
+                <h1 class="hero-in mt-6 text-4xl sm:text-5xl font-extrabold tracking-tight text-white" style="--d:.1s">Mentions légales<br class="hidden sm:block"> et confidentialité</h1>
+                <p class="hero-in mt-5 text-slate-400" style="--d:.2s">Dernière mise à jour : 15 décembre 2026</p>
+                <ul class="hero-in mt-8 flex flex-wrap justify-center gap-2.5" style="--d:.3s" aria-label="En bref">
+                    <li class="inline-flex items-center gap-2 text-sm font-semibold text-slate-200 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2"><i class="fas fa-cookie-bite text-emerald-400"></i> Aucun cookie</li>
+                    <li class="inline-flex items-center gap-2 text-sm font-semibold text-slate-200 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2"><i class="fas fa-chart-simple text-emerald-400"></i> Aucune mesure d'audience</li>
+                    <li class="inline-flex items-center gap-2 text-sm font-semibold text-slate-200 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2"><i class="fas fa-plug-circle-xmark text-emerald-400"></i> Aucun service tiers chargé</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ============ CONTENU ============ -->
+        <div class="legal px-4 sm:px-6 py-14 sm:py-20">
+            <div class="max-w-3xl mx-auto grid gap-5 sm:gap-6">
+
+                <section id="editeur" class="scroll-mt-28 bg-white rounded-2xl border border-slate-200/70 p-6 sm:p-8">
+                    <h2><i class="fas fa-user"></i> Éditeur du site</h2>
+                    <p class="mt-4">Ce site est le portfolio personnel, non commercial, d'Enzo Paolini Bouillé.</p>
+                    <dl>
+                        <dt>Éditeur</dt><dd>Enzo Paolini Bouillé, particulier</dd>
+                        <dt>Directeur de la publication</dt><dd>Enzo Paolini Bouillé</dd>
+                        <dt>Contact</dt><dd><a href="mailto:enzopao.pro@gmail.com">enzopao.pro@gmail.com</a></dd>
+                    </dl>
+                </section>
+
+                <section id="hebergeur" class="scroll-mt-28 bg-white rounded-2xl border border-slate-200/70 p-6 sm:p-8">
+                    <h2><i class="fas fa-server"></i> Hébergement</h2>
+                    <p class="mt-4">Le site est hébergé par le service GitHub Pages.</p>
+                    <dl>
+                        <dt>Hébergeur</dt><dd>GitHub, Inc.</dd>
+                        <dt>Adresse</dt><dd>88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis</dd>
+                        <dt>Téléphone</dt><dd>+1 415 735 4488</dd>
+                        <dt>Site</dt><dd><a href="https://github.com" rel="noopener">github.com</a></dd>
+                    </dl>
+                </section>
+
+                <section id="donnees" class="scroll-mt-28 bg-white rounded-2xl border border-slate-200/70 p-6 sm:p-8">
+                    <h2><i class="fas fa-user-shield"></i> Données personnelles</h2>
+                    <h3>Ce que le site collecte</h3>
+                    <p>Rien. Le site est statique : il n'a ni formulaire, ni compte, ni base de données. Il ne dépose aucun cookie, n'utilise aucun outil de mesure d'audience, de publicité ou de suivi, et n'enregistre rien dans votre navigateur.</p>
+                    <p>Les polices, les icônes et les feuilles de style sont hébergées sur le site lui-même : consulter une page n'envoie aucune requête à un service tiers (Google Fonts, CDN…).</p>
+
+                    <h3>Ce que l'hébergeur enregistre</h3>
+                    <p>Comme pour tout site publié avec GitHub Pages, GitHub enregistre l'adresse IP des visiteurs pour des raisons de sécurité. Ce traitement est réalisé par GitHub, sous sa propre responsabilité, et je n'ai pas accès à ces journaux. Pour en savoir plus, consultez la <a href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">déclaration de confidentialité de GitHub</a> et la <a href="https://docs.github.com/fr/pages/getting-started-with-github-pages/what-is-github-pages" rel="noopener">documentation de GitHub Pages</a>.</p>
+
+                    <h3>Si vous me contactez</h3>
+                    <p>Si vous m'écrivez par e-mail ou m'appelez, les informations que vous me transmettez (nom, adresse e-mail, numéro, contenu du message) servent uniquement à vous répondre, par exemple dans le cadre d'un recrutement. Elles ne sont ni cédées, ni vendues, ni utilisées à d'autres fins, et je les supprime lorsque l'échange n'a plus d'utilité. La base légale de ce traitement est mon intérêt légitime à répondre aux messages qui me sont adressés.</p>
+
+                    <h3>Liens vers d'autres sites</h3>
+                    <p>Le site contient des liens vers des services externes (LinkedIn, GitHub, Google Drive). Ils ne s'ouvrent que si vous cliquez dessus ; la politique de confidentialité du site visité s'applique alors.</p>
+
+                    <h3>Captures d'écran des projets</h3>
+                    <p>Les captures des projets CloudOS et agent-home ont été réalisées sur des instances de démonstration : comptes, pseudos, montants, fichiers, machines, adresses, mails, rendez-vous et images de caméras y sont fictifs. Elles ne contiennent les données d'aucune personne réelle.</p>
+                </section>
+
+                <section id="droits" class="scroll-mt-28 bg-white rounded-2xl border border-slate-200/70 p-6 sm:p-8">
+                    <h2><i class="fas fa-scale-balanced"></i> Vos droits</h2>
+                    <p class="mt-4">Conformément au Règlement général sur la protection des données (RGPD) et à la loi Informatique et Libertés, vous disposez sur les données vous concernant des droits suivants :</p>
+                    <ul>
+                        <li>droit d'accès et de rectification ;</li>
+                        <li>droit à l'effacement ;</li>
+                        <li>droit d'opposition et de limitation du traitement.</li>
+                    </ul>
+                    <p class="mt-4">Pour les exercer, écrivez-moi à <a href="mailto:enzopao.pro@gmail.com">enzopao.pro@gmail.com</a>. Si vous estimez, après m'avoir contacté, que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la <a href="https://www.cnil.fr/fr/plaintes" rel="noopener">CNIL</a>.</p>
+                </section>
+
+                <section id="propriete" class="scroll-mt-28 bg-white rounded-2xl border border-slate-200/70 p-6 sm:p-8">
+                    <h2><i class="fas fa-copyright"></i> Propriété intellectuelle</h2>
+                    <p class="mt-4">Les textes, captures d'écran et réalisations présentés sur ce site sont la propriété d'Enzo Paolini Bouillé, sauf mention contraire. Toute reproduction ou réutilisation sans autorisation préalable est interdite.</p>
+                    <p>Les logos et noms des établissements, entreprises et organismes cités appartiennent à leurs titulaires respectifs ; ils servent uniquement à illustrer mon parcours.</p>
+                    <h3>Ressources libres utilisées</h3>
+                    <ul>
+                        <li>Polices Plus Jakarta Sans et JetBrains Mono : <a href="/assets/fonts/OFL-PlusJakartaSans.txt">SIL Open Font License 1.1</a> (<a href="/assets/fonts/OFL-JetBrainsMono.txt">licence de JetBrains Mono</a>).</li>
+                        <li>Icônes Font Awesome Free : icônes sous CC BY 4.0, polices sous SIL OFL 1.1, code sous licence MIT (<a href="/assets/fontawesome/LICENSE.txt">licence</a>).</li>
+                        <li>Tailwind CSS : licence MIT.</li>
+                    </ul>
+                </section>
+
+                <section id="securite" class="scroll-mt-28 bg-white rounded-2xl border border-slate-200/70 p-6 sm:p-8">
+                    <h2><i class="fas fa-bug"></i> Signaler un problème de sécurité</h2>
+                    <p class="mt-4">Si vous découvrez une faille ou un contenu qui ne devrait pas être publié, merci de me l'écrire à <a href="mailto:enzopao.pro@gmail.com">enzopao.pro@gmail.com</a> plutôt que de le signaler publiquement. Je corrige au plus vite.</p>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-slate-950 border-t border-white/5 py-8 px-4 text-center">
+        <p class="text-slate-500 text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em]">&copy; 2026 Enzo Paolini Bouillé · <a href="/#contact" class="hover:text-indigo-300 transition-colors">Me contacter</a></p>
+    </footer>
+
+    <a href="#" id="back-to-top" class="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 w-12 h-12 rounded-full bg-white text-indigo-600 border border-slate-200 shadow-xl shadow-indigo-500/15 flex items-center justify-center hover:text-white hover:bg-indigo-600 hover:border-indigo-600" aria-label="Retour en haut de la page">
+        <i class="fas fa-arrow-up"></i>
+    </a>
+
+    <script src="/projets/projet.js"></script>
+</body>
+</html>
