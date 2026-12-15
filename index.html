@@ -308,22 +308,6 @@
         /* Motif de points derrière un logo */
         .logo-grid { background-image: radial-gradient(rgba(100, 116, 139, .2) 1px, transparent 1px); background-size: 18px 18px; }
 
-        /* Illustration agent-home : tuiles des services */
-        .agent-tile { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding: .4rem; border-radius: .5rem; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08); transition: background-color .4s, border-color .4s; }
-        .agent-tile:hover { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .18); }
-        .agent-icon { display: flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; border-radius: .375rem; font-size: .55rem; }
-        .agent-name { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .5rem; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        @media (min-width: 640px) {
-            .agent-tile { padding: .6rem; }
-            .agent-icon { width: 1.75rem; height: 1.75rem; font-size: .75rem; }
-            .agent-name { font-size: .68rem; }
-        }
-        .status-dot { width: 6px; height: 6px; border-radius: 9999px; background: #34d399; flex-shrink: 0; animation: status-ping 2.4s var(--ease-out) var(--sd, 0s) infinite; }
-        @keyframes status-ping { 0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, .6); } 100% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); } }
-        .meter { margin-top: .3rem; height: 3px; border-radius: 9999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
-        .meter > span { display: block; height: 100%; width: var(--w, 50%); border-radius: inherit; transform-origin: left; animation: meter 3.2s ease-in-out var(--md, 0s) infinite alternate; }
-        @keyframes meter { from { transform: scaleX(.55); } to { transform: scaleX(1); } }
-
         /* Boutons GitHub des projets : masqués tant que le lien n'est pas renseigné dans projets/liens.js */
         [data-github][hidden] { display: none !important; }
 
@@ -1068,30 +1052,14 @@
                         <div class="relative bg-slate-950 p-5 sm:p-7 overflow-hidden">
                             <div class="absolute inset-0 dark-grid pointer-events-none" aria-hidden="true"></div>
                             <div class="absolute -top-20 -left-16 w-64 h-64 rounded-full bg-fuchsia-600/30 blur-3xl pointer-events-none" aria-hidden="true"></div>
-                            <!-- Illustration du tableau de bord (les 8 services) -->
-                            <div class="relative rounded-xl overflow-hidden border border-white/10 shadow-2xl shadow-black/50 bg-[#0c0c10] transition-transform duration-700 group-hover:-translate-y-1 group-hover:scale-[1.02]" role="img" aria-label="Illustration du tableau de bord d'agent-home : huit services en ligne">
+                            <div class="relative rounded-xl overflow-hidden border border-white/10 shadow-2xl shadow-black/50 bg-[#0e141f] transition-transform duration-700 group-hover:-translate-y-1 group-hover:scale-[1.02]">
                                 <div class="flex items-center gap-1.5 px-3 py-2 border-b border-white/10 bg-white/[.03]" aria-hidden="true">
                                     <span class="w-2.5 h-2.5 rounded-full bg-rose-400/80"></span>
                                     <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
                                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
-                                    <span class="ml-3 flex-1 min-w-0 truncate rounded-md bg-white/5 px-2 py-0.5 font-mono text-[10px] text-slate-400"><i class="fas fa-lock text-emerald-400 mr-1.5"></i>agent-home · dashboard</span>
+                                    <span class="ml-3 flex-1 min-w-0 truncate rounded-md bg-white/5 px-2 py-0.5 font-mono text-[10px] text-slate-400"><i class="fas fa-lock text-emerald-400 mr-1.5"></i>agent-home · tableau de bord</span>
                                 </div>
-                                <div class="aspect-[1184/666] p-3 sm:p-4 flex flex-col" aria-hidden="true">
-                                    <div class="flex items-center justify-between gap-2 mb-2 sm:mb-3">
-                                        <p class="text-white text-[11px] sm:text-sm font-bold truncate">Tableau de bord</p>
-                                        <span class="inline-flex items-center gap-1.5 whitespace-nowrap font-mono text-[9px] sm:text-[10px] text-emerald-300 bg-emerald-400/10 border border-emerald-400/20 rounded-full px-2 py-0.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> 8/8 en ligne</span>
-                                    </div>
-                                    <div class="grid grid-cols-4 grid-rows-2 gap-1.5 sm:gap-2 flex-1 min-h-0">
-                                        <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-indigo-500/15 text-indigo-300"><i class="fas fa-gauge-high"></i></span><span class="status-dot" style="--sd:0s"></span></div><div class="min-w-0"><p class="agent-name">dashboard</p><div class="meter"><span class="bg-indigo-400" style="--w:70%; --md:0s"></span></div></div></div>
-                                        <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-violet-500/15 text-violet-300"><i class="fas fa-route"></i></span><span class="status-dot" style="--sd:-.3s"></span></div><div class="min-w-0"><p class="agent-name">opti</p><div class="meter"><span class="bg-violet-400" style="--w:55%; --md:-.8s"></span></div></div></div>
-                                        <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-sky-500/15 text-sky-300"><i class="fas fa-network-wired"></i></span><span class="status-dot" style="--sd:-.6s"></span></div><div class="min-w-0"><p class="agent-name">monitoring</p><div class="meter"><span class="bg-sky-400" style="--w:80%; --md:-1.6s"></span></div></div></div>
-                                        <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-purple-500/15 text-purple-300"><i class="fas fa-server"></i></span><span class="status-dot" style="--sd:-.9s"></span></div><div class="min-w-0"><p class="agent-name">supervision</p><div class="meter"><span class="bg-purple-400" style="--w:65%; --md:-2.2s"></span></div></div></div>
-                                        <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-fuchsia-500/15 text-fuchsia-300"><i class="fas fa-tv"></i></span><span class="status-dot" style="--sd:-1.2s"></span></div><div class="min-w-0"><p class="agent-name">domotique</p><div class="meter"><span class="bg-fuchsia-400" style="--w:45%; --md:-.4s"></span></div></div></div>
-                                        <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-pink-500/15 text-pink-300"><i class="fas fa-envelope"></i></span><span class="status-dot" style="--sd:-1.5s"></span></div><div class="min-w-0"><p class="agent-name">mail</p><div class="meter"><span class="bg-pink-400" style="--w:60%; --md:-1.2s"></span></div></div></div>
-                                        <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-emerald-500/15 text-emerald-300"><i class="fas fa-shield-halved"></i></span><span class="status-dot" style="--sd:-1.8s"></span></div><div class="min-w-0"><p class="agent-name">secu</p><div class="meter"><span class="bg-emerald-400" style="--w:85%; --md:-2s"></span></div></div></div>
-                                        <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-amber-500/15 text-amber-300"><i class="fas fa-triangle-exclamation"></i></span><span class="status-dot" style="--sd:-2.1s"></span></div><div class="min-w-0"><p class="agent-name">incidents</p><div class="meter"><span class="bg-amber-400" style="--w:50%; --md:-2.6s"></span></div></div></div>
-                                    </div>
-                                </div>
+                                <img src="/Image/agent-home-accueil.jpg" alt="Tableau de bord d'agent-home : 7 agents sur 7 au vert (réseau, supervision, maison, sécurité, incidents, optimisation, mails)" width="1184" height="666" loading="lazy" class="block w-full h-auto">
                             </div>
                         </div>
                         <div class="p-6 md:p-8 flex flex-col flex-1">

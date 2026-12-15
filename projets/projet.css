@@ -273,26 +273,13 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f8f
 .evo::before { content: ""; position: absolute; left: 1.15rem; top: .5rem; bottom: .5rem; width: 2px; background: linear-gradient(var(--accent), #e2e8f0); transform-origin: top; transition: transform 1.4s var(--ease-out) .3s; }
 .js .reveal:not(.is-visible) .evo::before { transform: scaleY(0); }
 
-/* ---------- Illustration agent-home ---------- */
-.agent-tile { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding: .45rem; border-radius: .55rem; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08); transition: background-color .4s, border-color .4s; }
-.agent-tile:hover { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .18); }
+/* ---------- agent-home : pastilles des agents (schéma d'architecture) ---------- */
 .agent-icon { display: flex; align-items: center; justify-content: center; width: 1.4rem; height: 1.4rem; border-radius: .4rem; font-size: .6rem; }
-.agent-name { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .55rem; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.agent-val { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .5rem; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (min-width: 640px) {
-    .agent-tile { padding: .75rem; }
     .agent-icon { width: 2rem; height: 2rem; font-size: .8rem; }
-    .agent-name { font-size: .75rem; }
-    .agent-val { font-size: .62rem; }
 }
 .status-dot { width: 6px; height: 6px; border-radius: 9999px; background: #34d399; flex-shrink: 0; animation: status-ping 2.4s var(--ease-out) var(--sd, 0s) infinite; }
 @keyframes status-ping { 0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, .6); } 100% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); } }
-.meter { margin-top: .3rem; height: 3px; border-radius: 9999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
-.meter > span { display: block; height: 100%; width: var(--w, 50%); border-radius: inherit; transform-origin: left; animation: meter 3.2s ease-in-out var(--md, 0s) infinite alternate; }
-@keyframes meter { from { transform: scaleX(.55); } to { transform: scaleX(1); } }
-.spark { display: block; width: 100%; height: 2.5rem; }
-.spark path { stroke-dasharray: 100; stroke-dashoffset: 100; animation: draw 2.4s var(--ease-out) .9s forwards; }
-@keyframes draw { to { stroke-dashoffset: 0; } }
 
 /* Retour en haut */
 #back-to-top { opacity: 0; translate: 0 16px; pointer-events: none; transition: opacity .4s, translate .5s var(--ease-out), transform .3s var(--ease-out); }

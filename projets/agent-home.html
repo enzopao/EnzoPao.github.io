@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>agent-home | Projet personnel · Enzo Paolini Bouillé</title>
-    <meta name="description" content="agent-home : huit agents Python (Flask) de supervision, de domotique et d'organisation réunis dans un tableau de bord, déployés sur Debian 13 avec systemd et Nginx. Projet personnel d'Enzo Paolini Bouillé.">
+    <meta name="description" content="agent-home : sept agents Python (Flask) de supervision, de domotique et d'organisation réunis dans un tableau de bord, déployés sur Debian 13 avec systemd et Nginx. Projet personnel d'Enzo Paolini Bouillé.">
     <meta name="theme-color" content="#020617">
     <link rel="icon" type="image/jpeg" href="/Image/photo-portrait.jpg">
 
@@ -71,7 +71,7 @@
                 <h1 class="text-5xl sm:text-7xl lg:text-8xl font-extrabold tracking-tight text-white">
                     <span class="line"><span style="--d:.2s"><span class="text-vibrant">agent-home</span></span></span>
                 </h1>
-                <p class="hero-in mt-5 text-xl sm:text-2xl font-bold text-slate-200" style="--d:.45s">Huit agents pour superviser et piloter la maison.</p>
+                <p class="hero-in mt-5 text-xl sm:text-2xl font-bold text-slate-200" style="--d:.45s">Sept agents et un tableau de bord pour superviser et piloter la maison.</p>
                 <p class="hero-in mt-4 max-w-2xl mx-auto text-slate-400 leading-relaxed text-sm sm:text-base" style="--d:.55s">Des services Python indépendants qui surveillent mes serveurs et mon réseau, pilotent les appareils de la maison et organisent mes journées, réunis dans un tableau de bord unique sur un serveur Debian 13.</p>
                 <div class="hero-in mt-8 flex flex-wrap items-center justify-center gap-3" style="--d:.7s">
                     <a href="#agents" class="btn-shine accent-gradient text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-lg shadow-fuchsia-500/30 hover:shadow-fuchsia-500/50 hover:-translate-y-0.5 transition-all inline-flex items-center gap-2">
@@ -92,73 +92,24 @@
                 </div>
             </div>
 
-            <!-- Tableau de bord (illustration en HTML) -->
+            <!-- Tableau de bord (capture réelle, page d'accueil) -->
             <div class="hero-stage relative max-w-5xl mx-auto mt-14 sm:mt-16 -mb-24 sm:-mb-40 z-10">
                 <div class="screen-glow" aria-hidden="true"></div>
-                <div class="hero-screen browser relative" role="img" aria-label="Illustration du tableau de bord d'agent-home : les huit services en ligne, l'état du serveur et l'activité récente">
+                <div class="hero-screen browser relative">
                     <div class="browser-bar" aria-hidden="true">
                         <i class="bg-rose-400/80"></i><i class="bg-amber-400/80"></i><i class="bg-emerald-400/80"></i>
                         <span class="browser-url"><i class="fas fa-lock text-emerald-400 mr-1.5"></i>agent-home · tableau de bord</span>
                     </div>
-                    <div class="p-3 sm:p-5 grid gap-2.5 sm:gap-4 text-left" aria-hidden="true">
-                        <div class="flex items-center justify-between gap-3">
-                            <div class="flex items-center gap-1 sm:gap-1.5 min-w-0 overflow-hidden">
-                                <span class="shrink-0 font-semibold text-[9px] sm:text-xs text-white bg-white/10 rounded-md px-2 py-1">Accueil</span>
-                                <span class="shrink-0 font-semibold text-[9px] sm:text-xs text-slate-400 px-2 py-1">Réseau</span>
-                                <span class="shrink-0 font-semibold text-[9px] sm:text-xs text-slate-400 px-2 py-1">Supervision</span>
-                                <span class="shrink-0 font-semibold text-[9px] sm:text-xs text-slate-400 px-2 py-1 hidden sm:inline">Maison</span>
-                                <span class="shrink-0 font-semibold text-[9px] sm:text-xs text-slate-400 px-2 py-1 hidden md:inline">Mails</span>
-                                <span class="shrink-0 font-semibold text-[9px] sm:text-xs text-slate-400 px-2 py-1 hidden md:inline">Sécurité</span>
-                            </div>
-                            <span class="shrink-0 inline-flex items-center gap-1.5 whitespace-nowrap font-mono text-[9px] sm:text-[11px] text-emerald-300 bg-emerald-400/10 border border-emerald-400/20 rounded-full px-2 py-0.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> 8/8 en ligne</span>
-                        </div>
-                        <div class="grid grid-cols-4 gap-1.5 sm:gap-2.5">
-                            <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-indigo-500/15 text-indigo-300"><i class="fas fa-gauge-high"></i></span><span class="status-dot" style="--sd:0s"></span></div><div class="min-w-0 mt-2"><p class="agent-name">dashboard</p><p class="agent-val">7 agents suivis</p><div class="meter"><span class="bg-indigo-400" style="--w:70%; --md:0s"></span></div></div></div>
-                            <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-violet-500/15 text-violet-300"><i class="fas fa-route"></i></span><span class="status-dot" style="--sd:-.3s"></span></div><div class="min-w-0 mt-2"><p class="agent-name">opti</p><p class="agent-val">planning · trajets</p><div class="meter"><span class="bg-violet-400" style="--w:55%; --md:-.8s"></span></div></div></div>
-                            <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-sky-500/15 text-sky-300"><i class="fas fa-network-wired"></i></span><span class="status-dot" style="--sd:-.6s"></span></div><div class="min-w-0 mt-2"><p class="agent-name">monitoring</p><p class="agent-val">réseau · VPN · DNS</p><div class="meter"><span class="bg-sky-400" style="--w:80%; --md:-1.6s"></span></div></div></div>
-                            <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-purple-500/15 text-purple-300"><i class="fas fa-server"></i></span><span class="status-dot" style="--sd:-.9s"></span></div><div class="min-w-0 mt-2"><p class="agent-name">supervision</p><p class="agent-val">machines · SSH</p><div class="meter"><span class="bg-purple-400" style="--w:65%; --md:-2.2s"></span></div></div></div>
-                            <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-fuchsia-500/15 text-fuchsia-300"><i class="fas fa-tv"></i></span><span class="status-dot" style="--sd:-1.2s"></span></div><div class="min-w-0 mt-2"><p class="agent-name">domotique</p><p class="agent-val">TV · caméras</p><div class="meter"><span class="bg-fuchsia-400" style="--w:45%; --md:-.4s"></span></div></div></div>
-                            <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-pink-500/15 text-pink-300"><i class="fas fa-envelope"></i></span><span class="status-dot" style="--sd:-1.5s"></span></div><div class="min-w-0 mt-2"><p class="agent-name">mail</p><p class="agent-val">tri IMAP</p><div class="meter"><span class="bg-pink-400" style="--w:60%; --md:-1.2s"></span></div></div></div>
-                            <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-emerald-500/15 text-emerald-300"><i class="fas fa-shield-halved"></i></span><span class="status-dot" style="--sd:-1.8s"></span></div><div class="min-w-0 mt-2"><p class="agent-name">secu</p><p class="agent-val">audit · score</p><div class="meter"><span class="bg-emerald-400" style="--w:85%; --md:-2s"></span></div></div></div>
-                            <div class="agent-tile"><div class="flex items-center justify-between"><span class="agent-icon bg-amber-500/15 text-amber-300"><i class="fas fa-triangle-exclamation"></i></span><span class="status-dot" style="--sd:-2.1s"></span></div><div class="min-w-0 mt-2"><p class="agent-name">incidents</p><p class="agent-val">CERT-FR · statuts</p><div class="meter"><span class="bg-amber-400" style="--w:50%; --md:-2.6s"></span></div></div></div>
-                        </div>
-                        <div class="grid grid-cols-5 gap-1.5 sm:gap-2.5">
-                            <div class="col-span-5 sm:col-span-3 rounded-lg sm:rounded-xl bg-white/[.04] border border-white/[.08] p-2.5 sm:p-4">
-                                <div class="flex items-center justify-between mb-1 sm:mb-2">
-                                    <p class="text-[10px] sm:text-sm font-bold text-white">Serveur</p>
-                                    <p class="font-mono text-[8px] sm:text-[10px] text-slate-500">processeur · 24 h</p>
-                                </div>
-                                <svg class="spark" viewBox="0 0 300 40" preserveAspectRatio="none">
-                                    <defs><linearGradient id="spark-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d946ef" stop-opacity=".35"/><stop offset="1" stop-color="#d946ef" stop-opacity="0"/></linearGradient></defs>
-                                    <path d="M0 30 L20 27 L40 29 L60 22 L80 24 L100 15 L120 19 L140 12 L160 17 L180 21 L200 14 L220 18 L240 9 L260 13 L280 11 L300 16 L300 40 L0 40 Z" fill="url(#spark-fill)" stroke="none" style="animation:none; stroke-dasharray:none"/>
-                                    <path pathLength="100" d="M0 30 L20 27 L40 29 L60 22 L80 24 L100 15 L120 19 L140 12 L160 17 L180 21 L200 14 L220 18 L240 9 L260 13 L280 11 L300 16" fill="none" stroke="#e879f9" stroke-width="1.6" stroke-linejoin="round"/>
-                                </svg>
-                                <div class="grid grid-cols-3 gap-2 sm:gap-4 mt-1.5 sm:mt-3">
-                                    <div><p class="font-mono text-[8px] sm:text-[10px] text-slate-400">CPU</p><div class="meter"><span class="bg-fuchsia-400" style="--w:42%; --md:-.5s"></span></div></div>
-                                    <div><p class="font-mono text-[8px] sm:text-[10px] text-slate-400">Mémoire</p><div class="meter"><span class="bg-violet-400" style="--w:63%; --md:-1.5s"></span></div></div>
-                                    <div><p class="font-mono text-[8px] sm:text-[10px] text-slate-400">Disque</p><div class="meter"><span class="bg-sky-400" style="--w:51%; --md:-2.5s"></span></div></div>
-                                </div>
-                            </div>
-                            <div class="hidden sm:block col-span-2 rounded-xl bg-white/[.04] border border-white/[.08] p-4">
-                                <p class="text-sm font-bold text-white mb-2">Activité récente</p>
-                                <ul class="space-y-2 text-[11px] text-slate-300">
-                                    <li class="hero-in flex gap-2" style="--d:1.3s"><span class="w-1.5 h-1.5 mt-1.5 rounded-full bg-emerald-400 shrink-0"></span><span class="truncate">supervision · machines opérationnelles</span></li>
-                                    <li class="hero-in flex gap-2" style="--d:1.5s"><span class="w-1.5 h-1.5 mt-1.5 rounded-full bg-pink-400 shrink-0"></span><span class="truncate">mail · nouveaux mails classés</span></li>
-                                    <li class="hero-in flex gap-2" style="--d:1.7s"><span class="w-1.5 h-1.5 mt-1.5 rounded-full bg-amber-400 shrink-0"></span><span class="truncate">incidents · veille CERT-FR à jour</span></li>
-                                    <li class="hero-in flex gap-2" style="--d:1.9s"><span class="w-1.5 h-1.5 mt-1.5 rounded-full bg-emerald-400 shrink-0"></span><span class="truncate">secu · audit SSH terminé</span></li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
+                    <img src="/Image/agent-home/accueil.jpg" alt="Accueil du tableau de bord d'agent-home : 7 agents sur 7 au vert, avec une tuile par agent (réseau, supervision, maison, sécurité, incidents, optimisation, mails et alertes)" width="1127" height="737" class="block w-full h-auto">
                 </div>
                 <!-- Pastilles flottantes -->
-                <div data-depth="22" class="parallax hidden sm:block absolute -left-2 xl:-left-16 top-[20%] z-20" style="transition: translate .7s var(--ease-out)">
+                <div data-depth="22" class="parallax hidden xl:block absolute -left-28 top-[36%] z-20" style="transition: translate .7s var(--ease-out)">
                     <div class="chip flex items-center gap-2.5 bg-white rounded-2xl shadow-2xl shadow-slate-900/30 px-3.5 py-2.5" style="--d:1.2s; --fd:0s">
                         <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm"><i class="fas fa-rotate-right"></i></span>
                         <span class="text-left leading-tight"><span class="block text-xs font-bold text-slate-900">systemd</span><span class="block font-mono text-[10px] text-slate-500">relance en 5 s</span></span>
                     </div>
                 </div>
-                <div data-depth="-26" class="parallax hidden sm:block absolute -right-2 xl:-right-14 top-[48%] z-20" style="transition: translate .7s var(--ease-out)">
+                <div data-depth="-26" class="parallax hidden xl:block absolute -right-28 top-[44%] z-20" style="transition: translate .7s var(--ease-out)">
                     <div class="chip flex items-center gap-2.5 bg-white rounded-2xl shadow-2xl shadow-slate-900/30 px-3.5 py-2.5" style="--d:1.4s; --fd:-2s">
                         <span class="w-8 h-8 rounded-xl bg-fuchsia-50 text-fuchsia-600 flex items-center justify-center text-sm"><i class="fas fa-key"></i></span>
                         <span class="text-left leading-tight"><span class="block text-xs font-bold text-slate-900">SSH durci</span><span class="block font-mono text-[10px] text-slate-500">clés · post-quantique</span></span>
