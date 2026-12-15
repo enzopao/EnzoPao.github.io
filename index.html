@@ -351,6 +351,19 @@
         #back-to-top:hover { transform: translateY(-3px); }
 
         /* =========================================================
+           RÉALISATIONS : CATÉGORIES ET PROJETS (SANS CHANGER DE PAGE)
+           Sans JavaScript, tout est affiché à la suite.
+           ========================================================= */
+        html:not(.js) .rz-tabs, html:not(.js) .rz-list, html:not(.js) .rz-hint { display: none; }
+        html:not(.js) .rz-grid { display: block; }
+        html:not(.js) .rz-cat + .rz-cat { margin-top: 3.5rem; }
+        html:not(.js) .rz-panel + .rz-panel { margin-top: 1.5rem; }
+        .js .rz-nojs { display: none; }
+        .js .rz-cat:not(.is-active), .js .rz-panel:not(.is-active) { display: none; }
+        .js .rz-cat.is-switched, .js .rz-panel.is-switched { animation: rz-in .45s var(--ease-out) both; }
+        @keyframes rz-in { from { opacity: 0; translate: 0 10px; } }
+
+        /* =========================================================
            ACCESSIBILITÉ : MOUVEMENTS RÉDUITS
            ========================================================= */
         @media (prefers-reduced-motion: reduce) {
@@ -880,97 +893,327 @@
             </div>
         </section>
 
-        <!-- Réalisations -->
+        <!-- Réalisations : catégories (BTS SIO, stages, alternance) et projets, sans changer de page -->
         <section id="realisations" class="py-20 md:py-28 px-4 sm:px-6 bg-white">
             <div class="max-w-7xl mx-auto">
-                <div class="reveal text-center mb-12 md:mb-16">
+                <div class="reveal text-center mb-10 md:mb-12">
                     <p class="eyebrow">04 · Professionnel</p>
                     <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Réalisations Professionnelles</h2>
                     <div class="head-bar vibrant-gradient"></div>
+                    <p class="rz-hint mt-6 max-w-2xl mx-auto text-sm sm:text-base text-slate-500 leading-relaxed">Choisissez une catégorie, puis un projet : tout s'affiche ici, sans changer de page.</p>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+                <div class="reveal" style="--d:.08s" data-rz>
+                    <div class="rz-tabs flex justify-center mb-8 md:mb-10">
+                        <div role="tablist" aria-label="Catégories de réalisations" class="inline-flex flex-wrap justify-center gap-1 p-1.5 rounded-2xl bg-slate-100 border border-slate-200">
+                            <button type="button" role="tab" id="rz-tab-sio" aria-controls="rz-cat-sio" aria-selected="true" class="group inline-flex items-center gap-2.5 min-h-[44px] px-4 sm:px-5 rounded-xl text-sm sm:text-[15px] font-bold text-slate-600 hover:text-slate-900 transition-colors aria-selected:bg-white aria-selected:text-slate-900 aria-selected:shadow-md aria-selected:shadow-slate-900/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-slate-100">
+                                <i class="fas fa-graduation-cap text-slate-400 group-aria-selected:text-slate-500" aria-hidden="true"></i>BTS SIO<span class="font-mono text-[11px] font-bold rounded-full px-2 py-0.5 bg-slate-200 text-slate-600 group-aria-selected:bg-indigo-50 group-aria-selected:text-indigo-700"><span class="sr-only">, </span>3<span class="sr-only"> projets</span></span>
+                            </button>
+                            <button type="button" role="tab" id="rz-tab-stage" aria-controls="rz-cat-stage" aria-selected="false" tabindex="-1" class="group inline-flex items-center gap-2.5 min-h-[44px] px-4 sm:px-5 rounded-xl text-sm sm:text-[15px] font-bold text-slate-600 hover:text-slate-900 transition-colors aria-selected:bg-white aria-selected:text-slate-900 aria-selected:shadow-md aria-selected:shadow-slate-900/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-slate-100">
+                                <i class="fas fa-briefcase text-slate-400 group-aria-selected:text-slate-500" aria-hidden="true"></i>Stages<span class="font-mono text-[11px] font-bold rounded-full px-2 py-0.5 bg-slate-200 text-slate-600 group-aria-selected:bg-sky-50 group-aria-selected:text-sky-800"><span class="sr-only">, </span>2<span class="sr-only"> projets</span></span>
+                            </button>
+                            <button type="button" role="tab" id="rz-tab-alt" aria-controls="rz-cat-alt" aria-selected="false" tabindex="-1" class="group inline-flex items-center gap-2.5 min-h-[44px] px-4 sm:px-5 rounded-xl text-sm sm:text-[15px] font-bold text-slate-600 hover:text-slate-900 transition-colors aria-selected:bg-white aria-selected:text-slate-900 aria-selected:shadow-md aria-selected:shadow-slate-900/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-slate-100">
+                                <i class="fas fa-building text-slate-400 group-aria-selected:text-slate-500" aria-hidden="true"></i>Alternance<span class="font-mono text-[11px] font-bold rounded-full px-2 py-0.5 bg-amber-100 text-amber-800"><span class="sr-only">, </span>À venir</span>
+                            </button>
+                        </div>
+                    </div>
 
-                    <!-- Carte Réalisation -->
-                    <article class="reveal card-hover spotlight group bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-200/70 flex flex-col h-full" style="--d:0s">
-                        <div class="flex items-start justify-between mb-5 md:mb-6">
-                            <div class="icon-tile w-12 h-12 bg-gradient-to-br from-indigo-500 to-violet-500 text-white rounded-2xl flex items-center justify-center text-lg shadow-lg shadow-indigo-500/25 shrink-0">
-                                <i class="fas fa-network-wired"></i>
+                    <!-- Catégorie : BTS SIO -->
+                    <div role="tabpanel" id="rz-cat-sio" aria-labelledby="rz-tab-sio" class="rz-cat is-active">
+                        <h3 class="rz-nojs mb-6 text-2xl font-extrabold text-slate-900">BTS SIO</h3>
+                        <div class="rz-grid grid lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] gap-6 lg:gap-8 items-start">
+                            <div class="rz-list min-w-0">
+                                <p class="mb-3 ml-1 font-mono text-[11px] font-bold tracking-[.14em] uppercase text-slate-500">Ateliers de professionnalisation</p>
+                                <div role="tablist" aria-orientation="vertical" aria-label="Projets : BTS SIO" class="flex flex-col gap-2.5">
+                                    <button type="button" role="tab" id="rz-t-godzilla" aria-controls="rz-p-godzilla" aria-selected="true" class="flex items-center gap-3.5 w-full text-left p-2.5 rounded-2xl border-[1.5px] border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white transition-all duration-300 aria-selected:bg-white aria-selected:shadow-lg aria-selected:shadow-slate-900/10 aria-selected:border-indigo-500 focus-visible:ring-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2">
+                                        <img src="/Image/realisations/godzilla.svg" alt="" width="88" height="50" loading="lazy" decoding="async" class="w-[88px] h-[50px] shrink-0 rounded-lg object-cover bg-slate-900">
+                                        <span class="flex flex-col gap-0.5 min-w-0"><span class="text-[15px] font-extrabold text-slate-900">Godzilla</span><span class="text-[13px] leading-snug text-slate-500">Déploiement d&#x27;images par le réseau</span></span>
+                                    </button>
+                                    <button type="button" role="tab" id="rz-t-assiz" aria-controls="rz-p-assiz" aria-selected="false" tabindex="-1" class="flex items-center gap-3.5 w-full text-left p-2.5 rounded-2xl border-[1.5px] border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white transition-all duration-300 aria-selected:bg-white aria-selected:shadow-lg aria-selected:shadow-slate-900/10 aria-selected:border-indigo-500 focus-visible:ring-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2">
+                                        <img src="/Image/realisations/assiz.svg" alt="" width="88" height="50" loading="lazy" decoding="async" class="w-[88px] h-[50px] shrink-0 rounded-lg object-cover bg-slate-900">
+                                        <span class="flex flex-col gap-0.5 min-w-0"><span class="text-[15px] font-extrabold text-slate-900">Assiz</span><span class="text-[13px] leading-snug text-slate-500">Wi-Fi sécurisé en VLAN, DHCP, passerelle</span></span>
+                                    </button>
+                                    <button type="button" role="tab" id="rz-t-gpopu" aria-controls="rz-p-gpopu" aria-selected="false" tabindex="-1" class="flex items-center gap-3.5 w-full text-left p-2.5 rounded-2xl border-[1.5px] border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white transition-all duration-300 aria-selected:bg-white aria-selected:shadow-lg aria-selected:shadow-slate-900/10 aria-selected:border-indigo-500 focus-visible:ring-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2">
+                                        <img src="/Image/realisations/gpopu.svg" alt="" width="88" height="50" loading="lazy" decoding="async" class="w-[88px] h-[50px] shrink-0 rounded-lg object-cover bg-slate-900">
+                                        <span class="flex flex-col gap-0.5 min-w-0"><span class="text-[15px] font-extrabold text-slate-900">Gpopu</span><span class="text-[13px] leading-snug text-slate-500">Maquette Active Directory</span></span>
+                                    </button>
+                                </div>
+                                <p class="mt-3 ml-1 text-xs leading-relaxed text-slate-500"><i class="fas fa-arrow-up-right-from-square mr-1.5 text-[10px]" aria-hidden="true"></i>Les fichiers s'ouvrent dans Google Drive, dans un nouvel onglet.</p>
                             </div>
-                            <span class="font-mono text-xs font-semibold text-slate-300">01</span>
-                        </div>
-                        <h3 class="text-lg md:text-xl font-extrabold text-slate-900 mb-2 md:mb-3">AP : Godzilla</h3>
-                        <p class="text-xs md:text-sm text-slate-600 mb-5 leading-relaxed">Système centralisé permettant le déploiement d'images systèmes à distance via réseau (PXE) ainsi que l’installation automatisée de logiciels.</p>
-                        <div class="flex flex-wrap gap-1.5 mb-6 mt-auto">
-                            <span class="font-mono text-[10px] font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-md px-2 py-0.5">PXE</span>
-                            <span class="font-mono text-[10px] font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-md px-2 py-0.5">Déploiement</span>
-                        </div>
-                        <a href="https://drive.google.com/drive/folders/1f183xKe-m-2dlTQWhUDpn6kanaZq1gxf?usp=share_link" target="_blank" rel="noopener" class="group/btn flex items-center justify-center gap-2 w-full bg-white border border-slate-200 text-slate-700 px-4 py-3 rounded-xl text-sm font-bold hover:bg-indigo-600 hover:text-white hover:border-indigo-600 hover:shadow-lg hover:shadow-indigo-500/25 transition-all duration-300">
-                            <i class="fas fa-folder-open"></i> Dossier Projet <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover/btn:translate-x-1"></i>
-                        </a>
-                    </article>
 
-                    <article class="reveal card-hover spotlight group bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-200/70 flex flex-col h-full" style="--d:.1s">
-                        <div class="flex items-start justify-between mb-5 md:mb-6">
-                            <div class="icon-tile w-12 h-12 bg-gradient-to-br from-fuchsia-500 to-pink-500 text-white rounded-2xl flex items-center justify-center text-lg shadow-lg shadow-pink-500/25 shrink-0">
-                                <i class="fas fa-diagram-project"></i>
+                            <div class="min-w-0">
+                                <article role="tabpanel" id="rz-p-godzilla" aria-labelledby="rz-t-godzilla" class="rz-panel is-active rounded-3xl border border-slate-200/80 bg-white overflow-hidden shadow-[0_24px_60px_-36px_rgba(15,23,42,.35)]">
+                                    <div class="flex justify-center p-4 sm:p-6 bg-[#0b1020]">
+                                        <img src="/Image/realisations/godzilla.svg" alt="Schéma de principe : un serveur Clonezilla déploie une image système par le réseau (démarrage PXE) sur plusieurs postes clients" width="640" height="360" loading="lazy" decoding="async" class="block w-full max-w-[560px] h-auto aspect-video object-cover rounded-xl border border-white/10">
+                                    </div>
+                                    <div class="flex flex-col gap-6 p-5 sm:p-7 md:p-8">
+                                        <header>
+                                            <p class="font-mono text-[11px] font-bold tracking-[.14em] uppercase text-indigo-700">BTS SIO · Atelier de professionnalisation</p>
+                                            <h3 class="mt-1.5 text-2xl sm:text-[26px] leading-tight font-extrabold tracking-tight text-slate-900">Godzilla</h3>
+                                            <p class="mt-1 text-[15px] font-semibold text-indigo-700">Déploiement d&#x27;images système par le réseau</p>
+                                        </header>
+                                        <div class="grid md:grid-cols-2 gap-6 md:gap-8">
+                                            <div class="flex flex-col gap-6 min-w-0">
+                                                <section>
+                                                    <h4 class="mb-1.5 text-[13px] font-extrabold tracking-wide text-slate-900">Présentation du projet</h4>
+                                                    <p class="text-[15px] leading-relaxed text-slate-600">Mettre en place un système centralisé pour déployer des images système à distance, par le réseau (PXE), et installer automatiquement les logiciels sur les postes.</p>
+                                                </section>
+                                                <section>
+                                                    <h4 class="mb-2.5 text-[13px] font-extrabold tracking-wide text-slate-900">Machines / OS</h4>
+                                                    <ul class="rounded-2xl border border-slate-200/80 bg-slate-50 divide-y divide-slate-200/80">
+                                                        <li class="flex items-start gap-3 px-3.5 py-3"><span class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-[15px]"><i class="fab fa-debian" aria-hidden="true"></i></span><span class="min-w-0 text-sm leading-snug"><span class="block font-bold text-slate-900">Debian 11</span><span class="text-slate-500">Serveur Clonezilla SE (DRBL) et serveur WAPT 2.5</span></span></li>
+                                                        <li class="flex items-start gap-3 px-3.5 py-3"><span class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-[15px]"><i class="fas fa-cube" aria-hidden="true"></i></span><span class="min-w-0 text-sm leading-snug"><span class="block font-bold text-slate-900">VirtualBox</span><span class="text-slate-500">Machine virtuelle du serveur, deux cartes réseau en mode pont</span></span></li>
+                                                        <li class="flex items-start gap-3 px-3.5 py-3"><span class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-[15px]"><i class="fab fa-windows" aria-hidden="true"></i></span><span class="min-w-0 text-sm leading-snug"><span class="block font-bold text-slate-900">Windows</span><span class="text-slate-500">Postes clients : démarrage réseau (PXE), Secure Boot, agent WAPT</span></span></li>
+                                                    </ul>
+                                                </section>
+                                            </div>
+                                            <section class="min-w-0">
+                                                <h4 class="mb-2.5 text-[13px] font-extrabold tracking-wide text-slate-900">Ce que j'ai fait</h4>
+                                                <ul class="flex flex-col gap-2.5">
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-indigo-50 text-indigo-600"><i class="fas fa-check" aria-hidden="true"></i></span>Installation et configuration du serveur Clonezilla SE (DRBL) : paquets, choix du noyau, compatibilité Secure Boot.</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-indigo-50 text-indigo-600"><i class="fas fa-check" aria-hidden="true"></i></span>Adresse IP fixe sur la carte réseau du serveur.</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-indigo-50 text-indigo-600"><i class="fas fa-check" aria-hidden="true"></i></span>Déploiement des images sur les postes par démarrage réseau (PXE).</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-indigo-50 text-indigo-600"><i class="fas fa-check" aria-hidden="true"></i></span>Serveur WAPT : publication de logiciels (Firefox, LibreOffice, Wireshark) et installation sur les postes Windows.</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-indigo-50 text-indigo-600"><i class="fas fa-check" aria-hidden="true"></i></span>Documentation de l&#x27;installation et de la configuration pour l&#x27;équipe.</li>
+                                                </ul>
+                                            </section>
+                                        </div>
+                                        <div class="flex flex-wrap items-center gap-2 pt-5 border-t border-slate-200">
+                                        <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-indigo-50 text-indigo-700 border-indigo-100">PXE</span>
+                                        <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-indigo-50 text-indigo-700 border-indigo-100">Clonezilla</span>
+                                        <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-indigo-50 text-indigo-700 border-indigo-100">WAPT</span>
+                                        <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-indigo-50 text-indigo-700 border-indigo-100">Debian</span>
+                                            <a href="https://drive.google.com/drive/folders/1f183xKe-m-2dlTQWhUDpn6kanaZq1gxf?usp=share_link" target="_blank" rel="noopener" class="group/btn sm:ml-auto inline-flex items-center gap-2 min-h-[46px] px-5 rounded-xl text-sm font-bold text-white hover:shadow-lg transition-all duration-300 bg-indigo-600 hover:bg-indigo-700 hover:shadow-indigo-500/30 focus-visible:ring-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"><i class="fas fa-folder-open" aria-hidden="true"></i>Dossier projet<span class="sr-only"> (Google Drive, nouvel onglet)</span><i class="fas fa-arrow-up-right-from-square text-xs transition-transform duration-300 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" aria-hidden="true"></i></a>
+                                        </div>
+                                    </div>
+                                </article>
+                                <article role="tabpanel" id="rz-p-assiz" aria-labelledby="rz-t-assiz" class="rz-panel rounded-3xl border border-slate-200/80 bg-white overflow-hidden shadow-[0_24px_60px_-36px_rgba(15,23,42,.35)]">
+                                    <div class="flex justify-center p-4 sm:p-6 bg-[#0d0a1a]">
+                                        <img src="/Image/realisations/assiz.svg" alt="Schéma de principe : Internet, passerelle, switch et serveur DHCP, avec un réseau Wi-Fi sécurisé isolé dans un VLAN" width="640" height="360" loading="lazy" decoding="async" class="block w-full max-w-[560px] h-auto aspect-video object-cover rounded-xl border border-white/10">
+                                    </div>
+                                    <div class="flex flex-col gap-6 p-5 sm:p-7 md:p-8">
+                                        <header>
+                                            <p class="font-mono text-[11px] font-bold tracking-[.14em] uppercase text-indigo-700">BTS SIO · Atelier de professionnalisation</p>
+                                            <h3 class="mt-1.5 text-2xl sm:text-[26px] leading-tight font-extrabold tracking-tight text-slate-900">Assiz</h3>
+                                            <p class="mt-1 text-[15px] font-semibold text-indigo-700">Réseau Wi-Fi sécurisé, isolé dans un VLAN</p>
+                                        </header>
+                                        <div class="grid md:grid-cols-2 gap-6 md:gap-8">
+                                            <div class="flex flex-col gap-6 min-w-0">
+                                                <section>
+                                                    <h4 class="mb-1.5 text-[13px] font-extrabold tracking-wide text-slate-900">Présentation du projet</h4>
+                                                    <p class="text-[15px] leading-relaxed text-slate-600">Concevoir une infrastructure réseau complète : adressage automatique, Wi-Fi sécurisé isolé du reste du réseau et accès à Internet.</p>
+                                                </section>
+                                                <section>
+                                                    <h4 class="mb-2.5 text-[13px] font-extrabold tracking-wide text-slate-900">Machines / OS</h4>
+                                                    <ul class="rounded-2xl border border-slate-200/80 bg-slate-50 divide-y divide-slate-200/80">
+                                                        <li class="flex items-start gap-3 px-3.5 py-3"><span class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-[15px]"><i class="fab fa-debian" aria-hidden="true"></i></span><span class="min-w-0 text-sm leading-snug"><span class="block font-bold text-slate-900">Debian 11 (VM)</span><span class="text-slate-500">Serveur DHCP</span></span></li>
+                                                        <li class="flex items-start gap-3 px-3.5 py-3"><span class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-[15px]"><i class="fab fa-windows" aria-hidden="true"></i></span><span class="min-w-0 text-sm leading-snug"><span class="block font-bold text-slate-900">Windows Server 2016 (VM)</span><span class="text-slate-500">Routage et NAT vers Internet</span></span></li>
+                                                        <li class="flex items-start gap-3 px-3.5 py-3"><span class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-[15px]"><i class="fab fa-windows" aria-hidden="true"></i></span><span class="min-w-0 text-sm leading-snug"><span class="block font-bold text-slate-900">Windows 10 (VM)</span><span class="text-slate-500">Poste de test du Wi-Fi</span></span></li>
+                                                        <li class="flex items-start gap-3 px-3.5 py-3"><span class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-[15px]"><i class="fas fa-wifi" aria-hidden="true"></i></span><span class="min-w-0 text-sm leading-snug"><span class="block font-bold text-slate-900">Switchs et point d&#x27;accès Wi-Fi</span><span class="text-slate-500">Un VLAN « orga » et un VLAN « public »</span></span></li>
+                                                    </ul>
+                                                </section>
+                                            </div>
+                                            <section class="min-w-0">
+                                                <h4 class="mb-2.5 text-[13px] font-extrabold tracking-wide text-slate-900">Ce que j'ai fait</h4>
+                                                <ul class="flex flex-col gap-2.5">
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-indigo-50 text-indigo-600"><i class="fas fa-check" aria-hidden="true"></i></span>Configuration des VLAN sur les switchs : un réseau « orga » et un réseau « public ».</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-indigo-50 text-indigo-600"><i class="fas fa-check" aria-hidden="true"></i></span>Point d&#x27;accès Wi-Fi : deux SSID protégés en WPA2, dont un masqué, chacun dans son VLAN.</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-indigo-50 text-indigo-600"><i class="fas fa-check" aria-hidden="true"></i></span>Serveur DHCP pour l&#x27;adressage automatique des clients, avec une réservation d&#x27;adresse.</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-indigo-50 text-indigo-600"><i class="fas fa-check" aria-hidden="true"></i></span>Routage et NAT vers Internet via une passerelle.</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-indigo-50 text-indigo-600"><i class="fas fa-check" aria-hidden="true"></i></span>Plan de tests d&#x27;intégration : isolation des VLAN, accès Internet, administration SSH.</li>
+                                                </ul>
+                                            </section>
+                                        </div>
+                                        <div class="flex flex-wrap items-center gap-2 pt-5 border-t border-slate-200">
+                                        <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-indigo-50 text-indigo-700 border-indigo-100">DHCP</span>
+                                        <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-indigo-50 text-indigo-700 border-indigo-100">VLAN</span>
+                                        <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-indigo-50 text-indigo-700 border-indigo-100">Wi-Fi</span>
+                                        <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-indigo-50 text-indigo-700 border-indigo-100">WPA2</span>
+                                            <a href="https://drive.google.com/drive/folders/1CvtcMeoUrMZRZGU4-QpBlFxRwSCE55fW?usp=share_link" target="_blank" rel="noopener" class="group/btn sm:ml-auto inline-flex items-center gap-2 min-h-[46px] px-5 rounded-xl text-sm font-bold text-white hover:shadow-lg transition-all duration-300 bg-indigo-600 hover:bg-indigo-700 hover:shadow-indigo-500/30 focus-visible:ring-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"><i class="fas fa-folder-open" aria-hidden="true"></i>Dossier projet<span class="sr-only"> (Google Drive, nouvel onglet)</span><i class="fas fa-arrow-up-right-from-square text-xs transition-transform duration-300 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" aria-hidden="true"></i></a>
+                                        </div>
+                                    </div>
+                                </article>
+                                <article role="tabpanel" id="rz-p-gpopu" aria-labelledby="rz-t-gpopu" class="rz-panel rounded-3xl border border-slate-200/80 bg-white overflow-hidden shadow-[0_24px_60px_-36px_rgba(15,23,42,.35)]">
+                                    <div class="flex justify-center p-4 sm:p-6 bg-[#0c0a1d]">
+                                        <img src="/Image/realisations/gpopu.svg" alt="Schéma de principe : un domaine Active Directory organisé en unités d&#x27;organisation avec des GPO, et les services DNS, DHCP et scripts d&#x27;administration" width="640" height="360" loading="lazy" decoding="async" class="block w-full max-w-[560px] h-auto aspect-video object-cover rounded-xl border border-white/10">
+                                    </div>
+                                    <div class="flex flex-col gap-6 p-5 sm:p-7 md:p-8">
+                                        <header>
+                                            <p class="font-mono text-[11px] font-bold tracking-[.14em] uppercase text-indigo-700">BTS SIO · Atelier de professionnalisation</p>
+                                            <h3 class="mt-1.5 text-2xl sm:text-[26px] leading-tight font-extrabold tracking-tight text-slate-900">Gpopu</h3>
+                                            <p class="mt-1 text-[15px] font-semibold text-indigo-700">Maquette Active Directory avant migration</p>
+                                        </header>
+                                        <div class="grid md:grid-cols-2 gap-6 md:gap-8">
+                                            <div class="flex flex-col gap-6 min-w-0">
+                                                <section>
+                                                    <h4 class="mb-1.5 text-[13px] font-extrabold tracking-wide text-slate-900">Présentation du projet</h4>
+                                                    <p class="text-[15px] leading-relaxed text-slate-600">Monter une maquette pour valider une architecture Active Directory avant de préparer une migration.</p>
+                                                </section>
+                                                <section>
+                                                    <h4 class="mb-2.5 text-[13px] font-extrabold tracking-wide text-slate-900">Machines / OS</h4>
+                                                    <ul class="rounded-2xl border border-slate-200/80 bg-slate-50 divide-y divide-slate-200/80">
+                                                        <li class="flex items-start gap-3 px-3.5 py-3"><span class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-[15px]"><i class="fab fa-windows" aria-hidden="true"></i></span><span class="min-w-0 text-sm leading-snug"><span class="block font-bold text-slate-900">Windows Server 2016</span><span class="text-slate-500">Active Directory, DNS principal et DHCP</span></span></li>
+                                                        <li class="flex items-start gap-3 px-3.5 py-3"><span class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-[15px]"><i class="fab fa-debian" aria-hidden="true"></i></span><span class="min-w-0 text-sm leading-snug"><span class="block font-bold text-slate-900">Debian 12</span><span class="text-slate-500">DNS secondaire (zone esclave)</span></span></li>
+                                                        <li class="flex items-start gap-3 px-3.5 py-3"><span class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-[15px]"><i class="fab fa-windows" aria-hidden="true"></i></span><span class="min-w-0 text-sm leading-snug"><span class="block font-bold text-slate-900">Windows 10</span><span class="text-slate-500">Poste client de test</span></span></li>
+                                                    </ul>
+                                                </section>
+                                            </div>
+                                            <section class="min-w-0">
+                                                <h4 class="mb-2.5 text-[13px] font-extrabold tracking-wide text-slate-900">Ce que j'ai fait</h4>
+                                                <ul class="flex flex-col gap-2.5">
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-indigo-50 text-indigo-600"><i class="fas fa-check" aria-hidden="true"></i></span>Serveur DHCP sous Windows Server : étendue, plage d&#x27;exclusion, passerelle et DNS.</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-indigo-50 text-indigo-600"><i class="fas fa-check" aria-hidden="true"></i></span>DNS principal sur Windows Server et DNS secondaire sur Debian 12, synchronisé avec le principal.</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-indigo-50 text-indigo-600"><i class="fas fa-check" aria-hidden="true"></i></span>Structure des unités d&#x27;organisation (UO).</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-indigo-50 text-indigo-600"><i class="fas fa-check" aria-hidden="true"></i></span>Déploiement de stratégies de groupe (GPO).</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-indigo-50 text-indigo-600"><i class="fas fa-check" aria-hidden="true"></i></span>Scripts d&#x27;administration pour préparer la migration.</li>
+                                                </ul>
+                                            </section>
+                                        </div>
+                                        <div class="flex flex-wrap items-center gap-2 pt-5 border-t border-slate-200">
+                                        <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-indigo-50 text-indigo-700 border-indigo-100">Active Directory</span>
+                                        <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-indigo-50 text-indigo-700 border-indigo-100">DNS</span>
+                                        <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-indigo-50 text-indigo-700 border-indigo-100">DHCP</span>
+                                        <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-indigo-50 text-indigo-700 border-indigo-100">GPO</span>
+                                            <a href="https://drive.google.com/drive/folders/1ettafnCaBLyZOpchSUCSeZP2H0Pn7vxH?usp=share_link" target="_blank" rel="noopener" class="group/btn sm:ml-auto inline-flex items-center gap-2 min-h-[46px] px-5 rounded-xl text-sm font-bold text-white hover:shadow-lg transition-all duration-300 bg-indigo-600 hover:bg-indigo-700 hover:shadow-indigo-500/30 focus-visible:ring-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"><i class="fas fa-folder-open" aria-hidden="true"></i>Dossier projet<span class="sr-only"> (Google Drive, nouvel onglet)</span><i class="fas fa-arrow-up-right-from-square text-xs transition-transform duration-300 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" aria-hidden="true"></i></a>
+                                        </div>
+                                    </div>
+                                </article>
                             </div>
-                            <span class="font-mono text-xs font-semibold text-slate-300">02</span>
                         </div>
-                        <h3 class="text-lg md:text-xl font-extrabold text-slate-900 mb-2 md:mb-3">AP : Projet Assiz</h3>
-                        <p class="text-xs md:text-sm text-slate-600 mb-5 leading-relaxed">Infrastructure complète : serveur DHCP, déploiement d'un réseau sans fil sécurisé encapsulé dans un VLAN, et routage internet via passerelle.</p>
-                        <div class="flex flex-wrap gap-1.5 mb-6 mt-auto">
-                            <span class="font-mono text-[10px] font-semibold text-pink-600 bg-pink-50 border border-pink-100 rounded-md px-2 py-0.5">DHCP</span>
-                            <span class="font-mono text-[10px] font-semibold text-pink-600 bg-pink-50 border border-pink-100 rounded-md px-2 py-0.5">VLAN</span>
-                            <span class="font-mono text-[10px] font-semibold text-pink-600 bg-pink-50 border border-pink-100 rounded-md px-2 py-0.5">Wi-Fi</span>
-                        </div>
-                        <a href="https://drive.google.com/drive/folders/1CvtcMeoUrMZRZGU4-QpBlFxRwSCE55fW?usp=share_link" target="_blank" rel="noopener" class="group/btn flex items-center justify-center gap-2 w-full bg-white border border-slate-200 text-slate-700 px-4 py-3 rounded-xl text-sm font-bold hover:bg-pink-600 hover:text-white hover:border-pink-600 hover:shadow-lg hover:shadow-pink-500/25 transition-all duration-300">
-                            <i class="fas fa-folder-open"></i> Dossier Projet <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover/btn:translate-x-1"></i>
-                        </a>
-                    </article>
+                    </div>
 
-                    <article class="reveal card-hover spotlight group bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-200/70 flex flex-col h-full" style="--d:.2s">
-                        <div class="flex items-start justify-between mb-5 md:mb-6">
-                            <div class="icon-tile w-12 h-12 bg-gradient-to-br from-violet-500 to-purple-600 text-white rounded-2xl flex items-center justify-center text-lg shadow-lg shadow-purple-500/25 shrink-0">
-                                <i class="fas fa-sitemap"></i>
+                    <!-- Catégorie : Stages -->
+                    <div role="tabpanel" id="rz-cat-stage" aria-labelledby="rz-tab-stage" class="rz-cat">
+                        <h3 class="rz-nojs mb-6 text-2xl font-extrabold text-slate-900">Stages</h3>
+                        <div class="rz-grid grid lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] gap-6 lg:gap-8 items-start">
+                            <div class="rz-list min-w-0">
+                                <p class="mb-3 ml-1 font-mono text-[11px] font-bold tracking-[.14em] uppercase text-slate-500">Région Nouvelle-Aquitaine · Eanna</p>
+                                <div role="tablist" aria-orientation="vertical" aria-label="Projets : Stages" class="flex flex-col gap-2.5">
+                                    <button type="button" role="tab" id="rz-t-stage-1" aria-controls="rz-p-stage-1" aria-selected="true" class="flex items-center gap-3.5 w-full text-left p-2.5 rounded-2xl border-[1.5px] border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white transition-all duration-300 aria-selected:bg-white aria-selected:shadow-lg aria-selected:shadow-slate-900/10 aria-selected:border-sky-600 focus-visible:ring-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2">
+                                        <img src="/Image/realisations/stage-2025.svg" alt="" width="88" height="50" loading="lazy" decoding="async" class="w-[88px] h-[50px] shrink-0 rounded-lg object-cover bg-slate-900">
+                                        <span class="flex flex-col gap-0.5 min-w-0"><span class="text-[15px] font-extrabold text-slate-900">Stage de 1re année</span><span class="text-[13px] leading-snug text-slate-500">2025 · support et infrastructure des lycées</span></span>
+                                    </button>
+                                    <button type="button" role="tab" id="rz-t-stage-2" aria-controls="rz-p-stage-2" aria-selected="false" tabindex="-1" class="flex items-center gap-3.5 w-full text-left p-2.5 rounded-2xl border-[1.5px] border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white transition-all duration-300 aria-selected:bg-white aria-selected:shadow-lg aria-selected:shadow-slate-900/10 aria-selected:border-sky-600 focus-visible:ring-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2">
+                                        <img src="/Image/realisations/stage-2026.svg" alt="" width="88" height="50" loading="lazy" decoding="async" class="w-[88px] h-[50px] shrink-0 rounded-lg object-cover bg-slate-900">
+                                        <span class="flex flex-col gap-0.5 min-w-0"><span class="text-[15px] font-extrabold text-slate-900">Stage de 2e année</span><span class="text-[13px] leading-snug text-slate-500">2026 · migration AD, FOG, pfSense, NAS</span></span>
+                                    </button>
+                                </div>
+                                <p class="mt-3 ml-1 text-xs leading-relaxed text-slate-500"><i class="fas fa-arrow-up-right-from-square mr-1.5 text-[10px]" aria-hidden="true"></i>Les fichiers s'ouvrent dans Google Drive, dans un nouvel onglet.</p>
                             </div>
-                            <span class="font-mono text-xs font-semibold text-slate-300">03</span>
-                        </div>
-                        <h3 class="text-lg md:text-xl font-extrabold text-slate-900 mb-2 md:mb-3">AP : Gpopu</h3>
-                        <p class="text-xs md:text-sm text-slate-600 mb-5 leading-relaxed">Maquette de validation Active Directory : DNS, DHCP, structure UO, déploiement GPO, et scripts d'administration pour préparer une migration.</p>
-                        <div class="flex flex-wrap gap-1.5 mb-6 mt-auto">
-                            <span class="font-mono text-[10px] font-semibold text-purple-600 bg-purple-50 border border-purple-100 rounded-md px-2 py-0.5">AD</span>
-                            <span class="font-mono text-[10px] font-semibold text-purple-600 bg-purple-50 border border-purple-100 rounded-md px-2 py-0.5">GPO</span>
-                            <span class="font-mono text-[10px] font-semibold text-purple-600 bg-purple-50 border border-purple-100 rounded-md px-2 py-0.5">Scripts</span>
-                        </div>
-                        <a href="https://drive.google.com/drive/folders/1ettafnCaBLyZOpchSUCSeZP2H0Pn7vxH?usp=share_link" target="_blank" rel="noopener" class="group/btn flex items-center justify-center gap-2 w-full bg-white border border-slate-200 text-slate-700 px-4 py-3 rounded-xl text-sm font-bold hover:bg-purple-600 hover:text-white hover:border-purple-600 hover:shadow-lg hover:shadow-purple-500/25 transition-all duration-300">
-                            <i class="fas fa-folder-open"></i> Dossier Projet <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover/btn:translate-x-1"></i>
-                        </a>
-                    </article>
 
-                    <article class="reveal card-hover spotlight group bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-200/70 flex flex-col h-full" style="--d:.3s">
-                        <div class="flex items-start justify-between mb-5 md:mb-6">
-                            <div class="icon-tile w-12 h-12 bg-gradient-to-br from-slate-600 to-slate-800 text-white rounded-2xl flex items-center justify-center text-lg shadow-lg shadow-slate-900/20 shrink-0">
-                                <i class="fas fa-box-archive"></i>
+                            <div class="min-w-0">
+                                <article role="tabpanel" id="rz-p-stage-1" aria-labelledby="rz-t-stage-1" class="rz-panel is-active rounded-3xl border border-slate-200/80 bg-white overflow-hidden shadow-[0_24px_60px_-36px_rgba(15,23,42,.35)]">
+                                    <div class="flex justify-center p-4 sm:p-6 bg-[#06171a]">
+                                        <img src="/Image/realisations/stage-2025.svg" alt="Stage de première année à la Région Nouvelle-Aquitaine : support aux lycées, réseau Aruba, hyperviseur Proxmox et postes de travail" width="640" height="360" loading="lazy" decoding="async" class="block w-full max-w-[560px] h-auto aspect-video object-cover rounded-xl border border-white/10">
+                                    </div>
+                                    <div class="flex flex-col gap-6 p-5 sm:p-7 md:p-8">
+                                        <header>
+                                            <p class="font-mono text-[11px] font-bold tracking-[.14em] uppercase text-sky-700">Stage · 1re année · 2025</p>
+                                            <h3 class="mt-1.5 text-2xl sm:text-[26px] leading-tight font-extrabold tracking-tight text-slate-900">Stage de 1re année</h3>
+                                            <p class="mt-1 text-[15px] font-semibold text-sky-700">Région Nouvelle-Aquitaine · Eanna</p>
+                                        </header>
+                                        <div class="grid md:grid-cols-2 gap-6 md:gap-8">
+                                            <div class="flex flex-col gap-6 min-w-0">
+                                                <section>
+                                                    <h4 class="mb-1.5 text-[13px] font-extrabold tracking-wide text-slate-900">Présentation du projet</h4>
+                                                    <p class="text-[15px] leading-relaxed text-slate-600">Stage à la Région Nouvelle-Aquitaine (Eanna), au service des lycées de Bordeaux Nord : assistance aux utilisateurs, réseau et virtualisation.</p>
+                                                </section>
+                                                <section>
+                                                    <h4 class="mb-2.5 text-[13px] font-extrabold tracking-wide text-slate-900">Machines / OS</h4>
+                                                    <ul class="rounded-2xl border border-slate-200/80 bg-slate-50 divide-y divide-slate-200/80">
+                                                        <li class="flex items-start gap-3 px-3.5 py-3"><span class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-[15px]"><i class="fas fa-server" aria-hidden="true"></i></span><span class="min-w-0 text-sm leading-snug"><span class="block font-bold text-slate-900">Proxmox VE</span><span class="text-slate-500">Hyperviseur sur un serveur physique, disques en RAID 10</span></span></li>
+                                                        <li class="flex items-start gap-3 px-3.5 py-3"><span class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-[15px]"><i class="fab fa-windows" aria-hidden="true"></i></span><span class="min-w-0 text-sm leading-snug"><span class="block font-bold text-slate-900">Windows Server 2016 / 2022</span><span class="text-slate-500">Machines virtuelles, dont l&#x27;Active Directory</span></span></li>
+                                                        <li class="flex items-start gap-3 px-3.5 py-3"><span class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-[15px]"><i class="fas fa-network-wired" aria-hidden="true"></i></span><span class="min-w-0 text-sm leading-snug"><span class="block font-bold text-slate-900">Switchs Aruba</span><span class="text-slate-500">Configuration en ligne de commande, VLAN, pile VSF</span></span></li>
+                                                        <li class="flex items-start gap-3 px-3.5 py-3"><span class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-[15px]"><i class="fas fa-wifi" aria-hidden="true"></i></span><span class="min-w-0 text-sm leading-snug"><span class="block font-bold text-slate-900">Bornes Wi-Fi Aruba AP-515</span><span class="text-slate-500">Instant AP avec contrôleur virtuel</span></span></li>
+                                                    </ul>
+                                                </section>
+                                            </div>
+                                            <section class="min-w-0">
+                                                <h4 class="mb-2.5 text-[13px] font-extrabold tracking-wide text-slate-900">Ce que j'ai fait</h4>
+                                                <ul class="flex flex-col gap-2.5">
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-sky-50 text-sky-700"><i class="fas fa-check" aria-hidden="true"></i></span>Assistance de niveau 1 et 2 aux lycées de Bordeaux Nord.</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-sky-50 text-sky-700"><i class="fas fa-check" aria-hidden="true"></i></span>Configuration d&#x27;équipements Aruba (switchs, bornes, contrôleur).</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-sky-50 text-sky-700"><i class="fas fa-check" aria-hidden="true"></i></span>Mise en production d&#x27;un hyperviseur Proxmox secondaire.</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-sky-50 text-sky-700"><i class="fas fa-check" aria-hidden="true"></i></span>Déploiement de machines virtuelles et de logiciels métiers.</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-sky-50 text-sky-700"><i class="fas fa-check" aria-hidden="true"></i></span>Création d&#x27;un Active Directory sur Windows Server 2022.</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-sky-50 text-sky-700"><i class="fas fa-check" aria-hidden="true"></i></span>Raccordement physique et logique de postes de travail.</li>
+                                                </ul>
+                                            </section>
+                                        </div>
+                                        <div class="flex flex-wrap items-center gap-2 pt-5 border-t border-slate-200">
+                                        <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-sky-50 text-sky-800 border-sky-100">Aruba</span>
+                                        <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-sky-50 text-sky-800 border-sky-100">Proxmox</span>
+                                        <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-sky-50 text-sky-800 border-sky-100">Active Directory</span>
+                                        <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-sky-50 text-sky-800 border-sky-100">Support N1/N2</span>
+                                            <a href="https://drive.google.com/drive/folders/1HyFupavBFU1mzMZJEENWI9kv6M2NslC1?usp=share_link" target="_blank" rel="noopener" class="group/btn sm:ml-auto inline-flex items-center gap-2 min-h-[46px] px-5 rounded-xl text-sm font-bold text-white hover:shadow-lg transition-all duration-300 bg-sky-700 hover:bg-sky-800 hover:shadow-sky-600/30 focus-visible:ring-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"><i class="fas fa-folder-open" aria-hidden="true"></i>Rapport de stage · 1re année<span class="sr-only"> (Google Drive, nouvel onglet)</span><i class="fas fa-arrow-up-right-from-square text-xs transition-transform duration-300 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" aria-hidden="true"></i></a>
+                                        </div>
+                                    </div>
+                                </article>
+                                <article role="tabpanel" id="rz-p-stage-2" aria-labelledby="rz-t-stage-2" class="rz-panel rounded-3xl border border-slate-200/80 bg-white overflow-hidden shadow-[0_24px_60px_-36px_rgba(15,23,42,.35)]">
+                                    <div class="flex justify-center p-4 sm:p-6 bg-[#06111f]">
+                                        <img src="/Image/realisations/stage-2026.svg" alt="Stage de deuxième année à la Région Nouvelle-Aquitaine : migration Active Directory, déploiement avec FOG Project, portail captif pfSense et NAS QNAP" width="640" height="360" loading="lazy" decoding="async" class="block w-full max-w-[560px] h-auto aspect-video object-cover rounded-xl border border-white/10">
+                                    </div>
+                                    <div class="flex flex-col gap-6 p-5 sm:p-7 md:p-8">
+                                        <header>
+                                            <p class="font-mono text-[11px] font-bold tracking-[.14em] uppercase text-sky-700">Stage · 2e année · 2026</p>
+                                            <h3 class="mt-1.5 text-2xl sm:text-[26px] leading-tight font-extrabold tracking-tight text-slate-900">Stage de 2e année</h3>
+                                            <p class="mt-1 text-[15px] font-semibold text-sky-700">Région Nouvelle-Aquitaine · Eanna</p>
+                                        </header>
+                                        <div class="grid md:grid-cols-2 gap-6 md:gap-8">
+                                            <div class="flex flex-col gap-6 min-w-0">
+                                                <section>
+                                                    <h4 class="mb-1.5 text-[13px] font-extrabold tracking-wide text-slate-900">Présentation du projet</h4>
+                                                    <p class="text-[15px] leading-relaxed text-slate-600">Second stage à la Région Nouvelle-Aquitaine (Eanna) : migration Active Directory, déploiement d&#x27;images système, réseau et stockage.</p>
+                                                </section>
+                                                <section>
+                                                    <h4 class="mb-2.5 text-[13px] font-extrabold tracking-wide text-slate-900">Machines / OS</h4>
+                                                    <ul class="rounded-2xl border border-slate-200/80 bg-slate-50 divide-y divide-slate-200/80">
+                                                        <li class="flex items-start gap-3 px-3.5 py-3"><span class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-[15px]"><i class="fab fa-windows" aria-hidden="true"></i></span><span class="min-w-0 text-sm leading-snug"><span class="block font-bold text-slate-900">Windows Server</span><span class="text-slate-500">Active Directory, DNS et DHCP du nouveau domaine</span></span></li>
+                                                        <li class="flex items-start gap-3 px-3.5 py-3"><span class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-[15px]"><i class="fas fa-server" aria-hidden="true"></i></span><span class="min-w-0 text-sm leading-snug"><span class="block font-bold text-slate-900">FOG Project</span><span class="text-slate-500">Serveur de déploiement d&#x27;images par le réseau (PXE)</span></span></li>
+                                                        <li class="flex items-start gap-3 px-3.5 py-3"><span class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-[15px]"><i class="fab fa-windows" aria-hidden="true"></i></span><span class="min-w-0 text-sm leading-snug"><span class="block font-bold text-slate-900">Windows 11 (23H2)</span><span class="text-slate-500">Image bureautique déployée sur les postes</span></span></li>
+                                                        <li class="flex items-start gap-3 px-3.5 py-3"><span class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-[15px]"><i class="fas fa-shield-halved" aria-hidden="true"></i></span><span class="min-w-0 text-sm leading-snug"><span class="block font-bold text-slate-900">pfSense</span><span class="text-slate-500">Pare-feu et portail captif</span></span></li>
+                                                        <li class="flex items-start gap-3 px-3.5 py-3"><span class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-[15px]"><i class="fas fa-hard-drive" aria-hidden="true"></i></span><span class="min-w-0 text-sm leading-snug"><span class="block font-bold text-slate-900">NAS QNAP</span><span class="text-slate-500">4 disques de 4 To en RAID 1, relié à l&#x27;Active Directory</span></span></li>
+                                                        <li class="flex items-start gap-3 px-3.5 py-3"><span class="w-8 h-8 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-[15px]"><i class="fas fa-network-wired" aria-hidden="true"></i></span><span class="min-w-0 text-sm leading-snug"><span class="block font-bold text-slate-900">Switchs Aruba</span><span class="text-slate-500">Configuration en ligne de commande, pile VSF</span></span></li>
+                                                    </ul>
+                                                </section>
+                                            </div>
+                                            <section class="min-w-0">
+                                                <h4 class="mb-2.5 text-[13px] font-extrabold tracking-wide text-slate-900">Ce que j'ai fait</h4>
+                                                <ul class="flex flex-col gap-2.5">
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-sky-50 text-sky-700"><i class="fas fa-check" aria-hidden="true"></i></span>Migration des postes vers un nouveau domaine Active Directory.</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-sky-50 text-sky-700"><i class="fas fa-check" aria-hidden="true"></i></span>Mise en place et déploiement d&#x27;images système avec FOG Project.</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-sky-50 text-sky-700"><i class="fas fa-check" aria-hidden="true"></i></span>Configuration d&#x27;un portail captif sur un pare-feu pfSense.</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-sky-50 text-sky-700"><i class="fas fa-check" aria-hidden="true"></i></span>Installation matérielle (SSD, NVMe) et logicielle.</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-sky-50 text-sky-700"><i class="fas fa-check" aria-hidden="true"></i></span>Administration du stockage réseau sur un NAS QNAP.</li>
+                                                    <li class="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-700"><span class="w-5 h-5 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-[10px] bg-sky-50 text-sky-700"><i class="fas fa-check" aria-hidden="true"></i></span>Paramétrage de switchs Aruba en ligne de commande.</li>
+                                                </ul>
+                                            </section>
+                                        </div>
+                                        <div class="flex flex-wrap items-center gap-2 pt-5 border-t border-slate-200">
+                                        <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-sky-50 text-sky-800 border-sky-100">Active Directory</span>
+                                        <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-sky-50 text-sky-800 border-sky-100">FOG Project</span>
+                                        <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-sky-50 text-sky-800 border-sky-100">pfSense</span>
+                                        <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-sky-50 text-sky-800 border-sky-100">QNAP</span>
+                                        <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-sky-50 text-sky-800 border-sky-100">Aruba</span>
+                                            <a href="https://drive.google.com/drive/folders/1lWxIJJBfH3lGmzgg9o2a1phhOvm-GC-S?usp=share_link" target="_blank" rel="noopener" class="group/btn sm:ml-auto inline-flex items-center gap-2 min-h-[46px] px-5 rounded-xl text-sm font-bold text-white hover:shadow-lg transition-all duration-300 bg-sky-700 hover:bg-sky-800 hover:shadow-sky-600/30 focus-visible:ring-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"><i class="fas fa-folder-open" aria-hidden="true"></i>Rapport de stage · 2e année<span class="sr-only"> (Google Drive, nouvel onglet)</span><i class="fas fa-arrow-up-right-from-square text-xs transition-transform duration-300 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" aria-hidden="true"></i></a>
+                                        </div>
+                                    </div>
+                                </article>
                             </div>
-                            <span class="font-mono text-xs font-semibold text-slate-300">04</span>
                         </div>
-                        <h3 class="text-lg md:text-xl font-extrabold text-slate-900 mb-2 md:mb-3">Rapports de Stage</h3>
-                        <p class="text-xs md:text-sm text-slate-600 mb-5 leading-relaxed">Compilation des livrables, rapports techniques et fiches de compétences acquis lors de mes deux années de stage à la région Nouvelle-Aquitaine.</p>
-                        <div class="flex flex-wrap gap-1.5 mb-6 mt-auto">
-                            <span class="font-mono text-[10px] font-semibold text-slate-600 bg-white border border-slate-200 rounded-md px-2 py-0.5">2025</span>
-                            <span class="font-mono text-[10px] font-semibold text-slate-600 bg-white border border-slate-200 rounded-md px-2 py-0.5">2026</span>
-                        </div>
-                        <div class="flex gap-2">
-                            <a href="https://drive.google.com/drive/folders/1HyFupavBFU1mzMZJEENWI9kv6M2NslC1?usp=share_link" target="_blank" rel="noopener" class="flex-1 text-center bg-white border border-slate-200 text-slate-700 px-2 py-3 rounded-xl text-xs font-bold hover:bg-slate-800 hover:text-white hover:border-slate-800 hover:-translate-y-0.5 transition-all duration-300">
-                                1ère Année
-                            </a>
-                            <a href="https://drive.google.com/drive/folders/1lWxIJJBfH3lGmzgg9o2a1phhOvm-GC-S?usp=share_link" target="_blank" rel="noopener" class="flex-1 text-center bg-white border border-slate-200 text-slate-700 px-2 py-3 rounded-xl text-xs font-bold hover:bg-slate-800 hover:text-white hover:border-slate-800 hover:-translate-y-0.5 transition-all duration-300">
-                                2ème Année
-                            </a>
-                        </div>
-                    </article>
+                    </div>
 
+                    <!-- Catégorie : Alternance -->
+                    <div role="tabpanel" id="rz-cat-alt" aria-labelledby="rz-tab-alt" class="rz-cat">
+                        <h3 class="rz-nojs mb-6 text-2xl font-extrabold text-slate-900">Alternance</h3>
+                        <div class="max-w-3xl mx-auto text-center px-6 py-12 sm:py-14 rounded-3xl border-[1.5px] border-dashed border-slate-300 bg-slate-50">
+                            <span class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 text-xl"><i class="fas fa-hourglass-half" aria-hidden="true"></i></span>
+                            <p class="mt-5 text-2xl font-extrabold text-slate-900">Alternance chez Plein Sud</p>
+                            <p class="mt-1.5 font-mono text-xs font-semibold tracking-[.08em] uppercase text-amber-700">Support technique · depuis septembre 2026</p>
+                            <p class="mt-4 max-w-xl mx-auto text-[15px] sm:text-base leading-relaxed text-slate-600">Mes réalisations en alternance seront ajoutées ici au fil de l'année. En attendant, mes missions sont détaillées dans la partie Expériences.</p>
+                            <a href="#stages" class="group/btn inline-flex items-center gap-2 min-h-[46px] mt-6 px-5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700 hover:border-slate-300 hover:shadow-md transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">Voir mes expériences<i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover/btn:translate-x-1" aria-hidden="true"></i></a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -1395,6 +1638,57 @@
             } else {
                 start();
             }
+        }
+
+        /* ---------- Réalisations : catégories et projets, sans changer de page ---------- */
+        const rz = document.querySelector('[data-rz]');
+        if (rz) {
+            const wide = window.matchMedia('(min-width: 1024px)');
+            const tabsOf = (list) => [...list.children].filter((el) => el.getAttribute('role') === 'tab');
+            const select = (tab) => {
+                tabsOf(tab.parentElement).forEach((t) => {
+                    const on = t === tab;
+                    const panel = document.getElementById(t.getAttribute('aria-controls'));
+                    if (on && t.getAttribute('aria-selected') !== 'true' && panel) {
+                        panel.classList.remove('is-switched');
+                        void panel.offsetWidth;
+                        panel.classList.add('is-switched');
+                    }
+                    t.setAttribute('aria-selected', String(on));
+                    t.tabIndex = on ? 0 : -1;
+                    if (panel) panel.classList.toggle('is-active', on);
+                });
+            };
+            rz.querySelectorAll('[role="tablist"]').forEach((list) => {
+                const vertical = list.getAttribute('aria-orientation') === 'vertical';
+                list.addEventListener('click', (e) => {
+                    const tab = e.target.closest('[role="tab"]');
+                    if (!tab || tab.parentElement !== list) return;
+                    select(tab);
+                    // Sur mobile, le détail est sous la liste : on le ramène à l'écran
+                    if (vertical && !wide.matches) {
+                        const panel = document.getElementById(tab.getAttribute('aria-controls'));
+                        if (panel && panel.getBoundingClientRect().top > window.innerHeight * 0.55) {
+                            panel.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+                        }
+                    }
+                });
+                list.addEventListener('keydown', (e) => {
+                    const tabs = tabsOf(list);
+                    const i = tabs.indexOf(document.activeElement);
+                    if (i < 0) return;
+                    const keys = vertical ? ['ArrowDown', 'ArrowUp'] : ['ArrowRight', 'ArrowLeft'];
+                    let j = null;
+                    if (e.key === keys[0]) j = (i + 1) % tabs.length;
+                    else if (e.key === keys[1]) j = (i - 1 + tabs.length) % tabs.length;
+                    else if (e.key === 'Home') j = 0;
+                    else if (e.key === 'End') j = tabs.length - 1;
+                    if (j === null) return;
+                    e.preventDefault();
+                    select(tabs[j]);
+                    tabs[j].focus();
+                });
+            });
         }
 
         /* ---------- Copie du numéro de téléphone ---------- */

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="Stage de deuxième année à la Région Nouvelle-Aquitaine : migration Active Directory, déploiement avec FOG Project, portail captif pfSense et NAS QNAP" font-family="Plus Jakarta Sans, Segoe UI, system-ui, sans-serif">
+<defs><pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#94a3b8" stroke-opacity=".09"/></pattern><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#0ea5e9" stop-opacity=".28"/><stop offset="1" stop-color="#0ea5e9" stop-opacity="0"/></radialGradient></defs>
+<rect width="640" height="360" fill="#06111f"/><rect width="640" height="360" fill="url(#g)"/><ellipse cx="320" cy="180" rx="300" ry="170" fill="url(#glow)"/>
+<rect x="24" y="24" width="288" height="148" rx="18" fill="#ffffff" fill-opacity=".03" stroke="#38bdf8" stroke-opacity=".45" stroke-width="1.5"/>
+<rect x="44" y="66" width="64" height="64" rx="16" fill="#38bdf8" fill-opacity=".13"/>
+<g fill="none" stroke="#bae6fd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M52 110l9-16 9 16z"/><path d="M82 110l9-16 9 16z"/><path d="M67 84h18m-5-5 5 5-5 5"/></g>
+<text x="124" y="86" font-size="17" font-weight="800" fill="#f8fafc">Migration AD</text>
+<text x="124" y="110" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" fill="#bae6fd">postes vers un</text>
+<text x="124" y="128" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" fill="#bae6fd">nouveau domaine</text>
+<rect x="328" y="24" width="288" height="148" rx="18" fill="#ffffff" fill-opacity=".03" stroke="#38bdf8" stroke-opacity=".45" stroke-width="1.5"/>
+<rect x="348" y="66" width="64" height="64" rx="16" fill="#38bdf8" fill-opacity=".13"/>
+<g fill="none" stroke="#bae6fd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="355" y="83" width="16" height="30" rx="3"/><path d="M375 98h9m-4-4 4 4-4 4"/><rect x="388" y="87" width="19" height="15" rx="2"/><path d="M397.5 102v5M393 107h9"/></g>
+<text x="428" y="86" font-size="17" font-weight="800" fill="#f8fafc">FOG Project</text>
+<text x="428" y="110" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" fill="#bae6fd">déploiement</text>
+<text x="428" y="128" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" fill="#bae6fd">d'images système</text>
+<rect x="24" y="188" width="288" height="148" rx="18" fill="#ffffff" fill-opacity=".03" stroke="#38bdf8" stroke-opacity=".45" stroke-width="1.5"/>
+<rect x="44" y="230" width="64" height="64" rx="16" fill="#38bdf8" fill-opacity=".13"/>
+<g fill="none" stroke="#bae6fd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="54" y="244" width="44" height="34" rx="4"/><path d="M54 252h44"/><rect x="64" y="258" width="24" height="5" rx="2"/><rect x="64" y="267" width="24" height="5" rx="2" fill="#bae6fd"/></g>
+<text x="124" y="258" font-size="17" font-weight="800" fill="#f8fafc">Portail captif</text>
+<text x="124" y="282" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" fill="#bae6fd">pare-feu pfSense</text>
+<rect x="328" y="188" width="288" height="148" rx="18" fill="#ffffff" fill-opacity=".03" stroke="#38bdf8" stroke-opacity=".45" stroke-width="1.5"/>
+<rect x="348" y="230" width="64" height="64" rx="16" fill="#38bdf8" fill-opacity=".13"/>
+<g fill="none" stroke="#bae6fd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="363" y="242" width="34" height="40" rx="5"/><path d="M371 250v16M377 250v16M383 250v16M389 250v16"/><circle cx="371" cy="274" r="1.6" fill="#bae6fd"/><circle cx="377" cy="274" r="1.6" fill="#bae6fd"/></g>
+<text x="428" y="250" font-size="17" font-weight="800" fill="#f8fafc">Stockage NAS</text>
+<text x="428" y="274" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" fill="#bae6fd">administration</text>
+<text x="428" y="292" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" fill="#bae6fd">NAS QNAP</text>
+</svg>

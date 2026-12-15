@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="Stage de première année à la Région Nouvelle-Aquitaine : support aux lycées, réseau Aruba, hyperviseur Proxmox et postes de travail" font-family="Plus Jakarta Sans, Segoe UI, system-ui, sans-serif">
+<defs><pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#94a3b8" stroke-opacity=".09"/></pattern><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#14b8a6" stop-opacity=".28"/><stop offset="1" stop-color="#14b8a6" stop-opacity="0"/></radialGradient></defs>
+<rect width="640" height="360" fill="#06171a"/><rect width="640" height="360" fill="url(#g)"/><ellipse cx="320" cy="180" rx="300" ry="170" fill="url(#glow)"/>
+<rect x="24" y="24" width="288" height="148" rx="18" fill="#ffffff" fill-opacity=".03" stroke="#2dd4bf" stroke-opacity=".45" stroke-width="1.5"/>
+<rect x="44" y="66" width="64" height="64" rx="16" fill="#2dd4bf" fill-opacity=".13"/>
+<g fill="none" stroke="#99f6e4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M58 102v-4a18 18 0 0 1 36 0v4"/><rect x="53" y="98" width="9" height="16" rx="3"/><rect x="90" y="98" width="9" height="16" rx="3"/><path d="M94 114c0 6-6 9-13 9"/></g>
+<text x="124" y="86" font-size="17" font-weight="800" fill="#f8fafc">Support N1 &amp; N2</text>
+<text x="124" y="110" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" fill="#99f6e4">lycées</text>
+<text x="124" y="128" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" fill="#99f6e4">de Bordeaux Nord</text>
+<rect x="328" y="24" width="288" height="148" rx="18" fill="#ffffff" fill-opacity=".03" stroke="#2dd4bf" stroke-opacity=".45" stroke-width="1.5"/>
+<rect x="348" y="66" width="64" height="64" rx="16" fill="#2dd4bf" fill-opacity=".13"/>
+<g fill="none" stroke="#99f6e4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M371.5 99.5A12 12 0 0 1 388.5 99.5"/><path d="M364.4 92.4A22 22 0 0 1 395.6 92.4"/><circle cx="380" cy="108" r="3.5" fill="#99f6e4"/><path d="M366 120h28"/></g>
+<text x="428" y="86" font-size="17" font-weight="800" fill="#f8fafc">Réseau Aruba</text>
+<text x="428" y="110" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" fill="#99f6e4">switchs, bornes</text>
+<text x="428" y="128" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" fill="#99f6e4">et contrôleur</text>
+<rect x="24" y="188" width="288" height="148" rx="18" fill="#ffffff" fill-opacity=".03" stroke="#2dd4bf" stroke-opacity=".45" stroke-width="1.5"/>
+<rect x="44" y="230" width="64" height="64" rx="16" fill="#2dd4bf" fill-opacity=".13"/>
+<g fill="none" stroke="#99f6e4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="59" y="242" width="34" height="40" rx="5"/><path d="M59 255h34M59 268h34"/><circle cx="86" cy="248.5" r="1.6" fill="#99f6e4"/><circle cx="86" cy="261.5" r="1.6" fill="#99f6e4"/><circle cx="86" cy="275" r="1.6" fill="#99f6e4"/></g>
+<text x="124" y="250" font-size="17" font-weight="800" fill="#f8fafc">Proxmox</text>
+<text x="124" y="274" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" fill="#99f6e4">hyperviseur secondaire</text>
+<text x="124" y="292" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" fill="#99f6e4">VM, logiciels métiers</text>
+<rect x="328" y="188" width="288" height="148" rx="18" fill="#ffffff" fill-opacity=".03" stroke="#2dd4bf" stroke-opacity=".45" stroke-width="1.5"/>
+<rect x="348" y="230" width="64" height="64" rx="16" fill="#2dd4bf" fill-opacity=".13"/>
+<g fill="none" stroke="#99f6e4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="360" y="245" width="40" height="27" rx="3"/><path d="M380 272v8M372 280h16"/><path d="M400 264h6v14"/></g>
+<text x="428" y="250" font-size="17" font-weight="800" fill="#f8fafc">Postes de travail</text>
+<text x="428" y="274" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" fill="#99f6e4">raccordement</text>
+<text x="428" y="292" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" fill="#99f6e4">physique et logique</text>
+</svg>

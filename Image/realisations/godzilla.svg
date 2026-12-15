@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="Schéma de principe : un serveur Clonezilla déploie une image système par le réseau (démarrage PXE) sur plusieurs postes clients" font-family="Plus Jakarta Sans, Segoe UI, system-ui, sans-serif">
+<defs><pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#94a3b8" stroke-opacity=".09"/></pattern>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#6366f1" stop-opacity=".38"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></radialGradient>
+<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a5b4fc"/></marker>
+</defs>
+<rect width="640" height="360" fill="#0b1020"/><rect width="640" height="360" fill="url(#g)"/>
+<ellipse cx="300" cy="180" rx="290" ry="160" fill="url(#glow)"/>
+<g fill="none" stroke="#a5b4fc" stroke-width="2" stroke-dasharray="6 7" stroke-linecap="round" marker-end="url(#arr)">
+<path d="M194 170C300 170 330 92 432 92"/><path d="M194 172C300 172 330 182 432 182"/><path d="M194 174C300 174 330 272 432 272"/>
+</g>
+<rect x="206" y="58" width="150" height="30" rx="15" fill="#1e1b4b" stroke="#6366f1"/>
+<text x="281" y="78" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, monospace" font-size="14" fill="#c7d2fe">Démarrage PXE</text>
+<rect x="70" y="95" width="120" height="150" rx="14" fill="#111a33" stroke="#818cf8" stroke-width="2"/>
+<g fill="#1e293b"><rect x="86" y="112" width="88" height="26" rx="6"/><rect x="86" y="148" width="88" height="26" rx="6"/><rect x="86" y="184" width="88" height="26" rx="6"/></g>
+<g fill="#34d399"><circle cx="160" cy="125" r="4"/><circle cx="160" cy="161" r="4"/><circle cx="160" cy="197" r="4"/></g>
+<g fill="#475569"><rect x="98" y="122" width="40" height="6" rx="3"/><rect x="98" y="158" width="40" height="6" rx="3"/><rect x="98" y="194" width="40" height="6" rx="3"/></g>
+<circle cx="186" cy="236" r="24" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2"/><circle cx="186" cy="236" r="7" fill="none" stroke="#a78bfa" stroke-width="2"/>
+<text x="130" y="290" text-anchor="middle" font-size="18" font-weight="700" fill="#e2e8f0">Serveur Clonezilla</text>
+<text x="130" y="312" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, monospace" font-size="14" fill="#94a3b8">images système</text>
+<g>
+<rect x="440" y="57" width="110" height="70" rx="8" fill="#111a33" stroke="#818cf8" stroke-width="2"/><rect x="456" y="101" width="78" height="8" rx="4" fill="#1e293b"/><rect x="456" y="101" width="78" height="8" rx="4" fill="#818cf8"/><rect x="487" y="127" width="16" height="10" fill="#334155"/><rect x="470" y="137" width="50" height="5" rx="2.5" fill="#334155"/>
+<circle cx="550" cy="60" r="12" fill="#34d399"/><path d="M544 60.5l4 4 7.5-8" fill="none" stroke="#052e16" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="440" y="147" width="110" height="70" rx="8" fill="#111a33" stroke="#818cf8" stroke-width="2"/><rect x="456" y="191" width="78" height="8" rx="4" fill="#1e293b"/><rect x="456" y="191" width="51" height="8" rx="4" fill="#818cf8"/><rect x="487" y="217" width="16" height="10" fill="#334155"/><rect x="470" y="227" width="50" height="5" rx="2.5" fill="#334155"/>
+<rect x="440" y="237" width="110" height="70" rx="8" fill="#111a33" stroke="#818cf8" stroke-width="2"/><rect x="456" y="281" width="78" height="8" rx="4" fill="#1e293b"/><rect x="456" y="281" width="24" height="8" rx="4" fill="#818cf8"/><rect x="487" y="307" width="16" height="10" fill="#334155"/><rect x="470" y="317" width="50" height="5" rx="2.5" fill="#334155"/>
+<g fill="#334155"><rect x="456" y="70" width="30" height="20" rx="3"/><rect x="492" y="70" width="42" height="6" rx="3"/><rect x="492" y="82" width="28" height="6" rx="3"/><rect x="456" y="160" width="30" height="20" rx="3"/><rect x="492" y="160" width="42" height="6" rx="3"/><rect x="492" y="172" width="28" height="6" rx="3"/><rect x="456" y="250" width="30" height="20" rx="3"/><rect x="492" y="250" width="42" height="6" rx="3"/><rect x="492" y="262" width="28" height="6" rx="3"/></g>
+</g>
+<text x="495" y="346" text-anchor="middle" font-size="15" font-weight="600" fill="#94a3b8">Postes clients</text>
+</svg>
