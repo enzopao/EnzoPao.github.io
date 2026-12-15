@@ -179,4 +179,129 @@
             sx = null;
         });
     }
+
+    /* ---------- Aperçu des applications (CloudOS) ---------- */
+    const modal = document.getElementById('app-modal');
+    const cards = [...document.querySelectorAll('.app-card')];
+    if (modal && cards.length) {
+        const q = (sel) => modal.querySelector(sel);
+        const panel = q('.am-panel');
+        const frame = q('.am-frame');
+        const shotBox = q('.am-shot');
+        const shotImg = q('.am-shot img');
+        const thumbs = q('.am-thumbs');
+        const list = q('.am-list');
+        const tags = q('.am-tags');
+        const make = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text) el.textContent = text; return el; };
+
+        // Contenu de chaque aperçu : lu dans le <template class="app-data"> de la carte
+        const apps = cards.map((card) => {
+            const c = card.querySelector('template.app-data')?.content || document.createDocumentFragment();
+            return {
+                card,
+                name: card.querySelector('.app-open').textContent.trim(),
+                desc: card.querySelector('p')?.textContent.trim() || '',
+                icon: card.querySelector('.icon-tile'),
+                shots: [...c.querySelectorAll('img')].map((i) => ({
+                    src: i.getAttribute('src'), w: i.getAttribute('width'), h: i.getAttribute('height'),
+                    alt: i.getAttribute('alt') || '', url: i.dataset.url || '', label: i.dataset.label || '',
+                })),
+                items: [...c.querySelectorAll('li')].map((li) => li.textContent.trim()),
+                tags: (c.querySelector('[data-tags]')?.textContent || '').split('·').map((t) => t.trim()).filter(Boolean),
+            };
+        });
+
+        let current = 0;
+        let lastFocus = null;
+
+        const showShot = (k) => {
+            const s = apps[current].shots[k];
+            frame.hidden = !s;
+            if (!s) return;
+            shotBox.classList.remove('loaded');
+            shotImg.onload = () => shotBox.classList.add('loaded');
+            shotImg.width = s.w;
+            shotImg.height = s.h;
+            shotImg.alt = s.alt;
+            shotImg.src = s.src;
+            shotBox.href = s.src;
+            if (shotImg.complete && shotImg.naturalWidth) shotBox.classList.add('loaded');
+            q('[data-am-url]').textContent = s.url;
+            thumbs.querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-pressed', String(n === k)));
+        };
+
+        const render = () => {
+            const a = apps[current];
+            const prev = apps[(current - 1 + apps.length) % apps.length];
+            const next = apps[(current + 1) % apps.length];
+            q('#am-title').textContent = a.name;
+            q('.am-desc').textContent = a.desc;
+            q('[data-am-count]').textContent = `${current + 1} / ${apps.length}`;
+            q('.am-icon').replaceChildren(a.icon.cloneNode(true));
+            thumbs.replaceChildren(...(a.shots.length > 1 ? a.shots.map((s, k) => {
+                const b = make('button', 'am-thumb', s.label);
+                b.type = 'button';
+                b.addEventListener('click', () => showShot(k));
+                return b;
+            }) : []));
+            showShot(0);
+            list.replaceChildren(...a.items.map((t) => make('li', '', t)));
+            tags.replaceChildren(...a.tags.map((t) => make('span', '', t)));
+            q('.am-prev b').textContent = prev.name;
+            q('.am-next b').textContent = next.name;
+            q('.am-prev').setAttribute('aria-label', `Application précédente : ${prev.name}`);
+            q('.am-next').setAttribute('aria-label', `Application suivante : ${next.name}`);
+            modal.querySelectorAll('.am-body, .am-stage, .am-info').forEach((el) => { el.scrollTop = 0; });
+            // Précharge la première capture des applications voisines
+            [prev, next].forEach((n) => { if (n.shots[0]) new Image().src = n.shots[0].src; });
+        };
+
+        const animateIn = (dir) => {
+            if (reduceMotion || !frame.animate) return;
+            const ease = 'cubic-bezier(.22, 1, .36, 1)';
+            frame.animate([{ opacity: 0, transform: `translateX(${dir * 32}px) scale(.98)` }, { opacity: 1, transform: 'none' }], { duration: 480, easing: ease });
+            [...list.children, ...tags.children].forEach((el, k) => el.animate(
+                [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+                { duration: 420, delay: 90 + k * 35, easing: ease, fill: 'backwards' },
+            ));
+        };
+
+        const open = (i) => {
+            current = i;
+            lastFocus = document.activeElement;
+            render();
+            modal.classList.add('open');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            animateIn(0);
+            q('.am-close').focus({ preventScroll: true });
+        };
+        const close = () => {
+            modal.classList.remove('open');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+            if (lastFocus) lastFocus.focus({ preventScroll: true });
+        };
+        const go = (d) => { current = (current + d + apps.length) % apps.length; render(); animateIn(d); };
+
+        apps.forEach((a, i) => a.card.addEventListener('click', () => open(i)));
+        q('.am-close').addEventListener('click', close);
+        q('.am-prev').addEventListener('click', () => go(-1));
+        q('.am-next').addEventListener('click', () => go(1));
+        modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+        document.addEventListener('keydown', (e) => {
+            if (!modal.classList.contains('open')) return;
+            if (e.key === 'Escape') { e.preventDefault(); close(); }
+            else if (e.key === 'ArrowLeft') go(-1);
+            else if (e.key === 'ArrowRight') go(1);
+            else if (e.key === 'Tab') {
+                // Garde le focus dans la fenêtre
+                const f = [...panel.querySelectorAll('button')].filter((el) => el.offsetParent !== null);
+                const first = f[0];
+                const last = f[f.length - 1];
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+            }
+        });
+    }
 })();
