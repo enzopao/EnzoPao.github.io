@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/assets/fonts/fonts.css">
     <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="/projets/projet.css">
+    <link rel="stylesheet" href="/projets/versions.css">
     <!-- Tailwind compilé (placé en dernier, comme le faisait le CDN). Après avoir ajouté des classes :
          npx tailwindcss@3.4.17 -i assets/css/tailwind.src.css -o assets/css/tailwind.css --minify -->
     <link rel="stylesheet" href="/assets/css/tailwind.css">
@@ -36,6 +37,7 @@
                 <a href="#architecture" class="nav-sub px-3 py-2 rounded-xl hover:text-indigo-500 transition-colors">Architecture</a>
                 <a href="#securite" class="nav-sub px-3 py-2 rounded-xl hover:text-indigo-500 transition-colors">Sécurité</a>
                 <a href="#apercu" class="nav-sub px-3 py-2 rounded-xl hover:text-indigo-500 transition-colors">Aperçu</a>
+                <a href="#versions" class="nav-sub px-3 py-2 rounded-xl hover:text-indigo-500 transition-colors">Versions</a>
             </div>
             <a href="/#projets" class="nav-back shrink-0 inline-flex items-center gap-2 border rounded-xl px-3 sm:px-4 py-2 text-[13px] font-bold">
                 <i class="fas fa-arrow-left text-xs nav-arrow"></i> <span class="hidden sm:inline">Retour au</span> portfolio
@@ -61,9 +63,12 @@
                     <span class="line"><span style="--d:.2s"><span class="text-vibrant">CloudOS</span></span></span>
                 </h1>
                 <p class="hero-in mt-5 text-xl sm:text-2xl font-bold text-slate-200" style="--d:.45s">Un cloud privé, sécurisé et unifié.</p>
-                <p class="hero-in mt-4 max-w-2xl mx-auto text-slate-400 leading-relaxed text-sm sm:text-base" style="--d:.55s">Un portail familial qui réunit fichiers, mots de passe, finances et outils du quotidien dans un seul espace, hébergé sur mon propre serveur : les données restent sous mon contrôle.</p>
+                <p class="hero-in mt-4 max-w-2xl mx-auto text-slate-400 leading-relaxed text-sm sm:text-base" style="--d:.55s">Un portail familial qui réunit fichiers, mots de passe, finances, santé et outils du quotidien dans un seul espace, hébergé sur mon propre serveur : les données restent sous mon contrôle.</p>
                 <div class="hero-in mt-8 flex flex-wrap items-center justify-center gap-3" style="--d:.7s">
-                    <a href="#applications" class="btn-shine accent-gradient text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 hover:-translate-y-0.5 transition-all inline-flex items-center gap-2">
+                    <a href="/projets/versions.html#cloudos/v3" class="btn-shine accent-gradient text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 hover:-translate-y-0.5 transition-all inline-flex items-center gap-2">
+                        <i class="fas fa-play text-xs"></i> Essayer la démo
+                    </a>
+                    <a href="#applications" class="inline-flex items-center gap-2 bg-white/5 border border-white/15 text-white font-bold text-sm px-6 py-3.5 rounded-xl hover:bg-white/10 hover:-translate-y-0.5 transition-all">
                         Découvrir le projet <i class="fas fa-arrow-down text-xs"></i>
                     </a>
                     <a data-github="cloudos" hidden href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-white/5 border border-white/15 text-white font-bold text-sm px-6 py-3.5 rounded-xl hover:bg-white/10 hover:-translate-y-0.5 transition-all">
@@ -88,7 +93,7 @@
                         <i class="bg-rose-400/80"></i><i class="bg-amber-400/80"></i><i class="bg-emerald-400/80"></i>
                         <span class="browser-url"><i class="fas fa-lock text-emerald-400 mr-1.5"></i>cloudos · accueil</span><span class="demo-pill">Données fictives</span>
                     </div>
-                    <img src="/Image/cloudos/accueil.jpg" alt="Page d'accueil de CloudOS (compte de démonstration) : grille des applications" width="1184" height="666" class="block w-full h-auto">
+                    <img src="/Image/cloudos/v3/accueil.jpg" alt="Page d'accueil de CloudOS (compte de démonstration) : les dix applications, les annonces et l'appareil de confiance" width="1280" height="720" class="block w-full h-auto">
                 </div>
                 <!-- Pastilles flottantes -->
                 <div data-depth="22" class="parallax hidden sm:block absolute -left-2 xl:-left-16 top-[18%] z-20" style="transition: translate .7s var(--ease-out)">
@@ -116,7 +121,7 @@
         <section class="relative bg-slate-50 pt-36 sm:pt-56 pb-16 px-4 sm:px-6">
             <div class="max-w-5xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 reveal">
                 <div class="lift spotlight bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 text-center">
-                    <p class="stat-num text-3xl sm:text-4xl font-extrabold text-slate-900" data-count="11">11</p>
+                    <p class="stat-num text-3xl sm:text-4xl font-extrabold text-slate-900" data-count="10">10</p>
                     <p class="mt-1 text-xs sm:text-sm text-slate-500 font-medium">applications intégrées</p>
                 </div>
                 <div class="lift spotlight bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 text-center">
@@ -124,11 +129,11 @@
                     <p class="mt-1 text-xs sm:text-sm text-slate-500 font-medium">rubriques d'administration</p>
                 </div>
                 <div class="lift spotlight bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 text-center">
-                    <p class="stat-num text-3xl sm:text-4xl font-extrabold text-slate-900" data-count="3000" data-suffix="+">3 000+</p>
+                    <p class="stat-num text-3xl sm:text-4xl font-extrabold text-slate-900" data-count="7500" data-suffix="+">7 500+</p>
                     <p class="mt-1 text-xs sm:text-sm text-slate-500 font-medium">lignes de Python</p>
                 </div>
                 <div class="lift spotlight bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 text-center">
-                    <p class="stat-num text-3xl sm:text-4xl font-extrabold text-slate-900" data-count="5700" data-suffix="+">5 700+</p>
+                    <p class="stat-num text-3xl sm:text-4xl font-extrabold text-slate-900" data-count="10300" data-suffix="+">10 300+</p>
                     <p class="mt-1 text-xs sm:text-sm text-slate-500 font-medium">lignes de JavaScript</p>
                 </div>
             </div>
@@ -150,7 +155,7 @@
                     </div>
                     <div class="lift card-hover spotlight group bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 flex gap-4">
                         <span class="icon-tile w-12 h-12 shrink-0 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center text-lg"><i class="fas fa-layer-group"></i></span>
-                        <div><h3 class="font-bold text-slate-900">Applications intégrées</h3><p class="mt-1 text-sm text-slate-600 leading-relaxed">Drive, finances, assistant IA, vidéothèque, sport, jeux… onze applications qui partagent le même compte et le même design.</p></div>
+                        <div><h3 class="font-bold text-slate-900">Applications intégrées</h3><p class="mt-1 text-sm text-slate-600 leading-relaxed">Drive, finances, assistant IA, vidéothèque, santé, jeux… dix applications qui partagent le même compte et le même design.</p></div>
                     </div>
                     <div class="lift card-hover spotlight group bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 flex gap-4">
                         <span class="icon-tile w-12 h-12 shrink-0 rounded-2xl bg-fuchsia-50 text-fuchsia-600 flex items-center justify-center text-lg"><i class="fas fa-gauge-high"></i></span>
@@ -165,7 +170,7 @@
             <div class="max-w-6xl mx-auto">
                 <div class="reveal text-center mb-12 md:mb-16">
                     <p class="eyebrow">02 · Applications</p>
-                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">Onze applications, un seul compte</h2>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">Dix applications, un seul compte</h2>
                     <p class="mt-4 text-slate-500 text-sm sm:text-base">Cliquez sur une application pour voir son aperçu.</p>
                     <p class="demo-note mt-3"><i class="fas fa-flask"></i> Captures réalisées sur une instance de démonstration : toutes les données affichées sont fictives.</p>
                     <div class="head-bar vibrant-gradient"></div>
@@ -177,7 +182,7 @@
                         <div class="min-w-0 pr-6"><h3 class="font-bold text-slate-900"><button type="button" class="app-open" aria-haspopup="dialog">Drive</button></h3><p class="text-sm text-slate-500 leading-relaxed">Stockage sécurisé de fichiers avec partage familial et quota par utilisateur.</p></div>
                         <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         <template class="app-data">
-                            <img src="/Image/cloudos/apps/drive.jpg" width="1280" height="800" alt="Drive de CloudOS : dossiers et fichiers d&#x27;un compte de démonstration" data-url="cloudos · drive" data-label="Mon Drive">
+                            <img src="/Image/cloudos/v3/drive.jpg" width="1280" height="800" alt="Drive de CloudOS : dossiers et fichiers d&#x27;un compte de démonstration" data-url="cloudos · drive" data-label="Mon Drive">
                             <ul>
                                 <li>Gestion complète des fichiers : dossiers, import, renommage, suppression, téléchargement et aperçu dans le navigateur.</li>
                                 <li>Partage entre membres : le fichier est copié dans le dossier « Partagés avec moi » du destinataire.</li>
@@ -193,7 +198,7 @@
                         <div class="min-w-0 pr-6"><h3 class="font-bold text-slate-900"><button type="button" class="app-open" aria-haspopup="dialog">PassVault</button></h3><p class="text-sm text-slate-500 leading-relaxed">Coffre-fort chiffré pour les mots de passe, déverrouillé par code PIN.</p></div>
                         <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         <template class="app-data">
-                            <img src="/Image/cloudos/apps/passvault.jpg" width="1280" height="800" alt="PassVault : liste des identifiants enregistrés, mots de passe masqués" data-url="cloudos · passvault" data-label="Coffre">
+                            <img src="/Image/cloudos/v3/passvault.jpg" width="1280" height="800" alt="PassVault : liste des identifiants enregistrés, mots de passe masqués" data-url="cloudos · passvault" data-label="Coffre">
                             <ul>
                                 <li>Chaque coffre est chiffré (Fernet) avec une clé dérivée du PIN de l'utilisateur (PBKDF2, 200 000 itérations) et d'un secret serveur.</li>
                                 <li>Le PIN est redemandé côté serveur pour lire, ajouter ou supprimer un identifiant : rien n'est stocké en clair.</li>
@@ -209,7 +214,7 @@
                         <div class="min-w-0 pr-6"><h3 class="font-bold text-slate-900"><button type="button" class="app-open" aria-haspopup="dialog">Finances</button></h3><p class="text-sm text-slate-500 leading-relaxed">Gestion du budget, des comptes et du patrimoine, avec graphiques.</p></div>
                         <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         <template class="app-data">
-                            <img src="/Image/cloudos/apps/finances.jpg" width="1280" height="800" alt="Finances : synthèse du mois, évolution des actifs et bilan" data-url="cloudos · finances" data-label="Synthèse">
+                            <img src="/Image/cloudos/v3/finances.jpg" width="1280" height="800" alt="Finances : synthèse du mois, évolution des actifs et bilan" data-url="cloudos · finances" data-label="Synthèse">
                             <ul>
                                 <li>Synthèse mensuelle : patrimoine net, actifs, dettes restantes et épargne du mois.</li>
                                 <li>Opérations (dépenses, revenus, virements), prélèvements réguliers et crédits avec suivi du remboursement.</li>
@@ -225,7 +230,7 @@
                         <div class="min-w-0 pr-6"><h3 class="font-bold text-slate-900"><button type="button" class="app-open" aria-haspopup="dialog">Assistant IA</button></h3><p class="text-sm text-slate-500 leading-relaxed">Assistant conversationnel hébergé localement : rien ne quitte le serveur.</p></div>
                         <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         <template class="app-data">
-                            <img src="/Image/cloudos/assistant-ia.jpg" width="1280" height="800" alt="Assistant IA de CloudOS" data-url="cloudos · assistant IA" data-label="Conversation">
+                            <img src="/Image/cloudos/v3/assistant.jpg" width="1280" height="800" alt="Assistant IA de CloudOS" data-url="cloudos · assistant IA" data-label="Conversation">
                             <ul>
                                 <li>Modèle de langage exécuté sur le serveur avec Ollama : les conversations restent à la maison.</li>
                                 <li>Appel d'outil : le modèle décide seul de lancer une recherche web quand la question l'exige.</li>
@@ -237,79 +242,71 @@
                         </template>
                     </div>
                     <div class="app-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-4 sm:p-5 flex items-start gap-4">
-                        <span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-indigo-400 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/25"><i class="fas fa-server"></i></span>
-                        <div class="min-w-0 pr-6"><h3 class="font-bold text-slate-900"><button type="button" class="app-open" aria-haspopup="dialog">Services</button></h3><p class="text-sm text-slate-500 leading-relaxed">Inventaire documenté des micro-services qui font tourner le serveur.</p></div>
-                        <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
-                        <template class="app-data">
-                            <img src="/Image/cloudos/services.jpg" width="1280" height="800" alt="Inventaire des services du serveur dans CloudOS" data-url="cloudos · services" data-label="Catalogue">
-                            <ul>
-                                <li>Catalogue des services classés par catégorie (Debian, Windows, Docker, Nginx, Tailscale, réseau…).</li>
-                                <li>Une fiche par service, avec sa documentation PDF importée depuis l'interface.</li>
-                                <li>Ajout, modification et suppression réservés aux comptes autorisés.</li>
-                                <li>Compteurs de services et de documentations disponibles.</li>
-                            </ul>
-                            <p data-tags>Flask · JavaScript · Import de fichiers</p>
-                        </template>
-                    </div>
-                    <div class="app-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-4 sm:p-5 flex items-start gap-4">
                         <span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-rose-400 to-red-600 text-white flex items-center justify-center shadow-md shadow-red-500/25"><i class="fas fa-film"></i></span>
                         <div class="min-w-0 pr-6"><h3 class="font-bold text-slate-900"><button type="button" class="app-open" aria-haspopup="dialog">CinéVerse</button></h3><p class="text-sm text-slate-500 leading-relaxed">Vidéothèque personnelle et suivi de visionnage, affiches remplies automatiquement.</p></div>
                         <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         <template class="app-data">
-                            <img src="/Image/cloudos/apps/cineverse.jpg" width="1280" height="800" alt="CinéVerse : statistiques et bibliothèque d&#x27;œuvres vues" data-url="cloudos · cinéverse" data-label="Bibliothèque">
+                            <img src="/Image/cloudos/v3/cinema.jpg" width="1280" height="800" alt="CinéVerse : statistiques et bibliothèque d&#x27;œuvres vues" data-url="cloudos · cinéverse" data-label="Bibliothèque">
                             <img src="/Image/cloudos/apps/cineverse-bilan.jpg" width="1600" height="610" alt="Bilan annuel de CinéVerse présenté en écrans successifs façon « story »" data-url="cloudos · cinéverse · bilan annuel" data-label="Bilan annuel">
                             <ul>
                                 <li>Bibliothèque et liste « À voir », filtres par genre et par type (films, séries, animés), notes sur 10.</li>
                                 <li>Affiche, type et genre remplis automatiquement via les API TMDB puis OMDb ; les clés restent côté serveur.</li>
-                                <li>Statistiques : œuvres vues, note moyenne et genre préféré.</li>
-                                <li>Bilan annuel façon « story » : écrans animés plein écran, top 5, mois le plus cinéphile et classement familial.</li>
+                                <li>Sagas et séries : une affiche par film ou par saison, et la liste de ce qui reste à voir.</li>
+                                <li>Statistiques par année : œuvres vues par mois, genres, notes, plateformes et classement de la famille.</li>
+                                <li>Bilan annuel façon « story », ouvert en décembre : écrans animés plein écran, top 5, mois le plus cinéphile et classement familial.</li>
                             </ul>
                             <p data-tags>JavaScript · API TMDB · API OMDb · Animations CSS</p>
                         </template>
                     </div>
                     <div class="app-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-4 sm:p-5 flex items-start gap-4">
                         <span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-lime-400 to-green-600 text-white flex items-center justify-center shadow-md shadow-lime-500/25"><i class="fas fa-heart-pulse"></i></span>
-                        <div class="min-w-0 pr-6"><h3 class="font-bold text-slate-900"><button type="button" class="app-open" aria-haspopup="dialog">Fitness</button></h3><p class="text-sm text-slate-500 leading-relaxed">Suivi des performances sportives et de leur évolution.</p></div>
+                        <div class="min-w-0 pr-6"><h3 class="font-bold text-slate-900"><button type="button" class="app-open" aria-haspopup="dialog">Santé</button></h3><p class="text-sm text-slate-500 leading-relaxed">Repas, activité, sommeil et poids réunis autour d'un objectif.</p></div>
                         <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         <template class="app-data">
-                            <img src="/Image/cloudos/apps/fitness.jpg" width="1280" height="800" alt="Fitness : indicateurs, évolution du poids et activité hebdomadaire" data-url="cloudos · fitness" data-label="Vue d&#x27;ensemble">
+                            <img src="/Image/cloudos/v3/sante.jpg" width="1280" height="800" alt="Santé, onglet Aujourd'hui : calories, macronutriments, pas et semaine en cours" data-url="cloudos · santé" data-label="Aujourd'hui">
+                            <img src="/Image/cloudos/v3/sante-objectif.jpg" width="1280" height="800" alt="Onglet Objectif : perdre, maintenir ou gagner du poids, avec les calories et macronutriments calculés" data-url="cloudos · santé · objectif" data-label="Objectif">
+                            <img src="/Image/cloudos/v3/sante-activite.jpg" width="1280" height="800" alt="Onglet Activité : minutes de sport par semaine et dernières séances" data-url="cloudos · santé · activité" data-label="Activité">
+                            <img src="/Image/cloudos/v3/sante-progression.jpg" width="1280" height="800" alt="Onglet Progression : courbe des calories sur 30 jours avec moyenne et tendance" data-url="cloudos · santé · progression" data-label="Progression">
+                            <img src="/Image/cloudos/v3/sante-partage.jpg" width="1280" height="800" alt="Onglet Partage : journée des autres membres, encouragements et classement" data-url="cloudos · santé · partage" data-label="Partage">
                             <ul>
-                                <li>Saisie des séances et du poids, avec un historique complet.</li>
-                                <li>Graphiques : évolution du poids et minutes d'activité sur les 8 dernières semaines.</li>
-                                <li>Indicateurs du mois : séances, temps d'activité et série de semaines en cours.</li>
-                                <li>Objectifs personnels à suivre.</li>
+                                <li>Fusion des anciennes applications Nutrition et Fitness, sans migration des données : cinq onglets autour d'un objectif.</li>
+                                <li>Catalogue de 1 143 aliments, code-barres (Open Food Facts) et lecture de l'étiquette nutritionnelle dans le navigateur (OCR) : la photo n'est envoyée nulle part.</li>
+                                <li>Objectif calculé (Mifflin-St Jeor) : perte, maintien ou prise de masse, avec un ajustement proposé selon les pesées.</li>
+                                <li>Eau, pas, sommeil par cycles de 90 min, qualité des aliments (Nutri-Score, NOVA) et tendances sur 30 jours, 90 jours ou 1 an.</li>
+                                <li>Espace partagé : chacun choisit ce qu'il montre, avec encouragements et classement.</li>
                             </ul>
-                            <p data-tags>JavaScript · Chart.js · Flask</p>
-                        </template>
-                    </div>
-                    <div class="app-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-4 sm:p-5 flex items-start gap-4">
-                        <span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-md shadow-amber-500/25"><i class="fas fa-apple-whole"></i></span>
-                        <div class="min-w-0 pr-6"><h3 class="font-bold text-slate-900"><button type="button" class="app-open" aria-haspopup="dialog">Nutrition</button></h3><p class="text-sm text-slate-500 leading-relaxed">Calculateur de calories et journal alimentaire.</p></div>
-                        <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
-                        <template class="app-data">
-                            <img src="/Image/cloudos/apps/nutrition.jpg" width="1280" height="800" alt="Nutrition : objectif calorique, macronutriments et catalogue d&#x27;aliments" data-url="cloudos · nutrition" data-label="Journal">
-                            <ul>
-                                <li>Journal alimentaire jour par jour, avec navigation entre les dates.</li>
-                                <li>Catalogue d'aliments (kcal pour 100 g) ou saisie libre.</li>
-                                <li>Anneau de progression vers l'objectif calorique, réglable, et répartition protéines, glucides et lipides.</li>
-                                <li>Graphique des 7 derniers jours et sauvegarde automatique.</li>
-                            </ul>
-                            <p data-tags>JavaScript · Chart.js · Flask</p>
+                            <p data-tags>JavaScript · Chart.js · Tesseract.js · ZXing · Open Food Facts · Flask</p>
                         </template>
                     </div>
                     <div class="app-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-4 sm:p-5 flex items-start gap-4">
                         <span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-orange-400 to-amber-600 text-white flex items-center justify-center shadow-md shadow-orange-500/25"><i class="fas fa-trophy"></i></span>
-                        <div class="min-w-0 pr-6"><h3 class="font-bold text-slate-900"><button type="button" class="app-open" aria-haspopup="dialog">Paris Sportifs</button></h3><p class="text-sm text-slate-500 leading-relaxed">Pronostics avec des points virtuels et classement général.</p></div>
+                        <div class="min-w-0 pr-6"><h3 class="font-bold text-slate-900"><button type="button" class="app-open" aria-haspopup="dialog">Paris Sportifs</button></h3><p class="text-sm text-slate-500 leading-relaxed">Pronostics sur les vrais matchs de football, en points virtuels.</p></div>
                         <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         <template class="app-data">
-                            <img src="/Image/cloudos/apps/paris-sportifs.jpg" width="1280" height="800" alt="Paris sportifs : matchs, cotes, bilan et classement" data-url="cloudos · paris sportifs" data-label="Événements">
+                            <img src="/Image/cloudos/v3/pari.jpg" width="1280" height="800" alt="Paris sportifs : match en direct, prochains matchs avec leurs cotes, coupon et bilan" data-url="cloudos · paris sportifs" data-label="Matchs">
                             <ul>
-                                <li>Cotes réelles récupérées avec The Odds API (football, tennis, MMA, Formule 1, rugby, e-sport…).</li>
-                                <li>Mises en points virtuels : solde, historique des paris, taux de réussite et profit.</li>
-                                <li>Classement général des membres.</li>
-                                <li>Clôture des paris depuis l'administration : résultat validé (gains crédités) ou remboursement, protégé par le PIN admin.</li>
+                                <li>Matchs, scores et classements réels de 12 compétitions (football-data.org), actualisés chaque minute pendant les matchs.</li>
+                                <li>Cotes : médiane des bookmakers européens (The Odds API), complétée par un modèle de Poisson pour le score exact ou la double chance.</li>
+                                <li>Paris simples ou combinés (jusqu'à 12 matchs), cote verrouillée à la validation.</li>
+                                <li>Règlement automatique à la fin du match ; un match annulé rend la mise.</li>
+                                <li>Points virtuels uniquement : solde, bilan et classement des membres.</li>
                             </ul>
-                            <p data-tags>Python · requests · The Odds API · Flask</p>
+                            <p data-tags>Python · football-data.org · The Odds API · Loi de Poisson · Flask</p>
+                        </template>
+                    </div>
+                    <div class="app-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-4 sm:p-5 flex items-start gap-4">
+                        <span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-md shadow-amber-500/25"><i class="fas fa-coins"></i></span>
+                        <div class="min-w-0 pr-6"><h3 class="font-bold text-slate-900"><button type="button" class="app-open" aria-haspopup="dialog">Cote</button></h3><p class="text-sm text-slate-500 leading-relaxed">Le prix moyen d'un objet et la valeur d'une collection dans le temps.</p></div>
+                        <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
+                        <template class="app-data">
+                            <img src="/Image/cloudos/v3/cote.jpg" width="1280" height="800" alt="Cote : valeur de la collection, évolution sur un an et répartition par collection" data-url="cloudos · cote" data-label="Ma collection">
+                            <ul>
+                                <li>Prix moyen en neuf, reconditionné et occasion, d'après les annonces eBay : hors sujet, pièces détachées et prix aberrants sont écartés.</li>
+                                <li>Cartes Pokémon et Magic reconnues, avec les prix Cardmarket.</li>
+                                <li>Un relevé par jour : la courbe de chaque objet se construit à partir de son ajout.</li>
+                                <li>Collections, quantités, prix d'achat et plus-value, avec les variations sur 1 mois, 1 an et depuis l'ajout.</li>
+                            </ul>
+                            <p data-tags>Python · API eBay · TCGdex · Scryfall · Chart.js</p>
                         </template>
                     </div>
                     <div class="app-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-4 sm:p-5 flex items-start gap-4">
@@ -317,7 +314,7 @@
                         <div class="min-w-0 pr-6"><h3 class="font-bold text-slate-900"><button type="button" class="app-open" aria-haspopup="dialog">Quiz</button></h3><p class="text-sm text-slate-500 leading-relaxed">Affrontez vos proches sur des quiz de culture générale.</p></div>
                         <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         <template class="app-data">
-                            <img src="/Image/cloudos/apps/quiz.jpg" width="1280" height="800" alt="Quiz : choix des thèmes et classement général" data-url="cloudos · quiz" data-label="Nouvelle partie">
+                            <img src="/Image/cloudos/v3/quiz.jpg" width="1280" height="800" alt="Quiz : choix des thèmes et classement général" data-url="cloudos · quiz" data-label="Nouvelle partie">
                             <ul>
                                 <li>Salons multijoueurs : choix des thèmes (11 thèmes, plus de 370 questions) et invitation des membres.</li>
                                 <li>15 secondes par question ; le serveur arbitre : il calcule les points selon la rapidité de réponse.</li>
@@ -332,7 +329,7 @@
                         <div class="min-w-0 pr-6"><h3 class="font-bold text-slate-900"><button type="button" class="app-open" aria-haspopup="dialog">Échecs</button></h3><p class="text-sm text-slate-500 leading-relaxed">Parties d'échecs en ligne entre membres.</p></div>
                         <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         <template class="app-data">
-                            <img src="/Image/cloudos/apps/echecs.jpg" width="1280" height="800" alt="Échecs : contre l&#x27;ordinateur, en ligne ou à deux sur le même écran" data-url="cloudos · échecs" data-label="Accueil du jeu">
+                            <img src="/Image/cloudos/v3/echecs.jpg" width="1280" height="800" alt="Échecs : contre l&#x27;ordinateur, en ligne ou à deux sur le même écran" data-url="cloudos · échecs" data-label="Accueil du jeu">
                             <ul>
                                 <li>Ordinateur écrit en JavaScript : recherche minimax avec élagage alpha-bêta, sur 3 niveaux.</li>
                                 <li>Parties en ligne entre membres : position enregistrée en notation FEN, le serveur vérifie que c'est bien au joueur de jouer.</li>
@@ -363,8 +360,8 @@
                         </div>
                         <span class="app-peek app-peek-dark" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         <template class="app-data">
-                            <img src="/Image/cloudos/apps/admin-vue-ensemble.jpg" width="1280" height="800" alt="Console d&#x27;administration : ressources du serveur en direct" data-url="cloudos · administration" data-label="Vue d&#x27;ensemble">
-                            <img src="/Image/cloudos/maintenance.jpg" width="1280" height="800" alt="Console d&#x27;administration, rubrique maintenance" data-url="cloudos · administration · maintenance" data-label="Maintenance">
+                            <img src="/Image/cloudos/v3/admin.jpg" width="1280" height="800" alt="Console d&#x27;administration : ressources du serveur en direct" data-url="cloudos · administration" data-label="Vue d&#x27;ensemble">
+                            <img src="/Image/cloudos/v3/maintenance.jpg" width="1280" height="800" alt="Console d&#x27;administration, rubrique maintenance" data-url="cloudos · administration · maintenance" data-label="Maintenance">
                             <img src="/Image/cloudos/apps/admin-annonces.jpg" width="1280" height="800" alt="Console d&#x27;administration, rubrique annonces" data-url="cloudos · administration · annonces" data-label="Annonces">
                             <ul>
                                 <li>Vue d'ensemble en direct : processeur, mémoire, stockage et charge, actualisés toutes les 5 secondes.</li>
@@ -441,15 +438,17 @@
     ├── storage.py        <em># écritures atomiques + verrous</em>
     ├── crypto.py         <em># hachage, chiffrement du coffre</em>
     ├── twofa.py          <em># double authentification (TOTP)</em>
+    ├── paris.py          <em># matchs, cotes, règlement des paris</em>
+    ├── cote.py           <em># prix moyens et collections</em>
     ├── system.py         <em># métriques du serveur (admin)</em>
     └── <b>blueprints/</b>       <em># auth, cloud, vault, admin…</em>
-<b>templates/</b>            <em># 31 pages Jinja</em>
+<b>templates/</b>            <em># 30 gabarits Jinja</em>
 <b>static/</b>               <em># design system, JS par page</em></div>
                     </div>
                     <div class="reveal grid gap-3" style="--d:.15s">
                         <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-5 flex gap-4"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-indigo-500/15 text-indigo-300 flex items-center justify-center"><i class="fas fa-cubes"></i></span><div><p class="font-bold text-white">Code découpé par domaine</p><p class="text-sm text-slate-400 mt-1 leading-relaxed">Chaque application a ses routes (blueprint), son gabarit, sa feuille de style et son script.</p></div></div>
                         <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-5 flex gap-4"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-fuchsia-500/15 text-fuchsia-300 flex items-center justify-center"><i class="fas fa-palette"></i></span><div><p class="font-bold text-white">Design system maison</p><p class="text-sm text-slate-400 mt-1 leading-relaxed">Thèmes clair et sombre, bibliothèque UI commune (modales, notifications, onglets) en JavaScript sans framework.</p></div></div>
-                        <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-5 flex gap-4"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center"><i class="fas fa-box-archive"></i></span><div><p class="font-bold text-white">Aucune dépendance à un CDN</p><p class="text-sm text-slate-400 mt-1 leading-relaxed">Chart.js, chess.js, marked, DOMPurify et highlight.js sont hébergés sur le serveur.</p></div></div>
+                        <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-5 flex gap-4"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center"><i class="fas fa-box-archive"></i></span><div><p class="font-bold text-white">Aucune dépendance à un CDN</p><p class="text-sm text-slate-400 mt-1 leading-relaxed">Chart.js, chess.js, marked, DOMPurify, ZXing et Tesseract.js sont hébergés sur le serveur.</p></div></div>
                         <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-5 flex gap-4"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-amber-500/15 text-amber-300 flex items-center justify-center"><i class="fas fa-file-shield"></i></span><div><p class="font-bold text-white">Données fiables</p><p class="text-sm text-slate-400 mt-1 leading-relaxed">Fichiers JSON écrits de façon atomique, avec un verrou par fichier pour éviter toute corruption.</p></div></div>
                     </div>
                 </div>
@@ -513,9 +512,9 @@
 
                 <div class="grid lg:grid-cols-3 gap-5 sm:gap-6">
                     <figure class="reveal zoom lg:col-span-2">
-                        <button type="button" class="shot browser !rounded-2xl" data-shot="/Image/cloudos/connexion.jpg" data-caption="Écran de connexion">
+                        <button type="button" class="shot browser !rounded-2xl" data-shot="/Image/cloudos/v3/connexion.jpg" data-caption="Écran de connexion">
                             <span class="browser-bar" aria-hidden="true"><i class="bg-rose-400/80"></i><i class="bg-amber-400/80"></i><i class="bg-emerald-400/80"></i><span class="browser-url"><i class="fas fa-lock text-emerald-400 mr-1.5"></i>cloudos · connexion</span></span>
-                            <span class="block overflow-hidden"><img src="/Image/cloudos/connexion.jpg" alt="Écran de connexion de CloudOS" width="1280" height="800" loading="lazy" class="block w-full h-auto"></span>
+                            <span class="block overflow-hidden"><img src="/Image/cloudos/v3/connexion.jpg" alt="Écran de connexion de CloudOS" width="1280" height="800" loading="lazy" class="block w-full h-auto"></span>
                             <span class="shot-zoom" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         </button>
                         <figcaption class="mt-3 text-sm text-slate-500"><b class="text-slate-800">Connexion</b> · identifiant et mot de passe, puis code A2F si activé.</figcaption>
@@ -525,8 +524,8 @@
                         <div class="phone phone-float">
                             <div class="phone-screen">
                                 <span class="phone-notch" aria-hidden="true"></span>
-                                <button type="button" class="shot" data-shot="/Image/cloudos/mobile.jpg" data-caption="Version mobile">
-                                    <img src="/Image/cloudos/mobile.jpg" alt="CloudOS sur téléphone" width="390" height="529" loading="lazy" class="block w-full h-auto">
+                                <button type="button" class="shot" data-shot="/Image/cloudos/v3/mobile.jpg" data-caption="Version mobile">
+                                    <img src="/Image/cloudos/v3/mobile.jpg" alt="CloudOS sur téléphone : accueil et dix applications" width="780" height="1560" loading="lazy" class="block w-full h-auto">
                                 </button>
                             </div>
                         </div>
@@ -534,25 +533,25 @@
                     </figure>
 
                     <figure class="reveal zoom">
-                        <button type="button" class="shot browser !rounded-2xl" data-shot="/Image/cloudos/assistant-ia.jpg" data-caption="Assistant IA hébergé localement">
-                            <span class="browser-bar" aria-hidden="true"><i class="bg-rose-400/80"></i><i class="bg-amber-400/80"></i><i class="bg-emerald-400/80"></i><span class="browser-url">cloudos · assistant IA</span></span>
-                            <span class="block overflow-hidden"><img src="/Image/cloudos/assistant-ia.jpg" alt="Assistant IA de CloudOS" width="1280" height="800" loading="lazy" class="block w-full h-auto"></span>
+                        <button type="button" class="shot browser !rounded-2xl" data-shot="/Image/cloudos/v3/sante.jpg" data-caption="Santé : la journée en un écran">
+                            <span class="browser-bar" aria-hidden="true"><i class="bg-rose-400/80"></i><i class="bg-amber-400/80"></i><i class="bg-emerald-400/80"></i><span class="browser-url">cloudos · santé</span></span>
+                            <span class="block overflow-hidden"><img src="/Image/cloudos/v3/sante.jpg" alt="Santé : calories, macronutriments et pas du jour" width="1280" height="800" loading="lazy" class="block w-full h-auto"></span>
                             <span class="shot-zoom" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         </button>
-                        <figcaption class="mt-3 text-sm text-slate-500"><b class="text-slate-800">Assistant IA</b> · modèle exécuté sur le serveur.</figcaption>
+                        <figcaption class="mt-3 text-sm text-slate-500"><b class="text-slate-800">Santé</b> · repas, pas, eau et sommeil du jour.</figcaption>
                     </figure>
                     <figure class="reveal zoom" style="--d:.1s">
-                        <button type="button" class="shot browser !rounded-2xl" data-shot="/Image/cloudos/services.jpg" data-caption="Inventaire des services du serveur">
-                            <span class="browser-bar" aria-hidden="true"><i class="bg-rose-400/80"></i><i class="bg-amber-400/80"></i><i class="bg-emerald-400/80"></i><span class="browser-url">cloudos · services</span></span>
-                            <span class="block overflow-hidden"><img src="/Image/cloudos/services.jpg" alt="Inventaire des services du serveur dans CloudOS" width="1280" height="800" loading="lazy" class="block w-full h-auto"></span>
+                        <button type="button" class="shot browser !rounded-2xl" data-shot="/Image/cloudos/v3/cote.jpg" data-caption="Cote : la valeur d'une collection">
+                            <span class="browser-bar" aria-hidden="true"><i class="bg-rose-400/80"></i><i class="bg-amber-400/80"></i><i class="bg-emerald-400/80"></i><span class="browser-url">cloudos · cote</span></span>
+                            <span class="block overflow-hidden"><img src="/Image/cloudos/v3/cote.jpg" alt="Cote : valeur de la collection et évolution sur un an" width="1280" height="800" loading="lazy" class="block w-full h-auto"></span>
                             <span class="shot-zoom" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         </button>
-                        <figcaption class="mt-3 text-sm text-slate-500"><b class="text-slate-800">Services</b> · inventaire de l'infrastructure.</figcaption>
+                        <figcaption class="mt-3 text-sm text-slate-500"><b class="text-slate-800">Cote</b> · la valeur d'une collection, jour après jour.</figcaption>
                     </figure>
                     <figure class="reveal zoom" style="--d:.2s">
-                        <button type="button" class="shot browser !rounded-2xl" data-shot="/Image/cloudos/maintenance.jpg" data-caption="Console d'administration : maintenance">
+                        <button type="button" class="shot browser !rounded-2xl" data-shot="/Image/cloudos/v3/maintenance.jpg" data-caption="Console d'administration : maintenance">
                             <span class="browser-bar" aria-hidden="true"><i class="bg-rose-400/80"></i><i class="bg-amber-400/80"></i><i class="bg-emerald-400/80"></i><span class="browser-url">cloudos · administration</span></span>
-                            <span class="block overflow-hidden"><img src="/Image/cloudos/maintenance.jpg" alt="Console d'administration de CloudOS, rubrique maintenance" width="1280" height="800" loading="lazy" class="block w-full h-auto"></span>
+                            <span class="block overflow-hidden"><img src="/Image/cloudos/v3/maintenance.jpg" alt="Console d'administration de CloudOS, rubrique maintenance" width="1280" height="800" loading="lazy" class="block w-full h-auto"></span>
                             <span class="shot-zoom" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         </button>
                         <figcaption class="mt-3 text-sm text-slate-500"><b class="text-slate-800">Administration</b> · bandeau d'information et suspension d'applications.</figcaption>
@@ -573,7 +572,7 @@
                     <ul class="mt-6 space-y-3 text-sm text-slate-300">
                         <li class="reveal-child flex gap-3"><i class="fas fa-check text-emerald-400 mt-1"></i> <span>Configuration par variables d'environnement (fichier <code class="font-mono text-indigo-300">.env</code>), aucun secret dans le code.</span></li>
                         <li class="reveal-child flex gap-3"><i class="fas fa-check text-emerald-400 mt-1"></i> <span>Cookies « Secure » activés derrière HTTPS.</span></li>
-                        <li class="reveal-child flex gap-3"><i class="fas fa-check text-emerald-400 mt-1"></i> <span>Clés d'API (cotes sportives, affiches de films) conservées côté serveur, jamais envoyées au navigateur.</span></li>
+                        <li class="reveal-child flex gap-3"><i class="fas fa-check text-emerald-400 mt-1"></i> <span>Clés d'API (cotes sportives, affiches de films, prix) conservées côté serveur, jamais envoyées au navigateur.</span></li>
                     </ul>
                 </div>
                 <div class="reveal terminal" data-type style="--d:.1s">
@@ -584,16 +583,46 @@
 <div class="term-body"><span class="term-line" data-cmd><span class="text-emerald-400">$</span> python3 -m venv .venv &amp;&amp; . .venv/bin/activate</span><span class="term-line" data-cmd><span class="text-emerald-400">$</span> pip install -r requirements.txt</span><span class="term-line text-slate-500">Successfully installed flask gunicorn cryptography segno …</span><span class="term-line" data-cmd><span class="text-emerald-400">$</span> cp .env.example .env   <span class="text-slate-500"># secrets et options</span></span><span class="term-line" data-cmd><span class="text-emerald-400">$</span> gunicorn -w 2 -b 127.0.0.1:5001 app:app</span><span class="term-line text-sky-300">[INFO] Starting gunicorn</span><span class="term-line text-sky-300">[INFO] Listening at: http://127.0.0.1:5001</span><span class="term-line" data-cmd><span class="text-emerald-400">$</span> sudo nginx -t &amp;&amp; sudo systemctl reload nginx</span><span class="term-line text-emerald-300">nginx: configuration file /etc/nginx/nginx.conf test is successful</span><span class="term-line"><span class="text-emerald-400">$</span> <span class="caret" aria-hidden="true"></span></span></div>
                 </div>
             </div>
+        </section>
 
-            <!-- Évolution -->
-            <div class="relative max-w-6xl mx-auto mt-16 md:mt-20 grid md:grid-cols-2 gap-4 sm:gap-6 reveal">
-                <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-6">
-                    <div class="flex items-center gap-3 mb-3"><span class="font-mono text-xs font-bold text-slate-400 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1">v1</span><p class="font-bold text-white">Première version</p></div>
-                    <p class="text-sm text-slate-400 leading-relaxed">Des pages HTML monolithiques, chacune avec sa logique. Elles sont conservées dans le dépôt pour référence, mais ne sont plus servies.</p>
+        <!-- ============ VERSIONS ============ -->
+        <section id="versions" class="bg-slate-50 py-20 md:py-28 px-4 sm:px-6">
+            <div class="max-w-6xl mx-auto">
+                <div class="reveal text-center mb-12 md:mb-16">
+                    <p class="eyebrow">07 · Versions</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">Les anciennes versions, toujours ouvertes</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-slate-500 text-sm sm:text-base">De la première page HTML à la version actuelle : chaque étape s'ouvre dans le navigateur, avec ses applications d'origine.</p>
+                    <p class="demo-note mt-3"><i class="fas fa-flask"></i> Démos interactives aux données inventées : rien n'est envoyé ni enregistré.</p>
+                    <div class="head-bar vibrant-gradient"></div>
                 </div>
-                <div class="lift spotlight spot-dark group rounded-2xl bg-gradient-to-br from-indigo-500/15 to-fuchsia-500/10 border border-indigo-400/25 p-6">
-                    <div class="flex items-center gap-3 mb-3"><span class="font-mono text-xs font-bold text-white accent-gradient rounded-lg px-2.5 py-1">v2.0</span><p class="font-bold text-white">Refonte complète</p></div>
-                    <p class="text-sm text-slate-300 leading-relaxed">Nouvelle architecture en blueprints, nouveau design system et sécurité renforcée : hachage des mots de passe, nouveau chiffrement du coffre, double authentification. Les données existantes ont été migrées sans perte.</p>
+                <div class="reveal grid md:grid-cols-3 gap-4 sm:gap-5">
+                    <article class="version-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-white">
+                        <div class="version-vue"><img src="/Image/versions/cloudos-v1.jpg" alt="Accueil de la première version : fond noir aux halos colorés et icônes d'applications" width="800" height="500" loading="lazy"></div>
+                        <div class="p-5 flex flex-col flex-1">
+                            <p class="flex items-center gap-2"><span class="font-mono text-[11px] font-bold text-white accent-gradient rounded-md px-2 py-0.5">V1</span><span class="font-mono text-[11px] text-slate-500">3 déc. 2026</span></p>
+                            <h3 class="mt-3 font-bold text-slate-900"><a href="/projets/versions.html#cloudos/v1" class="stretched-link">Première version</a></h3>
+                            <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">Des pages indépendantes, chacune avec son propre style et sa propre logique.</p>
+                            <p class="mt-auto pt-4 text-sm font-bold inline-flex items-center gap-2" style="color:var(--accent)">Consulter <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover:translate-x-1"></i></p>
+                        </div>
+                    </article>
+                    <article class="version-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-white">
+                        <div class="version-vue"><img src="/Image/versions/cloudos-v2.jpg" alt="Accueil de la version 2.2 : menu latéral et grille de onze applications" width="800" height="500" loading="lazy"></div>
+                        <div class="p-5 flex flex-col flex-1">
+                            <p class="flex items-center gap-2"><span class="font-mono text-[11px] font-bold text-white accent-gradient rounded-md px-2 py-0.5">V2</span><span class="font-mono text-[11px] text-slate-500">15 déc. 2026</span></p>
+                            <h3 class="mt-3 font-bold text-slate-900"><a href="/projets/versions.html#cloudos/v2" class="stretched-link">Refonte 2.2</a></h3>
+                            <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">Menu latéral et design commun, blueprints Flask, mots de passe hachés et double authentification.</p>
+                            <p class="mt-auto pt-4 text-sm font-bold inline-flex items-center gap-2" style="color:var(--accent)">Consulter <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover:translate-x-1"></i></p>
+                        </div>
+                    </article>
+                    <article class="version-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-white">
+                        <div class="version-vue"><img src="/Image/versions/cloudos-v3.jpg" alt="Application Santé de la version 2.6 : calories, macronutriments et pas du jour" width="800" height="500" loading="lazy"></div>
+                        <div class="p-5 flex flex-col flex-1">
+                            <p class="flex items-center gap-2"><span class="font-mono text-[11px] font-bold text-white accent-gradient rounded-md px-2 py-0.5">V3</span><span class="font-mono text-[11px] text-slate-500">28 déc. 2026</span> <span class="ml-auto font-mono text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">Actuelle</span></p>
+                            <h3 class="mt-3 font-bold text-slate-900"><a href="/projets/versions.html#cloudos/v3" class="stretched-link">Version 2.6</a></h3>
+                            <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">Santé réunit nutrition et sport, Cote suit la valeur des objets, les paris passent aux vrais matchs.</p>
+                            <p class="mt-auto pt-4 text-sm font-bold inline-flex items-center gap-2" style="color:var(--accent)">Consulter <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover:translate-x-1"></i></p>
+                        </div>
+                    </article>
                 </div>
             </div>
         </section>
@@ -607,7 +636,7 @@
                     <div class="relative">
                         <p class="font-mono text-[11px] uppercase tracking-[.2em] text-fuchsia-300">Projet suivant</p>
                         <p class="mt-3 text-3xl sm:text-4xl font-extrabold">agent-home</p>
-                        <p class="mt-2 text-slate-400 text-sm sm:text-base">Agents de supervision et tableau de bord pour mon homelab.</p>
+                        <p class="mt-2 text-slate-400 text-sm sm:text-base">La maison en 3D et sept agents pour mon homelab.</p>
                         <span class="mt-6 inline-flex items-center gap-2 font-bold text-sm">Voir la présentation <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover:translate-x-1.5"></i></span>
                     </div>
                 </a>

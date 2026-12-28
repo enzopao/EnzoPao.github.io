@@ -1,0 +1,5 @@
+# Notes serveur
+
+- Sauvegarde du Drive chaque nuit à 3 h
+- Mise à jour de Debian le premier dimanche du mois
+- Vérifier le certificat HTTPS avant le 15 janvier

@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<script src="/demos/cloudos/moteur.js" data-version="v1" data-maintenant="1796319720000"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#05070F">
+    <title>Connexion - CloudOS</title>
+    <style>
+        /* =========================================================
+           CloudOS — Connexion · thème iOS « Liquid Glass »
+           ========================================================= */
+        :root {
+            color-scheme: dark;
+            --bg: #05070F;
+            --card: linear-gradient(145deg, rgba(255,255,255,0.17), rgba(255,255,255,0.05));
+            --element: rgba(255,255,255,0.09);
+            --border: rgba(255,255,255,0.16);
+            --text-main: #FFFFFF;
+            --text-muted: rgba(235,235,245,0.62);
+            --accent: #3D9BFF;
+            --accent-solid: #0A84FF;
+            --accent-glow: rgba(10,132,255,0.45);
+            --danger: #FF453A;
+            --success: #30D158;
+
+            --glass-blur: blur(30px) saturate(185%);
+            --glass-edge: inset 0 1px 0 rgba(255,255,255,0.42), inset 0 -1px 0 rgba(255,255,255,0.06);
+
+            --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+            --blobs:
+                radial-gradient(38% 32% at 18% 20%, rgba(10,132,255,0.55), transparent 70%),
+                radial-gradient(34% 30% at 82% 14%, rgba(191,90,242,0.45), transparent 70%),
+                radial-gradient(40% 34% at 72% 86%, rgba(255,55,95,0.30), transparent 70%),
+                radial-gradient(36% 30% at 12% 82%, rgba(48,209,88,0.22), transparent 70%);
+        }
+
+        html { background: var(--bg); }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, system-ui, sans-serif;
+            background: transparent;
+            color: var(--text-main);
+            margin: 0;
+            height: 100vh; height: 100dvh;
+            display: flex; align-items: center; justify-content: center;
+            padding: 20px;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+            overflow: hidden;
+        }
+
+        * { box-sizing: border-box; }
+
+        /* Fond coloré flou que le verre vient déformer */
+        body::before {
+            content: ''; position: fixed; inset: -15%; z-index: -1; pointer-events: none;
+            background: var(--blobs);
+            animation: drift 32s ease-in-out infinite alternate; will-change: transform;
+        }
+        @keyframes drift { to { transform: translate3d(3%, 2%, 0) scale(1.08) rotate(2deg); } }
+
+        /* ========================================= */
+        /* ANIMATION DE CHARGEMENT INITIAL           */
+        /* ========================================= */
+        #initial-loader {
+            position: fixed; inset: 0; z-index: 9999;
+            background: var(--blobs), var(--bg);
+            display: flex; align-items: center; justify-content: center;
+            transition: opacity 0.6s var(--ease), visibility 0.6s var(--ease);
+        }
+        .loader-cloud {
+            width: 84px; height: 84px; color: #fff;
+            animation: pulseCloud 1.2s infinite ease-in-out alternate;
+        }
+        @keyframes pulseCloud {
+            0%   { transform: scale(0.88); filter: drop-shadow(0 0 10px rgba(61,155,255,0.45)); }
+            100% { transform: scale(1.08); filter: drop-shadow(0 0 30px rgba(61,155,255,0.9)); }
+        }
+        .hide-loader { opacity: 0; visibility: hidden; pointer-events: none; }
+
+        /* ========================================= */
+        /* CARTE EN VERRE + DÉVERROUILLAGE           */
+        /* ========================================= */
+        .login-container {
+            background: var(--card);
+            -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--border); border-radius: 40px; padding: 44px 30px 36px;
+            width: 100%; max-width: 400px; text-align: center; opacity: 0;
+            transform: scale(0.94) translateY(24px);
+            box-shadow: var(--glass-edge), 0 30px 70px rgba(0,0,0,0.45);
+        }
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+            .login-container { background: #151a2b; }
+        }
+
+        .login-container.animate-reveal { animation: cardReveal 0.9s var(--spring) forwards; }
+        @keyframes cardReveal { to { opacity: 1; transform: scale(1) translateY(0); } }
+
+        /* Séquence de déverrouillage (2.5 s) */
+        .login-container.unlocked { animation: unlockSequence 2.5s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+        @keyframes unlockSequence {
+            0%   { transform: scale(1); filter: blur(0); opacity: 1; box-shadow: var(--glass-edge), 0 30px 70px rgba(0,0,0,0.45); }
+            15%  { transform: scale(0.95); filter: blur(0); box-shadow: var(--glass-edge), 0 0 60px rgba(48,209,88,0.5); border-color: rgba(48,209,88,0.8); }
+            75%  { transform: scale(0.95); filter: blur(0); box-shadow: var(--glass-edge), 0 0 60px rgba(48,209,88,0.8); border-color: rgba(48,209,88,1); opacity: 1; }
+            100% { transform: scale(1.5) translateY(-50px); opacity: 0; filter: blur(15px); box-shadow: 0 0 0 transparent; border-color: transparent; }
+        }
+
+        /* Apparition douce quand on bascule entre connexion classique et PIN */
+        #standard-login-section, #fast-login-section { animation: sectionIn 0.55s var(--spring) backwards; }
+        @keyframes sectionIn { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
+
+        /* ========================================= */
+        /* FORMULAIRE                                */
+        /* ========================================= */
+        .app-icon {
+            position: relative; overflow: hidden; isolation: isolate;
+            width: 72px; height: 72px; border-radius: 22%;
+            background: linear-gradient(145deg, #6CB8FF, #0A84FF 70%);
+            display: flex; justify-content: center; align-items: center;
+            margin: 0 auto 22px auto; color: #fff;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), inset 0 -10px 18px rgba(0,0,0,0.16), 0 14px 32px rgba(10,132,255,0.45);
+            animation: iconPop 0.9s var(--spring) 0.35s backwards;
+        }
+        .app-icon::before {
+            content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+            background: linear-gradient(180deg, rgba(255,255,255,0.38), rgba(255,255,255,0) 56%);
+        }
+        .app-icon svg { width: 36px; height: 36px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.25)); }
+        @keyframes iconPop { from { opacity: 0; transform: scale(0.5) rotate(-12deg); } }
+
+        h1 { margin: 0 0 6px 0; font-size: 28px; font-weight: 700; letter-spacing: -0.025em; }
+        p.subtitle { margin: 0 0 30px 0; font-size: 15px; color: var(--text-muted); }
+
+        .input-group { margin-bottom: 14px; text-align: left; }
+        .input-group input {
+            width: 100%; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.17);
+            color: var(--text-main); padding: 15px 18px; border-radius: 18px;
+            font-size: 16px; outline: none; font-family: inherit; -webkit-appearance: none; appearance: none;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.25);
+            transition: border-color 0.25s var(--ease), box-shadow 0.35s var(--ease), background 0.25s var(--ease), transform 0.45s var(--spring);
+        }
+        .input-group input::placeholder { color: rgba(235,235,245,0.35); }
+        .input-group input:focus {
+            border-color: var(--accent); background: rgba(255,255,255,0.13); transform: scale(1.02);
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.25), 0 0 0 4px rgba(10,132,255,0.28);
+        }
+
+        /* ========================================= */
+        /* BOUTONS                                   */
+        /* ========================================= */
+        .btn, .switch-account {
+            position: relative; overflow: hidden; isolation: isolate;
+            -webkit-user-select: none; user-select: none; touch-action: manipulation;
+            transition: transform 0.5s var(--spring), background 0.3s var(--ease), box-shadow 0.3s var(--ease), color 0.3s var(--ease);
+        }
+        .btn::after, .switch-account::after {
+            content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none;
+            background: radial-gradient(130px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,0.38), transparent 70%);
+            opacity: 0; transition: opacity 0.35s var(--ease);
+        }
+        @media (hover: hover) {
+            .btn:hover::after, .switch-account:hover::after { opacity: 1; }
+        }
+        .fx-ripple {
+            position: absolute; border-radius: 50%; pointer-events: none; z-index: -1;
+            background: radial-gradient(circle, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 66%);
+            transform: scale(0); animation: ripple 0.7s var(--ease) forwards;
+        }
+        @keyframes ripple { to { transform: scale(1); opacity: 0; } }
+
+        .btn {
+            width: 100%; padding: 16px; border-radius: 999px; font-family: inherit; font-weight: 600; font-size: 16px; letter-spacing: -0.01em;
+            cursor: pointer; border: none; text-align: center;
+            margin-top: 12px; display: flex; justify-content: center; align-items: center;
+        }
+        .btn-primary {
+            background: linear-gradient(180deg, #3D9BFF, #0A6FE0); color: #fff;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -1px 0 rgba(0,0,0,0.15), 0 8px 24px rgba(10,132,255,0.4);
+        }
+        /* balayage lumineux au survol */
+        .btn-primary::before {
+            content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+            background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.45) 50%, transparent 70%);
+            transform: translateX(-120%); transition: transform 0s;
+        }
+        .btn-primary:hover { transform: translateY(-2px) scale(1.02); box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 12px 32px rgba(10,132,255,0.6); }
+        .btn-primary:hover::before { transform: translateX(120%); transition: transform 0.9s var(--ease); }
+        .btn:active, .switch-account:active { transform: scale(0.94); transition: transform 0.12s var(--ease); }
+
+        :is(button, a, .switch-account):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+        /* Chargement : spinner (prioritaire sur le reflet) */
+        .btn-loading { color: transparent !important; pointer-events: none; }
+        .btn.btn-loading::after {
+            content: ""; position: absolute; top: 50%; left: 50%; right: auto; bottom: auto; inset: auto;
+            width: 22px; height: 22px; margin-top: -11px; margin-left: -11px; z-index: 1;
+            background: none; opacity: 1; border-radius: 50%;
+            border: 3px solid rgba(255,255,255,0.3); border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Succès : le bouton devient vert avec un cadenas ouvert */
+        .btn-primary.is-unlocked {
+            background: linear-gradient(180deg, #4BE07A, #28B84F); color: #03210B;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 0 28px rgba(48,209,88,0.65);
+            animation: confirmPop 0.6s var(--spring);
+        }
+        .btn-primary.is-unlocked svg { animation: lockPop 0.7s var(--spring); }
+        @keyframes confirmPop { 0% { transform: scale(0.88); } 100% { transform: scale(1); } }
+        @keyframes lockPop { 0% { transform: scale(0.3) rotate(-25deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+        /* ========================================= */
+        /* ERREURS                                   */
+        /* ========================================= */
+        .error-msg {
+            background: rgba(255,69,58,0.16); color: #FF6B62; padding: 12px 14px;
+            border-radius: 16px; font-size: 13px; font-weight: 600; margin-bottom: 18px;
+            border: 1px solid rgba(255,69,58,0.35); box-shadow: var(--glass-edge);
+            animation: errIn 0.55s var(--ease);
+        }
+        @keyframes errIn {
+            0%   { opacity: 0; transform: scale(0.96); }
+            20%  { opacity: 1; transform: translateX(-6px); }
+            40%  { transform: translateX(5px); }
+            60%  { transform: translateX(-3px); }
+            80%  { transform: translateX(2px); }
+            100% { transform: none; }
+        }
+
+        /* ========================================= */
+        /* CONNEXION RAPIDE (PIN)                    */
+        /* ========================================= */
+        #fast-login-section { display: none; }
+        .fast-login-avatar {
+            width: 76px; height: 76px; border-radius: 50%;
+            background: linear-gradient(145deg, #6CB8FF, #0A84FF);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 12px 28px var(--accent-glow);
+            display: flex; justify-content: center; align-items: center;
+            font-size: 32px; font-weight: 700; margin: 0 auto 16px auto; color: #fff; text-transform: uppercase;
+            animation: iconPop 0.8s var(--spring) backwards;
+        }
+
+        .pin-container { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
+        .pin-container.shake { animation: shake 0.5s var(--ease); }
+        @keyframes shake {
+            0%, 100% { transform: none; }
+            15% { transform: translateX(-10px); } 35% { transform: translateX(9px); }
+            55% { transform: translateX(-6px); }  75% { transform: translateX(4px); }
+        }
+        .pin-container input {
+            width: 56px; height: 66px; border-radius: 20px; background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.17);
+            color: white; font-family: inherit; font-size: 24px; font-weight: 700; text-align: center; outline: none; -webkit-appearance: none; appearance: none;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.25);
+            transition: border-color 0.25s var(--ease), box-shadow 0.35s var(--ease), background 0.25s var(--ease), transform 0.45s var(--spring);
+        }
+        .pin-container input:focus {
+            border-color: var(--accent); background: rgba(255,255,255,0.14); transform: translateY(-3px) scale(1.08);
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.25), 0 0 0 4px rgba(10,132,255,0.28), 0 10px 24px rgba(10,132,255,0.3);
+        }
+        /* chiffre saisi : petit rebond */
+        .pin-container input.filled { border-color: rgba(255,255,255,0.4); animation: pinPop 0.4s var(--spring); }
+        @keyframes pinPop { 0% { transform: scale(0.85); } 100% { transform: scale(1); } }
+
+        .switch-account {
+            display: inline-block; margin-top: 16px; padding: 9px 18px; border-radius: 999px;
+            font-size: 14px; color: var(--text-muted); text-decoration: none; font-weight: 500; cursor: pointer;
+        }
+        .switch-account:hover { color: var(--text-main); background: rgba(255,255,255,0.1); transform: scale(1.04); }
+
+        #standard-login-section { display: block; }
+
+        @media (max-width: 420px) {
+            .login-container { padding: 38px 22px 30px; border-radius: 36px; }
+            .pin-container { gap: 8px; }
+            .pin-container input { width: 52px; height: 62px; }
+        }
+
+        /* Animations réduites si le système le demande */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+            .login-container { opacity: 1; transform: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ICÔNES SVG -->
+    <svg style="display:none;">
+        <symbol id="icon-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+        </symbol>
+        <!-- Cadenas Ouvert -->
+        <symbol id="icon-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+        </symbol>
+    </svg>
+
+    <!-- ÉCRAN DE CHARGEMENT INTRODUCTIF -->
+    <div id="initial-loader">
+        <svg class="loader-cloud"><use href="#icon-cloud"></use></svg>
+    </div>
+
+    <!-- CARTE DE CONNEXION -->
+    <div class="login-container" id="main-card">
+        
+        <!-- SECTION 1 : CONNEXION CLASSIQUE -->
+        <div id="standard-login-section">
+            <div class="app-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+                </svg>
+            </div>
+            
+            <h1>Cloud OS</h1>
+            <p class="subtitle">Veuillez vous identifier pour continuer</p>
+
+            <form id="classic-form">
+                <div class="input-group">
+                    <input type="text" name="username" placeholder="Identifiant" required autocomplete="username">
+                </div>
+                <div class="input-group">
+                    <input type="password" name="password" placeholder="Mot de passe" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-primary" id="btn-classic">Se connecter</button>
+            </form>
+        </div>
+
+        <!-- SECTION 2 : CONNEXION RAPIDE (PIN PWA) -->
+        <div id="fast-login-section">
+            <div class="fast-login-avatar" id="fl-avatar">?</div>
+            <h1>Ravi de vous revoir</h1>
+            <p class="subtitle" id="fl-subtitle">Connectez-vous en un instant</p>
+            
+            <div class="error-msg" id="fl-error" style="display: none;"></div>
+
+            <div class="pin-container">
+                <input type="password" id="pin-1" maxlength="1" inputmode="numeric" autocomplete="off">
+                <input type="password" id="pin-2" maxlength="1" inputmode="numeric" autocomplete="off">
+                <input type="password" id="pin-3" maxlength="1" inputmode="numeric" autocomplete="off">
+                <input type="password" id="pin-4" maxlength="1" inputmode="numeric" autocomplete="off">
+            </div>
+
+            <button onclick="submitFastLogin()" class="btn btn-primary" id="btn-fl">Déverrouiller</button>
+            <div class="switch-account" onclick="showStandardLogin()">Se connecter avec un autre compte</div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- ANIMATION DE CHARGEMENT INTRODUCTIVE ---
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('initial-loader').classList.add('hide-loader');
+                document.getElementById('main-card').classList.add('animate-reveal');
+            }, 800);
+        });
+
+        // --- SÉQUENCE DE DÉVERROUILLAGE (COMMUNE) ---
+        function playUnlockAnimation(redirectUrl) {
+            const card = document.getElementById('main-card');
+            
+            // Animation du cadenas sur les boutons
+            const btns = document.querySelectorAll('.btn-primary');
+            btns.forEach(btn => {
+                btn.classList.remove('btn-loading');
+                btn.classList.add('is-unlocked');
+                btn.innerHTML = `<svg width="24" height="24"><use href="#icon-unlock"></use></svg>`;
+            });
+
+            // Déclenche l'animation de la carte prolongée à 2.5s
+            card.classList.add('unlocked');
+            
+            // Délai calé sur la fin de l'animation CSS (2400ms pour s'assurer que l'effet de zoom est fluide avant la coupe)
+            setTimeout(() => {
+                window.location.href = redirectUrl;
+            }, 2400); 
+        }
+
+        // --- CONNEXION CLASSIQUE (INTERCEPTÉE VIA FETCH) ---
+        document.getElementById('classic-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-classic');
+            btn.classList.add('btn-loading');
+            
+            const existingErr = document.getElementById('classic-error');
+            if (existingErr) existingErr.style.display = 'none';
+
+            try {
+                const formData = new FormData(this);
+                const res = await fetch('/', { method: 'POST', body: formData, redirect: 'follow' });
+                
+                // Si l'URL finale est l'accueil ou admin, on est connecté
+                if (res.url.includes('/demos/cloudos/v1/') || res.url.includes('/demos/cloudos/v1/admin/')) {
+                    playUnlockAnimation(res.url);
+                } else {
+                    btn.classList.remove('btn-loading');
+                    // Extraction du message d'erreur renvoyé par Python dans le HTML
+                    const text = await res.text();
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(text, 'text/html');
+                    const errorEl = doc.querySelector('.error-msg');
+                    
+                    let errBox = document.getElementById('classic-error');
+                    if (!errBox) {
+                        errBox = document.createElement('div');
+                        errBox.className = 'error-msg';
+                        errBox.id = 'classic-error';
+                        this.insertBefore(errBox, this.firstChild);
+                    }
+                    errBox.innerText = errorEl ? errorEl.innerText : "Identifiants incorrects.";
+                    errBox.style.display = 'block';
+                }
+            } catch (err) {
+                btn.classList.remove('btn-loading');
+                alert("Erreur de communication avec le serveur.");
+            }
+        });
+
+        // --- LOGIQUE DE CONNEXION RAPIDE ---
+        const savedToken = localStorage.getItem('cloudos_device_token');
+        const savedUsername = localStorage.getItem('cloudos_username');
+
+        if (savedToken && savedUsername) {
+            document.getElementById('standard-login-section').style.display = 'none';
+            document.getElementById('fast-login-section').style.display = 'block';
+            document.getElementById('fl-avatar').innerText = savedUsername.charAt(0);
+            document.getElementById('fl-subtitle').innerText = `Session verrouillée pour @${savedUsername}`;
+            setupPinInputs();
+        }
+
+        function showStandardLogin() {
+            document.getElementById('fast-login-section').style.display = 'none';
+            document.getElementById('standard-login-section').style.display = 'block';
+        }
+
+        // --- GESTION DU CLAVIER POUR LE CODE PIN ---
+        function setupPinInputs() {
+            const inputs = [
+                document.getElementById('pin-1'), document.getElementById('pin-2'),
+                document.getElementById('pin-3'), document.getElementById('pin-4')
+            ];
+
+            inputs.forEach((input, index) => {
+                input.addEventListener('input', (e) => {
+                    if (e.target.value.length === 1 && index < 3) inputs[index + 1].focus();
+                    if (inputs.every(inp => inp.value.length === 1)) submitFastLogin();
+                });
+
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && e.target.value.length === 0 && index > 0) {
+                        inputs[index - 1].focus(); inputs[index - 1].value = '';
+                    }
+                });
+            });
+        }
+
+        // --- VALIDATION DU CODE PIN ---
+        async function submitFastLogin() {
+            const pin = document.getElementById('pin-1').value + document.getElementById('pin-2').value + 
+                        document.getElementById('pin-3').value + document.getElementById('pin-4').value;
+            
+            if (pin.length !== 4) return;
+
+            const btn = document.getElementById('btn-fl');
+            const errBox = document.getElementById('fl-error');
+            
+            btn.classList.add('btn-loading');
+            errBox.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/auth/fast_login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: savedUsername, token: savedToken, pin: pin })
+                });
+                
+                const data = await res.json();
+                
+                if (data.statut === "succes") {
+                    playUnlockAnimation(data.redirect);
+                } else {
+                    btn.classList.remove('btn-loading');
+                    errBox.innerText = data.erreur || "Code PIN incorrect.";
+                    errBox.style.display = 'block';
+                    
+                    document.getElementById('pin-1').value = ''; document.getElementById('pin-2').value = '';
+                    document.getElementById('pin-3').value = ''; document.getElementById('pin-4').value = '';
+                    document.getElementById('pin-1').focus();
+                    const pc = document.querySelector('.pin-container');
+                    pc.classList.remove('shake'); void pc.offsetWidth; pc.classList.add('shake');
+                    document.querySelectorAll('.pin-container input').forEach(i => i.classList.remove('filled'));
+                }
+            } catch (e) {
+                errBox.innerText = "Erreur de connexion au serveur.";
+                errBox.style.display = 'block';
+                btn.classList.remove('btn-loading');
+            }
+        }
+    </script>
+
+    <script>
+        // --- EFFETS LIQUID GLASS : reflet qui suit le pointeur + ripple à l'appui ---
+        (function () {
+            const FX = '.btn, .switch-account';
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            document.addEventListener('pointermove', function (e) {
+                const el = e.target.closest ? e.target.closest(FX) : null;
+                if (!el) return;
+                const r = el.getBoundingClientRect();
+                el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+                el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+            }, { passive: true });
+
+            document.addEventListener('pointerdown', function (e) {
+                if (reduceMotion) return;
+                const el = e.target.closest ? e.target.closest(FX) : null;
+                if (!el || el.classList.contains('btn-loading')) return;
+                const r = el.getBoundingClientRect();
+                const size = Math.max(r.width, r.height) * 2.2;
+                const ripple = document.createElement('span');
+                ripple.className = 'fx-ripple';
+                ripple.style.width = ripple.style.height = size + 'px';
+                ripple.style.left = (e.clientX - r.left - size / 2) + 'px';
+                ripple.style.top = (e.clientY - r.top - size / 2) + 'px';
+                el.appendChild(ripple);
+                ripple.addEventListener('animationend', function () { ripple.remove(); });
+            }, { passive: true });
+
+            // Petit rebond sur chaque case du code PIN qu'on remplit
+            document.querySelectorAll('.pin-container input').forEach(function (inp) {
+                inp.addEventListener('input', function () { inp.classList.toggle('filled', inp.value.length > 0); });
+            });
+        })();
+    </script>
+</body>
+</html>

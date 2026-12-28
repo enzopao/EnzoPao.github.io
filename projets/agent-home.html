@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>agent-home | Projet personnel · Enzo Paolini Bouillé</title>
-    <meta name="description" content="agent-home : sept agents Python (Flask) de supervision, de domotique et d'organisation réunis dans un tableau de bord, déployés sur Debian 13 avec systemd et Nginx. Projet personnel d'Enzo Paolini Bouillé.">
+    <meta name="description" content="agent-home : sept agents Python (Flask) de supervision, de domotique et d'organisation réunis autour d'une maison en 3D, avec une démo interactive. Déployés sur Debian 13 avec systemd et Nginx. Projet personnel d'Enzo Paolini Bouillé.">
     <meta name="theme-color" content="#020617">
     <link rel="icon" type="image/jpeg" href="/Image/photo-portrait.jpg">
 
@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/assets/fonts/fonts.css">
     <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="/projets/projet.css">
+    <link rel="stylesheet" href="/projets/versions.css">
     <!-- Tailwind compilé (placé en dernier, comme le faisait le CDN). Après avoir ajouté des classes :
          npx tailwindcss@3.4.17 -i assets/css/tailwind.src.css -o assets/css/tailwind.css --minify -->
     <link rel="stylesheet" href="/assets/css/tailwind.css">
@@ -32,10 +33,12 @@
                 </span>
             </a>
             <div class="hidden lg:flex items-center gap-1 text-[13px] font-semibold">
+                <a href="#maison" class="nav-sub px-3 py-2 rounded-xl hover:text-fuchsia-500 transition-colors">Maison 3D</a>
                 <a href="#agents" class="nav-sub px-3 py-2 rounded-xl hover:text-fuchsia-500 transition-colors">Agents</a>
                 <a href="#architecture" class="nav-sub px-3 py-2 rounded-xl hover:text-fuchsia-500 transition-colors">Architecture</a>
                 <a href="#securite" class="nav-sub px-3 py-2 rounded-xl hover:text-fuchsia-500 transition-colors">Sécurité</a>
                 <a href="#deploiement" class="nav-sub px-3 py-2 rounded-xl hover:text-fuchsia-500 transition-colors">Déploiement</a>
+                <a href="#versions" class="nav-sub px-3 py-2 rounded-xl hover:text-fuchsia-500 transition-colors">Versions</a>
             </div>
             <a href="/#projets" class="nav-back shrink-0 inline-flex items-center gap-2 border rounded-xl px-3 sm:px-4 py-2 text-[13px] font-bold">
                 <i class="fas fa-arrow-left text-xs nav-arrow"></i> <span class="hidden sm:inline">Retour au</span> portfolio
@@ -60,10 +63,13 @@
                 <h1 class="text-5xl sm:text-7xl lg:text-8xl font-extrabold tracking-tight text-white">
                     <span class="line"><span style="--d:.2s"><span class="text-vibrant">agent-home</span></span></span>
                 </h1>
-                <p class="hero-in mt-5 text-xl sm:text-2xl font-bold text-slate-200" style="--d:.45s">Sept agents et un tableau de bord pour superviser et piloter la maison.</p>
-                <p class="hero-in mt-4 max-w-2xl mx-auto text-slate-400 leading-relaxed text-sm sm:text-base" style="--d:.55s">Des services Python indépendants qui surveillent mes serveurs et mon réseau, pilotent les appareils de la maison et organisent mes journées, réunis dans un tableau de bord unique sur un serveur Debian 13.</p>
+                <p class="hero-in mt-5 text-xl sm:text-2xl font-bold text-slate-200" style="--d:.45s">La maison en 3D, sept agents et un seul tableau de bord.</p>
+                <p class="hero-in mt-4 max-w-2xl mx-auto text-slate-400 leading-relaxed text-sm sm:text-base" style="--d:.55s">Des services Python indépendants qui surveillent mes serveurs et mon réseau, pilotent les appareils de la maison et organisent mes journées. Le tableau de bord les réunit autour d'une maquette 3D de la maison, sur un serveur Debian 13.</p>
                 <div class="hero-in mt-8 flex flex-wrap items-center justify-center gap-3" style="--d:.7s">
-                    <a href="#agents" class="btn-shine accent-gradient text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-lg shadow-fuchsia-500/30 hover:shadow-fuchsia-500/50 hover:-translate-y-0.5 transition-all inline-flex items-center gap-2">
+                    <a href="/projets/versions.html#agent-home/v4" class="btn-shine accent-gradient text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-lg shadow-fuchsia-500/30 hover:shadow-fuchsia-500/50 hover:-translate-y-0.5 transition-all inline-flex items-center gap-2">
+                        <i class="fas fa-play text-xs"></i> Essayer la démo
+                    </a>
+                    <a href="#agents" class="inline-flex items-center gap-2 bg-white/5 border border-white/15 text-white font-bold text-sm px-6 py-3.5 rounded-xl hover:bg-white/10 hover:-translate-y-0.5 transition-all">
                         Découvrir les agents <i class="fas fa-arrow-down text-xs"></i>
                     </a>
                     <a data-github="agent-home" hidden href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-white/5 border border-white/15 text-white font-bold text-sm px-6 py-3.5 rounded-xl hover:bg-white/10 hover:-translate-y-0.5 transition-all">
@@ -78,6 +84,7 @@
                     <span class="font-mono text-[11px] text-slate-300 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1"><i class="fas fa-server text-green-300 mr-1"></i> Nginx</span>
                     <span class="font-mono text-[11px] text-slate-300 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1"><i class="fas fa-terminal text-amber-300 mr-1"></i> Bash</span>
                     <span class="font-mono text-[11px] text-slate-300 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1"><i class="fas fa-key text-fuchsia-300 mr-1"></i> SSH</span>
+                    <span class="font-mono text-[11px] text-slate-300 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1"><i class="fas fa-cube text-indigo-300 mr-1"></i> three.js</span>
                 </div>
             </div>
 
@@ -89,7 +96,7 @@
                         <i class="bg-rose-400/80"></i><i class="bg-amber-400/80"></i><i class="bg-emerald-400/80"></i>
                         <span class="browser-url"><i class="fas fa-lock text-emerald-400 mr-1.5"></i>agent-home · tableau de bord</span><span class="demo-pill">Données fictives</span>
                     </div>
-                    <img src="/Image/agent-home/accueil.jpg" alt="Accueil du tableau de bord d'agent-home sur une instance de démonstration : 5 agents sur 7 au vert, 2 points d'attention et une tuile par agent (réseau, supervision, maison, sécurité, incidents, optimisation, mails et alertes)" width="1280" height="800" class="block w-full h-auto">
+                    <img src="/Image/agent-home/v4/maison.jpg" alt="Accueil du tableau de bord d'agent-home (démonstration) : la maison en 3D avec ses appareils placés dans les pièces, une alerte sur un serveur, un port à traiter et l'état des sept agents" width="1280" height="800" class="block w-full h-auto">
                 </div>
                 <!-- Pastilles flottantes -->
                 <div data-depth="22" class="parallax hidden xl:block absolute -left-28 top-[36%] z-20" style="transition: translate .7s var(--ease-out)">
@@ -121,11 +128,11 @@
                     <p class="mt-1 text-xs sm:text-sm text-slate-500 font-medium">services indépendants</p>
                 </div>
                 <div class="lift spotlight bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 text-center">
-                    <p class="stat-num text-3xl sm:text-4xl font-extrabold text-slate-900" data-count="18000" data-suffix="+">18 000+</p>
+                    <p class="stat-num text-3xl sm:text-4xl font-extrabold text-slate-900" data-count="21000" data-suffix="+">21 000+</p>
                     <p class="mt-1 text-xs sm:text-sm text-slate-500 font-medium">lignes de Python</p>
                 </div>
                 <div class="lift spotlight bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 text-center">
-                    <p class="stat-num text-3xl sm:text-4xl font-extrabold text-slate-900" data-count="1900" data-suffix="+">1 900+</p>
+                    <p class="stat-num text-3xl sm:text-4xl font-extrabold text-slate-900" data-count="2100" data-suffix="+">2 100+</p>
                     <p class="mt-1 text-xs sm:text-sm text-slate-500 font-medium">lignes de Bash</p>
                 </div>
                 <div class="lift spotlight bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 text-center">
@@ -151,7 +158,7 @@
                     </div>
                     <div class="lift card-hover spotlight group bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 flex gap-4">
                         <span class="icon-tile w-12 h-12 shrink-0 rounded-2xl bg-fuchsia-50 text-fuchsia-600 flex items-center justify-center text-lg"><i class="fas fa-sliders"></i></span>
-                        <div><h3 class="font-bold text-slate-900">Piloter</h3><p class="mt-1 text-sm text-slate-600 leading-relaxed">Allumer, éteindre ou redémarrer une machine, commander les téléviseurs et les caméras depuis le tableau de bord.</p></div>
+                        <div><h3 class="font-bold text-slate-900">Piloter</h3><p class="mt-1 text-sm text-slate-600 leading-relaxed">Allumer, éteindre ou redémarrer une machine, commander les téléviseurs et les caméras, depuis leur pièce sur la maquette ou depuis les onglets.</p></div>
                     </div>
                     <div class="lift card-hover spotlight group bg-white rounded-2xl border border-slate-200/70 p-5 sm:p-6 flex gap-4">
                         <span class="icon-tile w-12 h-12 shrink-0 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center text-lg"><i class="fas fa-calendar-check"></i></span>
@@ -161,11 +168,42 @@
             </div>
         </section>
 
+        <!-- ============ LA MAISON EN 3D ============ -->
+        <section id="maison" class="relative bg-slate-950 py-20 md:py-28 px-4 sm:px-6 overflow-hidden">
+            <div class="absolute inset-0 dark-grid pointer-events-none" aria-hidden="true"></div>
+            <div class="blob w-[26rem] h-[26rem] bg-indigo-700 !opacity-30 -top-24 -right-24" aria-hidden="true"></div>
+            <div class="relative max-w-6xl mx-auto">
+                <div class="reveal text-center mb-12 md:mb-16">
+                    <p class="eyebrow eyebrow-dark">02 · La maison en 3D</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Chaque appareil, à sa place</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-slate-400 text-sm sm:text-base">L'accueil est une maquette 3D de la maison. Les téléviseurs, les caméras, les serveurs et la box apparaissent dans leur pièce, avec leur état.</p>
+                    <div class="head-bar vibrant-gradient"></div>
+                </div>
+
+                <div class="grid lg:grid-cols-5 gap-5 sm:gap-6 items-start">
+                    <a href="/projets/versions.html#agent-home/v4" class="reveal browser group lg:col-span-3 block" aria-label="Essayer la démo de la maison en 3D">
+                        <span class="browser-bar" aria-hidden="true"><i class="bg-rose-400/80"></i><i class="bg-amber-400/80"></i><i class="bg-emerald-400/80"></i><span class="browser-url">agent-home · dans la pièce</span><span class="demo-pill">Données fictives</span></span>
+                        <span class="relative block overflow-hidden">
+                            <img src="/Image/agent-home/v4/dans-la-piece.jpg" alt="Vue « Dans la pièce » (démonstration) : le séjour à hauteur d'yeux, avec le canapé, le jardin par les fenêtres et l'étiquette du téléviseur allumé" width="1280" height="800" loading="lazy" class="block w-full h-auto transition-transform duration-700 group-hover:scale-[1.03]">
+                            <span class="absolute inset-0 flex items-center justify-center bg-slate-950/25 transition-colors duration-500 group-hover:bg-slate-950/45"><span class="accent-gradient text-white font-bold text-sm px-5 py-3 rounded-xl shadow-xl shadow-slate-950/50 inline-flex items-center gap-2"><i class="fas fa-play text-xs"></i> Visiter la maison</span></span>
+                        </span>
+                    </a>
+                    <div class="lg:col-span-2 grid gap-3 reveal" style="--d:.1s">
+                        <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-5 flex gap-4"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-indigo-500/15 text-indigo-300 flex items-center justify-center"><i class="fas fa-street-view"></i></span><div><p class="font-bold text-white">Trois points de vue</p><p class="text-sm text-slate-400 mt-1 leading-relaxed">Toute la maison, une pièce vue du dessus, ou la visite à l'intérieur de la pièce. L'extérieur aussi.</p></div></div>
+                        <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-5 flex gap-4"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-amber-500/15 text-amber-300 flex items-center justify-center"><i class="fas fa-sun"></i></span><div><p class="font-bold text-white">La lumière du moment</p><p class="text-sm text-slate-400 mt-1 leading-relaxed">La maison suit le soleil : lumière plus douce le matin, lampes allumées dans les pièces après le coucher.</p></div></div>
+                        <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-5 flex gap-4"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center"><i class="fas fa-hand-pointer"></i></span><div><p class="font-bold text-white">Un raccourci vers tout</p><p class="text-sm text-slate-400 mt-1 leading-relaxed">Toucher un appareil ouvre ses commandes ou son état. Les alertes s'affichent à côté, avec les boutons pour y répondre.</p></div></div>
+                        <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-5 flex gap-4"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-fuchsia-500/15 text-fuchsia-300 flex items-center justify-center"><i class="fas fa-cat"></i></span><div><p class="font-bold text-white">Deux chats</p><p class="text-sm text-slate-400 mt-1 leading-relaxed">Ils se promènent dans la maison et changent de place quand on les touche.</p></div></div>
+                    </div>
+                </div>
+                <p class="reveal mt-8 text-center text-sm text-slate-400">La maison de la démo, la famille Durand, ses appareils et ses mails sont inventés.</p>
+            </div>
+        </section>
+
         <!-- ============ LES AGENTS ============ -->
         <section id="agents" class="bg-white py-20 md:py-28 px-4 sm:px-6">
             <div class="max-w-6xl mx-auto">
                 <div class="reveal text-center mb-12 md:mb-16">
-                    <p class="eyebrow">02 · Les agents</p>
+                    <p class="eyebrow">03 · Les agents</p>
                     <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">Huit services, un rôle chacun</h2>
                     <div class="head-bar vibrant-gradient"></div>
                     <p class="mt-4 text-slate-500 text-sm sm:text-base">Cliquez sur un agent pour voir son aperçu.</p>
@@ -175,20 +213,22 @@
                 <div class="reveal grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                     <article class="app-card lift card-hover card-dark spotlight spot-dark group sm:col-span-2 rounded-2xl bg-slate-900 border border-slate-800 p-5 sm:p-6">
                         <div class="flex items-center gap-3 mb-3 pr-8"><span class="icon-tile w-11 h-11 shrink-0 rounded-xl accent-gradient text-white flex items-center justify-center shadow-md shadow-fuchsia-500/40"><i class="fas fa-gauge-high"></i></span><div><h3 class="font-bold text-white font-mono"><button type="button" class="app-open" aria-haspopup="dialog">dashboard</button></h3><p class="text-xs text-slate-400">Le chef d'orchestre</p></div></div>
-                        <p class="text-sm text-slate-300 leading-relaxed">Interroge les 7 agents en parallèle (délai maximal, cache de 5 s), affiche leur synthèse dans des onglets (Accueil, Réseau, Supervision, Maison, Mails…) et relaie les commandes. Il sert aussi la page de connexion.</p>
+                        <p class="text-sm text-slate-300 leading-relaxed">Interroge les 7 agents en parallèle (délai maximal, cache de 5 s), place leurs appareils sur la maison en 3D, affiche leur synthèse dans des onglets (Maison, Réseau &amp; serveurs, Appareils, Sécurité, Mails…) et relaie les commandes. Il sert aussi la page de connexion.</p>
                         <span class="app-peek app-peek-dark" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         <template class="app-data">
                             <p data-desc>Le chef d'orchestre : la synthèse des 7 agents réunie sur une seule page.</p>
-                            <img src="/Image/agent-home/accueil.jpg" width="1280" height="800" alt="Accueil du tableau de bord d'agent-home (démonstration) : 5 agents sur 7 au vert, 2 points d'attention et une tuile par agent" data-url="agent-home · tableau de bord" data-label="Accueil">
-                            <img src="/Image/agent-home/apps/connexion.jpg" width="1280" height="800" alt="Page de connexion d'agent-home : un seul champ mot de passe, session gardée 30 jours sur l'appareil" data-url="agent-home · connexion" data-label="Connexion">
+                            <img src="/Image/agent-home/v4/maison.jpg" width="1280" height="800" alt="Accueil du tableau de bord d'agent-home (démonstration) : la maison en 3D avec ses appareils placés dans les pièces, une alerte sur un serveur, un port à traiter et l'état des sept agents" data-url="agent-home · tableau de bord" data-label="Maison en 3D">
+                            <img src="/Image/agent-home/v4/dans-la-piece.jpg" width="1280" height="800" alt="Vue « Dans la pièce » : le séjour à hauteur d'yeux, avec l'étiquette du téléviseur allumé" data-url="agent-home · tableau de bord" data-label="Dans la pièce">
+                            <img src="/Image/agent-home/v4/nuit.jpg" width="1280" height="800" alt="Accueil en thème sombre : la maison en 3D sur fond bleu nuit" data-url="agent-home · tableau de bord" data-label="Thème sombre">
                             <ul>
                                 <li>Interroge les 7 agents en parallèle, un fil par agent, avec un délai maximal de 3 s et un cache de 5 s : un agent lent ou arrêté ne bloque pas la page.</li>
-                                <li>Une synthèse par onglet : Accueil, Réseau, Supervision, Maison, Sécurité, Incidents, Optimisation, Mails &amp; Alertes.</li>
+                                <li>Accueil en 3D : les appareils et les serveurs sont placés dans leur pièce, avec leur état et leurs commandes.</li>
+                                <li>Une synthèse par onglet : Réseau &amp; serveurs, Appareils, Sécurité, Incidents, Optimisation, Mails &amp; Alertes.</li>
                                 <li>Relaie les commandes vers les agents : tout se pilote depuis une seule page.</li>
-                                <li>Page de connexion : mot de passe vérifié en PBKDF2-SHA256 (300 000 itérations), cookie signé HttpOnly gardé 30 jours.</li>
+                                <li>Page de connexion : mot de passe vérifié en PBKDF2-SHA256 (300 000 itérations). Session fermée après 15 min sans activité, sauf sur un appareil appairé.</li>
                                 <li>Limite les essais : après 5 échecs en 5 minutes depuis une même adresse, ou 20 échecs en une minute au total, la connexion est bloquée environ une minute.</li>
                             </ul>
-                            <p data-tags>Python · Flask · ThreadPoolExecutor · PBKDF2 · JavaScript</p>
+                            <p data-tags>Python · Flask · ThreadPoolExecutor · PBKDF2 · JavaScript · three.js</p>
                         </template>
                     </article>
                     <article class="app-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5 sm:p-6 sm:col-span-2">
@@ -197,9 +237,8 @@
                         <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         <template class="app-data">
                             <p data-desc>Serveurs et PC suivis par SSH, sans rien installer sur les machines.</p>
-                            <img src="/Image/agent-home/apps/supervision.jpg" width="1280" height="800" alt="Page d'agent-supervision (démonstration) : 3 machines opérationnelles sur 4 allumées, une à surveiller et une éteinte, avec processeur, mémoire, disque et température" data-url="agent-home · supervision" data-label="Vue d'ensemble">
-                            <img src="/Image/agent-home/apps/supervision-graphes.jpg" width="1280" height="800" alt="Historique d'une machine sur 24 h : courbes du processeur, de la mémoire, du disque, de la charge et de la température" data-url="agent-home · supervision" data-label="Historique">
-                            <img src="/Image/agent-home/apps/dash-supervision.jpg" width="1280" height="800" alt="Onglet Supervision du tableau de bord : 3 machines opérationnelles sur 5 et une carte par machine" data-url="agent-home · tableau de bord" data-label="Tableau de bord">
+                            <img src="/Image/agent-home/v4/supervision.jpg" width="1280" height="800" alt="Page d'agent-supervision (démonstration) : 1 machine opérationnelle sur 4, 3 à surveiller, avec processeur, mémoire, disque, température et mises à jour" data-url="agent-home · supervision" data-label="Vue d'ensemble">
+                            <img src="/Image/agent-home/v4/dash-reseau.jpg" width="1280" height="800" alt="Onglet Réseau et serveurs du tableau de bord : alertes de la box, serveur joignable en partie, machines et équipements" data-url="agent-home · tableau de bord" data-label="Tableau de bord">
                             <ul>
                                 <li>Relevés par SSH sur Linux, macOS et Windows (PowerShell), sans agent à installer : processeur, mémoire, disques, température et services.</li>
                                 <li>Stockages Proxmox et mises à jour en attente, dont celles de sécurité.</li>
@@ -212,17 +251,19 @@
                     </article>
                     <article class="app-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5">
                         <div class="flex items-center gap-3 mb-3 pr-8"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-sky-400 to-sky-600 text-white flex items-center justify-center shadow-md shadow-sky-500/25"><i class="fas fa-network-wired"></i></span><h3 class="font-bold text-slate-900 font-mono text-sm"><button type="button" class="app-open" aria-haspopup="dialog">agent-monitoring</button></h3></div>
-                        <p class="text-sm text-slate-600 leading-relaxed">Appareils du réseau local classés par catégorie, VPN Tailscale et NetBird, DNS, débit et alertes.</p>
+                        <p class="text-sm text-slate-600 leading-relaxed">Appareils du réseau local, box internet, VPN Tailscale et NetBird, DNS, débit et alertes.</p>
                         <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         <template class="app-data">
-                            <img src="/Image/agent-home/apps/monitoring.jpg" width="1280" height="800" alt="Page d'agent-monitoring (démonstration) : 5 serveurs et équipements joignables sur 5, appareils, débit et alertes" data-url="agent-home · monitoring" data-label="Vue d'ensemble">
-                            <img src="/Image/agent-home/apps/monitoring-schema.jpg" width="1280" height="800" alt="Schéma du réseau : Internet, le serveur, puis le réseau local, Tailscale et NetBird avec leurs appareils et leurs temps de réponse" data-url="agent-home · monitoring" data-label="Schéma du réseau">
-                            <img src="/Image/agent-home/apps/dash-reseau.jpg" width="1280" height="800" alt="Onglet Réseau du tableau de bord : 5 sur 5, VPN, serveurs DNS et débit reçu" data-url="agent-home · tableau de bord" data-label="Tableau de bord">
+                            <img src="/Image/agent-home/v4/monitoring-apercu.jpg" width="1280" height="800" alt="Page d'agent-monitoring (démonstration) : 5 serveurs et équipements joignables sur 6, VPN, DNS et trafic" data-url="agent-home · monitoring" data-label="Vue d'ensemble">
+                            <img src="/Image/agent-home/v4/monitoring-schema.jpg" width="1280" height="800" alt="Schéma du réseau : Internet, la box, puis Tailscale et NetBird en cercles avec leurs appareils et leurs temps de réponse" data-url="agent-home · monitoring" data-label="Schéma du réseau">
+                            <img src="/Image/agent-home/v4/monitoring-livebox.jpg" width="1280" height="800" alt="Suivi de la box internet : 18 appareils connectés sur 24 connus, débit, ports ouverts, pare-feu et UPnP" data-url="agent-home · monitoring" data-label="Box internet">
                             <ul>
                                 <li>Scan toutes les 30 s des appareils du réseau local, classés par catégorie : serveurs, équipements réseau, PC, téléphones…</li>
                                 <li>Suivi des VPN Tailscale et NetBird : appareils joignables et temps de réponse.</li>
                                 <li>Contrôle des serveurs DNS et mesure du débit du serveur.</li>
-                                <li>Schéma du réseau dessiné à partir des appareils connus.</li>
+                                <li>Box internet (Livebox) lue en lecture seule : nouvel appareil, port ouvert, UPnP, DMZ et pare-feu sont signalés.</li>
+                                <li>Appareils suivis par leur adresse MAC : un changement d'adresse locale (DHCP) ne les fait plus perdre.</li>
+                                <li>Schéma du réseau dessiné à partir des appareils connus : en cercles sur ordinateur, en arbre sur téléphone.</li>
                                 <li>Alerte après deux scans en échec, avec historique : panne, rétablissement, coupure volontaire.</li>
                             </ul>
                             <p data-tags>Python · Flask · ping · dig · Tailscale · NetBird</p>
@@ -233,12 +274,13 @@
                         <p class="text-sm text-slate-600 leading-relaxed">Audit SSH des machines, ports exposés, connexions refusées et score de sécurité.</p>
                         <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         <template class="app-data">
-                            <img src="/Image/agent-home/apps/secu.jpg" width="1280" height="800" alt="Page d'agent-secu (démonstration) : score de sécurité de 92 sur 100, accès SSH à vérifier, ports exposés, événements et serveurs audités" data-url="agent-home · sécurité" data-label="Page de l'agent">
-                            <img src="/Image/agent-home/apps/dash-securite.jpg" width="1280" height="800" alt="Onglet Sécurité du tableau de bord : score de 92 sur 100 et deux points à vérifier, des échecs de connexion SSH" data-url="agent-home · tableau de bord" data-label="Tableau de bord">
+                            <img src="/Image/agent-home/v4/secu.jpg" width="1280" height="800" alt="Page d'agent-secu (démonstration) : score de sécurité de 75 sur 100, une alerte critique, un port à vérifier et deux serveurs audités" data-url="agent-home · sécurité" data-label="Page de l'agent">
+                            <img src="/Image/agent-home/v4/dash-securite.jpg" width="1280" height="800" alt="Onglet Sécurité du tableau de bord : échec SSH et nouveau port, avec les boutons Autoriser et Signaler un problème" data-url="agent-home · tableau de bord" data-label="Tableau de bord">
                             <ul>
                                 <li>Un seul aller-retour SSH par serveur, toutes les 60 s : journaux d'authentification, connexions établies et ports en écoute.</li>
                                 <li>Échecs de connexion lus dans le journal systemd (journalctl), avec repli sur auth.log.</li>
                                 <li>Score de sécurité sur 100 et liste des points à vérifier.</li>
+                                <li>Un nouveau port ouvert s'autorise ou se signale d'un clic ; chaque port signalé retire 20 points au score.</li>
                                 <li>Événements filtrables par gravité, par type et par serveur, avec export CSV.</li>
                             </ul>
                             <p data-tags>Python · Flask · SSH · journalctl · Bash</p>
@@ -249,8 +291,8 @@
                         <p class="text-sm text-slate-600 leading-relaxed">Pannes de services en ligne, veille CERT-FR, pages de statut et presse spécialisée.</p>
                         <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         <template class="app-data">
-                            <img src="/Image/agent-home/apps/incidents.jpg" width="1280" height="800" alt="Page d'agent-incidents (démonstration) : 2 incidents actifs, un technique et un de sécurité, 6 services sur 6 en ligne" data-url="agent-home · incidents" data-label="Page de l'agent">
-                            <img src="/Image/agent-home/apps/dash-incidents.jpg" width="1280" height="800" alt="Onglet Incidents du tableau de bord : 2 incidents en cours et journal des incidents" data-url="agent-home · tableau de bord" data-label="Tableau de bord">
+                            <img src="/Image/agent-home/v4/incidents.jpg" width="1280" height="800" alt="Page d'agent-incidents (démonstration) : aucun incident actif, 7 services sur 7 en ligne et 3 sources de veille" data-url="agent-home · incidents" data-label="Page de l'agent">
+                            <img src="/Image/agent-home/v4/dash-incidents.jpg" width="1280" height="800" alt="Onglet Incidents du tableau de bord : aucun incident en cours, une panne résolue dans le journal" data-url="agent-home · tableau de bord" data-label="Tableau de bord">
                             <ul>
                                 <li>Services en ligne testés toutes les 30 s.</li>
                                 <li>Veille externe toutes les 5 min : pages de statut des fournisseurs, avis du CERT-FR et presse spécialisée (flux RSS).</li>
@@ -262,19 +304,17 @@
                     </article>
                     <article class="app-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-slate-50/60 p-5">
                         <div class="flex items-center gap-3 mb-3 pr-8"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-fuchsia-400 to-fuchsia-600 text-white flex items-center justify-center shadow-md shadow-fuchsia-500/25"><i class="fas fa-tv"></i></span><h3 class="font-bold text-slate-900 font-mono text-sm"><button type="button" class="app-open" aria-haspopup="dialog">agent-domotique</button></h3></div>
-                        <p class="text-sm text-slate-600 leading-relaxed">Téléviseurs (LG, Samsung, Sony, Philips, Android TV, infrarouge), Chromecast et caméras ONVIF : commandes, direct, détection de mouvement.</p>
+                        <p class="text-sm text-slate-600 leading-relaxed">Téléviseurs (LG, Samsung, Sony, Philips, Hisense, Android TV, infrarouge), Chromecast et caméras (ONVIF, Tuya) : commandes, direct, détection de mouvement.</p>
                         <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         <template class="app-data">
-                            <img src="/Image/agent-home/apps/domotique-cameras.jpg" width="1280" height="800" alt="Caméras d'agent-domotique (démonstration) : entrée, jardin et garage, images illustrées fictives, détection active" data-url="agent-home · domotique" data-label="Caméras">
-                            <img src="/Image/agent-home/apps/domotique-tele.jpg" width="1280" height="800" alt="Télécommande d'un téléviseur : alimentation, son, source HDMI, applications et flèches de navigation" data-url="agent-home · domotique" data-label="Télécommande">
-                            <img src="/Image/agent-home/apps/domotique.jpg" width="1280" height="800" alt="Page d'agent-domotique : 7 appareils joignables sur 7, mode de surveillance, téléviseurs et Chromecast" data-url="agent-home · domotique" data-label="Appareils">
-                            <img src="/Image/agent-home/apps/domotique-automatismes.jpg" width="1280" height="800" alt="Automatismes : alerte si quelqu'un entre, télé éteinte au départ, lumière du soir, et idées d'automatismes" data-url="agent-home · domotique" data-label="Automatismes">
-                            <img src="/Image/agent-home/apps/dash-maison.jpg" width="1280" height="800" alt="Onglet Maison du tableau de bord : images des trois caméras et derniers mouvements détectés" data-url="agent-home · tableau de bord" data-label="Tableau de bord">
+                            <img src="/Image/agent-home/v4/domotique-appareils.jpg" width="1280" height="800" alt="Page d'agent-domotique (démonstration) : 5 appareils joignables sur 5, surveillance désarmée, téléviseurs et Chromecast" data-url="agent-home · domotique" data-label="Appareils">
+                            <img src="/Image/agent-home/v4/domotique-cameras.jpg" width="1280" height="800" alt="Caméras du jardin et de l'entrée, images de synthèse, détection active" data-url="agent-home · domotique" data-label="Caméras">
+                            <img src="/Image/agent-home/v4/dash-maison.jpg" width="1280" height="800" alt="Onglet Appareils du tableau de bord : téléviseurs, Chromecast et commandes rapides" data-url="agent-home · tableau de bord" data-label="Tableau de bord">
                             <ul>
-                                <li>Téléviseurs LG (webOS), Samsung (Tizen), Sony (Bravia), Philips et Android TV, plus les appareils infrarouges via Broadlink.</li>
+                                <li>Téléviseurs LG (webOS), Samsung (Tizen), Sony (Bravia), Philips, Hisense (VIDAA) et Android TV, plus les appareils infrarouges via Broadlink.</li>
                                 <li>Télécommande complète dans le navigateur : alimentation, son, source, applications et flèches.</li>
                                 <li>Chromecast piloté avec pychromecast.</li>
-                                <li>Caméras ONVIF : image, direct (RTSP et ffmpeg) et événements de mouvement (personne, animal, véhicule).</li>
+                                <li>Caméras ONVIF : image, direct (RTSP et ffmpeg) et événements de mouvement (personne, animal, véhicule). Caméras Tuya et LSC Smart Connect via l'API Tuya.</li>
                                 <li>Surveillance désarmée, armée ou automatique : elle s'arme pendant l'absence signalée par agent-opti.</li>
                                 <li>Automatismes et notifications avec image sur le téléphone (ntfy).</li>
                             </ul>
@@ -286,8 +326,8 @@
                         <p class="text-sm text-slate-600 leading-relaxed">Planning iCloud (CalDAV), trajets, heure de départ conseillée et météo. Il signale aussi les absences, utilisées pour armer automatiquement la surveillance des caméras.</p>
                         <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         <template class="app-data">
-                            <img src="/Image/agent-home/apps/opti.jpg" width="1280" height="800" alt="Page d'agent-opti (démonstration) : départ conseillé à 11 h 21 pour un cours de guitare à 12 h, en bus puis en tram" data-url="agent-home · opti" data-label="Page de l'agent">
-                            <img src="/Image/agent-home/apps/dash-optimisation.jpg" width="1280" height="800" alt="Onglet Optimisation du tableau de bord : prochain événement, départ conseillé, météo à destination et état des calendriers" data-url="agent-home · tableau de bord" data-label="Tableau de bord">
+                            <img src="/Image/agent-home/v4/opti.jpg" width="1280" height="800" alt="Page d'agent-opti (démonstration) : départ conseillé et compte à rebours pour un cours de piano, en voiture" data-url="agent-home · opti" data-label="Page de l'agent">
+                            <img src="/Image/agent-home/v4/dash-optimisation.jpg" width="1280" height="800" alt="Onglet Optimisation du tableau de bord : prochain événement, départ conseillé et météo à destination" data-url="agent-home · tableau de bord" data-label="Tableau de bord">
                             <ul>
                                 <li>Lit les calendriers iCloud (CalDAV) pour trouver le prochain rendez-vous et son lieu.</li>
                                 <li>Calcule le trajet en transports en commun (Transitous) ou en voiture (Waze), avec les lignes à prendre.</li>
@@ -303,12 +343,12 @@
                         <p class="text-sm text-slate-600 leading-relaxed">Relève IMAP, classement automatique par catégorie, actions sur chaque mail (lu, favori, classer, supprimer) et alertes dans le calendrier.</p>
                         <span class="app-peek" aria-hidden="true"><i class="fas fa-expand"></i></span>
                         <template class="app-data">
-                            <img src="/Image/agent-home/apps/mail.jpg" width="1280" height="800" alt="Page d'agent-mail (démonstration) : 2 mails importants non lus, répartition par gravité et boîte de réception classée par catégorie" data-url="agent-home · mail" data-label="Page de l'agent">
-                            <img src="/Image/agent-home/apps/dash-mails.jpg" width="1280" height="800" alt="Onglet Mails &amp; Alertes du tableau de bord : 3 mails non lus dont 2 importants et derniers messages" data-url="agent-home · tableau de bord" data-label="Tableau de bord">
+                            <img src="/Image/agent-home/v4/mail.jpg" width="1280" height="800" alt="Page d'agent-mail (démonstration) : 3 mails importants non lus, répartition par gravité et boîte de réception" data-url="agent-home · mail" data-label="Page de l'agent">
+                            <img src="/Image/agent-home/v4/dash-mails.jpg" width="1280" height="800" alt="Onglet Mails &amp; Alertes du tableau de bord : 10 mails non lus, avec sélection de plusieurs messages" data-url="agent-home · tableau de bord" data-label="Tableau de bord">
                             <ul>
                                 <li>Relève IMAP de plusieurs boîtes, toutes les 15 min par défaut.</li>
-                                <li>Classement automatique par catégorie et par gravité (critique, grave, moyen) grâce à des règles.</li>
-                                <li>Actions sur chaque mail : marquer comme lu, favori, classer, supprimer.</li>
+                                <li>Classement automatique en 11 catégories et par gravité (critique, grave, moyen) grâce à des règles modifiables.</li>
+                                <li>Actions sur un ou plusieurs mails à la fois : marquer comme lu, favori, classer, supprimer.</li>
                                 <li>Alertes ajoutées au calendrier Apple (CalDAV) pour les mails graves ou critiques.</li>
                                 <li>Filtres par gravité et par compte, recherche, export CSV ou JSON.</li>
                             </ul>
@@ -325,9 +365,9 @@
             <div class="blob w-[24rem] h-[24rem] bg-fuchsia-700 !opacity-20 -bottom-24 -right-24" aria-hidden="true"></div>
             <div class="relative max-w-6xl mx-auto">
                 <div class="reveal text-center mb-12 md:mb-16">
-                    <p class="eyebrow eyebrow-dark">03 · Architecture</p>
+                    <p class="eyebrow eyebrow-dark">04 · Architecture</p>
                     <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Un tableau de bord, des agents</h2>
-                    <p class="mt-4 max-w-2xl mx-auto text-slate-400 text-sm sm:text-base">Nginx expose tout sur un seul port, réservé au réseau local et aux VPN. Le tableau de bord interroge chaque agent, qui va chercher l'information à la source.</p>
+                    <p class="mt-4 max-w-2xl mx-auto text-slate-400 text-sm sm:text-base">Nginx regroupe tout derrière une seule adresse, réservée au réseau local et aux VPN. Le tableau de bord interroge chaque agent, qui va chercher l'information à la source.</p>
                     <div class="head-bar vibrant-gradient"></div>
                 </div>
 
@@ -342,13 +382,13 @@
                         <div class="flow-node reveal-child">
                             <span class="flow-icon bg-emerald-500/15 text-emerald-300 mb-3"><i class="fas fa-filter"></i></span>
                             <p class="font-bold text-white">Nginx</p>
-                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">Un seul port ; toute adresse publique reçoit une erreur 403.</p>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">Une seule entrée ; toute adresse publique reçoit une erreur 403.</p>
                         </div>
                         <span class="flow-link" style="--fd:-.5s" aria-hidden="true"></span>
                         <div class="flow-node reveal-child !border-fuchsia-400/30 !bg-fuchsia-500/[.07]">
                             <span class="flow-icon accent-gradient text-white mb-3"><i class="fas fa-gauge-high"></i></span>
                             <p class="font-bold text-white">Tableau de bord</p>
-                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">Connexion, synthèse des agents, relais des commandes.</p>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">Connexion, maison en 3D, synthèse des agents, relais des commandes.</p>
                         </div>
                     </div>
 
@@ -371,7 +411,7 @@
                         <div class="reveal-child rounded-xl border border-dashed border-white/15 px-3 py-3 text-center"><i class="fas fa-terminal text-purple-300"></i><p class="mt-1.5 text-xs font-semibold text-white">Machines</p><p class="font-mono text-[10px] text-slate-500">SSH</p></div>
                         <div class="reveal-child rounded-xl border border-dashed border-white/15 px-3 py-3 text-center"><i class="fas fa-calendar-days text-violet-300"></i><p class="mt-1.5 text-xs font-semibold text-white">Calendrier</p><p class="font-mono text-[10px] text-slate-500">CalDAV</p></div>
                         <div class="reveal-child rounded-xl border border-dashed border-white/15 px-3 py-3 text-center"><i class="fas fa-inbox text-pink-300"></i><p class="mt-1.5 text-xs font-semibold text-white">Boîte mail</p><p class="font-mono text-[10px] text-slate-500">IMAP</p></div>
-                        <div class="reveal-child rounded-xl border border-dashed border-white/15 px-3 py-3 text-center"><i class="fas fa-video text-fuchsia-300"></i><p class="mt-1.5 text-xs font-semibold text-white">TV et caméras</p><p class="font-mono text-[10px] text-slate-500">ONVIF · Cast · IR</p></div>
+                        <div class="reveal-child rounded-xl border border-dashed border-white/15 px-3 py-3 text-center"><i class="fas fa-video text-fuchsia-300"></i><p class="mt-1.5 text-xs font-semibold text-white">TV et caméras</p><p class="font-mono text-[10px] text-slate-500">ONVIF · Cast · IR · Tuya</p></div>
                         <div class="reveal-child rounded-xl border border-dashed border-white/15 px-3 py-3 text-center col-span-2 sm:col-span-1"><i class="fas fa-rss text-amber-300"></i><p class="mt-1.5 text-xs font-semibold text-white">Veille</p><p class="font-mono text-[10px] text-slate-500">CERT-FR · statuts</p></div>
                     </div>
                 </div>
@@ -379,7 +419,7 @@
                 <div class="mt-12 md:mt-16 grid md:grid-cols-3 gap-4 reveal">
                     <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-5 flex gap-4"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center"><i class="fas fa-rotate-right"></i></span><div><p class="font-bold text-white">Toujours en ligne</p><p class="text-sm text-slate-400 mt-1 leading-relaxed">Un service systemd par agent : démarrage avec le serveur, relance 5 s après tout arrêt imprévu.</p></div></div>
                     <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-5 flex gap-4"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-sky-500/15 text-sky-300 flex items-center justify-center"><i class="fas fa-diagram-project"></i></span><div><p class="font-bold text-white">Répartissable</p><p class="text-sm text-slate-400 mt-1 leading-relaxed">Les agents peuvent tourner sur plusieurs serveurs : le tableau de bord suit leurs adresses.</p></div></div>
-                    <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-5 flex gap-4"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-fuchsia-500/15 text-fuchsia-300 flex items-center justify-center"><i class="fas fa-feather"></i></span><div><p class="font-bold text-white">Pages légères</p><p class="text-sm text-slate-400 mt-1 leading-relaxed">Chaque page tient en un seul fichier, sans framework ni bibliothèque externe.</p></div></div>
+                    <div class="lift spotlight spot-dark group rounded-2xl bg-white/[.04] border border-white/10 p-5 flex gap-4"><span class="icon-tile w-10 h-10 shrink-0 rounded-xl bg-fuchsia-500/15 text-fuchsia-300 flex items-center justify-center"><i class="fas fa-feather"></i></span><div><p class="font-bold text-white">Pages légères</p><p class="text-sm text-slate-400 mt-1 leading-relaxed">Chaque page tient en un seul fichier, sans framework. Seule la maison en 3D ajoute three.js, hébergé sur le serveur.</p></div></div>
                 </div>
             </div>
         </section>
@@ -388,7 +428,7 @@
         <section id="securite" class="bg-white py-20 md:py-28 px-4 sm:px-6">
             <div class="max-w-6xl mx-auto">
                 <div class="reveal text-center mb-12 md:mb-16">
-                    <p class="eyebrow">04 · Sécurité</p>
+                    <p class="eyebrow">05 · Sécurité</p>
                     <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">Des agents qui ont la main… et des garde-fous</h2>
                     <p class="mt-4 max-w-2xl mx-auto text-slate-500 text-sm sm:text-base">Les agents peuvent éteindre une machine ou afficher une caméra : l'accès est donc verrouillé à chaque étage.</p>
                     <div class="head-bar vibrant-gradient"></div>
@@ -422,11 +462,11 @@
                     <div class="lg:col-span-2 grid gap-4 reveal" style="--d:.1s">
                         <div class="lift card-hover spotlight group bg-slate-50/60 rounded-2xl border border-slate-200/70 p-5 flex gap-4">
                             <span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i class="fas fa-house-lock"></i></span>
-                            <div><h3 class="font-bold text-slate-900">Accès privé uniquement</h3><p class="mt-1 text-sm text-slate-600 leading-relaxed">Nginx n'accepte que le réseau local et les VPN ; toute autre adresse reçoit une erreur 403.</p></div>
+                            <div><h3 class="font-bold text-slate-900">Accès privé uniquement</h3><p class="mt-1 text-sm text-slate-600 leading-relaxed">Nginx n'accepte que le réseau local et les VPN ; toute autre adresse reçoit une erreur 403. HTTPS par Tailscale.</p></div>
                         </div>
                         <div class="lift card-hover spotlight group bg-slate-50/60 rounded-2xl border border-slate-200/70 p-5 flex gap-4">
                             <span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center"><i class="fas fa-user-lock"></i></span>
-                            <div><h3 class="font-bold text-slate-900">Connexion protégée</h3><p class="mt-1 text-sm text-slate-600 leading-relaxed">Mot de passe haché ; après 5 essais faux en 5 minutes, la connexion est bloquée une minute.</p></div>
+                            <div><h3 class="font-bold text-slate-900">Connexion protégée</h3><p class="mt-1 text-sm text-slate-600 leading-relaxed">Mot de passe haché, redemandé après 15 min sans activité sauf sur les appareils appairés. Après 5 essais faux en 5 minutes, connexion bloquée une minute.</p></div>
                         </div>
                         <div class="lift card-hover spotlight group bg-slate-50/60 rounded-2xl border border-slate-200/70 p-5 flex gap-4">
                             <span class="icon-tile w-11 h-11 shrink-0 rounded-xl bg-fuchsia-50 text-fuchsia-600 flex items-center justify-center"><i class="fas fa-signature"></i></span>
@@ -447,7 +487,7 @@
             <div class="blob w-[24rem] h-[24rem] bg-violet-700 !opacity-25 -top-24 -left-24" aria-hidden="true"></div>
             <div class="relative max-w-6xl mx-auto grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
                 <div class="reveal">
-                    <p class="eyebrow eyebrow-dark">05 · Déploiement</p>
+                    <p class="eyebrow eyebrow-dark">06 · Déploiement</p>
                     <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Installé en une commande</h2>
                     <p class="mt-5 text-slate-400 leading-relaxed">Un script Bash unique installe les huit services systemd, les active au démarrage, les lance et vérifie que chaque API répond. Il peut aussi écrire le site Nginx.</p>
                     <ul class="mt-6 space-y-3 text-sm text-slate-300">
@@ -455,6 +495,7 @@
                         <li class="reveal-child flex gap-3"><i class="fas fa-check text-emerald-400 mt-1"></i> <span>Signale un port déjà pris et le programme qui l'occupe.</span></li>
                         <li class="reveal-child flex gap-3"><i class="fas fa-check text-emerald-400 mt-1"></i> <span>Garde une copie de tout ce qu'il remplace.</span></li>
                         <li class="reveal-child flex gap-3"><i class="fas fa-check text-emerald-400 mt-1"></i> <span>Fait valider Nginx par <code class="font-mono text-fuchsia-300">nginx -t</code> et remet tout comme avant en cas d'échec.</span></li>
+                        <li class="reveal-child flex gap-3"><i class="fas fa-check text-emerald-400 mt-1"></i> <span>Ajoute le HTTPS avec l'option <code class="font-mono text-fuchsia-300">--https</code> : certificat fourni par Tailscale et renouvelé tout seul.</span></li>
                     </ul>
                 </div>
                 <div class="reveal terminal" data-type style="--d:.1s">
@@ -470,10 +511,61 @@
             <div class="relative max-w-6xl mx-auto mt-16 md:mt-20">
                 <p class="reveal text-center font-mono text-xs uppercase tracking-[.2em] text-slate-400 mb-6">Tests réalisés</p>
                 <div class="reveal grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                    <div class="lift spotlight spot-dark rounded-2xl bg-white/[.04] border border-white/10 p-5 text-center"><p class="stat-num text-3xl font-extrabold text-white" data-count="255">255</p><p class="mt-1 text-xs text-slate-400 leading-relaxed">vérifications domotique contre des appareils simulés</p></div>
+                    <div class="lift spotlight spot-dark rounded-2xl bg-white/[.04] border border-white/10 p-5 text-center"><p class="stat-num text-3xl font-extrabold text-white" data-count="399">399</p><p class="mt-1 text-xs text-slate-400 leading-relaxed">vérifications domotique contre des appareils et services simulés</p></div>
                     <div class="lift spotlight spot-dark rounded-2xl bg-white/[.04] border border-white/10 p-5 text-center"><p class="stat-num text-3xl font-extrabold text-white" data-count="51">51</p><p class="mt-1 text-xs text-slate-400 leading-relaxed">vérifications du système de connexion</p></div>
                     <div class="lift spotlight spot-dark rounded-2xl bg-white/[.04] border border-white/10 p-5 text-center"><p class="stat-num text-3xl font-extrabold text-white" data-count="4">4</p><p class="mt-1 text-xs text-slate-400 leading-relaxed">systèmes pour le script SSH (Debian 11, 12, 13, Ubuntu 24.04)</p></div>
                     <div class="lift spotlight spot-dark rounded-2xl bg-white/[.04] border border-white/10 p-5 text-center"><p class="stat-num text-3xl font-extrabold text-white" data-count="5" data-suffix=" s">5 s</p><p class="mt-1 text-xs text-slate-400 leading-relaxed">pour redémarrer un service après un <code class="font-mono whitespace-nowrap">kill -9</code></p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ VERSIONS ============ -->
+        <section id="versions" class="bg-slate-50 py-20 md:py-28 px-4 sm:px-6">
+            <div class="max-w-6xl mx-auto">
+                <div class="reveal text-center mb-12 md:mb-16">
+                    <p class="eyebrow">07 · Versions</p>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">Les anciennes versions, toujours ouvertes</h2>
+                    <p class="mt-4 max-w-2xl mx-auto text-slate-500 text-sm sm:text-base">Quatre interfaces en un mois. Chacune s'ouvre dans le navigateur, avec ses pages et ses commandes d'origine.</p>
+                    <p class="demo-note mt-3"><i class="fas fa-flask"></i> Démos interactives aux données inventées : rien n'est envoyé ni enregistré.</p>
+                    <div class="head-bar vibrant-gradient"></div>
+                </div>
+                <div class="reveal grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                    <article class="version-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-white">
+                        <div class="version-vue"><img src="/Image/versions/agent-home-v1.jpg" alt="Premier panneau d'agent-home : météo à gauche, orbe lumineuse au centre, état du serveur et réveil des machines à droite" width="800" height="500" loading="lazy"></div>
+                        <div class="p-5 flex flex-col flex-1">
+                            <p class="flex items-center gap-2"><span class="font-mono text-[11px] font-bold text-white accent-gradient rounded-md px-2 py-0.5">V1</span><span class="font-mono text-[11px] text-slate-500">3 déc. 2026</span></p>
+                            <h3 class="mt-3 font-bold text-slate-900"><a href="/projets/versions.html#agent-home/v1" class="stretched-link">Premier panneau</a></h3>
+                            <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">Une seule page : météo, état du serveur et réveil des machines autour d'une orbe animée.</p>
+                            <p class="mt-auto pt-4 text-sm font-bold inline-flex items-center gap-2" style="color:var(--accent)">Consulter <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover:translate-x-1"></i></p>
+                        </div>
+                    </article>
+                    <article class="version-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-white">
+                        <div class="version-vue"><img src="/Image/versions/agent-home-v2.jpg" alt="Tableau de bord clair avec une grande carte bleu nuit : 3 agents sur 7 au vert et une tuile par agent" width="800" height="500" loading="lazy"></div>
+                        <div class="p-5 flex flex-col flex-1">
+                            <p class="flex items-center gap-2"><span class="font-mono text-[11px] font-bold text-white accent-gradient rounded-md px-2 py-0.5">V2</span><span class="font-mono text-[11px] text-slate-500">mi-déc. 2026</span></p>
+                            <h3 class="mt-3 font-bold text-slate-900"><a href="/projets/versions.html#agent-home/v2" class="stretched-link">Sept agents</a></h3>
+                            <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">Un service par rôle, une page par agent et un tableau de bord qui réunit leurs synthèses.</p>
+                            <p class="mt-auto pt-4 text-sm font-bold inline-flex items-center gap-2" style="color:var(--accent)">Consulter <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover:translate-x-1"></i></p>
+                        </div>
+                    </article>
+                    <article class="version-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-white">
+                        <div class="version-vue"><img src="/Image/versions/agent-home-v3.jpg" alt="Tableau de bord en verre dépoli avec menu latéral et tuile de date" width="800" height="500" loading="lazy"></div>
+                        <div class="p-5 flex flex-col flex-1">
+                            <p class="flex items-center gap-2"><span class="font-mono text-[11px] font-bold text-white accent-gradient rounded-md px-2 py-0.5">V3</span><span class="font-mono text-[11px] text-slate-500">21 déc. 2026</span></p>
+                            <h3 class="mt-3 font-bold text-slate-900"><a href="/projets/versions.html#agent-home/v3" class="stretched-link">Liquid Glass</a></h3>
+                            <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">Menu latéral, panneaux de verre dépoli et tuile de date sur toutes les pages.</p>
+                            <p class="mt-auto pt-4 text-sm font-bold inline-flex items-center gap-2" style="color:var(--accent)">Consulter <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover:translate-x-1"></i></p>
+                        </div>
+                    </article>
+                    <article class="version-card lift card-hover spotlight group rounded-2xl border border-slate-200/70 bg-white">
+                        <div class="version-vue"><img src="/Image/versions/agent-home-v4.jpg" alt="Accueil bleu plan avec la maison en 3D et ses appareils" width="800" height="500" loading="lazy"></div>
+                        <div class="p-5 flex flex-col flex-1">
+                            <p class="flex items-center gap-2"><span class="font-mono text-[11px] font-bold text-white accent-gradient rounded-md px-2 py-0.5">V4</span><span class="font-mono text-[11px] text-slate-500">24 déc. 2026</span> <span class="ml-auto font-mono text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">Actuelle</span></p>
+                            <h3 class="mt-3 font-bold text-slate-900"><a href="/projets/versions.html#agent-home/v4" class="stretched-link">Maison en 3D</a></h3>
+                            <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">La maquette devient l'accueil, avec les appareils dans leur pièce et le design « bleu plan ».</p>
+                            <p class="mt-auto pt-4 text-sm font-bold inline-flex items-center gap-2" style="color:var(--accent)">Consulter <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover:translate-x-1"></i></p>
+                        </div>
+                    </article>
                 </div>
             </div>
         </section>
@@ -487,7 +579,7 @@
                     <div class="relative">
                         <p class="font-mono text-[11px] uppercase tracking-[.2em] text-indigo-300">Autre projet</p>
                         <p class="mt-3 text-3xl sm:text-4xl font-extrabold">CloudOS</p>
-                        <p class="mt-2 text-slate-400 text-sm sm:text-base">Portail familial auto-hébergé : drive, coffre-fort, finances, assistant IA…</p>
+                        <p class="mt-2 text-slate-400 text-sm sm:text-base">Portail familial auto-hébergé : drive, coffre-fort, finances, santé, assistant IA…</p>
                         <span class="mt-6 inline-flex items-center gap-2 font-bold text-sm">Voir la présentation <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover:translate-x-1.5"></i></span>
                     </div>
                 </a>

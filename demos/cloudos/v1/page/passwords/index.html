@@ -1,0 +1,331 @@
+<!-- Fichier : templates/passwords.html -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<script src="/demos/cloudos/moteur.js" data-version="v1" data-maintenant="1796319720000"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PassVault - Cloud OS</title>
+    <style>
+        :root { --bg-color: #f5f5f7; --text-color: #1d1d1f; --glass-bg: rgba(255, 255, 255, 0.65); --glass-border: rgba(255, 255, 255, 0.4); --accent: #11998e; --accent-hover: #38ef7d; }
+        @media (prefers-color-scheme: dark) { :root { --bg-color: #000000; --text-color: #f5f5f7; --glass-bg: rgba(28, 28, 30, 0.65); --glass-border: rgba(255, 255, 255, 0.1); } }
+
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, sans-serif; background: var(--bg-color); color: var(--text-color); margin: 0; min-height: 100vh; background-image: radial-gradient(circle at 10% 20%, rgba(17, 153, 142, 0.1), transparent 30%), radial-gradient(circle at 90% 80%, rgba(56, 239, 125, 0.1), transparent 30%); }
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; background: var(--glass-bg); backdrop-filter: blur(20px); border-bottom: 1px solid var(--glass-border); position: sticky; top: 0; z-index: 100; }
+        nav a { transition: opacity 0.2s ease; }
+        nav a:hover { opacity: 0.6; }
+
+        .container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+
+        /* LOCK SCREEN */
+        #lock-screen { position: fixed; inset: 0; background: var(--bg-color); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 200; backdrop-filter: blur(30px); }
+        .lock-box { background: var(--glass-bg); border: 1px solid var(--glass-border); padding: 40px; border-radius: 24px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.1); max-width: 320px; width: 100%; animation: rise 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+        .lock-box .lock-icon { width: 40px; height: 40px; margin: 0 auto 12px; color: var(--accent); display: flex; align-items: center; justify-content: center; animation: settle 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .lock-box .lock-icon svg { width: 100%; height: 100%; }
+        .lock-box input { width: 100%; padding: 15px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(128,128,128,0.1); color: var(--text-color); font-size: 20px; text-align: center; letter-spacing: 5px; outline: none; margin: 20px 0; box-sizing: border-box; transition: border-color 0.2s ease, box-shadow 0.2s ease;}
+        .lock-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(17, 153, 142, 0.15); }
+
+        /* VAULT GRID */
+        #vault-screen { display: none; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; gap: 16px; flex-wrap: wrap; }
+
+        .search-box {
+            display: flex; align-items: center; gap: 8px;
+            background: rgba(128,128,128,0.1); border: 1px solid var(--glass-border);
+            border-radius: 12px; padding: 0 12px; height: 42px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(17, 153, 142, 0.15); }
+        .search-icon { width: 15px; height: 15px; color: #888; display: inline-flex; flex-shrink: 0; }
+        .search-box input {
+            border: none; background: transparent; outline: none; color: var(--text-color);
+            font-size: 14px; width: 170px;
+        }
+        .search-box input::placeholder { color: #888; }
+        .btn {
+            padding: 12px 24px; background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            background-size: 160% 160%; background-position: 0% 50%;
+            border: none; color: white; border-radius: 12px; font-weight: bold; cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, background-position 0.4s ease;
+            box-shadow: 0 4px 15px rgba(17, 153, 142, 0.3);
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(17, 153, 142, 0.4); background-position: 100% 50%; }
+        .btn:active { transform: translateY(0) scale(0.97); box-shadow: 0 2px 8px rgba(17, 153, 142, 0.3); }
+        .btn.ghost { background: rgba(128,128,128,0.2); color: var(--text-color); box-shadow: none; }
+        .btn.ghost:hover { background: rgba(128,128,128,0.32); box-shadow: none; transform: translateY(-2px); }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+        .card { background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 14px; padding: 16px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); position: relative; transition: transform 0.25s ease, box-shadow 0.25s ease; animation: rise 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards; display: flex; flex-direction: column; }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 16px 28px rgba(0,0,0,0.09); }
+        .card-head { padding-right: 26px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(128,128,128,0.14); }
+        .card-head h3 { margin: 0 0 2px 0; font-size: 16px; }
+        .card-head .site { font-size: 11px; color: #888; }
+
+        .field-group { margin-bottom: 8px; }
+        .field-group label { display: block; font-size: 10px; color: #888; margin-bottom: 3px; }
+        .field-value { background: rgba(128,128,128,0.08); padding: 7px 10px; border-radius: 7px; font-family: monospace; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: background 0.2s ease; }
+        .field-group:hover .field-value { background: rgba(128,128,128,0.14); }
+        .field-value.user { color: var(--accent); }
+
+        .card-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 2px; padding-top: 10px; border-top: 1px solid rgba(128,128,128,0.14); }
+        .card-actions .divider { width: 1px; height: 14px; background: rgba(128,128,128,0.25); }
+
+        .action-btn { background: none; border: none; cursor: pointer; opacity: 0.6; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); padding: 0; color: var(--text-color); line-height: 0;}
+        .action-btn svg { width: 14px; height: 14px; display: block; }
+        .delete-btn svg { width: 14px; height: 14px; }
+        .action-btn:hover { opacity: 1; transform: scale(1.18); }
+        .action-btn:active { transform: scale(0.9); }
+        .delete-btn { position: absolute; top: 15px; right: 15px; color: #ff3b30; }
+        .delete-btn:hover { transform: scale(1.18) rotate(-8deg); }
+
+        .empty-state { grid-column: 1 / -1; text-align: center; padding: 50px 20px; color: #888; animation: rise 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        /* MODAL ADD */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); z-index: 1000; justify-content: center; align-items: center; padding: 15px; animation: fadeIn 0.2s ease; }
+        .modal-content { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 24px; padding: 30px; width: 100%; max-width: 400px; animation: pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .modal-content input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(128,128,128,0.1); color: var(--text-color); margin-bottom: 15px; box-sizing: border-box; outline:none; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+        .modal-content input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(17, 153, 142, 0.15); }
+
+        .toast { animation: toastIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), toastOut 0.3s ease 1.2s forwards; }
+
+        @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes settle { from { opacity: 0; transform: scale(0.6) rotate(-10deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes pop { from { opacity: 0; transform: scale(0.92) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+        @keyframes toastOut { to { opacity: 0; transform: translate(-50%, -6px); } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.001s !important; transition-duration: 0.001s !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="/demos/cloudos/v1/" style="color:var(--text-color); text-decoration:none; font-weight:600;">← Bureau</a>
+        <div style="font-weight:600; display:flex; align-items:center; gap:8px;"><span id="nav-icon-slot" style="width:16px; height:16px; color:var(--accent); display:inline-flex;"></span>PassVault</div>
+        <div style="width: 70px;"></div>
+    </nav>
+
+    <!-- ECRAN DE VERROUILLAGE -->
+    <div id="lock-screen">
+        <div class="lock-box">
+            <div class="lock-icon" id="lock-icon-slot"></div>
+            <h2 style="margin:0;">Coffre-fort chiffré</h2>
+            <p style="font-size: 13px; color: #888; margin-top: 5px;">Saisissez votre code PIN pour déchiffrer les données locales.</p>
+            <input type="password" id="pin-input" placeholder="PIN" maxlength="8" autofocus onkeypress="if(event.key === 'Enter') unlockVault()">
+            <p id="pin-error" style="color: #ff3b30; font-size: 12px; min-height: 14px; margin: -14px 0 8px;"></p>
+            <button class="btn" id="unlock-btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="unlockVault()">
+                <span class="unlock-icon" id="unlock-icon-slot" style="width:16px; height:16px; display:inline-flex;"></span>
+                <span class="unlock-label">Dévérouiller</span>
+            </button>
+            <a href="/demos/cloudos/v1/" class="btn ghost" style="display: inline-block; text-decoration: none; text-align: center; margin-top: 10px; padding: 8px 18px; font-size: 13px; box-sizing: border-box;">Annuler</a>
+        </div>
+    </div>
+
+    <!-- CONTENU DU COFFRE -->
+    <div class="container" id="vault-screen">
+        <div class="top-bar">
+            <div>
+                <h2 style="margin: 0;">Mes Accès</h2>
+                <p style="margin: 5px 0 0 0; font-size: 13px; color: #888;">Chiffrement de bout en bout actif (AES-Custom).</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap: wrap;">
+                <div class="search-box">
+                    <span id="search-icon-slot" class="search-icon"></span>
+                    <input type="text" id="search-input" placeholder="Rechercher..." oninput="filterVault(this.value)">
+                </div>
+                <button class="btn" onclick="document.getElementById('add-modal').style.display='flex'">+ Ajouter</button>
+            </div>
+        </div>
+
+        <div class="grid" id="vault-grid">
+            <!-- Rempli par JavaScript -->
+        </div>
+    </div>
+
+    <!-- MODALE AJOUT -->
+    <div id="add-modal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-top: 0; text-align: center;">Nouvel Accès</h3>
+            <input type="text" id="add-title" placeholder="Titre (ex: Boite Mail Pro)">
+            <input type="text" id="add-site" placeholder="Site ou App (ex: gmail.com)">
+            <input type="text" id="add-user" placeholder="Identifiant / Email">
+            <input type="password" id="add-pass" placeholder="Mot de passe">
+
+            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                <button class="btn" style="flex: 1;" onclick="addPassword()">Sauvegarder</button>
+                <button class="btn ghost" style="flex: 1;" onclick="document.getElementById('add-modal').style.display='none'">Annuler</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPin = "";
+        let allItems = [];
+
+        const icons = {
+            lock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>`,
+            unlock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V6a5 5 0 0 1 9.3-2.5"/></svg>`,
+            spinner: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg>`,
+            eye: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7-10.5-7-10.5-7z"/><circle cx="12" cy="12" r="3"/></svg>`,
+            eyeOff: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10.5 7 10.5 7a17.2 17.2 0 0 1-3.6 4.5M6.6 6.6C3.6 8.5 1.5 12 1.5 12S5.5 19 12 19a10.6 10.6 0 0 0 4.2-.9"/><path d="M9.5 9.7a3 3 0 0 0 4.2 4.2"/></svg>`,
+            copy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+            trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`,
+            check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
+            search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>`
+        };
+
+        async function unlockVault() {
+            const pin = document.getElementById('pin-input').value;
+            if(!pin) return;
+
+            const btn = document.getElementById('unlock-btn');
+            const icon = document.getElementById('unlock-icon-slot');
+            const label = btn.querySelector('.unlock-label');
+            btn.disabled = true;
+            btn.style.opacity = '0.75';
+            btn.style.cursor = 'default';
+            icon.innerHTML = icons.spinner;
+            icon.style.animation = 'spin 0.7s linear infinite';
+            label.textContent = 'Vérification...';
+
+            const r = await fetch('/api/passwords/list', {
+                method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({pin: pin})
+            });
+            const res = await r.json();
+
+            if(res.statut === "succes") {
+                currentPin = pin;
+                document.getElementById('lock-screen').style.display = 'none';
+                document.getElementById('vault-screen').style.display = 'block';
+                allItems = res.vault;
+                const searchInput = document.getElementById('search-input');
+                if (searchInput) searchInput.value = "";
+                renderVault(allItems);
+            } else {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                btn.style.cursor = 'pointer';
+                icon.innerHTML = icons.unlock;
+                icon.style.animation = '';
+                label.textContent = 'Dévérouiller';
+                const box = document.querySelector('.lock-box');
+                box.style.animation = 'shake 0.4s ease';
+                setTimeout(() => { box.style.animation = ''; }, 400);
+                document.getElementById('pin-error').textContent = res.erreur;
+                document.getElementById('pin-input').value = "";
+                document.getElementById('pin-input').focus();
+            }
+        }
+
+        function renderVault(items, isUnfiltered = true) {
+            const grid = document.getElementById('vault-grid');
+            grid.innerHTML = "";
+            if(items.length === 0) {
+                grid.innerHTML = isUnfiltered
+                    ? "<div class='empty-state'>Aucun mot de passe enregistré.</div>"
+                    : "<div class='empty-state'>Aucun résultat pour cette recherche.</div>";
+                return;
+            }
+
+            items.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.animationDelay = `${Math.min(index * 0.04, 0.3)}s`;
+                card.innerHTML = `
+                    <button class="action-btn delete-btn" title="Supprimer" onclick="deletePassword(${item.id})">${icons.trash}</button>
+
+                    <div class="card-head">
+                        <h3>${item.title}</h3>
+                        <span class="site">${item.site}</span>
+                    </div>
+
+                    <div class="field-group">
+                        <label>Identifiant</label>
+                        <div class="field-value user">${item.username}</div>
+                    </div>
+
+                    <div class="field-group">
+                        <label>Mot de passe</label>
+                        <div class="field-value" id="pwd-${item.id}" style="filter: blur(5px); transition: filter 0.3s; user-select: none;">${item.password}</div>
+                    </div>
+
+                    <div class="card-actions">
+                        <button class="action-btn" title="Copier l'identifiant" onclick="copyText('${item.username}')">${icons.copy}</button>
+                        <span class="divider"></span>
+                        <button class="action-btn" title="Voir le mot de passe" onmousedown="showPwd(${item.id})" onmouseup="hidePwd(${item.id})" onmouseleave="hidePwd(${item.id})" ontouchstart="showPwd(${item.id})" ontouchend="hidePwd(${item.id})">${icons.eye}</button>
+                        <button class="action-btn" title="Copier le mot de passe" onclick="copyText('${item.password}')">${icons.copy}</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterVault(query) {
+            const q = query.trim().toLowerCase();
+            const filtered = !q ? allItems : allItems.filter(item =>
+                item.title.toLowerCase().includes(q) ||
+                item.site.toLowerCase().includes(q) ||
+                item.username.toLowerCase().includes(q)
+            );
+            renderVault(filtered, !q);
+        }
+
+        document.getElementById('lock-icon-slot').innerHTML = icons.lock;
+        document.getElementById('nav-icon-slot').innerHTML = icons.lock;
+        document.getElementById('unlock-icon-slot').innerHTML = icons.unlock;
+        document.getElementById('search-icon-slot').innerHTML = icons.search;
+
+        function showPwd(id) { document.getElementById(`pwd-${id}`).style.filter = "blur(0)"; document.getElementById(`pwd-${id}`).style.userSelect = "text"; }
+        function hidePwd(id) { document.getElementById(`pwd-${id}`).style.filter = "blur(5px)"; document.getElementById(`pwd-${id}`).style.userSelect = "none"; }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text);
+            const notif = document.createElement('div');
+            notif.innerHTML = `<span style="width:14px;height:14px;display:inline-flex;">${icons.check}</span> Copié !`;
+            notif.className = "toast";
+            notif.style.cssText += "position:fixed; bottom:30px; left:50%; background:var(--text-color); color:var(--bg-color); padding:10px 20px; border-radius:20px; font-weight:bold; font-size:13px; z-index:9999; display:flex; align-items:center; gap:7px;";
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 1500);
+        }
+
+        async function addPassword() {
+            const data = {
+                pin: currentPin,
+                title: document.getElementById('add-title').value,
+                site: document.getElementById('add-site').value,
+                username: document.getElementById('add-user').value,
+                password: document.getElementById('add-pass').value
+            };
+            if(!data.title || !data.password) return alert("Le titre et le mot de passe sont obligatoires.");
+
+            const r = await fetch('/api/passwords/add', {
+                method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)
+            });
+
+            if((await r.json()).statut === "succes") {
+                document.getElementById('add-modal').style.display = 'none';
+                document.getElementById('add-title').value = "";
+                document.getElementById('add-site').value = "";
+                document.getElementById('add-user').value = "";
+                document.getElementById('add-pass').value = "";
+                unlockVault();
+            }
+        }
+
+        async function deletePassword(id) {
+            if(!confirm("Êtes-vous sûr de vouloir supprimer cet accès définitivement ?")) return;
+            const r = await fetch('/api/passwords/delete', {
+                method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({pin: currentPin, id: id})
+            });
+            if((await r.json()).statut === "succes") unlockVault();
+        }
+    </script>
+</body>
+</html>

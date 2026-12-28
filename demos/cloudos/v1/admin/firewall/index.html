@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<script src="/demos/cloudos/moteur.js" data-version="v1" data-maintenant="1796319720000"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration - Pare-feu</title>
+    <style>
+        :root { 
+            --bg: #09090E; 
+            --card: #121622; 
+            --element: #1A2133;
+            --border: #1E273B; 
+            --text-main: #F8FAFC; 
+            --text-muted: #94A3B8;
+            --accent: #FF3B30; /* Rouge alerte */
+        }
+        
+        body { font-family: -apple-system, sans-serif; background: var(--bg); color: var(--text-main); padding: 30px 20px; margin: 0; }
+        .container { max-width: 800px; margin: 0 auto; }
+        * { box-sizing: border-box; }
+        
+        .header-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .back-link { color: var(--text-main); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; background: var(--element); padding: 10px 20px; border-radius: 50px; transition: 0.2s; border: 1px solid var(--border);}
+        .back-link:hover { background: var(--text-main); color: var(--bg); }
+        .page-title { font-size: 24px; font-weight: 900; display: flex; align-items: center; gap: 12px; margin: 0;}
+        
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 30px; margin-bottom: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        h3 { margin-top: 0; display: flex; align-items: center; gap: 10px; font-size: 18px; }
+        .subtitle { color: #888; font-size: 13px; margin-top: -10px; margin-bottom: 25px; line-height: 1.5; }
+        
+        /* Liste des IPs */
+        .ip-list { display: flex; flex-direction: column; gap: 12px; margin-top: 20px;}
+        .ip-row { display: flex; justify-content: space-between; align-items: center; background: var(--element); border: 1px solid var(--border); padding: 15px 20px; border-radius: 16px; transition: 0.2s; }
+        .ip-row:hover { border-color: var(--accent); }
+        .ip-address { font-family: monospace; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 12px; color: var(--accent); }
+        
+        .icon-btn { width: 36px; height: 36px; border-radius: 10px; background: transparent; border: 1px solid var(--border); color: var(--text-muted); cursor: pointer; display: flex; justify-content: center; align-items: center; transition: 0.2s; }
+        .icon-btn:hover { background: rgba(255,59,48,0.1); color: var(--accent); border-color: var(--accent); }
+
+        /* Formulaire d'ajout */
+        .add-group { display: flex; gap: 15px; margin-bottom: 10px; }
+        .input-ip { flex: 1; background: var(--element); border: 1px solid var(--border); color: white; padding: 16px; border-radius: 16px; outline: none; font-size: 16px; font-family: monospace; transition: 0.2s;}
+        .input-ip:focus { border-color: var(--accent); }
+        
+        .btn { background: var(--text-main); color: var(--bg); border: none; padding: 16px 24px; border-radius: 16px; font-weight: 800; cursor: pointer; font-size: 14px; transition: 0.2s; display: flex; align-items: center; gap: 8px;}
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255,255,255,0.2); }
+        
+        .empty-state { text-align: center; padding: 30px; color: var(--text-muted); font-size: 14px; font-weight: 600; background: var(--element); border-radius: 16px; border: 1px dashed var(--border);}
+    </style>
+</head>
+<body>
+
+    <svg style="display:none;">
+        <symbol id="icon-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></symbol>
+        <symbol id="icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></symbol>
+        <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></symbol>
+        <symbol id="icon-ban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></symbol>
+    </svg>
+
+    <div class="container">
+        <div class="header-nav">
+            <h1 class="page-title">
+                <svg width="28" height="28" style="color:var(--accent)"><use href="#icon-shield"></use></svg>
+                Firewall Homelab
+            </h1>
+            <a href="/demos/cloudos/v1/admin/" class="back-link">Commandement</a>
+        </div>
+
+        <div class="card">
+            <h3><svg width="20" height="20"><use href="#icon-plus"></use></svg> Bloquer une adresse IP</h3>
+            <p class="subtitle">Les adresses IP listées ici verront leur accès refusé si elles tentent de se connecter à la route <strong>/homelab</strong> de votre serveur.</p>
+            
+            <div class="add-group">
+                <input type="text" id="new-ip" class="input-ip" placeholder="ex: 192.168.10.50">
+                <button class="btn" onclick="firewallAction('add')">Ajouter</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3><svg width="20" height="20" style="color:var(--text-muted)"><use href="#icon-ban"></use></svg> Adresses restreintes</h3>
+            
+            <div class="ip-list" id="banned-list">
+                <!-- Rempli par le JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadFirewallData() {
+            try {
+                const res = await fetch('/api/admin/firewall/data');
+                const data = await res.json();
+                
+                const listContainer = document.getElementById('banned-list');
+                listContainer.innerHTML = '';
+                
+                if (!data.banned_ips || data.banned_ips.length === 0) {
+                    listContainer.innerHTML = '<div class="empty-state">Aucune adresse IP bloquée pour le moment.</div>';
+                    return;
+                }
+                
+                data.banned_ips.forEach(ip => {
+                    listContainer.innerHTML += `
+                        <div class="ip-row">
+                            <div class="ip-address">
+                                <svg width="16" height="16"><use href="#icon-ban"></use></svg>
+                                ${ip}
+                            </div>
+                            <button class="icon-btn" onclick="firewallAction('delete', '${ip}')" title="Retirer le blocage">
+                                <svg width="16" height="16"><use href="#icon-trash"></use></svg>
+                            </button>
+                        </div>
+                    `;
+                });
+            } catch (e) { console.error("Erreur chargement firewall", e); }
+        }
+
+        async function firewallAction(action, ip_address = null) {
+            const ip = ip_address || document.getElementById('new-ip').value.trim();
+            if (!ip) return alert("Veuillez saisir une adresse IP.");
+            
+            const pin = prompt("Veuillez entrer votre PIN Administrateur pour confirmer :");
+            if (!pin) return;
+
+            try {
+                const res = await fetch('/api/admin/firewall/action', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ action: action, ip: ip, pin: pin })
+                });
+                
+                const data = await res.json();
+                if (data.statut === "succes") {
+                    document.getElementById('new-ip').value = '';
+                    loadFirewallData();
+                } else {
+                    alert(data.erreur || "Erreur inconnue");
+                }
+            } catch (e) { alert("Erreur réseau"); }
+        }
+
+        window.onload = loadFirewallData;
+    </script>
+</body>
+</html>

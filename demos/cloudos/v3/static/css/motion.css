@@ -1,0 +1,114 @@
+/* ===========================================================================
+   CloudOS · Couche d'animation commune
+   Entrées de page, apparition au défilement, retours tactiles, onglets,
+   fenêtres, menus et changement de thème. Tout est désactivé si l'utilisateur
+   a demandé à réduire les animations.
+   =========================================================================== */
+:root {
+  --spring: cubic-bezier(.34, 1.36, .64, 1);
+  --out: cubic-bezier(.16, 1, .3, 1);
+}
+
+/* ---- Entrée des blocs (ajoutée par motion.js) ---------------------------- */
+.m-wait { opacity: 0; }
+.m-in { animation: mIn .55s var(--out) both; animation-delay: var(--m-d, 0ms); }
+@keyframes mIn { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+
+/* Élément ajouté après coup (nouvelle ligne, nouvelle carte…) */
+.m-new { animation: mNew .5s var(--spring) both; }
+@keyframes mNew {
+  from { opacity: 0; transform: translateY(-6px) scale(.97); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+  60% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 0%, transparent); }
+  to { opacity: 1; transform: none; }
+}
+tr.m-new { animation: mRow .7s var(--out) both; }
+@keyframes mRow { from { opacity: 0; background: color-mix(in srgb, var(--accent) 16%, transparent); } 40% { opacity: 1; } to { background: transparent; } }
+
+/* Sortie animée (UI.animateOut) */
+.m-out { animation: mOut .26s var(--ease) both; pointer-events: none; }
+@keyframes mOut { to { opacity: 0; transform: scale(.96); } }
+
+/* ---- Retours tactiles ------------------------------------------------------ */
+.btn { -webkit-tap-highlight-color: transparent; }
+.btn:active:not(:disabled) { transform: scale(.965); transition-duration: 60ms; }
+.btn.m-ripple-host { position: relative; overflow: hidden; isolation: isolate; }
+.m-ripple {
+  position: absolute; border-radius: 50%; pointer-events: none; z-index: -1;
+  width: var(--s); height: var(--s); left: var(--x); top: var(--y); translate: -50% -50%;
+  background: currentColor; opacity: .18; transform: scale(0);
+  animation: mRipple .6s var(--out) forwards;
+}
+.btn-primary .m-ripple { background: #fff; opacity: .28; }
+@keyframes mRipple { to { transform: scale(1); opacity: 0; } }
+
+/* Survol : les cartes cliquables et tuiles se soulèvent légèrement */
+@media (hover: hover) {
+  .card.interactive:hover, a.card:hover, .stat.card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg, 0 14px 34px -16px rgba(0,0,0,.45)); }
+  .stat.card { transition: transform .25s var(--out), box-shadow .25s var(--out), border-color .25s; }
+  .menu-item { transition: background .15s var(--ease), padding-left .2s var(--out); }
+  .menu-item:hover { padding-left: 16px; }
+  .sidebar a:hover .icon, .nav-item:hover .icon { transform: translateX(1px) scale(1.06); }
+}
+.sidebar .icon, .nav-item .icon { transition: transform .25s var(--spring); }
+
+/* Validation : le bouton respire après un succès (UI.pulse) */
+.m-pulse { animation: mPulse .6s var(--spring); }
+@keyframes mPulse { 30% { transform: scale(1.06); } 100% { transform: none; } }
+
+/* Champs : léger rebond du libellé au focus */
+.field:focus-within > .label { color: var(--accent); transition: color .2s; }
+.input, .select, .textarea { transition: border-color .2s var(--ease), box-shadow .25s var(--out), background .2s; }
+
+/* ---- Onglets et contrôles segmentés --------------------------------------- */
+[data-panel]:not([hidden]) { animation: mPanel .35s var(--out) both; }
+@keyframes mPanel { from { opacity: 0; transform: translateY(6px); } }
+.tabs button, .segmented button { transition: color .2s var(--ease), background .25s var(--out), box-shadow .25s var(--out); }
+.tabs button.active, .segmented button.active { animation: mTab .35s var(--spring); }
+@keyframes mTab { from { transform: scale(.94); } }
+
+/* ---- Fenêtres, menus, toasts ------------------------------------------------ */
+/* Voile : seul le fondu s'anime. Le flou n'est plus animé (recalculé à chaque image sur toute la page) ;
+   sur écran tactile il est retiré, la page derrière est simplement assombrie. */
+.modal-backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: opacity .22s var(--ease), visibility .22s; }
+@media (hover: none), (pointer: coarse) { .modal-backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.modal { transform: translateY(18px) scale(.96); opacity: .4; transition: transform .38s var(--spring), opacity .22s var(--ease); }
+.modal-backdrop.open .modal { opacity: 1; }
+.modal-backdrop.open .modal-body > *, .modal-backdrop.open .modal-footer { animation: mIn .45s var(--out) both; }
+.modal-backdrop.open .modal-body > :nth-child(2) { animation-delay: 40ms; }
+.modal-backdrop.open .modal-body > :nth-child(3) { animation-delay: 80ms; }
+.modal-backdrop.open .modal-body > :nth-child(n+4), .modal-backdrop.open .modal-footer { animation-delay: 110ms; }
+@media (max-width: 640px) {
+  .modal { transform: translateY(60%); opacity: 1; transition: transform .42s var(--out); }
+}
+
+.dropdown-menu { transform-origin: top right; transform: translateY(-4px) scale(.96); transition: opacity .16s var(--ease), transform .22s var(--spring), visibility .16s; }
+.dropdown-menu.up { transform-origin: bottom left; transform: translateY(4px) scale(.96); }
+.dropdown.open .dropdown-menu .menu-item { animation: mIn .3s var(--out) both; }
+.dropdown.open .dropdown-menu .menu-item:nth-child(2) { animation-delay: 20ms; }
+.dropdown.open .dropdown-menu .menu-item:nth-child(3) { animation-delay: 40ms; }
+.dropdown.open .dropdown-menu .menu-item:nth-child(n+4) { animation-delay: 60ms; }
+
+.toast { animation: mToast .45s var(--spring); }
+@keyframes mToast { from { opacity: 0; transform: translateY(14px) scale(.94); } }
+
+/* Alertes et messages d'erreur qui apparaissent */
+.alert:not([hidden]) { animation: mAlert .35s var(--out); }
+@keyframes mAlert { from { opacity: 0; transform: translateY(-4px); } }
+
+/* Badges et compteurs qui changent (UI.bump) */
+.m-bump { animation: mBump .45s var(--spring); }
+@keyframes mBump { 40% { transform: scale(1.22); } }
+
+/* Barres de progression : remplissage au chargement */
+.progress > span { transition: width .9s var(--out); }
+
+/* ---- Changement de thème : révélation circulaire --------------------------- */
+html.theme-vt .sidebar, html.theme-vt .topbar, html.theme-vt .content { view-transition-name: none; }
+html.theme-vt::view-transition-old(root), html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* ---- Accessibilité --------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .m-wait { opacity: 1; }
+  .m-in, .m-new, .m-out, .m-pulse, .m-bump, .m-ripple { animation: none !important; }
+  .modal, .dropdown-menu { transition-duration: .01ms !important; }
+}

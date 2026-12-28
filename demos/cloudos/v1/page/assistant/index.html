@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<script src="/demos/cloudos/moteur.js" data-version="v1" data-maintenant="1796319720000"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Srv AI - Assistant Local</title>
+    
+    <!-- Bibliothèques pour formater les réponses de l'IA (Markdown + Code) -->
+    <script src="/demos/cloudos/commun/vendor/marked.min.js"></script>
+    <link rel="stylesheet" href="/demos/cloudos/commun/atom-one-dark.css">
+    <script src="/demos/cloudos/commun/vendor/highlight.min.js"></script>
+
+    <style>
+        :root { 
+            --bg: #09090E; 
+            --bg-sidebar: #050508;
+            --element: #1A2133;
+            --element-hover: #232C43;
+            --border: #1E273B; 
+            --text-main: #F8FAFC; 
+            --text-muted: #94A3B8;
+            --accent: #00E5FF; /* Cyan électrique */
+            --accent-glow: rgba(0, 229, 255, 0.2);
+            --danger: #FF3B30;
+        }
+
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            background: var(--bg); color: var(--text-main); 
+            margin: 0; padding: 0; height: 100vh; display: flex; overflow: hidden;
+        }
+        * { box-sizing: border-box; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+        /* --- LAYOUT GLOBAL --- */
+        .app-container { display: flex; width: 100%; height: 100%; }
+        
+        /* SIDEBAR (Historique) */
+        .sidebar { width: 280px; background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; transition: transform 0.3s ease; }
+        .sidebar-header { padding: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+        .btn-new { background: var(--accent); color: #000; border: none; padding: 10px 15px; border-radius: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; width: 100%; justify-content: center; transition: 0.2s;}
+        .btn-new:hover { box-shadow: 0 0 15px var(--accent-glow); transform: translateY(-1px); }
+        .history-list { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 8px; }
+        .chat-item { padding: 12px; border-radius: 12px; cursor: pointer; color: var(--text-muted); font-size: 14px; transition: 0.2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; justify-content: space-between; align-items: center; }
+        .chat-item:hover, .chat-item.active { background: var(--element); color: var(--text-main); }
+        .btn-delete-chat { opacity: 0; color: var(--text-muted); background: transparent; border: none; cursor: pointer; padding: 4px; border-radius: 6px; }
+        .chat-item:hover .btn-delete-chat { opacity: 1; }
+        .btn-delete-chat:hover { color: var(--danger); background: rgba(255,59,48,0.1); }
+
+        /* ZONE PRINCIPALE */
+        .main-chat { flex: 1; display: flex; flex-direction: column; position: relative; background-image: radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.05), transparent 50%); }
+        
+        .top-nav { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; position: absolute; top: 0; width: 100%; z-index: 10; }
+        .btn-back { display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); text-decoration: none; font-weight: 600; font-size: 14px; padding: 8px 16px; background: rgba(255,255,255,0.03); border-radius: 20px; border: 1px solid var(--border); backdrop-filter: blur(10px); transition: 0.2s; }
+        .btn-back:hover { color: var(--text-main); background: rgba(255,255,255,0.1); }
+        .mobile-menu-btn { display: none; background: transparent; border: none; color: var(--text-main); cursor: pointer; }
+
+        /* ZONE DES MESSAGES */
+        .messages-container { flex: 1; overflow-y: auto; padding: 80px 20px 120px 20px; display: flex; flex-direction: column; align-items: center; }
+        .message-wrapper { width: 100%; max-width: 760px; margin-bottom: 30px; display: flex; gap: 15px; opacity: 0; animation: fadeInUp 0.4s ease forwards; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Bulle Utilisateur */
+        .msg-user { justify-content: flex-end; }
+        .msg-user .msg-content { background: var(--element); color: var(--text-main); padding: 15px 20px; border-radius: 20px 20px 4px 20px; font-size: 15px; max-width: 80%; border: 1px solid var(--border); }
+
+        /* Bulle IA */
+        .msg-ai { justify-content: flex-start; }
+        .msg-ai .ai-avatar { width: 32px; height: 32px; border-radius: 10px; background: var(--accent-glow); display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid rgba(0, 229, 255, 0.3); color: var(--accent); }
+        .msg-ai .msg-content { color: var(--text-main); font-size: 15px; line-height: 1.6; max-width: 90%; }
+        
+        /* Formatage Markdown (Code, Tableaux, etc.) */
+        .msg-content pre { background: var(--bg-sidebar); padding: 15px; border-radius: 12px; border: 1px solid var(--border); overflow-x: auto; margin: 10px 0; }
+        .msg-content code { font-family: monospace; font-size: 13px; }
+        .msg-content p:first-child { margin-top: 0; }
+        .msg-content p:last-child { margin-bottom: 0; }
+        .msg-content img { max-width: 100%; border-radius: 12px; margin-top: 10px; }
+
+        /* --- ANIMATION DE LA PLANÈTE --- */
+        .empty-state { margin: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .planet-container { position: relative; width: 120px; height: 120px; transform-style: preserve-3d; perspective: 1000px; margin-bottom: 30px; }
+        .planet-sphere { position: absolute; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 30% 30%, rgba(0, 229, 255, 0.4), var(--bg-sidebar)); box-shadow: inset -10px -10px 20px rgba(0,0,0,0.8), 0 0 30px var(--accent-glow); animation: breathe 4s ease-in-out infinite; }
+        .planet-ring { position: absolute; top: 50%; left: 50%; width: 180%; height: 180%; border-radius: 50%; border: 1px solid rgba(0, 229, 255, 0.3); border-top: 1px solid var(--accent); transform: translate(-50%, -50%) rotateX(75deg); animation: spinRing 8s linear infinite; }
+        .planet-ring-2 { position: absolute; top: 50%; left: 50%; width: 140%; height: 140%; border-radius: 50%; border: 1px dashed rgba(0, 229, 255, 0.1); transform: translate(-50%, -50%) rotateX(60deg) rotateY(20deg); animation: spinRing2 12s linear infinite reverse; }
+        
+        @keyframes spinRing { 0% { transform: translate(-50%, -50%) rotateX(75deg) rotateZ(0deg); } 100% { transform: translate(-50%, -50%) rotateX(75deg) rotateZ(360deg); } }
+        @keyframes spinRing2 { 0% { transform: translate(-50%, -50%) rotateX(60deg) rotateY(20deg) rotateZ(0deg); } 100% { transform: translate(-50%, -50%) rotateX(60deg) rotateY(20deg) rotateZ(360deg); } }
+        @keyframes breathe { 0%, 100% { box-shadow: inset -10px -10px 20px rgba(0,0,0,0.8), 0 0 20px var(--accent-glow); } 50% { box-shadow: inset -10px -10px 20px rgba(0,0,0,0.8), 0 0 50px rgba(0, 229, 255, 0.4); } }
+        
+        /* Version petite de la planète pour le "Loading" */
+        .loading-planet .planet-container { width: 40px; height: 40px; margin-bottom: 0; }
+        .loading-planet .planet-ring { border-width: 2px; }
+
+        /* ZONE DE SAISIE (Input) */
+        .input-wrapper { position: absolute; bottom: 0; left: 0; width: 100%; padding: 20px; background: linear-gradient(transparent, var(--bg) 30%); display: flex; justify-content: center; align-items: flex-end; }
+        .input-box { width: 100%; max-width: 760px; background: var(--bg-sidebar); border: 1px solid var(--border); border-radius: 24px; padding: 10px 15px; display: flex; align-items: flex-end; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); transition: border-color 0.2s;}
+        .input-box:focus-within { border-color: var(--accent); }
+        
+        .btn-attach { background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 8px; border-radius: 50%; transition: 0.2s; display: flex; align-items: center; justify-content: center; margin-bottom: 2px;}
+        .btn-attach:hover { background: var(--element); color: var(--text-main); }
+        
+        textarea { flex: 1; background: transparent; border: none; color: var(--text-main); font-family: inherit; font-size: 15px; padding: 10px 0; resize: none; outline: none; min-height: 44px; max-height: 200px; line-height: 1.5; }
+        textarea::placeholder { color: #555; }
+        
+        .btn-send { background: var(--text-main); color: var(--bg); border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; margin-bottom: 2px;}
+        .btn-send:hover { transform: scale(1.05); background: var(--accent); }
+        .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Aperçu fichier joint */
+        .file-preview { position: absolute; bottom: calc(100% + 10px); left: 20px; background: var(--element); border: 1px solid var(--border); padding: 8px 12px; border-radius: 12px; font-size: 12px; display: flex; align-items: center; gap: 8px; opacity: 0; pointer-events: none; transition: 0.2s; }
+        .file-preview.show { opacity: 1; pointer-events: auto; }
+        .btn-remove-file { background: transparent; border: none; color: var(--danger); cursor: pointer; padding: 0; font-size: 16px; margin-left: 5px; }
+
+        @media (max-width: 768px) {
+            .sidebar { position: absolute; left: -100%; z-index: 100; height: 100%; box-shadow: 20px 0 30px rgba(0,0,0,0.5); }
+            .sidebar.open { left: 0; }
+            .mobile-menu-btn { display: flex; align-items: center; justify-content: center; }
+            .input-wrapper { padding: 10px; }
+            .msg-user .msg-content { max-width: 90%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SVG ICONS -->
+    <svg style="display:none;">
+        <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></symbol>
+        <symbol id="icon-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></symbol>
+        <symbol id="icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></symbol>
+        <symbol id="icon-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></symbol>
+        <symbol id="icon-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></symbol>
+        <symbol id="icon-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></symbol>
+        <symbol id="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></symbol>
+        <symbol id="icon-ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></symbol>
+    </svg>
+
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <button class="btn-new" onclick="startNewChat()">
+                    <svg width="18" height="18"><use href="#icon-plus"></use></svg> Nouvelle discussion
+                </button>
+            </div>
+            <div class="history-list" id="history-list">
+                <!-- Historique injecté par JS -->
+            </div>
+        </aside>
+
+        <!-- MAIN CHAT -->
+        <main class="main-chat" onclick="closeSidebarMobile()">
+            <nav class="top-nav">
+                <button class="mobile-menu-btn" onclick="event.stopPropagation(); toggleSidebar();"><svg width="24" height="24"><use href="#icon-menu"></use></svg></button>
+                <a href="/demos/cloudos/v1/" class="btn-back"><svg width="16" height="16"><use href="#icon-back"></use></svg> Bureau</a>
+            </nav>
+
+            <div class="messages-container" id="chat-box">
+                <!-- ETAT VIDE AVEC PLANÈTE ANIMÉE -->
+                <div class="empty-state" id="empty-state">
+                    <!-- Ton animation de planète CSS -->
+                    <div class="planet-container">
+                        <div class="planet-sphere"></div>
+                        <div class="planet-ring"></div>
+                        <div class="planet-ring-2"></div>
+                    </div>
+                    <h1 style="margin:0; font-size:28px;">Srv AI</h1>
+                    <p style="color:var(--text-muted); margin-top:10px;">Je suis prêt à vous aider, que voulez-vous faire ?</p>
+                </div>
+                <!-- Messages injectés par JS -->
+            </div>
+
+            <!-- INPUT AREA -->
+            <div class="input-wrapper">
+                <div class="input-box">
+                    <div class="file-preview" id="file-preview-badge">
+                        <svg width="14" height="14"><use href="#icon-clip"></use></svg> <span id="file-name">fichier.txt</span>
+                        <button class="btn-remove-file" onclick="removeFile()">×</button>
+                    </div>
+                    
+                    <input type="file" id="file-input" style="display:none;" onchange="handleFileSelect(event)">
+                    <button class="btn-attach" onclick="document.getElementById('file-input').click()">
+                        <svg width="20" height="20"><use href="#icon-clip"></use></svg>
+                    </button>
+                    
+                    <textarea id="prompt-input" rows="1" placeholder="Envoyer un message à Srv AI..." oninput="autoResize(this)" onkeydown="handleEnter(event)"></textarea>
+                    
+                    <button class="btn-send" id="send-btn" onclick="sendMessage()">
+                        <svg width="18" height="18"><use href="#icon-send"></use></svg>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Configuration de Marked.js pour supporter la coloration syntaxique
+        marked.setOptions({
+            highlight: function(code, lang) {
+                if (lang && hljs.getLanguage(lang)) {
+                    return hljs.highlight(code, { language: lang }).value;
+                }
+                return hljs.highlightAuto(code).value;
+            },
+            breaks: true
+        });
+
+        let currentChatId = null;
+        let chatHistory = [];
+        let selectedFile = null;
+
+        // ANIMATION DE PLANÈTE POUR LE CHARGEMENT (Bulle IA)
+        const loadingHtml = `
+            <div class="msg-ai message-wrapper" id="loading-indicator">
+                <div class="ai-avatar"><svg width="18" height="18"><use href="#icon-ai"></use></svg></div>
+                <div class="msg-content loading-planet" style="display:flex; align-items:center; gap:10px;">
+                    <div class="planet-container">
+                        <div class="planet-sphere"></div><div class="planet-ring"></div><div class="planet-ring-2"></div>
+                    </div>
+                    <span style="color:var(--text-muted); font-size:13px; font-style:italic;">Analyse en cours...</span>
+                </div>
+            </div>`;
+
+        async function loadHistory() {
+            try {
+                const res = await fetch('/api/ai/history');
+                const data = await res.json();
+                chatHistory = data.history || [];
+                renderHistory();
+            } catch(e) { console.error("Erreur historique:", e); }
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            list.innerHTML = '';
+            chatHistory.forEach(chat => {
+                const isActive = chat.id === currentChatId ? 'active' : '';
+                list.innerHTML += `
+                    <div class="chat-item ${isActive}" onclick="openChat('${chat.id}')">
+                        <div style="display:flex; align-items:center; gap:8px; overflow:hidden;">
+                            <svg width="14" height="14" style="flex-shrink:0"><use href="#icon-msg"></use></svg>
+                            <span style="overflow:hidden; text-overflow:ellipsis;">${chat.title}</span>
+                        </div>
+                        <button class="btn-delete-chat" onclick="event.stopPropagation(); deleteChat('${chat.id}')">
+                            <svg width="14" height="14"><use href="#icon-trash"></use></svg>
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        function startNewChat() {
+            currentChatId = null;
+            document.getElementById('chat-box').innerHTML = `
+                <div class="empty-state" id="empty-state">
+                    <div class="planet-container"><div class="planet-sphere"></div><div class="planet-ring"></div><div class="planet-ring-2"></div></div>
+                    <h1 style="margin:0; font-size:28px;">Srv AI</h1>
+                    <p style="color:var(--text-muted); margin-top:10px;">Je suis prêt à vous aider, que voulez-vous faire ?</p>
+                </div>`;
+            renderHistory();
+            if(window.innerWidth <= 768) toggleSidebar();
+        }
+
+        function openChat(chatId) {
+            currentChatId = chatId;
+            renderHistory();
+            const chat = chatHistory.find(c => c.id === chatId);
+            const box = document.getElementById('chat-box');
+            box.innerHTML = '';
+            
+            chat.messages.forEach(msg => {
+                if(msg.role === 'user') appendUserMessage(msg.content);
+                else if(msg.role === 'assistant') appendAIMessage(msg.content);
+            });
+            scrollToBottom();
+            if(window.innerWidth <= 768) toggleSidebar();
+        }
+
+        async function deleteChat(chatId) {
+            if(!confirm("Supprimer cette conversation ?")) return;
+            await fetch('/api/ai/delete', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({chat_id: chatId}) });
+            if(currentChatId === chatId) startNewChat();
+            loadHistory();
+        }
+
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = (textarea.scrollHeight) + 'px';
+        }
+
+        function handleEnter(e) {
+            if(e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function handleFileSelect(e) {
+            if(e.target.files.length > 0) {
+                selectedFile = e.target.files[0];
+                document.getElementById('file-name').innerText = selectedFile.name;
+                document.getElementById('file-preview-badge').classList.add('show');
+            }
+        }
+
+        function removeFile() {
+            selectedFile = null;
+            document.getElementById('file-input').value = '';
+            document.getElementById('file-preview-badge').classList.remove('show');
+        }
+
+        function appendUserMessage(text) {
+            const box = document.getElementById('chat-box');
+            const es = document.getElementById('empty-state');
+            if(es) es.remove();
+            
+            let displayHtml = text.replace(/\n/g, '<br>');
+            box.innerHTML += `
+                <div class="msg-user message-wrapper">
+                    <div class="msg-content">${displayHtml}</div>
+                </div>`;
+            scrollToBottom();
+        }
+
+        function appendAIMessage(markdownText) {
+            const box = document.getElementById('chat-box');
+            const htmlContent = marked.parse(markdownText);
+            
+            box.innerHTML += `
+                <div class="msg-ai message-wrapper">
+                    <div class="ai-avatar"><svg width="18" height="18"><use href="#icon-ai"></use></svg></div>
+                    <div class="msg-content markdown-body">${htmlContent}</div>
+                </div>`;
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            const box = document.getElementById('chat-box');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('prompt-input');
+            const text = input.value.trim();
+            const btn = document.getElementById('send-btn');
+            
+            if(!text && !selectedFile) return;
+
+            // Bloquer l'interface pendant l'envoi
+            input.value = '';
+            input.style.height = 'auto';
+            btn.disabled = true;
+
+            // Afficher le message utilisateur et la mini-planète de chargement
+            appendUserMessage(selectedFile ? `[Fichier: ${selectedFile.name}]\n${text}` : text);
+            document.getElementById('chat-box').insertAdjacentHTML('beforeend', loadingHtml);
+            scrollToBottom();
+
+            // Préparation des données (JSON si texte simple, FormData si fichier)
+            let reqOptions = { method: 'POST' };
+            if(selectedFile) {
+                const formData = new FormData();
+                formData.append('prompt', text);
+                if(currentChatId) formData.append('chat_id', currentChatId);
+                formData.append('file', selectedFile);
+                reqOptions.body = formData;
+            } else {
+                reqOptions.headers = {'Content-Type': 'application/json'};
+                reqOptions.body = JSON.stringify({ prompt: text, chat_id: currentChatId });
+            }
+
+            removeFile();
+
+            try {
+                const res = await fetch('/api/ai/chat', reqOptions);
+                const data = await res.json();
+                
+                // Supprimer l'indicateur de chargement
+                const loader = document.getElementById('loading-indicator');
+                if(loader) loader.remove();
+
+                if(data.statut === "succes") {
+                    currentChatId = data.chat_id;
+                    appendAIMessage(data.reponse);
+                    loadHistory(); // Met à jour le titre dans la barre latérale
+                } else {
+                    appendAIMessage("❌ Erreur de communication avec l'IA : " + (data.erreur || "Serveur indisponible."));
+                }
+            } catch(e) {
+                const loader = document.getElementById('loading-indicator');
+                if(loader) loader.remove();
+                appendAIMessage("❌ Erreur réseau. Vérifiez que le moteur Ollama est en cours d'exécution sur le serveur.");
+            } finally {
+                btn.disabled = false;
+                input.focus();
+            }
+        }
+
+        // Mobile Sidebar
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+        function closeSidebarMobile() { if(window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open'); }
+
+        window.onload = () => {
+            loadHistory();
+            document.getElementById('prompt-input').focus();
+        };
+    </script>
+</body>
+</html>

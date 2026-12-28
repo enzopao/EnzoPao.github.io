@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<script src="/demos/cloudos/moteur.js" data-version="v1" data-maintenant="1796319720000"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tickets d'Assistance - CloudOS</title>
+    <style>
+        :root {
+            --bg: #09090E;
+            --card: rgba(18, 22, 34, 0.65);
+            --element: rgba(0, 0, 0, 0.3);
+            --border: rgba(255, 255, 255, 0.1);
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+            --accent: #00E5FF;
+            --danger: #FF3B30;
+            --warning: #FF9F0A;
+            --success: #30D158;
+            --purple: #B200FF;
+        }
+
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif; 
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(20, 50, 90, 0.3), transparent 40%), 
+                radial-gradient(circle at 90% 80%, rgba(130, 20, 100, 0.15), transparent 40%);
+            background-attachment: fixed;
+            color: var(--text-main); 
+            margin: 0; 
+            padding: 40px 30px; 
+            padding-bottom: env(safe-area-inset-bottom, 40px);
+            -webkit-font-smoothing: antialiased;
+        }
+        * { box-sizing: border-box; }
+
+        .main-container { max-width: 1200px; margin: 0 auto; width: 100%; }
+
+        /* HEADER */
+        .header-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; flex-wrap: wrap; gap: 15px;}
+        .page-title { font-size: 28px; font-weight: 900; display: flex; align-items: center; gap: 12px; margin: 0; letter-spacing: -0.5px;}
+        .page-title svg { color: var(--accent); }
+        
+        .btn-back { color: var(--text-main); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; background: var(--card); padding: 10px 20px; border-radius: 14px; transition: 0.2s; border: 1px solid var(--border); font-size: 13px; backdrop-filter: blur(10px);}
+        .btn-back:hover { background: var(--text-main); color: var(--bg); border-color: var(--text-main); }
+
+        /* ÉTAT VIDE */
+        .empty-state { text-align: center; padding: 60px 20px; background: var(--card); border: 1px dashed var(--border); border-radius: 24px; color: var(--text-muted); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); }
+        .empty-state svg { width: 48px; height: 48px; color: var(--text-muted); margin-bottom: 15px; opacity: 0.5;}
+        .empty-state h3 { margin: 0 0 5px 0; font-size: 18px; color: var(--text-main); font-weight: 800;}
+
+        /* GRILLE DES TICKETS */
+        .tickets-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px; }
+        
+        .ticket-card { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 25px; backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); display: flex; flex-direction: column; gap: 15px; transition: 0.2s; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .ticket-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.2); }
+        .ticket-card.closed { opacity: 0.6; border-color: rgba(255,255,255,0.05); }
+        .ticket-card.closed:hover { opacity: 0.9; }
+        
+        .ticket-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; border-bottom: 1px dashed var(--border); padding-bottom: 15px;}
+        
+        .user-info { display: flex; align-items: center; gap: 12px; }
+        .avatar { width: 42px; height: 42px; border-radius: 14px; background: var(--element); border: 1px solid var(--border); display: flex; justify-content: center; align-items: center; font-weight: 800; font-size: 18px; color: var(--accent); text-transform: uppercase; flex-shrink: 0;}
+        .username { font-size: 15px; font-weight: 800; margin-bottom: 2px; text-transform: capitalize;}
+        .ticket-date { font-size: 11px; color: var(--text-muted); font-family: monospace;}
+
+        .badges-group { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
+        
+        /* BADGES TYPES & STATUT */
+        .badge { padding: 4px 10px; border-radius: 8px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid transparent; white-space: nowrap;}
+        
+        .badge.bug { background: rgba(255,59,48,0.1); color: var(--danger); border-color: rgba(255,59,48,0.3); }
+        .badge.app { background: rgba(0,229,255,0.1); color: var(--accent); border-color: rgba(0,229,255,0.3); }
+        .badge.cloud { background: rgba(48,209,88,0.1); color: var(--success); border-color: rgba(48,209,88,0.3); }
+        .badge.autre { background: rgba(178,0,255,0.1); color: var(--purple); border-color: rgba(178,0,255,0.3); }
+
+        .status.ouvert { background: rgba(48,209,88,0.2); color: var(--success); }
+        .status.repondu { background: rgba(255,159,10,0.2); color: var(--warning); }
+        .status.cloture { background: rgba(255,255,255,0.1); color: var(--text-muted); }
+
+        /* MESSAGE ET RÉPONSE */
+        .ticket-body { font-size: 13px; line-height: 1.6; color: var(--text-main); white-space: pre-wrap; background: var(--element); padding: 15px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.05); flex-grow: 1;}
+        .ticket-reply { font-size: 13px; line-height: 1.6; color: var(--text-main); background: rgba(0, 229, 255, 0.05); padding: 15px; border-radius: 14px; border: 1px solid rgba(0, 229, 255, 0.2); position: relative;}
+        .ticket-reply::before { content: 'Votre réponse :'; display: block; font-size: 10px; text-transform: uppercase; color: var(--accent); font-weight: 800; margin-bottom: 6px; letter-spacing: 0.5px;}
+
+        /* ACTIONS */
+        .ticket-actions { display: flex; gap: 8px; border-top: 1px dashed var(--border); padding-top: 15px; flex-wrap: wrap; }
+        .action-btn { padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 12px; border: 1px solid var(--border); background: var(--element); color: var(--text-main); cursor: pointer; transition: 0.2s; flex: 1; text-align: center;}
+        .action-btn:hover { background: var(--card); border-color: var(--text-main); }
+        .action-btn.reply { background: rgba(0,229,255,0.1); color: var(--accent); border-color: rgba(0,229,255,0.3); }
+        .action-btn.reply:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+        .action-btn.danger { color: var(--danger); border-color: rgba(255,59,48,0.3); }
+        .action-btn.danger:hover { background: var(--danger); color: white; border-color: var(--danger); }
+
+        /* MODALE D'ACTION */
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 2000; opacity: 0; pointer-events: none; transition: 0.3s; padding: 20px; }
+        .modal.show { opacity: 1; pointer-events: auto; }
+        .modal-content { background: var(--card); border: 1px solid var(--border); border-radius: 28px; padding: 30px; width: 100%; max-width: 420px; transform: scale(0.95); transition: 0.3s cubic-bezier(0.16, 1, 0.3, 1); position: relative; }
+        .modal.show .modal-content { transform: scale(1); }
+        
+        .btn-close { position: absolute; top: 15px; right: 15px; background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 5px; border-radius: 8px; transition: 0.2s;}
+        .btn-close:hover { background: var(--element); color: white; }
+
+        .input-group { margin-bottom: 18px; }
+        .input-group label { display: block; font-size: 12px; color: var(--text-muted); font-weight: 700; margin-bottom: 8px; text-transform: uppercase;}
+        .input-group input, .input-group textarea { width: 100%; background: var(--element); border: 1px solid var(--border); color: white; padding: 14px 16px; border-radius: 14px; font-size: 16px; outline: none; box-sizing: border-box; transition: 0.2s; font-family: inherit;}
+        .input-group input:focus, .input-group textarea:focus { border-color: var(--accent); }
+
+        .btn-submit { width: 100%; padding: 16px; border-radius: 14px; font-weight: 800; font-size: 15px; cursor: pointer; border: none; transition: 0.2s; text-align: center; background: var(--accent); color: #000; margin-top: 10px;}
+        .btn-submit:hover { box-shadow: 0 4px 15px var(--accent-glow); transform: translateY(-2px); }
+
+        @media (max-width: 600px) {
+            body { padding: 20px 15px; }
+            .tickets-grid { grid-template-columns: 1fr; }
+            .ticket-header { flex-direction: column; gap: 15px; }
+            .badges-group { align-items: flex-start; flex-direction: row; }
+            .ticket-card { padding: 20px; }
+            .modal-content { border-radius: 28px 28px 16px 16px; padding: 25px 20px; align-self: flex-end;}
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ICÔNES SVG -->
+    <svg style="display:none;">
+        <symbol id="icon-ticket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path><line x1="9" y1="9" x2="15" y2="9"></line><line x1="9" y1="15" x2="15" y2="15"></line></symbol>
+        <symbol id="icon-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></symbol>
+        <symbol id="icon-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></symbol>
+        <symbol id="icon-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></symbol>
+    </svg>
+
+    <div class="main-container">
+
+        <div class="header-nav">
+            <h1 class="page-title">
+                <svg width="32" height="32"><use href="#icon-ticket"></use></svg> 
+                Tickets d'Assistance
+            </h1>
+            <a href="/demos/cloudos/v1/admin/" class="btn-back"><svg width="16" height="16"><use href="#icon-back"></use></svg> Retour</a>
+        </div>
+
+        
+            <div class="tickets-grid">
+                <!-- On inverse la boucle pour afficher les plus récents en premier -->
+                
+                
+                
+                
+                
+                
+                
+                
+
+                
+                
+
+                <div class="ticket-card ">
+                    <div class="ticket-header">
+                        <div class="user-info">
+                            <div class="avatar">l</div>
+                            <div>
+                                <div class="username">lea</div>
+                                <div class="ticket-date">2026-12-02 18:22</div>
+                            </div>
+                        </div>
+                        <div class="badges-group">
+                            <div class="badge bug">Bug</div>
+                            <div class="badge status ouvert">Ouvert</div>
+                        </div>
+                    </div>
+                    
+                    <div class="ticket-body">Le lecteur vidéo du Drive ne se lance pas sur ma tablette.</div>
+                    
+                    
+
+                    <div class="ticket-actions">
+                        
+                            <button class="action-btn reply" onclick="openActionModal('3', 'reply')">Répondre</button>
+                            <button class="action-btn" onclick="openActionModal('3', 'close')">Clôturer</button>
+                        
+                        <button class="action-btn danger" onclick="openActionModal('3', 'delete')">Supprimer</button>
+                    </div>
+                </div>
+                
+                
+                
+                
+                
+                
+                
+
+                
+                
+                
+
+                <div class="ticket-card ">
+                    <div class="ticket-header">
+                        <div class="user-info">
+                            <div class="avatar">a</div>
+                            <div>
+                                <div class="username">alex</div>
+                                <div class="ticket-date">2026-11-30 09:15</div>
+                            </div>
+                        </div>
+                        <div class="badges-group">
+                            <div class="badge autre">Cloud</div>
+                            <div class="badge status repondu">Répondu</div>
+                        </div>
+                    </div>
+                    
+                    <div class="ticket-body">Est-ce possible d&#39;augmenter mon quota pour les photos de vacances ?</div>
+                    
+                    
+                        <div class="ticket-reply">C&#39;est fait : 25 Go disponibles.</div>
+                    
+
+                    <div class="ticket-actions">
+                        
+                            <button class="action-btn reply" onclick="openActionModal('2', 'reply')">Répondre</button>
+                            <button class="action-btn" onclick="openActionModal('2', 'close')">Clôturer</button>
+                        
+                        <button class="action-btn danger" onclick="openActionModal('2', 'delete')">Supprimer</button>
+                    </div>
+                </div>
+                
+                
+                
+                
+                
+                
+                
+
+                
+                
+
+                <div class="ticket-card ">
+                    <div class="ticket-header">
+                        <div class="user-info">
+                            <div class="avatar">c</div>
+                            <div>
+                                <div class="username">camille</div>
+                                <div class="ticket-date">2026-11-25 20:40</div>
+                            </div>
+                        </div>
+                        <div class="badges-group">
+                            <div class="badge autre">App</div>
+                            <div class="badge status ouvert">Ouvert</div>
+                        </div>
+                    </div>
+                    
+                    <div class="ticket-body">Une liste de courses partagée serait pratique !</div>
+                    
+                    
+
+                    <div class="ticket-actions">
+                        
+                            <button class="action-btn reply" onclick="openActionModal('1', 'reply')">Répondre</button>
+                            <button class="action-btn" onclick="openActionModal('1', 'close')">Clôturer</button>
+                        
+                        <button class="action-btn danger" onclick="openActionModal('1', 'delete')">Supprimer</button>
+                    </div>
+                </div>
+                
+            </div>
+        
+
+    </div>
+
+    <!-- MODALE D'ACTION SÉCURISÉE -->
+    <div class="modal" id="actionModal">
+        <div class="modal-content">
+            <button class="btn-close" onclick="closeModal()"><svg width="24" height="24"><use href="#icon-x"></use></svg></button>
+            <h2 id="modalTitle" style="margin-top:0; font-size: 22px; font-weight:800; margin-bottom: 25px;">Action sur le ticket</h2>
+            
+            <input type="hidden" id="m-ticket-id">
+            <input type="hidden" id="m-action">
+
+            <div class="input-group" id="reply-group" style="display: none;">
+                <label>Votre réponse</label>
+                <textarea id="m-reply-text" rows="4" placeholder="Écrivez votre réponse ici..."></textarea>
+            </div>
+
+            <div class="input-group">
+                <label style="color: var(--danger);">Validation Admin (Votre PIN)</label>
+                <input type="password" id="m-pin" placeholder="Code PIN requis" maxlength="4" inputmode="numeric">
+            </div>
+
+            <button class="btn-submit" onclick="submitAction()">Confirmer l'action</button>
+        </div>
+    </div>
+
+    <script>
+        function openActionModal(ticketId, actionType) {
+            document.getElementById('m-ticket-id').value = ticketId;
+            document.getElementById('m-action').value = actionType;
+            document.getElementById('m-pin').value = '';
+            document.getElementById('m-reply-text').value = '';
+
+            const titleMap = {
+                'reply': 'Répondre au ticket',
+                'close': 'Clôturer ce ticket',
+                'delete': 'Supprimer ce ticket'
+            };
+            
+            document.getElementById('modalTitle').innerText = titleMap[actionType];
+            document.getElementById('reply-group').style.display = (actionType === 'reply') ? 'block' : 'none';
+            
+            document.getElementById('actionModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('actionModal').classList.remove('show');
+        }
+
+        async function submitAction() {
+            const payload = {
+                ticket_id: document.getElementById('m-ticket-id').value,
+                action: document.getElementById('m-action').value,
+                reponse: document.getElementById('m-reply-text').value,
+                pin: document.getElementById('m-pin').value
+            };
+
+            if (!payload.pin) return alert("Le code PIN Admin est obligatoire.");
+            if (payload.action === 'reply' && !payload.reponse.trim()) return alert("Veuillez écrire une réponse.");
+
+            try {
+                const res = await fetch('/api/admin/tickets/action', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                
+                if (data.statut === "succes") {
+                    location.reload();
+                } else {
+                    alert(data.erreur || "Erreur lors de l'exécution de l'action.");
+                }
+            } catch (e) {
+                alert("Erreur de communication avec le serveur.");
+            }
+        }
+    </script>
+</body>
+</html>

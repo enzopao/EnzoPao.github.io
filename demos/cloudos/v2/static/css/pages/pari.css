@@ -1,0 +1,48 @@
+/* Paris sportifs */
+.balance { display: flex; flex-direction: column; align-items: flex-end; padding: 4px 14px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border); }
+.balance span { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; }
+.balance strong { font-size: 17px; font-variant-numeric: tabular-nums; color: #F97316; line-height: 1.2; }
+.chips.sub .chip { height: 26px; font-size: 12px; }
+.events { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.event { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.event .when { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-3); }
+.event .teams { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 14.5px; }
+.event .teams .vs { font-size: 11px; color: var(--text-3); font-weight: 500; }
+.odds { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 6px; }
+.odds.many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.odd {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; cursor: pointer;
+  transition: border-color var(--dur), background var(--dur), transform var(--dur);
+}
+.odd:hover { border-color: #F97316; background: color-mix(in srgb, #F97316 10%, var(--surface-2)); transform: translateY(-1px); }
+.odd .k { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.odd .v { font-weight: 700; font-variant-numeric: tabular-nums; }
+.side { position: sticky; top: calc(var(--topbar-h) + 20px); }
+.mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mini-stats > div { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; }
+.mini-stats span { font-size: 11.5px; color: var(--text-3); }
+.mini-stats strong { font-size: 16px; font-variant-numeric: tabular-nums; }
+.pos { color: var(--success); } .neg { color: var(--danger); }
+.rank { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--surface-3); color: var(--text-2); flex-shrink: 0; }
+.rank.r1 { background: #F5C542; color: #3B2A00; } .rank.r2 { background: #C9D1DB; color: #1F2937; } .rank.r3 { background: #D9935B; color: #3B1D00; }
+.list-item.me { background: var(--accent-soft); }
+.pts { font-weight: 650; font-variant-numeric: tabular-nums; }
+
+.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: end; max-width: 720px; margin: 0 auto; }
+.podium .step { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.podium .step .avatar { width: 56px; height: 56px; font-size: 18px; }
+.podium .step .block { width: 100%; border-radius: var(--radius) var(--radius) 0 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 14px; font-weight: 700; font-size: 22px; color: #fff; }
+.podium .p1 .block { height: 140px; background: linear-gradient(180deg, #F5C542, #B7861B); }
+.podium .p2 .block { height: 105px; background: linear-gradient(180deg, #B8C2CF, #7D8896); }
+.podium .p3 .block { height: 80px; background: linear-gradient(180deg, #D9935B, #9C5A27); }
+.podium .p1 { order: 2; } .podium .p2 { order: 1; } .podium .p3 { order: 3; }
+.podium .name { font-weight: 600; }
+.podium .score { font-size: 12.5px; color: var(--text-3); }
+
+.slip { padding: 14px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border); }
+.odd-pill { font-weight: 700; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, #F97316 16%, transparent); color: #F97316; }
+.gain { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--success-soft); }
+.gain strong { color: var(--success); font-size: 17px; }
+.input-wrap > .input-addon.text-subtle { right: 12px; pointer-events: none; font-size: 13px; }
+@media (max-width: 900px) { .side { position: static; } }

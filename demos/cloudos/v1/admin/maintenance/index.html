@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<script src="/demos/cloudos/moteur.js" data-version="v1" data-maintenant="1796319720000"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#05060d">
+    <title>Administration - Maintenance</title>
+    <style>
+        :root {
+            --bg: #05060d;
+            --text: #F5F7FF;
+            --text-muted: rgba(235, 240, 255, 0.62);
+            --border: rgba(255, 255, 255, 0.14);
+            --accent: #FF453A;          /* Rouge alerte (verrouillage) */
+            --blue: #0A84FF;
+            --cyan: #64D2FF;
+            --success: #32D74B;
+            --warning: #FFD60A;
+            --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --blur: blur(28px) saturate(190%);
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body { margin: 0; padding: 0; background: var(--bg); }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+            color: var(--text);
+            padding: 30px 20px;
+            padding-bottom: max(40px, env(safe-area-inset-bottom));
+            min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        /* ===== FOND AMBIANT ===== */
+        .ambient { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.7; will-change: transform; }
+        .blob.b1 { width: 55vmax; height: 55vmax; left: -15vmax; top: -18vmax; background: radial-gradient(circle at 30% 30%, #0A84FF, transparent 65%); animation: drift1 22s ease-in-out infinite alternate; }
+        .blob.b2 { width: 48vmax; height: 48vmax; right: -14vmax; top: 8vmax; background: radial-gradient(circle at 60% 40%, #BF5AF2, transparent 65%); animation: drift2 26s ease-in-out infinite alternate; }
+        .blob.b3 { width: 50vmax; height: 50vmax; left: 10vmax; bottom: -22vmax; background: radial-gradient(circle at 40% 50%, #64D2FF, transparent 65%); opacity: 0.5; animation: drift3 30s ease-in-out infinite alternate; }
+        .blob.b4 { width: 34vmax; height: 34vmax; right: 4vmax; bottom: -10vmax; background: radial-gradient(circle at 50% 50%, #FF375F, transparent 65%); opacity: 0.4; animation: drift1 34s ease-in-out infinite alternate-reverse; }
+        @keyframes drift1 { to { transform: translate(9vmax, 7vmax) scale(1.12); } }
+        @keyframes drift2 { to { transform: translate(-8vmax, 10vmax) scale(0.92); } }
+        @keyframes drift3 { to { transform: translate(7vmax, -8vmax) scale(1.08); } }
+
+        .container { max-width: 800px; margin: 0 auto; }
+
+        @keyframes riseIn { from { opacity: 0; transform: translateY(24px) scale(0.97); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
+
+        /* ===== LIQUID GLASS : base ===== */
+        .glass {
+            position: relative;
+            background: linear-gradient(135deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03) 45%, rgba(255,255,255,0.08));
+            -webkit-backdrop-filter: var(--blur);
+            backdrop-filter: var(--blur);
+            border: 1px solid var(--border);
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.45),
+                inset 0 -1px 0 rgba(255,255,255,0.06),
+                inset 1px 0 0 rgba(255,255,255,0.12),
+                inset 0 0 22px rgba(255,255,255,0.05),
+                0 18px 40px rgba(0,0,0,0.35),
+                0 2px 6px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .glass::before {
+            content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+            background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 38%);
+            opacity: 0.55;
+        }
+        .glass > * { position: relative; z-index: 1; }
+
+        /* ===== BOUTONS : système commun ===== */
+        .pressable {
+            position: relative; overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none;
+            transition: transform 0.45s var(--spring), box-shadow 0.35s var(--ease), background 0.35s var(--ease), border-color 0.35s var(--ease), color 0.3s var(--ease), opacity 0.3s var(--ease);
+            will-change: transform;
+        }
+        .pressable:active { transform: scale(0.95) !important; transition-duration: 0.12s; }
+        .pressable:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+        .pressable::after {
+            content: ""; position: absolute; top: 0; bottom: 0; left: -70%; width: 50%;
+            background: linear-gradient(105deg, transparent, rgba(255,255,255,0.38), transparent);
+            transform: skewX(-18deg); transition: left 0.75s var(--ease); pointer-events: none;
+        }
+        .pressable:hover::after { left: 130%; }
+        .ripple-dot {
+            position: absolute; border-radius: 50%; pointer-events: none;
+            background: radial-gradient(circle, rgba(255,255,255,0.65), rgba(255,255,255,0) 70%);
+            transform: scale(0); opacity: 1; animation: ripple 0.7s var(--ease) forwards;
+        }
+        @keyframes ripple { to { transform: scale(1); opacity: 0; } }
+
+        /* ===== LIEN RETOUR ===== */
+        .back-link {
+            color: var(--text); text-decoration: none; margin-bottom: 26px;
+            display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px;
+            padding: 11px 20px; border-radius: 999px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06));
+            -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+            border: 1px solid var(--border);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 8px 20px rgba(0,0,0,0.3);
+            animation: riseIn 0.7s var(--ease) both;
+        }
+        .back-link svg { transition: transform 0.5s var(--spring); }
+        .back-link:hover { transform: translateY(-3px) scale(1.04); background: linear-gradient(180deg, rgba(255,255,255,0.3), rgba(255,255,255,0.1)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 14px 30px rgba(0,0,0,0.4), 0 0 24px rgba(100,210,255,0.25); }
+        .back-link:hover svg { transform: translateX(-4px) scale(1.15); }
+
+        .page-head { animation: riseIn 0.8s var(--ease) 0.05s both; }
+        h1.page-title { margin: 0 0 8px; font-size: 32px; font-weight: 800; letter-spacing: -0.8px; }
+        .page-desc { color: var(--text-muted); margin: 0 0 28px; line-height: 1.5; font-size: 15px; }
+
+        /* ===== CARTES ===== */
+        .card {
+            border-radius: 32px; padding: 28px; margin-bottom: 22px;
+            animation: riseIn 0.9s var(--ease) both;
+            transition: transform 0.6s var(--ease), box-shadow 0.4s var(--ease);
+        }
+        .card:nth-of-type(1) { animation-delay: 0.12s; }
+        .card:nth-of-type(2) { animation-delay: 0.22s; }
+        .card:nth-of-type(3) { animation-delay: 0.32s; }
+        .card:hover { transform: translateY(-3px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), inset 0 0 26px rgba(255,255,255,0.06), 0 26px 56px rgba(0,0,0,0.45); }
+
+        h3 { margin: 0 0 6px; display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+        .h3-icon {
+            width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0;
+            background: linear-gradient(145deg, rgba(255,255,255,0.22), rgba(255,255,255,0.05));
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 6px 14px rgba(0,0,0,0.25);
+            transition: transform 0.55s var(--spring);
+        }
+        .card:hover .h3-icon { transform: rotate(-6deg) scale(1.08); }
+        .subtitle { color: var(--text-muted); font-size: 13.5px; margin: 0 0 20px 50px; line-height: 1.45; }
+
+        .badge {
+            margin-left: auto; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px;
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14);
+            color: var(--text-muted); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+            transition: all 0.4s var(--spring);
+        }
+        .badge.active { color: #ff9a93; background: rgba(255,69,58,0.22); border-color: rgba(255,69,58,0.45); animation: badgePop 0.5s var(--spring); }
+        @keyframes badgePop { 0% { transform: scale(0.7); } 100% { transform: scale(1); } }
+
+        /* ===== TEXTAREA ===== */
+        .field-wrap { position: relative; }
+        textarea {
+            width: 100%; min-height: 110px; padding: 16px 18px; border-radius: 22px; resize: vertical;
+            background: rgba(255,255,255,0.06); color: var(--text); font-family: inherit; font-size: 15px; line-height: 1.45; outline: none;
+            border: 1px solid var(--border);
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.1);
+            transition: border-color 0.3s var(--ease), box-shadow 0.35s var(--ease), transform 0.45s var(--spring), background 0.3s var(--ease);
+        }
+        textarea::placeholder { color: rgba(235,240,255,0.38); }
+        textarea:focus { border-color: rgba(100,210,255,0.7); background: rgba(255,255,255,0.09); transform: translateY(-2px); box-shadow: inset 0 2px 8px rgba(0,0,0,0.3), 0 0 0 4px rgba(100,210,255,0.16), 0 12px 28px rgba(10,132,255,0.22); }
+        .field-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12px; color: var(--text-muted); gap: 10px; }
+        .counter { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+        .link-btn {
+            font-family: inherit; font-size: 12px; font-weight: 700; color: var(--cyan);
+            background: rgba(100,210,255,0.1); border: 1px solid rgba(100,210,255,0.25); border-radius: 999px; padding: 6px 14px;
+        }
+        .link-btn:hover { transform: translateY(-2px) scale(1.05); background: rgba(100,210,255,0.2); }
+        .link-btn[hidden] { display: none; }
+
+        /* Aperçu de la bannière */
+        .preview {
+            margin-top: 14px; border-radius: 18px; padding: 12px 16px; display: flex; gap: 10px; align-items: flex-start;
+            font-size: 13px; line-height: 1.4; color: #fff;
+            background: linear-gradient(135deg, rgba(255,214,10,0.28), rgba(255,159,10,0.12));
+            border: 1px solid rgba(255,214,10,0.4);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 20px rgba(0,0,0,0.25);
+            max-height: 0; opacity: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; overflow: hidden;
+            transition: max-height 0.5s var(--ease), opacity 0.4s var(--ease), margin 0.4s var(--ease), padding 0.4s var(--ease);
+        }
+        .preview.show { max-height: 200px; opacity: 1; margin-top: 14px; padding-top: 12px; padding-bottom: 12px; }
+        .preview svg { flex-shrink: 0; margin-top: 1px; color: var(--warning); }
+        .preview-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: rgba(255,255,255,0.6); display: block; margin-bottom: 2px; }
+        .preview-text { word-break: break-word; white-space: pre-wrap; }
+
+        /* ===== GRILLE DES APPLICATIONS ===== */
+        .app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+
+        .app-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
+            padding: 14px 16px; border-radius: 22px;
+            background: linear-gradient(160deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03));
+            border: 1px solid var(--border);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 18px rgba(0,0,0,0.25);
+            opacity: 0; animation: popIn 0.6s var(--spring) forwards;
+            transition: transform 0.45s var(--spring), box-shadow 0.35s var(--ease), border-color 0.35s var(--ease), background 0.35s var(--ease);
+            -webkit-user-select: none; user-select: none;
+        }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.7) translateY(14px); } to { opacity: 1; transform: none; } }
+        .app-item:hover { transform: translateY(-4px) scale(1.03); border-color: rgba(255,255,255,0.3); box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 16px 30px rgba(0,0,0,0.35); }
+        .app-item:active { transform: scale(0.96); }
+        .app-item.locked { border-color: rgba(255,69,58,0.55); background: linear-gradient(160deg, rgba(255,69,58,0.3), rgba(255,69,58,0.06)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 10px 26px rgba(255,69,58,0.25); }
+        .app-info { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 14px; min-width: 0; }
+        .app-info > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+        .app-icon {
+            width: 34px; height: 34px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; border-radius: 11px;
+            background: rgba(255,255,255,0.1); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+            transition: transform 0.55s var(--spring);
+        }
+        .app-item:hover .app-icon { transform: rotate(-8deg) scale(1.12); }
+        .app-item.locked .app-icon { animation: lockShake 0.5s ease; }
+        @keyframes lockShake { 20% { transform: rotate(-10deg); } 40% { transform: rotate(8deg); } 60% { transform: rotate(-5deg); } 80% { transform: rotate(3deg); } }
+
+        /* Interrupteur iOS (le bouton s'étire au clic) */
+        .switch { position: relative; display: inline-block; width: 52px; height: 32px; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+        .slider {
+            position: absolute; inset: 0; border-radius: 999px;
+            background: rgba(120, 130, 160, 0.35);
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+            transition: background 0.4s var(--ease), box-shadow 0.4s var(--ease);
+        }
+        .slider::before {
+            content: ""; position: absolute; top: 3px; left: 3px; height: 26px; width: 26px; border-radius: 999px;
+            background: linear-gradient(180deg, #fff, #e8ecf8);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.35), inset 0 -1px 0 rgba(0,0,0,0.08);
+            transition: transform 0.5s var(--spring), width 0.25s var(--ease);
+        }
+        .app-item:active .slider::before { width: 32px; }
+        input:checked + .slider { background: linear-gradient(180deg, #FF6A5F, var(--accent)); box-shadow: inset 0 2px 4px rgba(0,0,0,0.2), 0 0 16px rgba(255,69,58,0.45); }
+        input:checked + .slider::before { transform: translateX(20px); }
+        .app-item:active input:checked + .slider::before { transform: translateX(14px); }
+        input:focus-visible + .slider { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+        .bulk-actions { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+        .chip {
+            font-family: inherit; font-size: 12.5px; font-weight: 700; color: var(--text); padding: 8px 16px; border-radius: 999px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06));
+            border: 1px solid var(--border); box-shadow: inset 0 1px 0 rgba(255,255,255,0.45);
+        }
+        .chip:hover { transform: translateY(-2px) scale(1.05); background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0.1)); }
+        .chip.danger { color: #ff9a93; border-color: rgba(255,69,58,0.4); }
+
+        /* ===== PIN + BOUTON ===== */
+        .input-pin {
+            width: 100%; padding: 16px; margin-bottom: 16px; text-align: center; font-size: 26px; letter-spacing: 14px; font-weight: 800;
+            font-family: ui-monospace, "SF Mono", Menlo, monospace; color: var(--text); outline: none; border-radius: 22px;
+            background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.1);
+            text-indent: 14px; /* recentre visuellement avec le letter-spacing */
+            transition: border-color 0.3s var(--ease), box-shadow 0.35s var(--ease), transform 0.45s var(--spring), background 0.3s var(--ease);
+        }
+        .input-pin::placeholder { letter-spacing: 6px; font-size: 18px; color: rgba(235,240,255,0.32); }
+        .input-pin:focus { border-color: rgba(100,210,255,0.7); background: rgba(255,255,255,0.09); transform: translateY(-2px); box-shadow: inset 0 2px 8px rgba(0,0,0,0.3), 0 0 0 4px rgba(100,210,255,0.16), 0 12px 28px rgba(10,132,255,0.22); }
+        .input-pin.shake { animation: shake 0.5s ease; border-color: rgba(255,69,58,0.8); box-shadow: 0 0 0 4px rgba(255,69,58,0.2); }
+        @keyframes shake { 15%, 55%, 90% { transform: translateX(-9px); } 35%, 75% { transform: translateX(9px); } }
+
+        .btn {
+            font-family: inherit; color: #fff; border: 1px solid rgba(255,255,255,0.25); padding: 17px; border-radius: 999px; font-weight: 700; width: 100%; font-size: 16px;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            background: linear-gradient(180deg, rgba(255,99,88,0.95), rgba(255,69,58,0.7));
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 10px 26px rgba(255,69,58,0.3);
+        }
+        .btn:hover:not(:disabled) { transform: translateY(-3px) scale(1.02); box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 16px 36px rgba(255,69,58,0.45); }
+        .btn:disabled { opacity: 0.65; cursor: progress; }
+        .btn svg { transition: transform 0.6s var(--spring); }
+        .btn:hover:not(:disabled) svg { transform: scale(1.2) rotate(-8deg); }
+        .btn .spinner { display: none; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,0.35); border-top-color: #fff; animation: spin 0.8s linear infinite; }
+        .btn.loading .spinner { display: block; }
+        .btn.loading .btn-icon { display: none; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .dirty {
+            display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--warning); margin-bottom: 14px;
+            opacity: 0; transform: translateY(4px); transition: opacity 0.35s var(--ease), transform 0.4s var(--spring); height: 0; overflow: hidden;
+        }
+        .dirty.show { opacity: 1; transform: none; height: auto; }
+        .dirty i { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); box-shadow: 0 0 10px var(--warning); animation: blink 1.6s ease-in-out infinite; }
+        @keyframes blink { 50% { opacity: 0.35; } }
+
+        /* ===== TOASTS ===== */
+        .toast-zone { position: fixed; top: max(18px, env(safe-area-inset-top)); left: 0; right: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; padding: 0 16px; }
+        .toast {
+            display: flex; align-items: center; gap: 10px; max-width: 420px; padding: 14px 20px; border-radius: 999px; font-size: 14px; font-weight: 600; pointer-events: auto;
+            background: linear-gradient(135deg, rgba(255,255,255,0.22), rgba(255,255,255,0.08));
+            -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+            border: 1px solid rgba(255,255,255,0.25);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 16px 36px rgba(0,0,0,0.45);
+            animation: toastIn 0.6s var(--spring) both;
+        }
+        .toast.out { animation: toastOut 0.35s var(--ease) forwards; }
+        .toast.success .t-dot { background: var(--success); box-shadow: 0 0 12px var(--success); }
+        .toast.error .t-dot { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+        .toast.info .t-dot { background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+        .t-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(-30px) scale(0.85); } to { opacity: 1; transform: none; } }
+        @keyframes toastOut { to { opacity: 0; transform: translateY(-16px) scale(0.92); } }
+
+        /* ===== TRANSITION DE SORTIE ===== */
+        #leave { position: fixed; inset: 0; z-index: 300; opacity: 0; pointer-events: none; background: rgba(5,6,13,0.5); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); transition: opacity 0.45s var(--ease); }
+        #leave.show { opacity: 1; pointer-events: auto; }
+
+        @media (max-width: 600px) {
+            body { padding: 20px 14px; }
+            h1.page-title { font-size: 26px; }
+            .card { padding: 22px 18px; border-radius: 28px; }
+            .subtitle { margin-left: 0; }
+            .app-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+            .app-item { opacity: 1; }
+        }
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+            .glass, .back-link, .toast { background: rgba(30, 36, 56, 0.94); }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient" aria-hidden="true">
+        <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
+    </div>
+    <div class="toast-zone" id="toastZone" role="status" aria-live="polite"></div>
+    <div id="leave"></div>
+
+    <div class="container">
+        <a href="/demos/cloudos/v1/admin/" class="back-link pressable" onclick="goBack(event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            Retour au panel
+        </a>
+
+        <div class="page-head">
+            <h1 class="page-title">Gestion de la Maintenance</h1>
+            <p class="page-desc">Affichez une bannière d'information sur le bureau de tous les utilisateurs ou verrouillez chirurgicalement l'accès à certaines applications.</p>
+        </div>
+
+        <div class="card glass">
+            <h3>
+                <span class="h3-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#64D2FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>
+                Message d'information global
+            </h3>
+            <p class="subtitle">Ce message sera visible par tout le monde sur le bureau principal (laissez vide pour désactiver).</p>
+            <div class="field-wrap">
+                <textarea id="m-message" maxlength="500" placeholder="Ex: Une mise à jour du module Finance est en cours, merci de ne pas utiliser l'application pour le moment..."></textarea>
+                <div class="field-meta">
+                    <span class="counter" id="m-counter">0 / 500</span>
+                    <button type="button" class="link-btn pressable" id="m-clear" hidden>Effacer le message</button>
+                </div>
+                <div class="preview" id="m-preview" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    <div><span class="preview-label">Aperçu utilisateur</span><span class="preview-text" id="m-preview-text"></span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card glass">
+            <h3>
+                <span class="h3-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF453A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg></span>
+                Bloquer l'accès aux applications
+                <span class="badge" id="lock-badge">0 verrouillée</span>
+            </h3>
+            <p class="subtitle">Activez l'interrupteur rouge pour verrouiller l'application ciblée. Les utilisateurs (hors Admin) verront une page de maintenance s'ils tentent de l'ouvrir.</p>
+
+            <div class="bulk-actions">
+                <button type="button" class="chip danger pressable" id="lock-all">Tout verrouiller</button>
+                <button type="button" class="chip pressable" id="unlock-all">Tout déverrouiller</button>
+            </div>
+
+            <div class="app-grid">
+                
+                <label class="app-item" style="animation-delay: 0.3s;">
+                    <span class="app-info">
+                        <span class="app-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></span>
+                        <span>Drive</span>
+                    </span>
+                    <span class="switch">
+                        <input type="checkbox" class="app-toggle" value="cloud" >
+                        <span class="slider"></span>
+                    </span>
+                </label>
+                
+                <label class="app-item" style="animation-delay: 0.35s;">
+                    <span class="app-info">
+                        <span class="app-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+                        <span>PassVault</span>
+                    </span>
+                    <span class="switch">
+                        <input type="checkbox" class="app-toggle" value="passwords" >
+                        <span class="slider"></span>
+                    </span>
+                </label>
+                
+                <label class="app-item" style="animation-delay: 0.4s;">
+                    <span class="app-info">
+                        <span class="app-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>
+                        <span>Finances</span>
+                    </span>
+                    <span class="switch">
+                        <input type="checkbox" class="app-toggle" value="finance" >
+                        <span class="slider"></span>
+                    </span>
+                </label>
+                
+                <label class="app-item" style="animation-delay: 0.45s;">
+                    <span class="app-info">
+                        <span class="app-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg></span>
+                        <span>Assistant IA</span>
+                    </span>
+                    <span class="switch">
+                        <input type="checkbox" class="app-toggle" value="assistant" >
+                        <span class="slider"></span>
+                    </span>
+                </label>
+                
+                <label class="app-item" style="animation-delay: 0.5s;">
+                    <span class="app-info">
+                        <span class="app-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span>
+                        <span>Services</span>
+                    </span>
+                    <span class="switch">
+                        <input type="checkbox" class="app-toggle" value="services" >
+                        <span class="slider"></span>
+                    </span>
+                </label>
+                
+                <label class="app-item" style="animation-delay: 0.55s;">
+                    <span class="app-info">
+                        <span class="app-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 12h18"/></svg></span>
+                        <span>CinéVerse</span>
+                    </span>
+                    <span class="switch">
+                        <input type="checkbox" class="app-toggle" value="cinema" >
+                        <span class="slider"></span>
+                    </span>
+                </label>
+                
+                <label class="app-item" style="animation-delay: 0.6000000000000001s;">
+                    <span class="app-info">
+                        <span class="app-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg></span>
+                        <span>Fitness</span>
+                    </span>
+                    <span class="switch">
+                        <input type="checkbox" class="app-toggle" value="sport" >
+                        <span class="slider"></span>
+                    </span>
+                </label>
+                
+                <label class="app-item" style="animation-delay: 0.65s;">
+                    <span class="app-info">
+                        <span class="app-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-4-3-8 0-8 5 0 4 3 9 6 9 1 0 1.500-.5 2-.5s1 .5 2 .5c3 0 6-5 6-9 0-5-4-8-8-5z"/><path d="M12 7c0-2 1-4 3-4"/></svg></span>
+                        <span>Nutrition</span>
+                    </span>
+                    <span class="switch">
+                        <input type="checkbox" class="app-toggle" value="nutrition" >
+                        <span class="slider"></span>
+                    </span>
+                </label>
+                
+                <label class="app-item" style="animation-delay: 0.7s;">
+                    <span class="app-info">
+                        <span class="app-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.500 5h-5L8 10z"/></svg></span>
+                        <span>Paris Sportifs</span>
+                    </span>
+                    <span class="switch">
+                        <input type="checkbox" class="app-toggle" value="pari" >
+                        <span class="slider"></span>
+                    </span>
+                </label>
+                
+                <label class="app-item" style="animation-delay: 0.75s;">
+                    <span class="app-info">
+                        <span class="app-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.500 9a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .9-1 1.700M12 16.500h.01"/></svg></span>
+                        <span>Quiz</span>
+                    </span>
+                    <span class="switch">
+                        <input type="checkbox" class="app-toggle" value="quiz" >
+                        <span class="slider"></span>
+                    </span>
+                </label>
+                
+                <label class="app-item" style="animation-delay: 0.8s;">
+                    <span class="app-info">
+                        <span class="app-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M9 18h6l-1-6h-4zM12 3v3M10.500 4.500h3"/><circle cx="12" cy="9" r="3"/></svg></span>
+                        <span>Échecs</span>
+                    </span>
+                    <span class="switch">
+                        <input type="checkbox" class="app-toggle" value="echecs" >
+                        <span class="slider"></span>
+                    </span>
+                </label>
+                
+            </div>
+        </div>
+
+        <div class="card glass">
+            <h3>
+                <span class="h3-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#30D158" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>
+                Validation Sécurité
+            </h3>
+            <p class="subtitle">Saisissez votre code PIN administrateur pour appliquer les changements.</p>
+            <div class="dirty" id="dirty"><i></i> Modifications non enregistrées</div>
+            <input type="password" id="m-pin" class="input-pin" placeholder="PIN" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Code PIN administrateur">
+            <button type="button" class="btn pressable" id="save-btn" onclick="saveMaintenance()">
+                <span class="spinner"></span>
+                <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span id="save-label">Appliquer les modifications</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ===== Ondulation au clic =====
+        document.addEventListener('pointerdown', function (e) {
+            var el = e.target.closest('.pressable');
+            if (!el || el.disabled) return;
+            var rect = el.getBoundingClientRect();
+            var size = Math.max(rect.width, rect.height) * 2;
+            var dot = document.createElement('span');
+            dot.className = 'ripple-dot';
+            dot.style.width = dot.style.height = size + 'px';
+            dot.style.left = (e.clientX - rect.left - size / 2) + 'px';
+            dot.style.top = (e.clientY - rect.top - size / 2) + 'px';
+            el.appendChild(dot);
+            setTimeout(function () { dot.remove(); }, 750);
+        });
+
+        // ===== Toasts =====
+        function toast(message, type) {
+            var zone = document.getElementById('toastZone');
+            var t = document.createElement('div');
+            t.className = 'toast ' + (type || 'info');
+            var dot = document.createElement('span');
+            dot.className = 't-dot';
+            var txt = document.createElement('span');
+            txt.textContent = message;
+            t.appendChild(dot);
+            t.appendChild(txt);
+            zone.appendChild(t);
+            setTimeout(function () {
+                t.classList.add('out');
+                setTimeout(function () { t.remove(); }, 380);
+            }, 3200);
+        }
+
+        // ===== Navigation avec transition =====
+        function goBack(e) {
+            e.preventDefault();
+            document.getElementById('leave').classList.add('show');
+            setTimeout(function () { window.location.href = '/demos/cloudos/v1/admin/'; }, 380);
+        }
+
+        // ===== Éléments =====
+        var msgEl = document.getElementById('m-message');
+        var counterEl = document.getElementById('m-counter');
+        var clearBtn = document.getElementById('m-clear');
+        var previewEl = document.getElementById('m-preview');
+        var previewText = document.getElementById('m-preview-text');
+        var pinEl = document.getElementById('m-pin');
+        var dirtyEl = document.getElementById('dirty');
+        var badgeEl = document.getElementById('lock-badge');
+        var toggles = Array.prototype.slice.call(document.querySelectorAll('.app-toggle'));
+        var saveBtn = document.getElementById('save-btn');
+
+        // État initial pour détecter les modifications
+        var initialMessage = msgEl.value;
+        var initialBlocked = currentBlocked().join(',');
+
+        function currentBlocked() {
+            return toggles.filter(function (cb) { return cb.checked; }).map(function (cb) { return cb.value; });
+        }
+
+        function refreshMessage() {
+            var v = msgEl.value;
+            counterEl.textContent = v.length + ' / 500';
+            clearBtn.hidden = v.length === 0;
+            var has = v.trim().length > 0;
+            previewText.textContent = v;
+            previewEl.classList.toggle('show', has);
+            previewEl.setAttribute('aria-hidden', has ? 'false' : 'true');
+        }
+
+        function refreshLocks() {
+            toggles.forEach(function (cb) {
+                var item = cb.closest('.app-item');
+                if (item) item.classList.toggle('locked', cb.checked);
+            });
+            var n = currentBlocked().length;
+            badgeEl.textContent = n + (n > 1 ? ' verrouillées' : ' verrouillée');
+            badgeEl.classList.toggle('active', n > 0);
+        }
+
+        function refreshDirty() {
+            var changed = msgEl.value !== initialMessage || currentBlocked().join(',') !== initialBlocked;
+            dirtyEl.classList.toggle('show', changed);
+        }
+
+        msgEl.addEventListener('input', function () { refreshMessage(); refreshDirty(); });
+        clearBtn.addEventListener('click', function () { msgEl.value = ''; refreshMessage(); refreshDirty(); msgEl.focus(); });
+        toggles.forEach(function (cb) {
+            cb.addEventListener('change', function () { refreshLocks(); refreshDirty(); });
+        });
+
+        document.getElementById('lock-all').addEventListener('click', function () {
+            toggles.forEach(function (cb) { cb.checked = true; });
+            refreshLocks(); refreshDirty();
+        });
+        document.getElementById('unlock-all').addEventListener('click', function () {
+            toggles.forEach(function (cb) { cb.checked = false; });
+            refreshLocks(); refreshDirty();
+        });
+
+        // PIN : chiffres uniquement, validation avec Entrée
+        pinEl.addEventListener('input', function () { pinEl.value = pinEl.value.replace(/\D/g, '').slice(0, 4); });
+        pinEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') saveMaintenance(); });
+
+        function shakePin() {
+            pinEl.classList.remove('shake');
+            void pinEl.offsetWidth;
+            pinEl.classList.add('shake');
+            pinEl.focus();
+            setTimeout(function () { pinEl.classList.remove('shake'); }, 600);
+        }
+
+        function setLoading(on) {
+            saveBtn.disabled = on;
+            saveBtn.classList.toggle('loading', on);
+            document.getElementById('save-label').textContent = on ? 'Application en cours...' : 'Appliquer les modifications';
+        }
+
+        refreshMessage();
+        refreshLocks();
+
+        // ===== Sauvegarde =====
+        async function saveMaintenance() {
+            if (saveBtn.disabled) return;
+
+            var pin = pinEl.value;
+            if (!pin) {
+                toast('Code PIN administrateur requis.', 'error');
+                shakePin();
+                return;
+            }
+
+            var message = msgEl.value;
+            var blocked_apps = currentBlocked();
+
+            setLoading(true);
+            try {
+                var res = await fetch('/api/admin/maintenance/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pin: pin, message: message, blocked_apps: blocked_apps })
+                });
+
+                if (res.ok) {
+                    toast('Paramètres de maintenance appliqués avec succès !', 'success');
+                    dirtyEl.classList.remove('show');
+                    setTimeout(function () { document.getElementById('leave').classList.add('show'); }, 900);
+                    setTimeout(function () { window.location.href = '/demos/cloudos/v1/admin/'; }, 1300);
+                } else {
+                    var data = {};
+                    try { data = await res.json(); } catch (e) {}
+                    toast(data.erreur || 'Erreur lors de la sauvegarde.', 'error');
+                    shakePin();
+                    pinEl.select();
+                    setLoading(false);
+                }
+            } catch (e) {
+                toast('Erreur de communication avec le serveur.', 'error');
+                setLoading(false);
+            }
+        }
+    </script>
+</body>
+</html>

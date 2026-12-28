@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<script src="/demos/cloudos/moteur.js" data-version="v1" data-maintenant="1796319720000"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Gestion Streaming - Cloud OS</title>
+    <style>
+        :root { 
+            --bg-color: #f5f5f7; 
+            --text-color: #1d1d1f; 
+            --glass-bg: rgba(255, 255, 255, 0.65); 
+            --glass-border: rgba(255, 255, 255, 0.4); 
+            --accent: #ff0844; 
+            --accent-gradient: linear-gradient(135deg, #ff0844, #ffb199);
+        }
+        @media (prefers-color-scheme: dark) { 
+            :root { 
+                --bg-color: #000000; 
+                --text-color: #f5f5f7; 
+                --glass-bg: rgba(28, 28, 30, 0.65); 
+                --glass-border: rgba(255, 255, 255, 0.1); 
+            } 
+        }
+
+        body { font-family: -apple-system, sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0; min-height: 100vh; background-image: radial-gradient(circle at 50% 0%, rgba(255, 8, 68, 0.15), transparent 40%); }
+        * { box-sizing: border-box; }
+
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--glass-border); position: sticky; top: 0; z-index: 10;}
+        .btn-back { padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid var(--glass-border); color: var(--text-color); transition: 0.2s; }
+        .btn-back:hover { background: rgba(128,128,128,0.1); }
+
+        .container { padding: 40px 30px; max-width: 800px; margin: 0 auto; }
+        
+        .admin-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 24px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); }
+        .admin-title { font-size: 24px; font-weight: 700; margin: 0 0 10px 0; }
+        .admin-desc { font-size: 14px; opacity: 0.7; margin: 0 0 30px 0; }
+
+        .platform-row { display: flex; gap: 15px; margin-bottom: 15px; align-items: center; background: rgba(128,128,128,0.05); padding: 15px; border-radius: 16px; border: 1px solid rgba(128,128,128,0.1); }
+        .platform-row input { flex: 1; padding: 12px 15px; border-radius: 10px; border: 1px solid var(--glass-border); background: var(--bg-color); color: var(--text-color); font-size: 14px; outline: none; transition: 0.2s; }
+        .platform-row input:focus { border-color: var(--accent); }
+        
+        .btn-remove { background: rgba(255, 59, 48, 0.15); color: #ff3b30; border: none; border-radius: 10px; width: 42px; height: 42px; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.2s; font-size: 16px; flex-shrink: 0; }
+        .btn-remove:hover { background: #ff3b30; color: white; }
+
+        .btn { width: 100%; padding: 14px; border-radius: 12px; border: none; font-weight: bold; font-size: 15px; cursor: pointer; transition: 0.2s; display: inline-flex; justify-content: center; align-items: center; gap: 8px;}
+        .btn-submit { background: var(--accent-gradient); color: white; box-shadow: 0 4px 15px rgba(255, 8, 68, 0.3); margin-top: 20px;}
+        .btn-submit:hover { transform: translateY(-2px); }
+        .btn-outline { background: transparent; border: 1px dashed var(--glass-border); color: var(--text-color); margin-top: 15px; }
+        .btn-outline:hover { background: rgba(128,128,128,0.1); border-style: solid; }
+
+        @media (max-width: 768px) {
+            .platform-row { flex-direction: column; align-items: stretch; gap: 10px; }
+            .btn-remove { width: 100%; height: auto; padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div style="font-weight: 700; font-size: 18px;">⚙️ Admin Cloud OS</div>
+        <a href="/demos/cloudos/v1/" class="btn-back">← Retour Bureau</a>
+    </nav>
+
+    <div class="container">
+        <div class="admin-card">
+            <h1 class="admin-title">Gestion des Plateformes de Streaming</h1>
+            <p class="admin-desc">Ajoute, modifie ou supprime les liens de streaming qui apparaîtront dans le pied de page de l'application CinéVerse pour tous les utilisateurs.</p>
+
+            <form id="admin-form" onsubmit="saveConfig(event)">
+                <div id="platforms-container">
+                    </div>
+                
+                <button type="button" class="btn btn-outline" onclick="addPlatformRow()">➕ Ajouter une nouvelle plateforme</button>
+                <button type="submit" class="btn btn-submit">💾 Sauvegarder la configuration globale</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Le serveur Flask doit injecter la configuration actuelle ici
+        let currentConfig = [];
+        try {
+            currentConfig = [{"name": "Netflix", "url": "https://www.netflix.com/"}, {"name": "Disney+", "url": "https://www.disneyplus.com/"}, {"name": "Prime Video", "url": "https://www.primevideo.com/"}, {"name": "Canal+", "url": "https://www.canalplus.com/"}] || [];
+        } catch(e) {
+            console.error("Impossible de charger la configuration.");
+        }
+
+        function renderRows() {
+            const container = document.getElementById('platforms-container');
+            container.innerHTML = '';
+            if (currentConfig.length === 0) {
+                addPlatformRow('Netflix', 'https://netflix.com'); // Exemple par défaut
+            } else {
+                currentConfig.forEach(p => addPlatformRow(p.name, p.url));
+            }
+        }
+
+        function addPlatformRow(name = '', url = '') {
+            const container = document.getElementById('platforms-container');
+            const row = document.createElement('div');
+            row.className = 'platform-row';
+            row.innerHTML = `
+                <input type="text" class="p-name" placeholder="Nom du service (ex: Plex, Prime Video...)" value="${name}" required>
+                <input type="url" class="p-url" placeholder="Lien URL complet (ex: https://...)" value="${url}" required>
+                <button type="button" class="btn-remove" onclick="this.parentElement.remove()" title="Supprimer la plateforme">🗑️</button>
+            `;
+            container.appendChild(row);
+        }
+
+        async function saveConfig(e) {
+            e.preventDefault();
+            const btn = document.querySelector('.btn-submit');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = "⏳ Sauvegarde en cours...";
+            
+            let platforms = [];
+            document.querySelectorAll('.platform-row').forEach(row => {
+                const name = row.querySelector('.p-name').value.trim();
+                const url = row.querySelector('.p-url').value.trim();
+                if (name && url) platforms.push({ name, url });
+            });
+
+            // Requete vers le backend Flask
+            try {
+                const response = await fetch('/api/cinema/streaming/save_config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ platforms: platforms })
+                });
+
+                if (response.ok) {
+                    btn.innerHTML = "✅ Configuration sauvegardée !";
+                    btn.style.background = "#34c759";
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.style.background = "var(--accent-gradient)";
+                    }, 3000);
+                } else {
+                    throw new Error("Erreur serveur");
+                }
+            } catch (err) {
+                alert("Erreur lors de la sauvegarde. Vérifiez que votre API /api/cinema/streaming/save_config est bien configurée.");
+                btn.innerHTML = originalText;
+            }
+        }
+
+        window.onload = renderRows;
+    </script>
+</body>
+</html>

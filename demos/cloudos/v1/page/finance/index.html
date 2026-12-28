@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<script src="/demos/cloudos/moteur.js" data-version="v1" data-maintenant="1796319720000"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Finances - CloudOS</title>
+    <script src="/demos/cloudos/commun/vendor/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg: #09090E;
+            --card: rgba(18, 22, 34, 0.65);
+            --element: rgba(0, 0, 0, 0.3);
+            --border: rgba(255, 255, 255, 0.1);
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+            
+            --accent: #0A84FF;
+            --accent-gradient: linear-gradient(135deg, #0A84FF, #00E5FF);
+            --accent-glow: rgba(10, 132, 255, 0.3);
+            
+            --expense-color: #FF3B30;
+            --income-color: #30D158;
+            --transfer-color: #0A84FF;
+        }
+
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            background-color: var(--bg); 
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(10, 132, 255, 0.15), transparent 40%), 
+                radial-gradient(circle at 10% 90%, rgba(20, 50, 90, 0.3), transparent 40%);
+            color: var(--text-main); 
+            margin: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0; 
+            min-height: 100vh; overflow-x: hidden; transition: background-image 0.5s;
+            -webkit-font-smoothing: antialiased;
+        }
+        * { box-sizing: border-box; }
+
+        /* --- SPLASH SCREEN ANIMATION --- */
+        .splash-screen { position: fixed; inset: 0; z-index: 9999; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.8s ease, visibility 0.8s ease; }
+        .splash-screen.hidden { opacity: 0; visibility: hidden; }
+        .splash-img { width: 90%; max-width: 500px; opacity: 0; animation: popIn 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; border-radius: 24px; box-shadow: 0 20px 50px var(--accent-glow); object-fit: cover; }
+        .splash-text { margin-top: 30px; color: var(--text-main); font-size: 24px; font-weight: 900; opacity: 0; animation: fadeInText 1s 0.5s forwards; text-align: center; text-transform: uppercase; letter-spacing: 1px;}
+        .splash-text span { font-size: 13px; font-weight: 600; opacity: 0.7; display: block; margin-top: 10px; color: var(--accent); letter-spacing: 0; text-transform: none;}
+        
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.8) translateY(20px); filter: blur(10px); } 100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); } }
+        @keyframes fadeInText { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- NAVIGATION --- */
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 30px; background: rgba(9,9,14,0.7); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10;}
+        .btn-back { padding: 10px 18px; border-radius: 12px; font-size: 13px; font-weight: 700; text-decoration: none; border: 1px solid var(--border); background: var(--element); color: var(--text-main); transition: 0.2s; display: flex; align-items: center; gap: 8px;}
+        .btn-back:hover { background: var(--card); border-color: var(--text-main); }
+
+        /* --- ONGLETS & MOIS --- */
+        .tabs-container { display: flex; justify-content: center; margin: 25px 0 15px 0; padding: 0 20px; flex-direction: column; align-items: center; gap: 15px;}
+        .tabs { position: relative; display: inline-flex; background: var(--element); border-radius: 18px; padding: 4px; border: 1px solid var(--border); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab-slider { position: absolute; top: 4px; bottom: 4px; left: 4px; width: 0; border-radius: 14px; background: var(--accent-gradient); box-shadow: 0 4px 15px var(--accent-glow); transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); z-index: 1; }
+        .tab-btn { position: relative; z-index: 2; padding: 10px 20px; border-radius: 14px; border: none; background: transparent; color: var(--text-muted); font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.3s; white-space: nowrap;}
+        .tab-btn.active { color: white; text-shadow: 0 1px 5px rgba(0,0,0,0.5);}
+        
+        .month-picker { padding: 10px 18px; border-radius: 14px; border: 1px solid var(--border); background: var(--element); color: var(--text-main); font-size: 15px; font-weight: 800; outline: none; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: 0.2s; text-transform: capitalize;}
+        .month-picker:focus { border-color: var(--accent); }
+
+        /* --- CONTENU --- */
+        .container { padding: 10px 30px 40px 30px; max-width: 1100px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 25px; position: relative; z-index: 2;}
+        .view-section { display: none; animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .view-section.active { display: flex; flex-direction: column; gap: 25px; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- WIDGETS --- */
+        .widget-card { background: var(--card); border-radius: 28px; padding: 30px; border: 1px solid var(--border); box-shadow: 0 20px 40px rgba(0,0,0,0.3); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);}
+        
+        /* Dashboard */
+        .dashboard-header { display: flex; flex-wrap: wrap; gap: 20px; }
+        .total-balance-box { flex: 2; min-width: 250px; text-align: center; padding: 40px 20px; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden;}
+        .monthly-summary-box { flex: 1; min-width: 200px; display: flex; flex-direction: column; justify-content: center; gap: 15px;}
+        
+        .total-title { font-size: 13px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; z-index: 2;}
+        .total-amount { font-size: 54px; font-weight: 900; background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; z-index: 2; transition: 0.5s; letter-spacing: -1px;}
+        
+        .wealth-details { display: flex; justify-content: center; gap: 20px; margin-top: 15px; font-size: 13px; font-weight: 700; z-index: 2;}
+        .wealth-assets { color: var(--income-color); background: rgba(48, 209, 88, 0.1); padding: 6px 14px; border-radius: 12px; border: 1px solid rgba(48, 209, 88, 0.3);}
+        .wealth-debts { color: var(--expense-color); background: rgba(255, 59, 48, 0.1); padding: 6px 14px; border-radius: 12px; border: 1px solid rgba(255, 59, 48, 0.3);}
+
+        .projected-balance { font-size: 13px; font-weight: 700; margin-top: 20px; z-index: 2; color: var(--accent); display: flex; flex-direction: column; gap: 4px;}
+
+        .summary-item { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px dashed var(--border); }
+        .summary-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .summary-label { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+        .summary-val.income { color: var(--income-color); font-weight: 800; font-family: monospace; font-size: 15px;}
+        .summary-val.expense { color: var(--expense-color); font-weight: 800; font-family: monospace; font-size: 15px;}
+        .summary-val.net { font-weight: 900; font-family: monospace; font-size: 16px;}
+
+        .report-box { background: var(--element); padding: 20px; border-radius: 16px; border: 1px solid var(--border); font-size: 13px; line-height: 1.6; }
+
+        /* Accordéons pour les Groupes */
+        details.group-details { background: var(--element); border: 1px solid var(--border); border-radius: 24px; margin-bottom: 20px; overflow: hidden; }
+        details.group-details > summary { padding: 20px 25px; font-size: 16px; font-weight: 800; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; user-select: none; background: var(--card); transition: background 0.2s;}
+        details.group-details > summary:hover { background: rgba(255,255,255,0.05); }
+        details.group-details > summary::-webkit-details-marker { display: none; }
+        details.group-details > summary::after { content: '▼'; font-size: 12px; transition: transform 0.3s ease; color: var(--text-muted); }
+        details.group-details[open] > summary::after { transform: rotate(-180deg); }
+        .group-content { padding: 25px; }
+
+        /* Grille des comptes & dettes */
+        .accounts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
+        .account-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; cursor: pointer; }
+        .account-card:hover { background: rgba(255,255,255,0.05); transform: translateY(-3px); border-color: rgba(255,255,255,0.2); }
+        .acc-info { display: flex; flex-direction: column; gap: 6px; }
+        .acc-name { font-weight: 800; font-size: 16px; }
+        .acc-type { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;}
+        .acc-balance { font-weight: 900; font-size: 18px; color: var(--accent); font-family: monospace;}
+
+        /* Liste (Transactions & Abonnements) */
+        .account-group-title { margin: 0 0 15px 0; font-size: 15px; font-weight: 800; border-bottom: 1px dashed var(--border); padding-bottom: 12px; display: flex; align-items: center; gap: 10px;}
+        .list-container { display: flex; flex-direction: column; gap: 12px; }
+        .list-item { display: flex; justify-content: space-between; align-items: center; padding: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; cursor: pointer; transition: 0.2s; }
+        .list-item:hover { background: rgba(255,255,255,0.05); transform: translateX(3px); }
+        .item-left { display: flex; align-items: center; gap: 15px; flex: 1; min-width: 0; }
+        .item-icon { width: 44px; height: 44px; border-radius: 14px; background: var(--element); display: flex; justify-content: center; align-items: center; flex-shrink: 0; color: var(--accent); border: 1px solid var(--border);}
+        .item-details { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+        .item-title { font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 8px;}
+        .item-meta { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600;}
+        .item-amount { font-weight: 900; font-size: 16px; white-space: nowrap; flex-shrink: 0; text-align: right; font-family: monospace;}
+        .item-amount.pos { color: var(--income-color); }
+        .item-amount.neg { color: var(--expense-color); }
+        .item-amount.transfer { color: var(--transfer-color); }
+        
+        .sub-timeline { display: flex; align-items: center; gap: 12px; margin-top: 15px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+        .sub-pill { padding: 8px 14px; background: var(--element); border: 1px solid var(--border); border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 8px;}
+        .sub-pill.urgent { border-color: rgba(255, 59, 48, 0.5); color: var(--expense-color); background: rgba(255, 59, 48, 0.1);}
+
+        /* Graphique Bourse */
+        .chart-container { position: relative; height: 280px; width: 100%; display: flex; justify-content: center; margin-top: 15px;}
+
+        /* FAB */
+        .fab { position: fixed; bottom: 40px; right: 40px; width: 64px; height: 64px; border-radius: 32px; background: var(--accent-gradient); color: white; display: none; justify-content: center; align-items: center; box-shadow: 0 10px 30px var(--accent-glow); cursor: pointer; transition: 0.3s; z-index: 999; border: none; }
+        .fab:hover { transform: scale(1.1) rotate(90deg); }
+
+        /* --- MODALES --- */
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index: 2000; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.3s ease; padding: 20px; }
+        .modal.show { opacity: 1; pointer-events: auto; }
+        .modal-content { background: var(--card); border-radius: 28px; padding: 35px; width: 100%; max-width: 440px; border: 1px solid var(--border); box-shadow: 0 25px 50px rgba(0,0,0,0.5); transform: scale(0.95) translateY(20px); transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1); max-height: 90vh; overflow-y: auto; scrollbar-width: none;}
+        .modal.show .modal-content { transform: scale(1) translateY(0); }
+        
+        .form-row { display: flex; gap: 15px; margin-bottom: 18px; }
+        .form-row > * { flex: 1; margin-bottom: 0 !important; }
+
+        input, select { width: 100%; padding: 14px 16px; margin-bottom: 18px; border-radius: 14px; border: 1px solid var(--border); background: var(--element); color: var(--text-main); font-size: 15px; font-weight: 600; outline: none; transition: 0.2s; -webkit-appearance: none;}
+        input:focus, select:focus { border-color: var(--accent); background: rgba(0,0,0,0.5);}
+        
+        .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 16px; border-radius: 14px; border: none; font-weight: 800; font-size: 15px; cursor: pointer; margin-top: 10px; transition: 0.2s;}
+        .btn-submit { background: var(--accent-gradient); color: #000; }
+        .btn-submit:hover { box-shadow: 0 4px 20px var(--accent-glow); transform: translateY(-2px); }
+        .btn-cancel { background: transparent; color: var(--text-main); border: 1px solid var(--border); }
+        .btn-cancel:hover { background: var(--element); }
+        .btn-outline { background: var(--element); border: 1px solid var(--border); color: var(--text-main); padding: 12px; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.2s;}
+        .btn-outline:hover { background: var(--card); border-color: var(--text-main); }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .container { padding: 10px 15px calc(100px + env(safe-area-inset-bottom)) 15px; }
+            .total-amount { font-size: 44px; }
+            .dashboard-header { flex-direction: column; }
+            .fab { bottom: calc(20px + env(safe-area-inset-bottom)); right: 20px; width: 60px; height: 60px; }
+            .group-content { padding: 15px; }
+            details.group-details > summary { padding: 15px 20px; font-size: 15px; }
+            .form-row { flex-direction: column; gap: 15px; }
+            .form-row > * { width: 100%; }
+            .modal-content { border-radius: 32px 32px 16px 16px; align-self: flex-end; padding: 30px 20px;}
+            .modal { align-items: flex-end; padding: 10px; }
+            .modal.show .modal-content { transform: scale(1) translateY(0); }
+        }
+    
+        /* =====================================================================
+           iOS — LIQUID GLASS  (couche de thème + animations de boutons)
+           ===================================================================== */
+        :root {
+            --danger: #FF453A;
+            --bg: #060912;
+            --card: rgba(255, 255, 255, 0.06);
+            --element: rgba(255, 255, 255, 0.07);
+            --border: rgba(255, 255, 255, 0.16);
+            --text-muted: #A5B0C6;
+
+            --glass-border: rgba(255, 255, 255, 0.22);
+            --glass-blur: blur(28px) saturate(185%) brightness(1.05);
+            --glass-shadow:
+                0 14px 38px rgba(0, 0, 0, 0.38),
+                inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.32),
+                inset -1px -1px 0 rgba(255, 255, 255, 0.07),
+                inset 0 0 24px rgba(255, 255, 255, 0.04);
+            --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", sans-serif;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(10, 132, 255, 0.12), transparent 40%),
+                radial-gradient(circle at 10% 90%, rgba(20, 50, 90, 0.25), transparent 40%);
+        }
+
+        /* Lumière ambiante : donne au verre quelque chose à réfracter */
+        body::before, body::after {
+            content: ""; position: fixed; z-index: -1; border-radius: 50%;
+            pointer-events: none; will-change: transform;
+        }
+        body::before {
+            width: 62vmax; height: 62vmax; top: -22vmax; left: -18vmax; opacity: 0.55;
+            background: radial-gradient(circle, #0A84FF 0%, transparent 65%);
+            animation: ambientDrift 26s ease-in-out infinite alternate;
+        }
+        body::after {
+            width: 56vmax; height: 56vmax; bottom: -22vmax; right: -18vmax; opacity: 0.38;
+            background: radial-gradient(circle, #BF5AF2 0%, transparent 65%);
+            animation: ambientDrift 32s ease-in-out infinite alternate-reverse;
+        }
+        @keyframes ambientDrift { to { transform: translate3d(8vmax, 6vmax, 0) scale(1.15); } }
+
+        /* --- Surfaces en verre --- */
+        nav {
+            background: rgba(22, 28, 48, 0.38);
+            -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 8px 30px rgba(0, 0, 0, 0.25);
+        }
+        .widget-card {
+            position: relative; border-radius: 32px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03) 45%), rgba(30, 38, 62, 0.38);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+        }
+        details.group-details {
+            border-radius: 28px; border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.035);
+            box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.18), 0 10px 28px rgba(0, 0, 0, 0.22);
+        }
+        details.group-details > summary { background: rgba(255, 255, 255, 0.06); }
+        details.group-details > summary::after { transition: transform 0.55s var(--spring); }
+        .report-box, .sub-pill, .item-icon {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03));
+            border-color: rgba(255, 255, 255, 0.16);
+            box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .sub-pill.urgent { background: rgba(255, 59, 48, 0.14); border-color: rgba(255, 59, 48, 0.5); }
+
+        /* --- Base commune de tous les boutons --- */
+        .btn, .btn-back, .btn-outline, .btn-cancel, .btn-close, .tab-btn, .month-picker, .fab,
+        .list-item, .account-card, details.group-details > summary {
+            -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none;
+        }
+        .btn, .btn-back, .btn-close, .tab-btn, .list-item, .account-card, details.group-details > summary { position: relative; overflow: hidden; }
+        .fab { overflow: hidden; }
+
+        .btn, .btn-back, .btn-outline, .btn-cancel, .btn-close, .month-picker {
+            transition: transform 0.45s var(--spring), box-shadow 0.3s ease, background 0.3s ease, border-color 0.3s ease, filter 0.3s ease;
+        }
+
+        /* Boutons secondaires : verre clair */
+        .btn-back, .btn-outline, .btn-cancel, .btn-close, .month-picker {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05)), rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.30), inset -1px -1px 0 rgba(255, 255, 255, 0.06), 0 4px 14px rgba(0, 0, 0, 0.25);
+            -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%);
+        }
+        .btn-back { border-radius: 16px; }
+        .btn-outline, .btn-cancel { border-radius: 16px; }
+        .month-picker { border-radius: 18px; }
+
+        /* Bouton principal : bulle bleue brillante */
+        .btn { border-radius: 18px; }
+        .btn-submit {
+            color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0) 55%), linear-gradient(135deg, #0A84FF, #2D9BFF 60%, #00D4FF);
+            box-shadow: 0 8px 24px var(--accent-glow), inset 1px 1px 0 rgba(255, 255, 255, 0.55), inset -1px -1px 0 rgba(0, 0, 0, 0.12);
+        }
+
+        /* Reflet qui balaie le bouton au survol */
+        .btn::after, .btn-back::after {
+            content: ""; position: absolute; inset: 0; pointer-events: none;
+            background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.38) 50%, transparent 70%);
+            transform: translateX(-130%);
+        }
+
+        /* Survol (souris uniquement) */
+        @media (hover: hover) {
+            .btn:hover, .btn-back:hover, .btn-outline:hover, .btn-cancel:hover, .month-picker:hover { transform: translateY(-2px) scale(1.02); }
+            .btn:hover::after, .btn-back:hover::after { transform: translateX(130%); transition: transform 0.9s var(--ease-out); }
+            .btn-submit:hover { box-shadow: 0 12px 32px var(--accent-glow), inset 1px 1px 0 rgba(255, 255, 255, 0.6), inset -1px -1px 0 rgba(0, 0, 0, 0.12); }
+            .btn-outline:hover, .btn-cancel:hover, .btn-back:hover { background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08)); border-color: rgba(255, 255, 255, 0.4); }
+            .btn-close:hover { transform: rotate(90deg) scale(1.1); }
+        }
+        /* Pression : effet ressort façon iOS */
+        .btn:active, .btn-back:active, .btn-outline:active, .btn-cancel:active, .month-picker:active { transform: scale(0.94); transition-duration: 0.12s; filter: brightness(1.12); }
+        .btn-close:active { transform: rotate(90deg) scale(0.85); transition-duration: 0.12s; }
+
+        /* Bouton de fermeture (modale bilan annuel) */
+        .btn-close {
+            display: flex; align-items: center; justify-content: center;
+            width: 36px; height: 36px; padding: 0; margin: 0 0 14px auto;
+            border-radius: 50%; color: var(--text-main); cursor: pointer;
+        }
+
+        /* Entrée en cascade des boutons à l'ouverture d'une modale */
+        .modal.show .btn { animation: btnRise 0.6s var(--spring) backwards; }
+        .modal.show .btn:nth-of-type(2) { animation-delay: 0.07s; }
+        .modal.show .btn:nth-of-type(3) { animation-delay: 0.14s; }
+        .modal.show .btn:nth-of-type(4) { animation-delay: 0.21s; }
+        @keyframes btnRise { from { opacity: 0; transform: translateY(18px) scale(0.92); } }
+
+        /* --- Onglets : capsule de verre qui glisse avec rebond --- */
+        .tabs {
+            border-radius: 24px; padding: 5px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+        }
+        .tab-slider {
+            top: 5px; bottom: 5px; left: 5px; border-radius: 19px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.14));
+            box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.55), inset -1px -1px 0 rgba(255, 255, 255, 0.10), 0 6px 18px rgba(10, 132, 255, 0.35);
+            transition: left 0.55s var(--spring), width 0.55s var(--spring);
+        }
+        .tab-btn { border-radius: 19px; overflow: hidden; transition: color 0.3s ease, transform 0.4s var(--spring); }
+        .tab-btn:active { transform: scale(0.9); transition-duration: 0.1s; }
+        .tab-btn.active { color: #fff; }
+        @media (hover: hover) { .tab-btn:not(.active):hover { color: var(--text-main); transform: scale(1.05); } }
+
+        /* --- Bouton flottant (FAB) --- */
+        .fab {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.40), rgba(255, 255, 255, 0) 50%), var(--accent-gradient);
+            box-shadow: 0 14px 34px var(--accent-glow), inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.6), inset -1px -1px 0 rgba(0, 0, 0, 0.15);
+            transition: transform 0.5s var(--spring), box-shadow 0.3s ease;
+            animation: fabIn 0.65s var(--spring) backwards;
+        }
+        @keyframes fabIn { from { opacity: 0; transform: scale(0.3) rotate(-90deg); } }
+        .fab:hover { transform: scale(1.08) rotate(90deg); box-shadow: 0 18px 44px var(--accent-glow), inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.6), inset -1px -1px 0 rgba(0, 0, 0, 0.15); }
+        .fab:active { transform: scale(0.86) rotate(90deg); transition-duration: 0.12s; }
+
+        /* --- Cartes & lignes cliquables --- */
+        .list-item, .account-card {
+            border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.15);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03));
+            box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.20), 0 4px 14px rgba(0, 0, 0, 0.2);
+            transition: transform 0.45s var(--spring), background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        @media (hover: hover) {
+            .list-item:hover { transform: translateX(5px); background: linear-gradient(135deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.05)); }
+            .account-card:hover { transform: translateY(-4px) scale(1.01); background: linear-gradient(135deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.05)); border-color: rgba(255, 255, 255, 0.3); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.28), 0 14px 30px rgba(0, 0, 0, 0.3); }
+        }
+        .list-item:active, .account-card:active { transform: scale(0.97); transition-duration: 0.12s; }
+        details.group-details > summary { transition: background 0.3s ease, transform 0.4s var(--spring); }
+        details.group-details > summary:active { background: rgba(255, 255, 255, 0.12); }
+
+        /* --- Modales : feuille de verre avec ressort --- */
+        .modal {
+            background: rgba(4, 7, 16, 0.5);
+            -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+            transition: opacity 0.35s ease;
+        }
+        .modal-content {
+            position: relative; border-radius: 36px; opacity: 0;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06) 40%), rgba(30, 36, 60, 0.62);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            box-shadow: var(--glass-shadow), 0 30px 80px rgba(0, 0, 0, 0.55);
+            -webkit-backdrop-filter: none; backdrop-filter: none; /* le flou est déjà porté par .modal */
+            transform: scale(0.9) translateY(40px);
+            transition: transform 0.6s var(--spring), opacity 0.3s ease;
+        }
+        .modal.show .modal-content { transform: none; opacity: 1; }
+
+        /* --- Champs de saisie --- */
+        input, select {
+            border-radius: 16px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
+            transition: border-color 0.25s ease, box-shadow 0.3s ease, transform 0.4s var(--spring), background 0.3s ease;
+        }
+        input:focus, select:focus {
+            border-color: var(--accent); background: rgba(0, 0, 0, 0.35); transform: scale(1.012);
+            box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.25), inset 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        /* --- Ondulation au toucher (créée par le JS) --- */
+        .ripple {
+            position: absolute; border-radius: 50%; pointer-events: none; z-index: 5;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 70%);
+            transform: scale(0); animation: rippleOut 0.75s var(--ease-out) forwards;
+        }
+        @keyframes rippleOut { to { transform: scale(1); opacity: 0; } }
+
+        @media (max-width: 768px) {
+            .modal-content { border-radius: 36px 36px 22px 22px; transform: translateY(60px) scale(0.98); }
+            .modal.show .modal-content { transform: none; }
+            .modal-content::before { content: ""; display: block; width: 38px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.3); margin: -14px auto 18px; }
+        }
+
+        /* Accessibilité : réduit les animations si demandé par le système */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+        }
+        /* Repli si le flou d'arrière-plan n'est pas supporté */
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+            .widget-card, .tabs, nav { background: rgba(26, 32, 54, 0.92); }
+            .modal-content { background: rgba(26, 32, 54, 0.97); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen" class="splash-screen">
+        <img src="data:," onerror="this.style.display='none';" class="splash-img" alt="Finances Chart">
+        <div class="splash-text">
+            Srv Finances
+            <span>Synchronisation du patrimoine...</span>
+        </div>
+    </div>
+
+    <nav>
+        <div style="font-weight: 900; font-size: 20px; display: flex; align-items: center; gap: 10px; letter-spacing: -0.5px;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg> 
+            Finances
+        </div>
+        <a href="/demos/cloudos/v1/" class="btn-back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            Retour
+        </a>
+    </nav>
+
+    <div class="tabs-container">
+        <div class="tabs">
+            <div class="tab-slider" id="tab-slider"></div>
+            <button class="tab-btn active" id="tab-dash" onclick="switchTab('dash')">Synthèse</button>
+            <button class="tab-btn" id="tab-trans" onclick="switchTab('trans')">Opérations</button>
+            <button class="tab-btn" id="tab-subs" onclick="switchTab('subs')">Opérations régulières</button>
+            <button class="tab-btn" id="tab-debts" onclick="switchTab('debts')">Dettes</button>
+            <button class="tab-btn" id="tab-acc" onclick="switchTab('acc')">Comptes</button>
+        </div>
+        <input type="month" id="global-month-selector" class="month-picker" onchange="changeGlobalMonth()">
+    </div>
+
+    <div class="container">
+        <!-- VUE DASHBOARD -->
+        <div id="view-dash" class="view-section active">
+            <div class="dashboard-header">
+                <div class="widget-card total-balance-box">
+                    <div class="total-title">Patrimoine Net (Actifs - Dettes)</div>
+                    <div class="total-amount" id="global-balance">0,00 €</div>
+                    
+                    <div class="wealth-details">
+                        <div class="wealth-assets">Actifs : <span id="total-assets">0,00 €</span></div>
+                        <div class="wealth-debts">Dettes : <span id="total-debts">0,00 €</span></div>
+                    </div>
+
+                    <div class="projected-balance" id="projected-balance"></div>
+                </div>
+                
+                <div class="widget-card monthly-summary-box">
+                    <h4 style="margin: 0 0 10px 0; color: var(--text-muted); text-transform: uppercase; font-size: 12px; font-weight: 800; letter-spacing: 0.5px;" id="dashboard-month-title">Bilan du mois</h4>
+                    <div class="summary-item">
+                        <span class="summary-label">Entrées (Totales)</span>
+                        <span class="summary-val income" id="month-income">+ 0,00 €</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Sorties (Totales)</span>
+                        <span class="summary-val expense" id="month-expense">- 0,00 €</span>
+                    </div>
+                    <div class="summary-item" style="padding-top: 15px; border-top: 1px dashed var(--border);">
+                        <span class="summary-label" style="font-weight: 800; color: var(--text-main);">Capacité d'épargne</span>
+                        <span class="summary-val net" id="month-net">0,00 €</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="widget-card">
+                <div class="report-box">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+                        <h4 style="margin: 0;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                            Rapport du mois
+                        </h4>
+                        <!-- NOUVEAU BOUTON BILAN ANNUEL -->
+                        <button class="btn btn-outline" style="width: auto; padding: 6px 12px; font-size: 12px; margin: 0; display: inline-flex; font-weight: 800; color: var(--accent); border-color: rgba(10, 132, 255, 0.3); background: rgba(10, 132, 255, 0.1);" onclick="openAnnualReport()">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg> Bilan Annuel
+                        </button>
+                    </div>
+                    <div id="monthly-report-text">Calcul en cours...</div>
+                </div>
+            </div>
+            
+            <div class="widget-card">
+                <h3 style="margin-top: 0; font-weight: 800;">Évolution des Actifs (6 mois)</h3>
+                <div class="chart-container">
+                    <canvas id="patrimoineChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- VUE OPERATIONS -->
+        <div id="view-trans" class="view-section">
+            <div id="transactions-container"></div>
+        </div>
+
+        <!-- VUE RÉGULIERS (ABONNEMENTS / SALAIRES / VIREMENTS) -->
+        <div id="view-subs" class="view-section">
+            <div class="widget-card">
+                <h3 style="margin-top: 0; font-weight: 800;">Opérations régulières</h3>
+                <p style="font-size: 13px; color: var(--text-muted); font-weight: 600; margin-bottom: 25px;">Vos abonnements, salaires ou virements permanents s'exécuteront automatiquement à chaque cycle.</p>
+                
+                <div class="sub-timeline" id="subs-timeline"></div>
+                <div class="list-container" id="subs-list" style="margin-top: 20px;"></div>
+                
+                <div id="cancelled-subs-container" style="display: none; margin-top: 40px;">
+                    <h4 style="margin: 0 0 15px 0; color: var(--text-muted); text-transform: uppercase; font-size: 12px; font-weight: 800; border-bottom: 1px dashed var(--border); padding-bottom: 10px;">Opérations arrêtées (Historique)</h4>
+                    <div class="list-container" id="cancelled-subs-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VUE DETTES -->
+        <div id="view-debts" class="view-section">
+            <div class="widget-card">
+                <h3 style="margin-top: 0; font-weight: 800;">Crédits & Emprunts</h3>
+                <p style="font-size: 13px; color: var(--text-muted); font-weight: 600; margin-bottom: 25px;">Suivez vos crédits bancaires ou l'argent que vous devez à vos proches. Ces montants sont déduits de votre Patrimoine Net.</p>
+                
+                <div class="accounts-grid" id="debts-list"></div>
+            </div>
+        </div>
+
+        <!-- VUE COMPTES -->
+        <div id="view-acc" class="view-section">
+            <div id="accounts-list"></div>
+        </div>
+    </div>
+
+    <!-- BOUTON D'ACTION FLOTTANT (FAB) -->
+    <button class="fab" id="main-fab" onclick="handleFabClick()">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    </button>
+
+    <!-- MODALE CONFIRMATION -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <div style="color: var(--danger); margin-bottom: 15px;">
+                <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            </div>
+            <h2 style="margin-top:0; font-size: 22px; font-weight:900; margin-bottom: 10px;">Attention</h2>
+            <p id="confirmMsg" style="color: var(--text-muted); font-size: 14px; font-weight: 600; margin-bottom: 30px; line-height: 1.5;"></p>
+            <div style="display:flex; gap:12px;">
+                <button class="btn btn-outline" style="flex:1; margin-top:0;" onclick="closeConfirm(false)">Annuler</button>
+                <button class="btn btn-submit" style="flex:1; background: var(--danger); color: white; margin-top:0;" onclick="closeConfirm(true)">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE BILAN ANNUEL (NOUVELLE) -->
+    <div class="modal" id="annual-report-modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <button class="btn-close" onclick="closeModal('annual-report-modal')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                <h2 style="margin: 0; font-weight: 900; display: flex; align-items: center; gap: 8px;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    Bilan Annuel
+                </h2>
+                <select id="annual-year-select" style="width: auto; margin: 0; padding: 8px 12px; font-size: 14px; background: rgba(255,255,255,0.05);" onchange="renderAnnualReport()"></select>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                <div style="background: rgba(48, 209, 88, 0.1); border: 1px solid rgba(48, 209, 88, 0.3); border-radius: 16px; padding: 15px; text-align: center;">
+                    <div style="font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Entrées globales</div>
+                    <div style="font-size: 18px; font-weight: 900; color: var(--income-color); margin-top: 5px; font-family: monospace;" id="annual-in">+0,00 €</div>
+                </div>
+                <div style="background: rgba(255, 59, 48, 0.1); border: 1px solid rgba(255, 59, 48, 0.3); border-radius: 16px; padding: 15px; text-align: center;">
+                    <div style="font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Sorties globales</div>
+                    <div style="font-size: 18px; font-weight: 900; color: var(--expense-color); margin-top: 5px; font-family: monospace;" id="annual-out">-0,00 €</div>
+                </div>
+                <div style="grid-column: 1 / -1; background: var(--element); border: 1px solid var(--border); border-radius: 16px; padding: 15px; text-align: center;">
+                    <div style="font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Capacité d'épargne de l'année</div>
+                    <div style="font-size: 22px; font-weight: 900; margin-top: 5px; font-family: monospace;" id="annual-net">0,00 €</div>
+                </div>
+            </div>
+
+            <div style="background: rgba(10, 132, 255, 0.1); border: 1px solid rgba(10, 132, 255, 0.3); border-radius: 16px; padding: 15px; font-size: 13px; line-height: 1.5; margin-bottom: 25px;" id="annual-advice">
+                Calcul en cours...
+            </div>
+
+            <h3 style="font-size: 13px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; border-bottom: 1px dashed var(--border); padding-bottom: 10px; margin-bottom: 15px;">Évolution mois par mois</h3>
+            <div class="list-container" id="annual-months-list" style="gap: 8px;"></div>
+        </div>
+    </div>
+
+    <!-- MODALE COMPTE -->
+    <div class="modal" id="account-modal">
+        <div class="modal-content">
+            <h2 style="margin-top: 0; font-weight: 900;" id="acc-modal-title">Ajouter un compte</h2>
+            <form onsubmit="saveAccount(event)">
+                <input type="hidden" id="acc-id">
+                <input type="text" id="acc-name" placeholder="Nom (ex: Livret A, Swile, Carrefour...)" required>
+                <select id="acc-type">
+                    <option value="Courant">Compte Courant</option>
+                    <option value="Épargne">Compte Épargne</option>
+                    <option value="Investissement">Investissement (Crypto, Bourse)</option>
+                    <option value="Espèces">Espèces</option>
+                    <option value="Ticket Resto">Ticket Resto (Swile, Edenred...)</option>
+                    <option value="Fidélité">Carte de fidélité (Points ou cagnotte)</option>
+                </select>
+                <div class="form-row">
+                    <input type="number" id="acc-balance" placeholder="Solde actuel(le)" step="0.01" required>
+                    <select id="acc-unit">
+                        <option value="€">Euros (€)</option>
+                        <option value="Pts">Points (Pts)</option>
+                    </select>
+                </div>
+                <input type="text" id="acc-card-number" placeholder="Numéro de carte / Code (Optionnel)">
+                
+                <button type="submit" class="btn btn-submit">Enregistrer</button>
+                <button type="button" class="btn btn-cancel" onclick="closeModal('account-modal')">Annuler</button>
+                <button type="button" class="btn" id="acc-delete-btn" style="display: none; background: rgba(255, 59, 48, 0.1); color: #FF3B30; margin-top: 15px;" onclick="deleteAccount()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    Supprimer ce compte
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE DETTE -->
+    <div class="modal" id="debt-modal">
+        <div class="modal-content">
+            <h2 style="margin-top: 0; font-weight: 900;" id="debt-modal-title">Nouvelle dette</h2>
+            <form onsubmit="saveDebt(event)">
+                <input type="hidden" id="debt-id">
+                <input type="text" id="debt-name" placeholder="Motif (ex: Crédit Auto, Prêt Étudiant)" required>
+                <input type="number" id="debt-total" placeholder="Montant total emprunté (€)" step="0.01" required>
+                <input type="number" id="debt-remaining" placeholder="Reste à payer actuellement (€)" step="0.01" required>
+                
+                <button type="submit" class="btn btn-submit">Enregistrer</button>
+                <button type="button" class="btn btn-cancel" onclick="closeModal('debt-modal')">Annuler</button>
+                <button type="button" class="btn" id="debt-delete-btn" style="display: none; background: rgba(255, 59, 48, 0.1); color: #FF3B30; margin-top: 15px;" onclick="deleteDebt()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    Solder / Supprimer cette dette
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE TRANSACTION -->
+    <div class="modal" id="transaction-modal">
+        <div class="modal-content">
+            <h2 style="margin-top: 0; font-weight: 900;" id="tr-modal-title">Déclarer un total</h2>
+            <form onsubmit="saveTransaction(event)">
+                <input type="hidden" id="tr-id">
+                
+                <div class="form-row">
+                    <select id="tr-type" onchange="handleTrTypeChange()">
+                        <option value="Sortie">Sortie (Dépense)</option>
+                        <option value="Entrée">Entrée (Revenu)</option>
+                        <option value="Virement">Virement (Transfert)</option>
+                    </select>
+                    <input type="month" id="tr-month" required>
+                </div>
+                
+                <select id="tr-category"></select>
+                
+                <div id="tr-target-account-row" style="display: none;">
+                    <label style="font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; display: block;">Vers le compte (Destination)</label>
+                    <select id="tr-target-account"></select>
+                </div>
+                
+                <select id="tr-debt" style="display: none; border-color: var(--accent); background: rgba(10, 132, 255, 0.1);"></select>
+
+                <input type="number" id="tr-amount" placeholder="Montant (€)" step="0.01" min="0.01" required>
+                <input type="text" id="tr-title" placeholder="Note ou libellé (Optionnel)" >
+                
+                <label id="tr-account-label" style="font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; display: block;">Depuis le Compte</label>
+                <select id="tr-account" required></select>
+
+                <button type="submit" class="btn btn-submit">Enregistrer</button>
+                <button type="button" class="btn btn-cancel" onclick="closeModal('transaction-modal')">Annuler</button>
+                <button type="button" class="btn" id="tr-delete-btn" style="display: none; background: rgba(255, 59, 48, 0.1); color: #FF3B30; margin-top: 15px;" onclick="deleteTransaction()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    Supprimer l'opération
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE RÉGULIERS (ABONNEMENT / SALAIRE / VIREMENT) -->
+    <div class="modal" id="sub-modal">
+        <div class="modal-content">
+            <h2 style="margin-top: 0; font-weight: 900;" id="sub-modal-title">Nouvelle opération régulière</h2>
+            <form onsubmit="saveSubscription(event)">
+                <input type="hidden" id="sub-id">
+                
+                <select id="sub-type" onchange="handleSubModalTypeChange()" required style="margin-bottom: 15px;">
+                    <option value="Sortie">Sortie (Abonnement, Prélèvement)</option>
+                    <option value="Entrée">Entrée (Salaire, Rente)</option>
+                    <option value="Virement">Virement permanent (Inter-comptes)</option>
+                </select>
+
+                <input type="text" id="sub-name" placeholder="Nom (ex: Netflix, Salaire...)" required>
+                <input type="number" id="sub-amount" placeholder="Montant (€)" step="0.01" min="0.01" required>
+                
+                <label style="font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; display: block;">Fréquence</label>
+                <div class="form-row" style="align-items: center; gap: 10px;">
+                    <span style="font-size: 14px; font-weight: 700; white-space: nowrap;">Tous les</span>
+                    <input type="number" id="sub-freq-interval" value="1" min="1" required style="margin-bottom: 0;">
+                    <select id="sub-freq-unit" required style="margin-bottom: 0;">
+                        <option value="jours">Jours</option>
+                        <option value="semaines">Semaines</option>
+                        <option value="mois" selected>Mois</option>
+                        <option value="ans">Ans</option>
+                    </select>
+                </div>
+
+                <label style="font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; margin-top: 15px; display: block;">Prochaine exécution</label>
+                <input type="date" id="sub-nextdate" required>
+
+                <label id="sub-account-label" style="font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; margin-top: 15px; display: block;">Compte rattaché</label>
+                <select id="sub-account" required></select>
+
+                <!-- Zone masquée pour le virement -->
+                <div id="sub-target-account-row" style="display: none;">
+                    <label style="font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; margin-top: 15px; display: block;">Vers le compte (Destination)</label>
+                    <select id="sub-target-account"></select>
+                </div>
+
+                <button type="submit" class="btn btn-submit" id="sub-save-btn">Enregistrer</button>
+                <button type="button" class="btn btn-cancel" onclick="closeModal('sub-modal')">Annuler</button>
+                
+                <button type="button" class="btn" id="sub-reactivate-btn" style="display: none; background: rgba(48, 209, 88, 0.1); color: #30D158; margin-top: 15px;" onclick="reactivateSubscription()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    Réactiver l'opération
+                </button>
+                <button type="button" class="btn" id="sub-resilier-btn" style="display: none; background: rgba(255, 159, 10, 0.1); color: #FF9F0A; margin-top: 15px;" onclick="cancelSubscription()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                    Arrêter cette opération
+                </button>
+                <button type="button" class="btn" id="sub-delete-btn" style="display: none; background: rgba(255, 59, 48, 0.1); color: #FF3B30; margin-top: 10px;" onclick="deleteSubscription()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    Supprimer définitivement
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- MODALE DE CONFIRMATION ---
+        let confirmResolve = null;
+        function customConfirm(message) {
+            return new Promise(resolve => {
+                document.getElementById('confirmMsg').innerText = message;
+                document.getElementById('confirmModal').classList.add('show');
+                confirmResolve = resolve;
+            });
+        }
+
+        function closeConfirm(isConfirmed) {
+            document.getElementById('confirmModal').classList.remove('show');
+            if(confirmResolve) { confirmResolve(isConfirmed); confirmResolve = null; }
+        }
+
+        // --- BIBLIOTHÈQUE D'ICÔNES SVG (FEATHER ICONS) ---
+        const ICONS = {
+            bank: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`,
+            food: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>`,
+            gift: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>`,
+            cart: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>`,
+            repeat: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>`,
+            home: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>`,
+            car: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>`,
+            trendingDown: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg>`,
+            coffee: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>`,
+            plane: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>`,
+            monitor: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>`,
+            book: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`,
+            heart: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`,
+            box: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>`,
+            briefcase: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>`,
+            trendingUp: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>`,
+            calendar: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`,
+            pause: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>`,
+            card: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>`,
+            refresh: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 2 12"></path></svg>`,
+            chevronDown: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`,
+            chevronUp: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>`
+        };
+
+        // --- 1. DONNÉES GLOBALES ---
+        let financeData = {"comptes": [], "transactions": [], "abonnements": [], "dettes": []};
+        let myChart = null;
+        let activeTab = 'dash';
+        let currentMonthFilter = new Date().toISOString().slice(0, 7);
+
+        try {
+            let rawData = {"comptes": [{"id": 1, "name": "Compte courant", "type": "Courant", "balance": 1840.35, "cardNumber": "", "unit": "€"}, {"id": 2, "name": "Livret A", "type": "Épargne", "balance": 4650.0, "cardNumber": "", "unit": "€"}, {"id": 3, "name": "PEA", "type": "Investissement", "balance": 612.4, "cardNumber": "", "unit": "€"}, {"id": 4, "name": "Titres-restaurant", "type": "Ticket Resto", "balance": 88.0, "cardNumber": "", "unit": "€"}], "transactions": [{"id": 101, "accountId": 1, "amount": 1980, "category": "Salaire", "title": "Salaire", "type": "Entrée", "date": "2026-01-01", "month": "2026-01", "debtId": null, "targetAccountId": null}, {"id": 102, "accountId": 1, "amount": 620, "category": "Logement", "title": "Loyer", "type": "Sortie", "date": "2026-01-03", "month": "2026-01", "debtId": null, "targetAccountId": null}, {"id": 103, "accountId": 1, "amount": 79.4, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-01-04", "month": "2026-01", "debtId": null, "targetAccountId": null}, {"id": 104, "accountId": 1, "amount": 200, "category": "Virement", "title": "Vers le Livret A", "type": "Virement", "date": "2026-01-05", "month": "2026-01", "debtId": null, "targetAccountId": 2}, {"id": 105, "accountId": 1, "amount": 175, "category": "Remboursement dette", "title": "Mensualité voiture", "type": "Sortie", "date": "2026-01-06", "month": "2026-01", "debtId": 1, "targetAccountId": null}, {"id": 106, "accountId": 1, "amount": 66.9, "category": "Auto / Véhicule", "title": "Essence", "type": "Sortie", "date": "2026-01-08", "month": "2026-01", "debtId": null, "targetAccountId": null}, {"id": 107, "accountId": 1, "amount": 39.98, "category": "Abonnement", "title": "Internet et mobile", "type": "Sortie", "date": "2026-01-10", "month": "2026-01", "debtId": null, "targetAccountId": null}, {"id": 108, "accountId": 1, "amount": 89.15, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-01-12", "month": "2026-01", "debtId": null, "targetAccountId": null}, {"id": 109, "accountId": 1, "amount": 41.5, "category": "Sortie / Loisirs", "title": "Restaurant", "type": "Sortie", "date": "2026-01-15", "month": "2026-01", "debtId": null, "targetAccountId": null}, {"id": 110, "accountId": 1, "amount": 89.7, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-01-18", "month": "2026-01", "debtId": null, "targetAccountId": null}, {"id": 111, "accountId": 1, "amount": 11.3, "category": "Santé", "title": "Pharmacie", "type": "Sortie", "date": "2026-01-20", "month": "2026-01", "debtId": null, "targetAccountId": null}, {"id": 112, "accountId": 1, "amount": 22.4, "category": "Sortie / Loisirs", "title": "Sortie cinéma", "type": "Sortie", "date": "2026-01-23", "month": "2026-01", "debtId": null, "targetAccountId": null}, {"id": 113, "accountId": 1, "amount": 84.2, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-01-26", "month": "2026-01", "debtId": null, "targetAccountId": null}, {"id": 114, "accountId": 1, "amount": 1980, "category": "Salaire", "title": "Salaire", "type": "Entrée", "date": "2026-02-01", "month": "2026-02", "debtId": null, "targetAccountId": null}, {"id": 115, "accountId": 1, "amount": 620, "category": "Logement", "title": "Loyer", "type": "Sortie", "date": "2026-02-03", "month": "2026-02", "debtId": null, "targetAccountId": null}, {"id": 116, "accountId": 1, "amount": 92.4, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-02-04", "month": "2026-02", "debtId": null, "targetAccountId": null}, {"id": 117, "accountId": 1, "amount": 200, "category": "Virement", "title": "Vers le Livret A", "type": "Virement", "date": "2026-02-05", "month": "2026-02", "debtId": null, "targetAccountId": 2}, {"id": 118, "accountId": 1, "amount": 175, "category": "Remboursement dette", "title": "Mensualité voiture", "type": "Sortie", "date": "2026-02-06", "month": "2026-02", "debtId": 1, "targetAccountId": null}, {"id": 119, "accountId": 1, "amount": 52.9, "category": "Auto / Véhicule", "title": "Essence", "type": "Sortie", "date": "2026-02-08", "month": "2026-02", "debtId": null, "targetAccountId": null}, {"id": 120, "accountId": 1, "amount": 39.98, "category": "Abonnement", "title": "Internet et mobile", "type": "Sortie", "date": "2026-02-10", "month": "2026-02", "debtId": null, "targetAccountId": null}, {"id": 121, "accountId": 1, "amount": 88.15, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-02-12", "month": "2026-02", "debtId": null, "targetAccountId": null}, {"id": 122, "accountId": 1, "amount": 54.5, "category": "Sortie / Loisirs", "title": "Restaurant", "type": "Sortie", "date": "2026-02-15", "month": "2026-02", "debtId": null, "targetAccountId": null}, {"id": 123, "accountId": 1, "amount": 67.7, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-02-18", "month": "2026-02", "debtId": null, "targetAccountId": null}, {"id": 124, "accountId": 1, "amount": 10.3, "category": "Santé", "title": "Pharmacie", "type": "Sortie", "date": "2026-02-20", "month": "2026-02", "debtId": null, "targetAccountId": null}, {"id": 125, "accountId": 1, "amount": 22.4, "category": "Sortie / Loisirs", "title": "Sortie cinéma", "type": "Sortie", "date": "2026-02-23", "month": "2026-02", "debtId": null, "targetAccountId": null}, {"id": 126, "accountId": 1, "amount": 54.2, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-02-26", "month": "2026-02", "debtId": null, "targetAccountId": null}, {"id": 127, "accountId": 1, "amount": 1980, "category": "Salaire", "title": "Salaire", "type": "Entrée", "date": "2026-03-01", "month": "2026-03", "debtId": null, "targetAccountId": null}, {"id": 128, "accountId": 1, "amount": 620, "category": "Logement", "title": "Loyer", "type": "Sortie", "date": "2026-03-03", "month": "2026-03", "debtId": null, "targetAccountId": null}, {"id": 129, "accountId": 1, "amount": 89.4, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-03-04", "month": "2026-03", "debtId": null, "targetAccountId": null}, {"id": 130, "accountId": 1, "amount": 200, "category": "Virement", "title": "Vers le Livret A", "type": "Virement", "date": "2026-03-05", "month": "2026-03", "debtId": null, "targetAccountId": 2}, {"id": 131, "accountId": 1, "amount": 175, "category": "Remboursement dette", "title": "Mensualité voiture", "type": "Sortie", "date": "2026-03-06", "month": "2026-03", "debtId": 1, "targetAccountId": null}, {"id": 132, "accountId": 1, "amount": 56.9, "category": "Auto / Véhicule", "title": "Essence", "type": "Sortie", "date": "2026-03-08", "month": "2026-03", "debtId": null, "targetAccountId": null}, {"id": 133, "accountId": 1, "amount": 39.98, "category": "Abonnement", "title": "Internet et mobile", "type": "Sortie", "date": "2026-03-10", "month": "2026-03", "debtId": null, "targetAccountId": null}, {"id": 134, "accountId": 1, "amount": 85.15, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-03-12", "month": "2026-03", "debtId": null, "targetAccountId": null}, {"id": 135, "accountId": 1, "amount": 54.5, "category": "Sortie / Loisirs", "title": "Restaurant", "type": "Sortie", "date": "2026-03-15", "month": "2026-03", "debtId": null, "targetAccountId": null}, {"id": 136, "accountId": 1, "amount": 84.7, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-03-18", "month": "2026-03", "debtId": null, "targetAccountId": null}, {"id": 137, "accountId": 1, "amount": 22.3, "category": "Santé", "title": "Pharmacie", "type": "Sortie", "date": "2026-03-20", "month": "2026-03", "debtId": null, "targetAccountId": null}, {"id": 138, "accountId": 1, "amount": 22.4, "category": "Sortie / Loisirs", "title": "Sortie cinéma", "type": "Sortie", "date": "2026-03-23", "month": "2026-03", "debtId": null, "targetAccountId": null}, {"id": 139, "accountId": 1, "amount": 51.2, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-03-26", "month": "2026-03", "debtId": null, "targetAccountId": null}, {"id": 140, "accountId": 1, "amount": 1980, "category": "Salaire", "title": "Salaire", "type": "Entrée", "date": "2026-04-01", "month": "2026-04", "debtId": null, "targetAccountId": null}, {"id": 141, "accountId": 1, "amount": 620, "category": "Logement", "title": "Loyer", "type": "Sortie", "date": "2026-04-03", "month": "2026-04", "debtId": null, "targetAccountId": null}, {"id": 142, "accountId": 1, "amount": 68.4, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-04-04", "month": "2026-04", "debtId": null, "targetAccountId": null}, {"id": 143, "accountId": 1, "amount": 200, "category": "Virement", "title": "Vers le Livret A", "type": "Virement", "date": "2026-04-05", "month": "2026-04", "debtId": null, "targetAccountId": 2}, {"id": 144, "accountId": 1, "amount": 175, "category": "Remboursement dette", "title": "Mensualité voiture", "type": "Sortie", "date": "2026-04-06", "month": "2026-04", "debtId": 1, "targetAccountId": null}, {"id": 145, "accountId": 1, "amount": 46.9, "category": "Auto / Véhicule", "title": "Essence", "type": "Sortie", "date": "2026-04-08", "month": "2026-04", "debtId": null, "targetAccountId": null}, {"id": 146, "accountId": 1, "amount": 39.98, "category": "Abonnement", "title": "Internet et mobile", "type": "Sortie", "date": "2026-04-10", "month": "2026-04", "debtId": null, "targetAccountId": null}, {"id": 147, "accountId": 1, "amount": 83.15, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-04-12", "month": "2026-04", "debtId": null, "targetAccountId": null}, {"id": 148, "accountId": 1, "amount": 49.5, "category": "Sortie / Loisirs", "title": "Restaurant", "type": "Sortie", "date": "2026-04-15", "month": "2026-04", "debtId": null, "targetAccountId": null}, {"id": 149, "accountId": 1, "amount": 61.7, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-04-18", "month": "2026-04", "debtId": null, "targetAccountId": null}, {"id": 150, "accountId": 1, "amount": 12.3, "category": "Santé", "title": "Pharmacie", "type": "Sortie", "date": "2026-04-20", "month": "2026-04", "debtId": null, "targetAccountId": null}, {"id": 151, "accountId": 1, "amount": 22.4, "category": "Sortie / Loisirs", "title": "Sortie cinéma", "type": "Sortie", "date": "2026-04-23", "month": "2026-04", "debtId": null, "targetAccountId": null}, {"id": 152, "accountId": 1, "amount": 60.2, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-04-26", "month": "2026-04", "debtId": null, "targetAccountId": null}, {"id": 153, "accountId": 1, "amount": 1980, "category": "Salaire", "title": "Salaire", "type": "Entrée", "date": "2026-05-01", "month": "2026-05", "debtId": null, "targetAccountId": null}, {"id": 154, "accountId": 1, "amount": 620, "category": "Logement", "title": "Loyer", "type": "Sortie", "date": "2026-05-03", "month": "2026-05", "debtId": null, "targetAccountId": null}, {"id": 155, "accountId": 1, "amount": 74.4, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-05-04", "month": "2026-05", "debtId": null, "targetAccountId": null}, {"id": 156, "accountId": 1, "amount": 200, "category": "Virement", "title": "Vers le Livret A", "type": "Virement", "date": "2026-05-05", "month": "2026-05", "debtId": null, "targetAccountId": 2}, {"id": 157, "accountId": 1, "amount": 175, "category": "Remboursement dette", "title": "Mensualité voiture", "type": "Sortie", "date": "2026-05-06", "month": "2026-05", "debtId": 1, "targetAccountId": null}, {"id": 158, "accountId": 1, "amount": 62.9, "category": "Auto / Véhicule", "title": "Essence", "type": "Sortie", "date": "2026-05-08", "month": "2026-05", "debtId": null, "targetAccountId": null}, {"id": 159, "accountId": 1, "amount": 39.98, "category": "Abonnement", "title": "Internet et mobile", "type": "Sortie", "date": "2026-05-10", "month": "2026-05", "debtId": null, "targetAccountId": null}, {"id": 160, "accountId": 1, "amount": 86.15, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-05-12", "month": "2026-05", "debtId": null, "targetAccountId": null}, {"id": 161, "accountId": 1, "amount": 36.5, "category": "Sortie / Loisirs", "title": "Restaurant", "type": "Sortie", "date": "2026-05-15", "month": "2026-05", "debtId": null, "targetAccountId": null}, {"id": 162, "accountId": 1, "amount": 82.7, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-05-18", "month": "2026-05", "debtId": null, "targetAccountId": null}, {"id": 163, "accountId": 1, "amount": 11.3, "category": "Santé", "title": "Pharmacie", "type": "Sortie", "date": "2026-05-20", "month": "2026-05", "debtId": null, "targetAccountId": null}, {"id": 164, "accountId": 1, "amount": 22.4, "category": "Sortie / Loisirs", "title": "Sortie cinéma", "type": "Sortie", "date": "2026-05-23", "month": "2026-05", "debtId": null, "targetAccountId": null}, {"id": 165, "accountId": 1, "amount": 65.2, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-05-26", "month": "2026-05", "debtId": null, "targetAccountId": null}, {"id": 166, "accountId": 1, "amount": 1980, "category": "Salaire", "title": "Salaire", "type": "Entrée", "date": "2026-06-01", "month": "2026-06", "debtId": null, "targetAccountId": null}, {"id": 167, "accountId": 1, "amount": 620, "category": "Logement", "title": "Loyer", "type": "Sortie", "date": "2026-06-03", "month": "2026-06", "debtId": null, "targetAccountId": null}, {"id": 168, "accountId": 1, "amount": 91.4, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-06-04", "month": "2026-06", "debtId": null, "targetAccountId": null}, {"id": 169, "accountId": 1, "amount": 200, "category": "Virement", "title": "Vers le Livret A", "type": "Virement", "date": "2026-06-05", "month": "2026-06", "debtId": null, "targetAccountId": 2}, {"id": 170, "accountId": 1, "amount": 175, "category": "Remboursement dette", "title": "Mensualité voiture", "type": "Sortie", "date": "2026-06-06", "month": "2026-06", "debtId": 1, "targetAccountId": null}, {"id": 171, "accountId": 1, "amount": 52.9, "category": "Auto / Véhicule", "title": "Essence", "type": "Sortie", "date": "2026-06-08", "month": "2026-06", "debtId": null, "targetAccountId": null}, {"id": 172, "accountId": 1, "amount": 39.98, "category": "Abonnement", "title": "Internet et mobile", "type": "Sortie", "date": "2026-06-10", "month": "2026-06", "debtId": null, "targetAccountId": null}, {"id": 173, "accountId": 1, "amount": 62.15, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-06-12", "month": "2026-06", "debtId": null, "targetAccountId": null}, {"id": 174, "accountId": 1, "amount": 56.5, "category": "Sortie / Loisirs", "title": "Restaurant", "type": "Sortie", "date": "2026-06-15", "month": "2026-06", "debtId": null, "targetAccountId": null}, {"id": 175, "accountId": 1, "amount": 90.7, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-06-18", "month": "2026-06", "debtId": null, "targetAccountId": null}, {"id": 176, "accountId": 1, "amount": 10.3, "category": "Santé", "title": "Pharmacie", "type": "Sortie", "date": "2026-06-20", "month": "2026-06", "debtId": null, "targetAccountId": null}, {"id": 177, "accountId": 1, "amount": 22.4, "category": "Sortie / Loisirs", "title": "Sortie cinéma", "type": "Sortie", "date": "2026-06-23", "month": "2026-06", "debtId": null, "targetAccountId": null}, {"id": 178, "accountId": 1, "amount": 51.2, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-06-26", "month": "2026-06", "debtId": null, "targetAccountId": null}, {"id": 179, "accountId": 1, "amount": 1980, "category": "Salaire", "title": "Salaire", "type": "Entrée", "date": "2026-07-01", "month": "2026-07", "debtId": null, "targetAccountId": null}, {"id": 180, "accountId": 1, "amount": 620, "category": "Logement", "title": "Loyer", "type": "Sortie", "date": "2026-07-03", "month": "2026-07", "debtId": null, "targetAccountId": null}, {"id": 181, "accountId": 1, "amount": 62.4, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-07-04", "month": "2026-07", "debtId": null, "targetAccountId": null}, {"id": 182, "accountId": 1, "amount": 200, "category": "Virement", "title": "Vers le Livret A", "type": "Virement", "date": "2026-07-05", "month": "2026-07", "debtId": null, "targetAccountId": 2}, {"id": 183, "accountId": 1, "amount": 175, "category": "Remboursement dette", "title": "Mensualité voiture", "type": "Sortie", "date": "2026-07-06", "month": "2026-07", "debtId": 1, "targetAccountId": null}, {"id": 184, "accountId": 1, "amount": 47.9, "category": "Auto / Véhicule", "title": "Essence", "type": "Sortie", "date": "2026-07-08", "month": "2026-07", "debtId": null, "targetAccountId": null}, {"id": 185, "accountId": 1, "amount": 39.98, "category": "Abonnement", "title": "Internet et mobile", "type": "Sortie", "date": "2026-07-10", "month": "2026-07", "debtId": null, "targetAccountId": null}, {"id": 186, "accountId": 1, "amount": 73.15, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-07-12", "month": "2026-07", "debtId": null, "targetAccountId": null}, {"id": 187, "accountId": 1, "amount": 38.5, "category": "Sortie / Loisirs", "title": "Restaurant", "type": "Sortie", "date": "2026-07-15", "month": "2026-07", "debtId": null, "targetAccountId": null}, {"id": 188, "accountId": 1, "amount": 81.7, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-07-18", "month": "2026-07", "debtId": null, "targetAccountId": null}, {"id": 189, "accountId": 1, "amount": 16.3, "category": "Santé", "title": "Pharmacie", "type": "Sortie", "date": "2026-07-20", "month": "2026-07", "debtId": null, "targetAccountId": null}, {"id": 190, "accountId": 1, "amount": 22.4, "category": "Sortie / Loisirs", "title": "Sortie cinéma", "type": "Sortie", "date": "2026-07-23", "month": "2026-07", "debtId": null, "targetAccountId": null}, {"id": 191, "accountId": 1, "amount": 78.2, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-07-26", "month": "2026-07", "debtId": null, "targetAccountId": null}, {"id": 192, "accountId": 1, "amount": 1980, "category": "Salaire", "title": "Salaire", "type": "Entrée", "date": "2026-08-01", "month": "2026-08", "debtId": null, "targetAccountId": null}, {"id": 193, "accountId": 1, "amount": 620, "category": "Logement", "title": "Loyer", "type": "Sortie", "date": "2026-08-03", "month": "2026-08", "debtId": null, "targetAccountId": null}, {"id": 194, "accountId": 1, "amount": 75.4, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-08-04", "month": "2026-08", "debtId": null, "targetAccountId": null}, {"id": 195, "accountId": 1, "amount": 200, "category": "Virement", "title": "Vers le Livret A", "type": "Virement", "date": "2026-08-05", "month": "2026-08", "debtId": null, "targetAccountId": 2}, {"id": 196, "accountId": 1, "amount": 175, "category": "Remboursement dette", "title": "Mensualité voiture", "type": "Sortie", "date": "2026-08-06", "month": "2026-08", "debtId": 1, "targetAccountId": null}, {"id": 197, "accountId": 1, "amount": 57.9, "category": "Auto / Véhicule", "title": "Essence", "type": "Sortie", "date": "2026-08-08", "month": "2026-08", "debtId": null, "targetAccountId": null}, {"id": 198, "accountId": 1, "amount": 39.98, "category": "Abonnement", "title": "Internet et mobile", "type": "Sortie", "date": "2026-08-10", "month": "2026-08", "debtId": null, "targetAccountId": null}, {"id": 199, "accountId": 1, "amount": 61.15, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-08-12", "month": "2026-08", "debtId": null, "targetAccountId": null}, {"id": 200, "accountId": 1, "amount": 38.5, "category": "Sortie / Loisirs", "title": "Restaurant", "type": "Sortie", "date": "2026-08-15", "month": "2026-08", "debtId": null, "targetAccountId": null}, {"id": 201, "accountId": 1, "amount": 79.7, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-08-18", "month": "2026-08", "debtId": null, "targetAccountId": null}, {"id": 202, "accountId": 1, "amount": 9.3, "category": "Santé", "title": "Pharmacie", "type": "Sortie", "date": "2026-08-20", "month": "2026-08", "debtId": null, "targetAccountId": null}, {"id": 203, "accountId": 1, "amount": 22.4, "category": "Sortie / Loisirs", "title": "Sortie cinéma", "type": "Sortie", "date": "2026-08-23", "month": "2026-08", "debtId": null, "targetAccountId": null}, {"id": 204, "accountId": 1, "amount": 72.2, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-08-26", "month": "2026-08", "debtId": null, "targetAccountId": null}, {"id": 205, "accountId": 1, "amount": 1980, "category": "Salaire", "title": "Salaire", "type": "Entrée", "date": "2026-09-01", "month": "2026-09", "debtId": null, "targetAccountId": null}, {"id": 206, "accountId": 1, "amount": 620, "category": "Logement", "title": "Loyer", "type": "Sortie", "date": "2026-09-03", "month": "2026-09", "debtId": null, "targetAccountId": null}, {"id": 207, "accountId": 1, "amount": 78.4, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-09-04", "month": "2026-09", "debtId": null, "targetAccountId": null}, {"id": 208, "accountId": 1, "amount": 200, "category": "Virement", "title": "Vers le Livret A", "type": "Virement", "date": "2026-09-05", "month": "2026-09", "debtId": null, "targetAccountId": 2}, {"id": 209, "accountId": 1, "amount": 175, "category": "Remboursement dette", "title": "Mensualité voiture", "type": "Sortie", "date": "2026-09-06", "month": "2026-09", "debtId": 1, "targetAccountId": null}, {"id": 210, "accountId": 1, "amount": 59.9, "category": "Auto / Véhicule", "title": "Essence", "type": "Sortie", "date": "2026-09-08", "month": "2026-09", "debtId": null, "targetAccountId": null}, {"id": 211, "accountId": 1, "amount": 39.98, "category": "Abonnement", "title": "Internet et mobile", "type": "Sortie", "date": "2026-09-10", "month": "2026-09", "debtId": null, "targetAccountId": null}, {"id": 212, "accountId": 1, "amount": 76.15, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-09-12", "month": "2026-09", "debtId": null, "targetAccountId": null}, {"id": 213, "accountId": 1, "amount": 55.5, "category": "Sortie / Loisirs", "title": "Restaurant", "type": "Sortie", "date": "2026-09-15", "month": "2026-09", "debtId": null, "targetAccountId": null}, {"id": 214, "accountId": 1, "amount": 90.7, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-09-18", "month": "2026-09", "debtId": null, "targetAccountId": null}, {"id": 215, "accountId": 1, "amount": 19.3, "category": "Santé", "title": "Pharmacie", "type": "Sortie", "date": "2026-09-20", "month": "2026-09", "debtId": null, "targetAccountId": null}, {"id": 216, "accountId": 1, "amount": 22.4, "category": "Sortie / Loisirs", "title": "Sortie cinéma", "type": "Sortie", "date": "2026-09-23", "month": "2026-09", "debtId": null, "targetAccountId": null}, {"id": 217, "accountId": 1, "amount": 79.2, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-09-26", "month": "2026-09", "debtId": null, "targetAccountId": null}, {"id": 218, "accountId": 1, "amount": 1980, "category": "Salaire", "title": "Salaire", "type": "Entrée", "date": "2026-10-01", "month": "2026-10", "debtId": null, "targetAccountId": null}, {"id": 219, "accountId": 1, "amount": 620, "category": "Logement", "title": "Loyer", "type": "Sortie", "date": "2026-10-03", "month": "2026-10", "debtId": null, "targetAccountId": null}, {"id": 220, "accountId": 1, "amount": 71.4, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-10-04", "month": "2026-10", "debtId": null, "targetAccountId": null}, {"id": 221, "accountId": 1, "amount": 200, "category": "Virement", "title": "Vers le Livret A", "type": "Virement", "date": "2026-10-05", "month": "2026-10", "debtId": null, "targetAccountId": 2}, {"id": 222, "accountId": 1, "amount": 175, "category": "Remboursement dette", "title": "Mensualité voiture", "type": "Sortie", "date": "2026-10-06", "month": "2026-10", "debtId": 1, "targetAccountId": null}, {"id": 223, "accountId": 1, "amount": 51.9, "category": "Auto / Véhicule", "title": "Essence", "type": "Sortie", "date": "2026-10-08", "month": "2026-10", "debtId": null, "targetAccountId": null}, {"id": 224, "accountId": 1, "amount": 39.98, "category": "Abonnement", "title": "Internet et mobile", "type": "Sortie", "date": "2026-10-10", "month": "2026-10", "debtId": null, "targetAccountId": null}, {"id": 225, "accountId": 1, "amount": 76.15, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-10-12", "month": "2026-10", "debtId": null, "targetAccountId": null}, {"id": 226, "accountId": 1, "amount": 41.5, "category": "Sortie / Loisirs", "title": "Restaurant", "type": "Sortie", "date": "2026-10-15", "month": "2026-10", "debtId": null, "targetAccountId": null}, {"id": 227, "accountId": 1, "amount": 58.7, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-10-18", "month": "2026-10", "debtId": null, "targetAccountId": null}, {"id": 228, "accountId": 1, "amount": 18.3, "category": "Santé", "title": "Pharmacie", "type": "Sortie", "date": "2026-10-20", "month": "2026-10", "debtId": null, "targetAccountId": null}, {"id": 229, "accountId": 1, "amount": 22.4, "category": "Sortie / Loisirs", "title": "Sortie cinéma", "type": "Sortie", "date": "2026-10-23", "month": "2026-10", "debtId": null, "targetAccountId": null}, {"id": 230, "accountId": 1, "amount": 82.2, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-10-26", "month": "2026-10", "debtId": null, "targetAccountId": null}, {"id": 231, "accountId": 1, "amount": 1980, "category": "Salaire", "title": "Salaire", "type": "Entrée", "date": "2026-11-01", "month": "2026-11", "debtId": null, "targetAccountId": null}, {"id": 232, "accountId": 1, "amount": 620, "category": "Logement", "title": "Loyer", "type": "Sortie", "date": "2026-11-03", "month": "2026-11", "debtId": null, "targetAccountId": null}, {"id": 233, "accountId": 1, "amount": 65.4, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-11-04", "month": "2026-11", "debtId": null, "targetAccountId": null}, {"id": 234, "accountId": 1, "amount": 200, "category": "Virement", "title": "Vers le Livret A", "type": "Virement", "date": "2026-11-05", "month": "2026-11", "debtId": null, "targetAccountId": 2}, {"id": 235, "accountId": 1, "amount": 175, "category": "Remboursement dette", "title": "Mensualité voiture", "type": "Sortie", "date": "2026-11-06", "month": "2026-11", "debtId": 1, "targetAccountId": null}, {"id": 236, "accountId": 1, "amount": 55.9, "category": "Auto / Véhicule", "title": "Essence", "type": "Sortie", "date": "2026-11-08", "month": "2026-11", "debtId": null, "targetAccountId": null}, {"id": 237, "accountId": 1, "amount": 39.98, "category": "Abonnement", "title": "Internet et mobile", "type": "Sortie", "date": "2026-11-10", "month": "2026-11", "debtId": null, "targetAccountId": null}, {"id": 238, "accountId": 1, "amount": 61.15, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-11-12", "month": "2026-11", "debtId": null, "targetAccountId": null}, {"id": 239, "accountId": 1, "amount": 31.5, "category": "Sortie / Loisirs", "title": "Restaurant", "type": "Sortie", "date": "2026-11-15", "month": "2026-11", "debtId": null, "targetAccountId": null}, {"id": 240, "accountId": 1, "amount": 85.7, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-11-18", "month": "2026-11", "debtId": null, "targetAccountId": null}, {"id": 241, "accountId": 1, "amount": 89.9, "category": "Informatique / Serveur", "title": "Disque dur du serveur", "type": "Sortie", "date": "2026-11-20", "month": "2026-11", "debtId": null, "targetAccountId": null}, {"id": 242, "accountId": 1, "amount": 22.4, "category": "Sortie / Loisirs", "title": "Sortie cinéma", "type": "Sortie", "date": "2026-11-23", "month": "2026-11", "debtId": null, "targetAccountId": null}, {"id": 243, "accountId": 1, "amount": 80.2, "category": "Alimentation", "title": "Courses de la semaine", "type": "Sortie", "date": "2026-11-26", "month": "2026-11", "debtId": null, "targetAccountId": null}, {"id": 244, "accountId": 1, "amount": 1980, "category": "Salaire", "title": "Salaire", "type": "Entrée", "date": "2026-12-01", "month": "2026-12", "debtId": null, "targetAccountId": null}, {"id": 245, "accountId": 1, "amount": 620, "category": "Logement", "title": "Loyer", "type": "Sortie", "date": "2026-12-03", "month": "2026-12", "debtId": null, "targetAccountId": null}], "abonnements": [{"id": 1, "name": "Salaire", "amount": 1980, "accountId": 1, "frequency": "1", "nextDate": "2027-01-01", "status": "actif", "type": "Entrée", "category": "Salaire"}, {"id": 2, "name": "Loyer", "amount": 620, "accountId": 1, "frequency": "1", "nextDate": "2027-01-03", "status": "actif", "type": "Sortie", "category": "Logement"}, {"id": 3, "name": "Internet et mobile", "amount": 39.98, "accountId": 1, "frequency": "1", "nextDate": "2027-01-10", "status": "actif", "type": "Sortie", "category": "Abonnement"}, {"id": 4, "name": "Netflix", "amount": 13.49, "accountId": 1, "frequency": "1", "nextDate": "2027-01-14", "status": "actif", "type": "Sortie", "category": "Abonnement"}, {"id": 5, "name": "Assurance auto", "amount": 41.5, "accountId": 1, "frequency": "1", "nextDate": "2027-01-17", "status": "actif", "type": "Sortie", "category": "Auto / Véhicule"}, {"id": 6, "name": "Salle de sport", "amount": 24.9, "accountId": 1, "frequency": "1", "nextDate": "2027-01-21", "status": "actif", "type": "Sortie", "category": "Sortie / Loisirs"}], "dettes": [{"id": 1, "name": "Crédit auto", "totalAmount": 4500, "remainingAmount": 2975}]};
+            financeData = (typeof rawData === 'string') ? JSON.parse(rawData) : rawData;
+        } catch(e) { console.error("Erreur de chargement des données"); }
+
+        if (!financeData.comptes) financeData.comptes = [];
+        if (!financeData.transactions) financeData.transactions = [];
+        if (!financeData.abonnements) financeData.abonnements = [];
+        if (!financeData.dettes) financeData.dettes = [];
+
+        const catSorties = [
+            {val: "Alimentation", icon: ICONS.cart}, {val: "Abonnement", icon: ICONS.repeat}, {val: "Logement", icon: ICONS.home}, 
+            {val: "Auto / Véhicule", icon: ICONS.car}, {val: "Remboursement dette", icon: ICONS.trendingDown}, {val: "Sortie / Loisirs", icon: ICONS.coffee}, {val: "Voyage", icon: ICONS.plane}, 
+            {val: "Informatique / Serveur", icon: ICONS.monitor}, {val: "Scolarité", icon: ICONS.book}, {val: "Santé", icon: ICONS.heart}, {val: "Autre Dépense", icon: ICONS.box}
+        ];
+        const catEntrees = [
+            {val: "Salaire", icon: ICONS.briefcase}, {val: "Remboursement", icon: ICONS.refresh}, {val: "Cadeau", icon: ICONS.gift}, {val: "Autre Revenu", icon: ICONS.trendingUp}
+        ];
+
+        const accountGroups = [
+            { title: 'Comptes Bancaires & Espèces', icon: ICONS.bank, types: ['Courant', 'Épargne', 'Investissement', 'Espèces'] },
+            { title: 'Tickets Restaurant', icon: ICONS.food, types: ['Ticket Resto'] },
+            { title: 'Cartes de Fidélité', icon: ICONS.gift, types: ['Fidélité'] }
+        ];
+
+        function formatMoney(amount, unit) {
+            let parsed = parseFloat(amount);
+            if (isNaN(parsed)) parsed = 0;
+            if (!unit || unit === '€') return parsed.toLocaleString('fr-FR', {style: 'currency', currency: 'EUR'});
+            return parsed.toLocaleString('fr-FR') + ' ' + unit;
+        }
+
+        function updateDynamicTheme(netWealth) {
+            const root = document.documentElement;
+            if (isNaN(netWealth) || netWealth <= 0) {
+                root.style.setProperty('--accent', '#FF3B30');
+                root.style.setProperty('--accent-gradient', 'linear-gradient(135deg, #FF3B30, #FF8B82)');
+                root.style.setProperty('--accent-glow', 'rgba(255, 59, 48, 0.3)');
+                document.body.style.backgroundImage = 'radial-gradient(circle at 50% 0%, rgba(255, 59, 48, 0.15), transparent 40%), radial-gradient(circle at 10% 90%, rgba(20, 50, 90, 0.3), transparent 40%)';
+            } else if (netWealth >= 10000) {
+                root.style.setProperty('--accent', '#FFD60A');
+                root.style.setProperty('--accent-gradient', 'linear-gradient(135deg, #FFD60A, #FF9F0A)');
+                root.style.setProperty('--accent-glow', 'rgba(255, 214, 10, 0.3)');
+                document.body.style.backgroundImage = 'radial-gradient(circle at 50% 0%, rgba(255, 214, 10, 0.15), transparent 40%), radial-gradient(circle at 10% 90%, rgba(20, 50, 90, 0.3), transparent 40%)';
+            } else {
+                let ratio = netWealth / 10000;
+                let r = Math.round(10 + (255 - 10) * ratio);
+                let g = Math.round(132 + (214 - 132) * ratio);
+                let b = Math.round(255 + (10 - 255) * ratio);
+                root.style.setProperty('--accent', `rgb(${r}, ${g}, ${b})`);
+                root.style.setProperty('--accent-gradient', `linear-gradient(135deg, rgb(${r}, ${g}, ${b}), rgb(255, ${Math.round(132 - 32*ratio)}, 10))`);
+                root.style.setProperty('--accent-glow', `rgba(${r}, ${g}, ${b}, 0.3)`);
+                document.body.style.backgroundImage = `radial-gradient(circle at 50% 0%, rgba(${r}, ${g}, ${b}, 0.15), transparent 40%), radial-gradient(circle at 10% 90%, rgba(20, 50, 90, 0.3), transparent 40%)`;
+            }
+        }
+
+        async function processAutoSubscriptions() {
+            try {
+                let today = new Date(); today.setHours(0,0,0,0); let changed = false;
+                financeData.abonnements.forEach(sub => {
+                    if (sub.status === 'resilie') return;
+                    if (!sub.nextDate) return;
+                    
+                    let nextDate = new Date(sub.nextDate);
+                    while (nextDate <= today) {
+                        const trMonth = nextDate.toISOString().slice(0, 7);
+                        const trDate = nextDate.toISOString().split('T')[0];
+                        const subType = sub.type || 'Sortie'; 
+                        
+                        let transactionTitle = '';
+                        let transactionCat = '';
+                        
+                        if (subType === 'Entrée') {
+                            transactionTitle = `Revenu régulier : ${sub.name}`;
+                            transactionCat = 'Salaire';
+                        } else if (subType === 'Virement') {
+                            transactionTitle = `Virement permanent : ${sub.name}`;
+                            transactionCat = 'Virement';
+                        } else {
+                            transactionTitle = `Abonnement : ${sub.name}`;
+                            transactionCat = 'Abonnement';
+                        }
+
+                        const newTr = { 
+                            id: Date.now() + Math.floor(Math.random()*1000), 
+                            title: transactionTitle, 
+                            month: trMonth, 
+                            date: trDate, 
+                            type: subType, 
+                            amount: parseFloat(sub.amount), 
+                            category: transactionCat, 
+                            accountId: sub.accountId,
+                            targetAccountId: subType === 'Virement' ? sub.targetAccountId : null
+                        };
+                        financeData.transactions.push(newTr);
+                        
+                        let accSource = financeData.comptes.find(a => String(a.id) === String(sub.accountId)); 
+                        
+                        if (subType === 'Virement') {
+                            let accTarget = financeData.comptes.find(a => String(a.id) === String(sub.targetAccountId));
+                            if (accSource) accSource.balance -= parseFloat(sub.amount);
+                            if (accTarget) accTarget.balance += parseFloat(sub.amount);
+                        } else if (accSource) {
+                            if (subType === 'Entrée') accSource.balance += parseFloat(sub.amount);
+                            else accSource.balance -= parseFloat(sub.amount);
+                        }
+
+                        let interval = 1; let unit = 'mois';
+                        if (sub.frequency === 'mensuel') unit = 'mois';
+                        else if (sub.frequency === 'hebdomadaire') unit = 'semaines';
+                        else if (sub.frequency === 'annuel') unit = 'ans';
+                        else if (sub.frequency) { let parts = sub.frequency.split('_'); interval = parseInt(parts[0]) || 1; unit = parts[1] || 'mois'; }
+
+                        if (unit === 'jours') nextDate.setDate(nextDate.getDate() + interval);
+                        else if (unit === 'semaines') nextDate.setDate(nextDate.getDate() + (7 * interval));
+                        else if (unit === 'mois') nextDate.setMonth(nextDate.getMonth() + interval);
+                        else if (unit === 'ans') nextDate.setFullYear(nextDate.getFullYear() + interval);
+                        sub.nextDate = nextDate.toISOString().split('T')[0]; changed = true;
+                    }
+                });
+                return changed;
+            } catch(e) { return false; }
+        }
+
+        function initMonthSelector() { document.getElementById('global-month-selector').value = currentMonthFilter; }
+        function changeGlobalMonth() {
+            currentMonthFilter = document.getElementById('global-month-selector').value;
+            updateDashboard(); renderTransactions();
+        }
+
+        function switchTab(tabId) {
+            activeTab = tabId;
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            const btn = document.getElementById(`tab-${tabId}`); if(btn) btn.classList.add('active');
+            const view = document.getElementById(`view-${tabId}`); if(view) view.classList.add('active');
+            
+            const slider = document.getElementById('tab-slider'); 
+            if(slider && btn) { slider.style.width = btn.offsetWidth + 'px'; slider.style.left = btn.offsetLeft + 'px'; }
+
+            const fab = document.getElementById('main-fab');
+            if (tabId === 'dash') fab.style.display = 'none';
+            else fab.style.display = 'flex';
+
+            if(tabId === 'dash') updateDashboard();
+            if(tabId === 'trans') renderTransactions();
+            if(tabId === 'subs') renderSubscriptions();
+            if(tabId === 'acc') renderAccounts();
+            if(tabId === 'debts') renderDebts();
+        }
+
+        function handleFabClick() {
+            if (activeTab === 'acc') openAccountModal();
+            else if (activeTab === 'subs') openSubModal();
+            else if (activeTab === 'debts') openDebtModal();
+            else openTransactionModal(); 
+        }
+
+        function closeModal(modalId) { const m = document.getElementById(modalId); if(m) m.classList.remove('show'); }
+
+        // --- GESTION DU BILAN ANNUEL ---
+        function openAnnualReport() {
+            const years = new Set();
+            financeData.transactions.forEach(t => {
+                const y = (t.month || (t.date ? t.date.substring(0,7) : '')).substring(0,4);
+                if(y && y.length === 4) years.add(y);
+            });
+            const currentY = new Date().getFullYear();
+            const currentM = new Date().getMonth(); 
+            
+            let defaultYear = currentY;
+            if (currentM === 0 && years.has(String(currentY - 1))) {
+                defaultYear = currentY - 1;
+            } else if (years.size === 0) {
+                years.add(String(currentY));
+            }
+
+            const select = document.getElementById('annual-year-select');
+            select.innerHTML = '';
+            Array.from(years).sort().reverse().forEach(y => {
+                const opt = document.createElement('option');
+                opt.value = y; opt.innerText = "Année " + y;
+                if (y == defaultYear) opt.selected = true;
+                select.appendChild(opt);
+            });
+
+            renderAnnualReport();
+            document.getElementById('annual-report-modal').classList.add('show');
+        }
+
+        function renderAnnualReport() {
+            const year = document.getElementById('annual-year-select').value;
+            if(!year) return;
+
+            let totalIn = 0;
+            let totalOut = 0;
+            const monthsData = {};
+            for(let i=1; i<=12; i++) {
+                let mStr = i < 10 ? '0'+i : ''+i;
+                monthsData[mStr] = { in: 0, out: 0 };
+            }
+
+            financeData.transactions.forEach(t => {
+                const tMonth = t.month || (t.date ? t.date.substring(0, 7) : '');
+                if (tMonth.startsWith(year) && t.type !== 'Virement') {
+                    const m = tMonth.substring(5,7);
+                    const acc = financeData.comptes.find(a => String(a.id) === String(t.accountId));
+                    if (!acc || !acc.unit || acc.unit === '€') {
+                        if (t.type === 'Entrée') {
+                            totalIn += parseFloat(t.amount);
+                            if(monthsData[m]) monthsData[m].in += parseFloat(t.amount);
+                        } else {
+                            totalOut += parseFloat(t.amount);
+                            if(monthsData[m]) monthsData[m].out += parseFloat(t.amount);
+                        }
+                    }
+                }
+            });
+
+            const net = totalIn - totalOut;
+            document.getElementById('annual-in').innerText = '+ ' + formatMoney(totalIn, '€');
+            document.getElementById('annual-out').innerText = '- ' + formatMoney(totalOut, '€');
+            const netEl = document.getElementById('annual-net');
+            netEl.innerText = (net > 0 ? '+ ' : '') + formatMoney(net, '€');
+            netEl.style.color = net >= 0 ? 'var(--income-color)' : 'var(--expense-color)';
+
+            let adviceHtml = "";
+            if (totalIn === 0 && totalOut === 0) {
+                adviceHtml = "Aucune opération enregistrée pour cette année.";
+            } else {
+                let savingsRate = totalIn > 0 ? ((net / totalIn) * 100).toFixed(1) : 0;
+                if (net > 0) {
+                    if (savingsRate >= 20) adviceHtml = `🏆 <strong style="color:var(--accent);">Exceptionnel !</strong> Vous avez épargné <strong>${savingsRate}%</strong> de vos revenus sur l'année. Votre santé financière est excellente.`;
+                    else if (savingsRate >= 10) adviceHtml = `👍 <strong style="color:var(--accent);">Très bien !</strong> Vous avez mis de côté <strong>${savingsRate}%</strong> de vos revenus. Continuez sur cette voie pour faire grossir votre patrimoine.`;
+                    else adviceHtml = `✅ <strong style="color:var(--accent);">Année positive !</strong> Vous avez épargné <strong>${savingsRate}%</strong> de vos revenus. Pour optimiser, analysez les mois où vos dépenses ont été les plus fortes.`;
+                } else if (net < 0) {
+                    adviceHtml = `⚠️ <strong style="color:var(--danger);">Année en déficit !</strong> Vous avez dépensé <strong>${formatMoney(Math.abs(net), '€')}</strong> de plus que ce que vous avez gagné. Essayez de revoir vos abonnements ou vos dépenses non essentielles pour la prochaine année.`;
+                } else {
+                    adviceHtml = `⚖️ <strong style="color:var(--text-main);">À l'équilibre !</strong> Vous avez dépensé exactement ce que vous avez gagné. Essayez de dégager une petite marge de sécurité l'année prochaine.`;
+                }
+            }
+            document.getElementById('annual-advice').innerHTML = adviceHtml;
+
+            const monthNames = ["Janv.", "Févr.", "Mars", "Avril", "Mai", "Juin", "Juil.", "Août", "Sept.", "Oct.", "Nov.", "Déc."];
+            const listContainer = document.getElementById('annual-months-list');
+            listContainer.innerHTML = '';
+            
+            for(let i=1; i<=12; i++) {
+                let mStr = i < 10 ? '0'+i : ''+i;
+                let mData = monthsData[mStr];
+                let mNet = mData.in - mData.out;
+                let netClass = mNet >= 0 ? 'pos' : 'neg';
+                let netSign = mNet > 0 ? '+ ' : (mNet < 0 ? '- ' : '');
+
+                let opacity = (mData.in === 0 && mData.out === 0) ? '0.3' : '1';
+
+                listContainer.innerHTML += `
+                    <div style="display: flex; align-items: center; background: var(--element); padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); opacity: ${opacity};">
+                        <div style="font-weight: 800; width: 55px; font-size: 13px;">${monthNames[i-1]}</div>
+                        <div style="flex: 1; display:flex; justify-content:space-around; font-size:12px; font-family:monospace; font-weight: 700;">
+                            <span style="color:var(--income-color)">+${formatMoney(mData.in, '')}</span>
+                            <span style="color:var(--expense-color)">-${formatMoney(mData.out, '')}</span>
+                        </div>
+                        <div style="width: 80px; text-align:right; font-weight: 900; font-family: monospace; font-size: 14px;" class="${netClass}">${netSign}${formatMoney(Math.abs(mNet), '€')}</div>
+                    </div>
+                `;
+            }
+        }
+
+        // --- COMPTES ---
+        function renderAccounts() {
+            try {
+                const list = document.getElementById('accounts-list'); list.innerHTML = '';
+                if (financeData.comptes.length === 0) { list.innerHTML = '<div style="opacity:0.5; padding: 20px 0; text-align:center;">Aucun compte ou carte. Appuyez sur + en bas à droite pour commencer.</div>'; return; }
+
+                accountGroups.forEach(g => {
+                    const accsInGroup = financeData.comptes.filter(a => g.types.includes(a.type)); if (accsInGroup.length === 0) return;
+                    const details = document.createElement('details'); details.className = 'group-details'; details.open = true;
+                    const summary = document.createElement('summary'); 
+                    summary.innerHTML = `<div style="display:flex; align-items:center; gap:10px;">${g.icon} ${g.title}</div>`; 
+                    details.appendChild(summary);
+                    
+                    const content = document.createElement('div'); content.className = 'group-content accounts-grid';
+
+                    accsInGroup.forEach(acc => {
+                        let upcomingExpenses = 0; let upcomingIncomes = 0;
+                        financeData.abonnements.forEach(sub => { 
+                            if(sub.status !== 'resilie' && sub.nextDate && sub.nextDate.startsWith(currentMonthFilter)) {
+                                const subType = sub.type || 'Sortie';
+                                
+                                if (subType === 'Virement') {
+                                    if (String(sub.accountId) === String(acc.id)) upcomingExpenses += parseFloat(sub.amount || 0);
+                                    if (String(sub.targetAccountId) === String(acc.id)) upcomingIncomes += parseFloat(sub.amount || 0);
+                                } else if (String(sub.accountId) === String(acc.id)) {
+                                    if (subType === 'Entrée') upcomingIncomes += parseFloat(sub.amount || 0);
+                                    else upcomingExpenses += parseFloat(sub.amount || 0);
+                                }
+                            }
+                        });
+                        let projectedHtml = '';
+                        if (upcomingExpenses > 0 || upcomingIncomes > 0) { 
+                            const projectedBalance = parseFloat(acc.balance) - upcomingExpenses + upcomingIncomes; 
+                            projectedHtml = `<div style="font-size: 11px; opacity: 0.8; margin-top: 4px; color: var(--accent);">Projeté : ${formatMoney(projectedBalance, acc.unit)}</div>`; 
+                        }
+
+                        const card = document.createElement('div'); card.className = 'account-card'; card.onclick = () => editAccount(acc.id);
+                        let cardNumHtml = acc.cardNumber ? `<div style="font-size: 11px; opacity: 0.5; margin-top: 3px; word-break: break-all;">${ICONS.card} ${acc.cardNumber}</div>` : '';
+                        card.innerHTML = `
+                            <div class="acc-info"><span class="acc-name">${acc.name}</span><span class="acc-type">${acc.type}</span>${cardNumHtml}</div>
+                            <div style="text-align: right;"><div class="acc-balance">${formatMoney(acc.balance, acc.unit)}</div>${projectedHtml}</div>`;
+                        content.appendChild(card);
+                    });
+                    details.appendChild(content); list.appendChild(details);
+                });
+            } catch(e){}
+        }
+
+        function openAccountModal() {
+            document.getElementById('acc-id').value = ''; document.getElementById('acc-name').value = ''; document.getElementById('acc-type').value = 'Courant';
+            document.getElementById('acc-balance').value = ''; document.getElementById('acc-unit').value = '€'; document.getElementById('acc-card-number').value = '';
+            document.getElementById('acc-modal-title').innerText = "Ajouter un compte"; document.getElementById('acc-delete-btn').style.display = 'none';
+            document.getElementById('account-modal').classList.add('show');
+        }
+
+        function editAccount(id) {
+            const acc = financeData.comptes.find(a => String(a.id) === String(id)); if(!acc) return;
+            document.getElementById('acc-id').value = acc.id; document.getElementById('acc-name').value = acc.name;
+            document.getElementById('acc-type').value = acc.type; document.getElementById('acc-balance').value = acc.balance;
+            document.getElementById('acc-unit').value = acc.unit || '€'; document.getElementById('acc-card-number').value = acc.cardNumber || '';
+            document.getElementById('acc-modal-title').innerText = "Modifier le compte"; document.getElementById('acc-delete-btn').style.display = 'flex';
+            document.getElementById('account-modal').classList.add('show');
+        }
+
+        async function saveAccount(e) {
+            e.preventDefault(); const id = document.getElementById('acc-id').value;
+            const newAcc = { id: id ? parseInt(id) : Date.now(), name: document.getElementById('acc-name').value, type: document.getElementById('acc-type').value, balance: parseFloat(document.getElementById('acc-balance').value), unit: document.getElementById('acc-unit').value, cardNumber: document.getElementById('acc-card-number').value };
+            if (id) { const idx = financeData.comptes.findIndex(a => String(a.id) === String(id)); if (idx > -1) financeData.comptes[idx] = newAcc; } else financeData.comptes.push(newAcc);
+            await syncData(); closeModal('account-modal');
+        }
+
+        async function deleteAccount() {
+            if (!await customConfirm("Supprimer ce compte ? Attention, cela supprimera aussi toutes les opérations et abonnements liés à ce compte.")) return;
+            const id = parseInt(document.getElementById('acc-id').value);
+            financeData.comptes = financeData.comptes.filter(a => String(a.id) !== String(id));
+            financeData.transactions = financeData.transactions.filter(t => String(t.accountId) !== String(id) && String(t.targetAccountId) !== String(id));
+            financeData.abonnements = financeData.abonnements.filter(s => String(s.accountId) !== String(id) && String(s.targetAccountId) !== String(id));
+            await syncData(); closeModal('account-modal');
+        }
+
+        function populateAccountsDropdown(selectId) {
+            const select = document.getElementById(selectId); if(!select) return;
+            select.innerHTML = '';
+            financeData.comptes.forEach(a => { const opt = document.createElement('option'); opt.value = a.id; opt.innerText = `${a.name} (${parseFloat(a.balance).toFixed(2)}€)`; select.appendChild(opt); });
+        }
+
+        // --- DETTES ---
+        function renderDebts() {
+            try {
+                const list = document.getElementById('debts-list'); list.innerHTML = '';
+                if (financeData.dettes.length === 0) { list.innerHTML = '<div style="opacity:0.5; padding: 20px 0; text-align:center;">Aucun crédit ou dette en cours.</div>'; return; }
+                financeData.dettes.forEach(debt => {
+                    const total = parseFloat(debt.totalAmount); const remaining = parseFloat(debt.remainingAmount); const paid = total - remaining;
+                    const progress = total > 0 ? Math.min(100, Math.max(0, (paid / total) * 100)) : 0;
+                    const card = document.createElement('div'); card.className = 'account-card'; card.style.display = 'block'; card.onclick = () => editDebt(debt.id);
+                    card.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center;"><span class="acc-name">${debt.name}</span><span class="acc-balance" style="color:var(--expense-color)">- ${formatMoney(remaining, '€')}</span></div>
+                        <div style="font-size:11px; font-weight:700; color:var(--text-muted); margin-top:8px;">Remboursé : ${formatMoney(paid, '€')} sur ${formatMoney(total, '€')}</div>
+                        <div style="width:100%; height:8px; background:rgba(0,0,0,0.5); border-radius:10px; margin-top:10px; overflow:hidden;"><div style="height:100%; background:var(--accent-gradient); width:${progress}%; border-radius:10px;"></div></div>`;
+                    list.appendChild(card);
+                });
+            } catch(e){}
+        }
+
+        function openDebtModal() {
+            document.getElementById('debt-id').value = ''; document.getElementById('debt-name').value = '';
+            document.getElementById('debt-total').value = ''; document.getElementById('debt-remaining').value = '';
+            document.getElementById('debt-modal-title').innerText = "Nouvelle dette"; document.getElementById('debt-delete-btn').style.display = 'none';
+            document.getElementById('debt-modal').classList.add('show');
+        }
+
+        function editDebt(id) {
+            const debt = financeData.dettes.find(d => String(d.id) === String(id)); if(!debt) return;
+            document.getElementById('debt-id').value = debt.id; document.getElementById('debt-name').value = debt.name;
+            document.getElementById('debt-total').value = debt.totalAmount; document.getElementById('debt-remaining').value = debt.remainingAmount;
+            document.getElementById('debt-modal-title').innerText = "Modifier la dette"; document.getElementById('debt-delete-btn').style.display = 'flex';
+            document.getElementById('debt-modal').classList.add('show');
+        }
+
+        async function saveDebt(e) {
+            e.preventDefault(); const id = document.getElementById('debt-id').value;
+            const newDebt = { id: id ? parseInt(id) : Date.now(), name: document.getElementById('debt-name').value, totalAmount: parseFloat(document.getElementById('debt-total').value), remainingAmount: parseFloat(document.getElementById('debt-remaining').value) };
+            if(id) { const idx = financeData.dettes.findIndex(d => String(d.id) === String(id)); if(idx > -1) financeData.dettes[idx] = newDebt; } 
+            else financeData.dettes.push(newDebt);
+            await syncData(); closeModal('debt-modal');
+        }
+
+        async function deleteDebt() {
+            if(!await customConfirm("Supprimer définitivement cette dette ? Cette action est irréversible.")) return;
+            const id = parseInt(document.getElementById('debt-id').value);
+            financeData.dettes = financeData.dettes.filter(d => String(d.id) !== String(id));
+            await syncData(); closeModal('debt-modal');
+        }
+
+        // --- TRANSACTIONS ---
+        function populateDebtsDropdown() {
+            const select = document.getElementById('tr-debt'); if(!select) return;
+            select.innerHTML = '<option value="">Pas de liaison (Achat standard)</option>';
+            financeData.dettes.forEach(d => { const opt = document.createElement('option'); opt.value = d.id; opt.innerText = `Remboursement de : ${d.name} (Reste : ${d.remainingAmount}€)`; select.appendChild(opt); });
+        }
+
+        function handleTrTypeChange() {
+            const type = document.getElementById('tr-type').value;
+            const debtSelect = document.getElementById('tr-debt');
+            const catSelect = document.getElementById('tr-category');
+            const targetAccountRow = document.getElementById('tr-target-account-row');
+            const labelAccount = document.getElementById('tr-account-label');
+            
+            if (type === 'Virement') {
+                if (debtSelect) debtSelect.style.display = 'none';
+                if (catSelect) catSelect.style.display = 'none';
+                if (targetAccountRow) targetAccountRow.style.display = 'block';
+                if (labelAccount) labelAccount.innerText = "Depuis le compte (Source)";
+            } else {
+                if (targetAccountRow) targetAccountRow.style.display = 'none';
+                if (catSelect) catSelect.style.display = 'block';
+                if (labelAccount) labelAccount.innerText = "Depuis le Compte";
+                updateCategoryOptions('tr-category', 'tr-type');
+                if (type === 'Sortie') { if (debtSelect) debtSelect.style.display = 'block'; } 
+                else { if (debtSelect) { debtSelect.style.display = 'none'; debtSelect.value = ''; } }
+            }
+        }
+
+        function renderTransactions() {
+            try {
+                const container = document.getElementById('transactions-container'); container.innerHTML = '';
+                const filteredTrans = financeData.transactions.filter(t => (t.month || (t.date ? t.date.substring(0, 7) : '')) === currentMonthFilter);
+                if (financeData.comptes.length === 0) { container.innerHTML = '<div class="widget-card" style="opacity:0.5; text-align: center;">Aucun compte disponible pour afficher des opérations.</div>'; return; }
+
+                accountGroups.forEach(g => {
+                    const accsInGroup = financeData.comptes.filter(a => g.types.includes(a.type)); if (accsInGroup.length === 0) return;
+                    const details = document.createElement('details'); details.className = 'group-details'; details.open = true;
+                    const summary = document.createElement('summary'); 
+                    summary.innerHTML = `<div style="display:flex; align-items:center; gap:10px;">${g.icon} ${g.title}</div>`; 
+                    details.appendChild(summary);
+                    const content = document.createElement('div'); content.className = 'group-content';
+
+                    accsInGroup.forEach(acc => {
+                        const accTransactions = filteredTrans.filter(t => String(t.accountId) === String(acc.id) || (t.type === 'Virement' && String(t.targetAccountId) === String(acc.id)));
+                        const accBlock = document.createElement('div'); accBlock.className = 'widget-card'; accBlock.style.marginBottom = '20px';
+                        
+                        let upcomingExpenses = 0; let upcomingIncomes = 0;
+                        financeData.abonnements.forEach(sub => { 
+                            if(sub.status !== 'resilie' && sub.nextDate && sub.nextDate.startsWith(currentMonthFilter)) {
+                                const subType = sub.type || 'Sortie';
+                                if (subType === 'Virement') {
+                                    if (String(sub.accountId) === String(acc.id)) upcomingExpenses += parseFloat(sub.amount || 0);
+                                    if (String(sub.targetAccountId) === String(acc.id)) upcomingIncomes += parseFloat(sub.amount || 0);
+                                } else if (String(sub.accountId) === String(acc.id)) {
+                                    if (subType === 'Entrée') upcomingIncomes += parseFloat(sub.amount || 0);
+                                    else upcomingExpenses += parseFloat(sub.amount || 0);
+                                }
+                            }
+                        });
+                        let balanceDisplay = `Solde : ${formatMoney(acc.balance, acc.unit)}`;
+                        if (upcomingExpenses > 0 || upcomingIncomes > 0) { 
+                            const projectedBalance = parseFloat(acc.balance) - upcomingExpenses + upcomingIncomes; 
+                            balanceDisplay += `<br><span style="font-size: 11px; color: var(--accent); display: block; margin-top: 4px;">Projeté : ${formatMoney(projectedBalance, acc.unit)}</span>`; 
+                        }
+
+                        const titleDiv = document.createElement('div'); titleDiv.className = 'account-group-title'; titleDiv.innerHTML = `${ICONS.card} <span style="margin-left:8px;">${acc.name}</span> <div style="font-size: 13px; color:var(--text-muted); font-weight:700; margin-left:auto; text-align:right;">${balanceDisplay}</div>`;
+                        accBlock.appendChild(titleDiv);
+                        
+                        if (accTransactions.length === 0) {
+                            const emptyDiv = document.createElement('div'); emptyDiv.style.fontSize = "13px"; emptyDiv.style.opacity = "0.5"; emptyDiv.style.padding = "10px"; emptyDiv.innerText = "Aucune opération déclarée."; accBlock.appendChild(emptyDiv);
+                        } else {
+                            const listContainer = document.createElement('div'); listContainer.className = 'list-container';
+                            
+                            // TRI DES OPÉRATIONS POUR AVOIR LES PLUS RÉCENTES EN PREMIER
+                            accTransactions.reverse();
+
+                            accTransactions.forEach((tr, index) => {
+                                let icon = ICONS.box; let isIncome = tr.type === 'Entrée'; let displayCategory = tr.category; let displayTitle = tr.title || '';
+                                let isVirement = false;
+
+                                if (tr.type === 'Virement') {
+                                    icon = ICONS.refresh;
+                                    isVirement = true;
+                                    if (String(tr.accountId) === String(acc.id)) {
+                                        isIncome = false; const targetAcc = financeData.comptes.find(a => String(a.id) === String(tr.targetAccountId));
+                                        displayCategory = `Virement vers ${targetAcc ? targetAcc.name : 'compte cible'}`;
+                                    } else {
+                                        isIncome = true; const sourceAcc = financeData.comptes.find(a => String(a.id) === String(tr.accountId));
+                                        displayCategory = `Virement depuis ${sourceAcc ? sourceAcc.name : 'compte source'}`;
+                                    }
+                                } else { const catInfo = [...catSorties, ...catEntrees].find(c => c.val === tr.category); if(catInfo) icon = catInfo.icon; }
+
+                                const amountSign = isVirement ? '' : (isIncome ? '+ ' : '- ');
+                                const amountStr = amountSign + formatMoney(tr.amount, acc.unit);
+                                const amountColorClass = isVirement ? 'transfer' : (isIncome ? 'pos' : 'neg');
+
+                                const item = document.createElement('div'); item.className = 'list-item'; item.onclick = () => editTransaction(tr.id);
+                                
+                                if (index >= 5) {
+                                    item.classList.add('hidden-tr');
+                                    item.style.display = 'none';
+                                }
+
+                                let debtLabel = "";
+                                if (tr.debtId) {
+                                    const linkedDebt = financeData.dettes.find(d => String(d.id) === String(tr.debtId));
+                                    if (linkedDebt) debtLabel = ` <span style="font-size:10px; padding:3px 8px; background:rgba(255,59,48,0.15); color:var(--expense-color); border-radius:8px; margin-left:8px;">Remboursement : ${linkedDebt.name}</span>`;
+                                }
+
+                                item.innerHTML = `
+                                    <div class="item-left"><div class="item-icon">${icon}</div>
+                                        <div class="item-details"><span class="item-title">${displayCategory}${debtLabel}</span>${displayTitle ? `<span class="item-meta">${displayTitle}</span>` : ''}</div>
+                                    </div><div class="item-amount ${amountColorClass}">${amountStr}</div>`;
+                                listContainer.appendChild(item);
+                            });
+                            accBlock.appendChild(listContainer);
+
+                            if (accTransactions.length > 5) {
+                                const toggleBtn = document.createElement('button');
+                                toggleBtn.className = 'btn btn-outline';
+                                toggleBtn.style.marginTop = '15px';
+                                toggleBtn.innerHTML = `${ICONS.chevronDown} Voir les ${accTransactions.length - 5} autres opérations`;
+                                
+                                let isExpanded = false;
+                                toggleBtn.onclick = () => {
+                                    isExpanded = !isExpanded;
+                                    const hiddenItems = listContainer.querySelectorAll('.hidden-tr');
+                                    hiddenItems.forEach(el => el.style.display = isExpanded ? 'flex' : 'none');
+                                    toggleBtn.innerHTML = isExpanded 
+                                        ? `${ICONS.chevronUp} Voir moins` 
+                                        : `${ICONS.chevronDown} Voir les ${accTransactions.length - 5} autres opérations`;
+                                };
+                                accBlock.appendChild(toggleBtn);
+                            }
+                        }
+                        content.appendChild(accBlock);
+                    });
+                    details.appendChild(content); container.appendChild(details);
+                });
+            } catch(e){}
+        }
+
+        function updateCategoryOptions(selectId, typeId) {
+            try {
+                const type = document.getElementById(typeId).value;
+                const select = document.getElementById(selectId);
+                if(!select) return;
+                select.innerHTML = '';
+                const list = type === 'Entrée' ? catEntrees : catSorties;
+                list.forEach(c => { const opt = document.createElement('option'); opt.value = c.val; opt.innerText = c.val; select.appendChild(opt); });
+            } catch(e){}
+        }
+
+        function openTransactionModal() {
+            try {
+                if(financeData.comptes.length === 0) { alert("Créez un compte d'abord !"); return; }
+                document.getElementById('tr-id').value = ''; document.getElementById('tr-title').value = '';
+                document.getElementById('tr-amount').value = ''; document.getElementById('tr-month').value = currentMonthFilter;
+                document.getElementById('tr-type').value = 'Sortie';
+                
+                populateDebtsDropdown(); 
+                populateAccountsDropdown('tr-account'); 
+                populateAccountsDropdown('tr-target-account');
+                handleTrTypeChange();
+                
+                document.getElementById('tr-modal-title').innerText = "Déclarer une opération"; 
+                document.getElementById('tr-delete-btn').style.display = 'none';
+                document.getElementById('transaction-modal').classList.add('show');
+            } catch(e){ alert("Erreur d'initialisation du formulaire."); }
+        }
+
+        function editTransaction(id) {
+            try {
+                const tr = financeData.transactions.find(t => String(t.id) === String(id)); if(!tr) return;
+                document.getElementById('tr-id').value = tr.id; document.getElementById('tr-title').value = tr.title || '';
+                document.getElementById('tr-amount').value = tr.amount; document.getElementById('tr-month').value = tr.month || (tr.date ? tr.date.substring(0, 7) : currentMonthFilter);
+                document.getElementById('tr-type').value = tr.type;
+                
+                populateDebtsDropdown(); populateAccountsDropdown('tr-account'); populateAccountsDropdown('tr-target-account');
+                handleTrTypeChange();
+                
+                document.getElementById('tr-account').value = tr.accountId;
+                if (tr.type === 'Virement') { 
+                    document.getElementById('tr-target-account').value = tr.targetAccountId || ''; 
+                } else {
+                    if (document.getElementById('tr-debt')) document.getElementById('tr-debt').value = tr.debtId || '';
+                    document.getElementById('tr-category').value = tr.category;
+                }
+                document.getElementById('tr-modal-title').innerText = "Modifier l'opération"; 
+                document.getElementById('tr-delete-btn').style.display = 'flex';
+                document.getElementById('transaction-modal').classList.add('show');
+            } catch(e){}
+        }
+
+        async function saveTransaction(e) {
+            e.preventDefault();
+            const id = document.getElementById('tr-id').value; const amount = parseFloat(document.getElementById('tr-amount').value);
+            const type = document.getElementById('tr-type').value; const accountId = parseInt(document.getElementById('tr-account').value);
+            
+            let targetAccountId = null; let finalCategory = ''; let debtId = null;
+            if (type === 'Virement') {
+                targetAccountId = parseInt(document.getElementById('tr-target-account').value);
+                if (accountId === targetAccountId) { alert("Le compte source et destination doivent être différents."); return; }
+                finalCategory = 'Virement';
+            } else {
+                finalCategory = document.getElementById('tr-category').value;
+                const debtSelect = document.getElementById('tr-debt'); debtId = (debtSelect && debtSelect.value) ? parseInt(debtSelect.value) : null;
+                if (debtId) finalCategory = "Remboursement dette";
+            }
+
+            const newTr = { id: id ? parseInt(id) : Date.now(), title: document.getElementById('tr-title').value, month: document.getElementById('tr-month').value, type: type, amount: amount, category: finalCategory, accountId: accountId, targetAccountId: targetAccountId, debtId: debtId };
+
+            if (id) {
+                const oldTr = financeData.transactions.find(t => String(t.id) === String(id));
+                if(oldTr) { 
+                    if (oldTr.type === 'Virement') {
+                        const oldSource = financeData.comptes.find(a => String(a.id) === String(oldTr.accountId));
+                        const oldTarget = financeData.comptes.find(a => String(a.id) === String(oldTr.targetAccountId));
+                        if (oldSource) oldSource.balance += oldTr.amount; if (oldTarget) oldTarget.balance -= oldTr.amount;
+                    } else {
+                        const oldAcc = financeData.comptes.find(a => String(a.id) === String(oldTr.accountId)); if(oldAcc) oldAcc.balance += (oldTr.type === 'Entrée' ? -oldTr.amount : oldTr.amount); 
+                        if(oldTr.debtId) { const oldDebt = financeData.dettes.find(d => String(d.id) === String(oldTr.debtId)); if(oldDebt) oldDebt.remainingAmount += oldTr.amount; }
+                    }
+                }
+                const idx = financeData.transactions.findIndex(t => String(t.id) === String(id)); if(idx > -1) financeData.transactions[idx] = newTr;
+            } else financeData.transactions.push(newTr);
+
+            if (type === 'Virement') {
+                const sourceAcc = financeData.comptes.find(a => String(a.id) === String(accountId));
+                const targetAcc = financeData.comptes.find(a => String(a.id) === String(targetAccountId));
+                if (sourceAcc) sourceAcc.balance -= amount; if (targetAcc) targetAcc.balance += amount;
+            } else {
+                const targetAcc = financeData.comptes.find(a => String(a.id) === String(accountId)); if(targetAcc) targetAcc.balance += (type === 'Entrée' ? amount : -amount);
+                if (debtId) { const targetDebt = financeData.dettes.find(d => String(d.id) === String(debtId)); if(targetDebt) targetDebt.remainingAmount -= amount; }
+            }
+            await syncData(); closeModal('transaction-modal');
+        }
+
+        async function deleteTransaction() {
+            if(!await customConfirm("Supprimer cette opération ? Tout le solde sera recalculé.")) return;
+            const id = parseInt(document.getElementById('tr-id').value);
+            const tr = financeData.transactions.find(t => String(t.id) === String(id));
+            if(tr) { 
+                if (tr.type === 'Virement') {
+                    const sourceAcc = financeData.comptes.find(a => String(a.id) === String(tr.accountId));
+                    const targetAcc = financeData.comptes.find(a => String(a.id) === String(tr.targetAccountId));
+                    if (sourceAcc) sourceAcc.balance += tr.amount; if (targetAcc) targetAcc.balance -= tr.amount;
+                } else {
+                    const acc = financeData.comptes.find(a => String(a.id) === String(tr.accountId)); if(acc) acc.balance += (tr.type === 'Entrée' ? -tr.amount : tr.amount); 
+                    if(tr.debtId) { const debt = financeData.dettes.find(d => String(d.id) === String(tr.debtId)); if(debt) debt.remainingAmount += tr.amount; }
+                }
+            }
+            financeData.transactions = financeData.transactions.filter(t => String(t.id) !== String(id));
+            await syncData(); closeModal('transaction-modal');
+        }
+
+        // --- ABONNEMENTS / SALAIRES / VIREMENTS (RÉGULIERS) ---
+        function handleSubModalTypeChange() {
+            const type = document.getElementById('sub-type').value;
+            const targetRow = document.getElementById('sub-target-account-row');
+            const sourceLabel = document.getElementById('sub-account-label');
+
+            if (type === 'Virement') {
+                targetRow.style.display = 'block';
+                sourceLabel.innerText = "Depuis le compte (Source)";
+            } else {
+                targetRow.style.display = 'none';
+                sourceLabel.innerText = "Compte rattaché";
+            }
+        }
+
+        function renderSubscriptions() {
+            try {
+                const list = document.getElementById('subs-list'); const timeline = document.getElementById('subs-timeline');
+                const cancelledList = document.getElementById('cancelled-subs-list'); const cancelledContainer = document.getElementById('cancelled-subs-container');
+                list.innerHTML = ''; timeline.innerHTML = ''; cancelledList.innerHTML = '';
+                
+                const activeSubs = financeData.abonnements.filter(s => s.status !== 'resilie');
+                const cancelledSubs = financeData.abonnements.filter(s => s.status === 'resilie');
+
+                if (activeSubs.length === 0) list.innerHTML = '<div style="opacity:0.5; padding: 20px 0; text-align: center;">Aucune opération régulière active.</div>'; 
+                else {
+                    const sortedSubs = [...activeSubs].sort((a, b) => new Date(a.nextDate) - new Date(b.nextDate));
+                    sortedSubs.forEach(sub => {
+                        const acc = financeData.comptes.find(a => String(a.id) === String(sub.accountId)); const accName = acc ? acc.name : "?";
+                        let freqDisplay = "Inconnue";
+                        if(sub.frequency === 'mensuel') freqDisplay = "Tous les mois";
+                        else if(sub.frequency === 'hebdomadaire') freqDisplay = "Toutes les semaines";
+                        else if(sub.frequency === 'annuel') freqDisplay = "Tous les ans";
+                        else if (sub.frequency) { let parts = sub.frequency.split('_'); freqDisplay = `Tous les ${parts[0]} ${parts[1]}`; }
+                        
+                        const subType = sub.type || 'Sortie';
+                        const isIncome = subType === 'Entrée';
+                        const isVirement = subType === 'Virement';
+                        
+                        const d = new Date(sub.nextDate); const diffDays = Math.ceil((d - new Date()) / (1000 * 60 * 60 * 24));
+                        const pill = document.createElement('div'); 
+                        pill.className = `sub-pill ${diffDays <= 3 && !isIncome && !isVirement ? 'urgent' : ''}`; 
+                        pill.innerHTML = `${ICONS.calendar} ${d.getDate()}/${d.getMonth()+1} : ${sub.name}`; 
+                        timeline.appendChild(pill);
+
+                        const item = document.createElement('div'); item.className = 'list-item'; item.onclick = () => editSubscription(sub.id);
+                        
+                        let iconSub = ICONS.repeat;
+                        if (isIncome) iconSub = ICONS.briefcase;
+                        if (isVirement) iconSub = ICONS.refresh;
+
+                        let amountSign = isIncome ? '+' : '-';
+                        let amountClass = isIncome ? 'pos' : 'neg';
+                        if (isVirement) { amountSign = ''; amountClass = 'transfer'; }
+
+                        let metaText = `${subType} • ${freqDisplay} • Depuis ${accName}`;
+                        if (isVirement) {
+                            const targetAcc = financeData.comptes.find(a => String(a.id) === String(sub.targetAccountId));
+                            metaText = `Virement • ${freqDisplay} • ${accName} ➔ ${targetAcc ? targetAcc.name : '?'}`;
+                        } else if (isIncome) {
+                            metaText = `Entrée • ${freqDisplay} • Vers ${accName}`;
+                        }
+
+                        item.innerHTML = `<div class="item-left"><div class="item-icon">${iconSub}</div><div class="item-details"><span class="item-title">${sub.name}</span><span class="item-meta">${metaText}</span></div></div><div class="item-amount ${amountClass}">${amountSign} ${formatMoney(sub.amount, acc ? acc.unit : '€')}</div>`;
+                        list.appendChild(item);
+                    });
+                }
+
+                if (cancelledSubs.length > 0) {
+                    cancelledContainer.style.display = 'block';
+                    cancelledSubs.forEach(sub => {
+                        const acc = financeData.comptes.find(a => String(a.id) === String(sub.accountId)); const accName = acc ? acc.name : "?";
+                        const subType = sub.type || 'Sortie';
+                        const isIncome = subType === 'Entrée';
+                        const isVirement = subType === 'Virement';
+                        
+                        let amountSign = isIncome ? '+' : '-';
+                        let amountClass = isIncome ? 'pos' : 'neg';
+                        if (isVirement) { amountSign = ''; amountClass = 'transfer'; }
+
+                        let metaText = `Arrêté • Depuis ${accName}`;
+                        if (isVirement) metaText = `Virement arrêté • Depuis ${accName}`;
+                        if (isIncome) metaText = `Arrêté • Vers ${accName}`;
+
+                        const item = document.createElement('div'); item.className = 'list-item'; item.style.opacity = '0.6'; item.onclick = () => editSubscription(sub.id);
+                        item.innerHTML = `<div class="item-left"><div class="item-icon">${ICONS.pause}</div><div class="item-details"><span class="item-title" style="text-decoration: line-through;">${sub.name}</span><span class="item-meta">${metaText}</span></div></div><div class="item-amount ${amountClass}">${amountSign} ${formatMoney(sub.amount, acc ? acc.unit : '€')}</div>`;
+                        cancelledList.appendChild(item);
+                    });
+                } else cancelledContainer.style.display = 'none';
+            } catch(e){}
+        }
+
+        function openSubModal() {
+            try {
+                if(financeData.comptes.length === 0) { alert("Créez un compte d'abord !"); return; }
+                document.getElementById('sub-id').value = ''; 
+                document.getElementById('sub-type').value = 'Sortie';
+                document.getElementById('sub-name').value = ''; document.getElementById('sub-amount').value = ''; 
+                document.getElementById('sub-freq-interval').value = '1'; document.getElementById('sub-freq-unit').value = 'mois';
+                document.getElementById('sub-nextdate').value = new Date().toISOString().split('T')[0];
+                
+                populateAccountsDropdown('sub-account');
+                populateAccountsDropdown('sub-target-account');
+                handleSubModalTypeChange();
+
+                document.getElementById('sub-modal-title').innerText = "Nouvelle opération régulière";
+                document.getElementById('sub-reactivate-btn').style.display = 'none'; document.getElementById('sub-resilier-btn').style.display = 'none'; document.getElementById('sub-delete-btn').style.display = 'none';
+                document.getElementById('sub-modal').classList.add('show');
+            } catch(e){}
+        }
+
+        function editSubscription(id) {
+            try {
+                const sub = financeData.abonnements.find(s => String(s.id) === String(id)); if(!sub) return;
+                document.getElementById('sub-id').value = sub.id; 
+                document.getElementById('sub-type').value = sub.type || 'Sortie';
+                document.getElementById('sub-name').value = sub.name; 
+                document.getElementById('sub-amount').value = sub.amount; 
+                let interval = '1'; let unit = 'mois';
+                if (sub.frequency === 'mensuel') unit = 'mois';
+                else if (sub.frequency === 'hebdomadaire') unit = 'semaines';
+                else if (sub.frequency === 'annuel') unit = 'ans';
+                else if (sub.frequency) { let parts = sub.frequency.split('_'); interval = parts[0] || '1'; unit = parts[1] || 'mois'; }
+                
+                document.getElementById('sub-freq-interval').value = interval; document.getElementById('sub-freq-unit').value = unit; document.getElementById('sub-nextdate').value = sub.nextDate;
+                
+                populateAccountsDropdown('sub-account'); 
+                populateAccountsDropdown('sub-target-account');
+                handleSubModalTypeChange();
+                
+                document.getElementById('sub-account').value = sub.accountId;
+                if (sub.type === 'Virement') document.getElementById('sub-target-account').value = sub.targetAccountId || '';
+
+                document.getElementById('sub-modal-title').innerText = "Modifier l'opération";
+
+                if (sub.status === 'resilie') {
+                    document.getElementById('sub-reactivate-btn').style.display = 'flex'; document.getElementById('sub-resilier-btn').style.display = 'none';
+                } else {
+                    document.getElementById('sub-reactivate-btn').style.display = 'none'; document.getElementById('sub-resilier-btn').style.display = 'flex';
+                }
+                document.getElementById('sub-delete-btn').style.display = 'flex'; document.getElementById('sub-modal').classList.add('show');
+            } catch(e){}
+        }
+
+        async function saveSubscription(e) {
+            e.preventDefault(); 
+            const id = document.getElementById('sub-id').value; 
+            const freqStr = document.getElementById('sub-freq-interval').value + '_' + document.getElementById('sub-freq-unit').value;
+            const type = document.getElementById('sub-type').value;
+            const accountId = parseInt(document.getElementById('sub-account').value);
+            let targetAccountId = null;
+
+            if (type === 'Virement') {
+                targetAccountId = parseInt(document.getElementById('sub-target-account').value);
+                if (accountId === targetAccountId) return alert("Le compte source et destination doivent être différents.");
+            }
+
+            const newSub = { 
+                id: id ? parseInt(id) : Date.now(), 
+                type: type,
+                name: document.getElementById('sub-name').value, 
+                amount: parseFloat(document.getElementById('sub-amount').value), 
+                frequency: freqStr, 
+                nextDate: document.getElementById('sub-nextdate').value, 
+                accountId: accountId, 
+                targetAccountId: targetAccountId,
+                status: id ? financeData.abonnements.find(s => String(s.id) === String(id))?.status || 'active' : 'active' 
+            };
+            
+            if (id) { const idx = financeData.abonnements.findIndex(s => String(s.id) === String(id)); if(idx > -1) financeData.abonnements[idx] = newSub; } 
+            else financeData.abonnements.push(newSub);
+            
+            await syncData(); closeModal('sub-modal');
+        }
+
+        async function cancelSubscription() {
+            const id = parseInt(document.getElementById('sub-id').value); const sub = financeData.abonnements.find(s => String(s.id) === String(id));
+            if(sub) { sub.status = 'resilie'; await syncData(); closeModal('sub-modal'); }
+        }
+
+        async function reactivateSubscription() {
+            const id = parseInt(document.getElementById('sub-id').value); const sub = financeData.abonnements.find(s => String(s.id) === String(id));
+            if(sub) { 
+                sub.status = 'active'; 
+                sub.type = document.getElementById('sub-type').value;
+                sub.name = document.getElementById('sub-name').value; 
+                sub.amount = parseFloat(document.getElementById('sub-amount').value); 
+                sub.frequency = document.getElementById('sub-freq-interval').value + '_' + document.getElementById('sub-freq-unit').value; 
+                sub.nextDate = document.getElementById('sub-nextdate').value; 
+                sub.accountId = parseInt(document.getElementById('sub-account').value); 
+                
+                if (sub.type === 'Virement') {
+                    sub.targetAccountId = parseInt(document.getElementById('sub-target-account').value);
+                    if (sub.accountId === sub.targetAccountId) return alert("Le compte source et destination doivent être différents.");
+                } else {
+                    sub.targetAccountId = null;
+                }
+                
+                await syncData(); closeModal('sub-modal'); 
+            }
+        }
+
+        async function deleteSubscription() {
+            if(!await customConfirm("Supprimer définitivement cette opération régulière ? (Les écritures passées seront conservées dans l'historique).")) return;
+            const id = parseInt(document.getElementById('sub-id').value); financeData.abonnements = financeData.abonnements.filter(s => String(s.id) !== String(id));
+            await syncData(); closeModal('sub-modal');
+        }
+
+        // --- DASHBOARD, GRAPHIQUE BOURSE & RAPPORT ---
+        function updateDashboard() {
+            try {
+                const totalAssets = financeData.comptes.reduce((sum, acc) => { if (!acc.unit || acc.unit === '€') return sum + parseFloat(acc.balance); return sum; }, 0);
+                const totalDebts = financeData.dettes.reduce((sum, d) => sum + parseFloat(d.remainingAmount), 0);
+                const netWealth = totalAssets - totalDebts;
+
+                updateDynamicTheme(netWealth);
+
+                document.getElementById('global-balance').innerText = formatMoney(netWealth, '€');
+                document.getElementById('total-assets').innerText = formatMoney(totalAssets, '€');
+                document.getElementById('total-debts').innerText = formatMoney(totalDebts, '€');
+
+                let upcomingExpensesTotal = 0;
+                let upcomingIncomesTotal = 0;
+                financeData.abonnements.forEach(sub => {
+                    if(sub.status !== 'resilie' && sub.nextDate && sub.nextDate.startsWith(currentMonthFilter)) {
+                        let acc = financeData.comptes.find(a => String(a.id) === String(sub.accountId)); 
+                        if (!acc || !acc.unit || acc.unit === '€') {
+                            const subType = sub.type || 'Sortie';
+                            if (subType === 'Entrée') upcomingIncomesTotal += parseFloat(sub.amount || 0);
+                            else if (subType === 'Sortie') upcomingExpensesTotal += parseFloat(sub.amount || 0);
+                        }
+                    }
+                });
+                
+                let projectedHtml = '';
+                if (upcomingExpensesTotal > 0 || upcomingIncomesTotal > 0) {
+                    const projectedAssets = totalAssets - upcomingExpensesTotal + upcomingIncomesTotal;
+                    let detailStr = [];
+                    if (upcomingIncomesTotal > 0) detailStr.push(`+${formatMoney(upcomingIncomesTotal, '€')} à venir`);
+                    if (upcomingExpensesTotal > 0) detailStr.push(`-${formatMoney(upcomingExpensesTotal, '€')} à payer`);
+                    projectedHtml = `<span>Actifs projetés fin de mois : <strong>${formatMoney(projectedAssets, '€')}</strong></span><span style="font-size: 11px; opacity: 0.7;">(${detailStr.join(' | ')})</span>`;
+                }
+                document.getElementById('projected-balance').innerHTML = projectedHtml;
+
+                const [year, month] = currentMonthFilter.split('-');
+                const monthNames = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+                document.getElementById('dashboard-month-title').innerText = `Bilan de ${monthNames[parseInt(month)-1]} ${year}`;
+
+                let monthlyIncome = 0; let monthlyExpense = 0; let categoriesTotals = {};
+                financeData.transactions.forEach(t => {
+                    let tMonth = t.month || (t.date ? t.date.substring(0, 7) : '');
+                    if(tMonth === currentMonthFilter && t.type !== 'Virement') {
+                        const acc = financeData.comptes.find(a => String(a.id) === String(t.accountId));
+                        if (!acc || !acc.unit || acc.unit === '€') {
+                            if(t.type === 'Entrée') monthlyIncome += parseFloat(t.amount);
+                            else { monthlyExpense += parseFloat(t.amount); categoriesTotals[t.category] = (categoriesTotals[t.category] || 0) + parseFloat(t.amount); }
+                        }
+                    }
+                });
+
+                document.getElementById('month-income').innerText = '+ ' + formatMoney(monthlyIncome, '€');
+                document.getElementById('month-expense').innerText = '- ' + formatMoney(monthlyExpense, '€');
+                const net = monthlyIncome - monthlyExpense; const netEl = document.getElementById('month-net');
+                netEl.innerText = (net > 0 ? '+ ' : '') + formatMoney(net, '€'); netEl.style.color = net >= 0 ? 'var(--accent)' : 'var(--expense-color)';
+
+                let reportHtml = "";
+                if (monthlyIncome === 0 && monthlyExpense === 0) reportHtml = "Aucune donnée sur ce mois pour établir un rapport.";
+                else {
+                    let maxCat = Object.keys(categoriesTotals).reduce((a, b) => categoriesTotals[a] > categoriesTotals[b] ? a : b, "");
+                    let tauxEpargne = monthlyIncome > 0 ? ((net / monthlyIncome) * 100).toFixed(1) : 0;
+                    if (net > 0) reportHtml += `Excellente gestion ! Vous avez mis de côté <strong>${tauxEpargne}%</strong> de vos rentrées ce mois-ci.<br><br>`;
+                    else if (net < 0) reportHtml += `Attention, vous êtes en déficit de <strong style="color:var(--danger);">${formatMoney(Math.abs(net), '€')}</strong> sur ce mois.<br><br>`;
+                    else reportHtml += `Vous êtes à l'équilibre parfait ce mois-ci.<br><br>`;
+                    if (maxCat) { let catIcon = catSorties.find(c => c.val === maxCat)?.icon || ICONS.box; reportHtml += `Votre plus gros poste de dépense est <strong>${catIcon} ${maxCat}</strong> (${formatMoney(categoriesTotals[maxCat], '€')}).`; }
+                }
+                document.getElementById('monthly-report-text').innerHTML = reportHtml;
+
+                const past6Months = []; const d = new Date(); for(let i=5; i>=0; i--) past6Months.push(new Date(d.getFullYear(), d.getMonth() - i, 1).toISOString().slice(0, 7));
+                let balancesHistory = []; let simulatedBalance = totalAssets; 
+                for(let i = past6Months.length - 1; i >= 0; i--) {
+                    balancesHistory.unshift(simulatedBalance); let mIncome = 0; let mExpense = 0;
+                    financeData.transactions.forEach(t => {
+                        let tm = t.month || (t.date ? t.date.substring(0, 7) : '');
+                        if(tm === past6Months[i] && t.type !== 'Virement') {
+                            const acc = financeData.comptes.find(a => String(a.id) === String(t.accountId));
+                            if (!acc || !acc.unit || acc.unit === '€') { if(t.type === 'Entrée') mIncome += parseFloat(t.amount); else mExpense += parseFloat(t.amount); }
+                        }
+                    });
+                    simulatedBalance = simulatedBalance - mIncome + mExpense; 
+                }
+
+                const ctx = document.getElementById('patrimoineChart').getContext('2d'); if (myChart) myChart.destroy(); 
+                const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+                const glowColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-glow').trim();
+
+                myChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: past6Months.map(m => m.split('-')[1] + '/' + m.split('-')[0].slice(2)),
+                        datasets: [{ label: 'Actifs (€)', data: balancesHistory, borderColor: accentColor, backgroundColor: glowColor, borderWidth: 4, pointBackgroundColor: accentColor, pointRadius: 5, fill: true, tension: 0.4 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: getComputedStyle(document.body).getPropertyValue('--text-muted'), callback: function(val) { return val + '€'; }, font: { weight: 'bold' } }, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { ticks: { color: getComputedStyle(document.body).getPropertyValue('--text-muted'), font: { weight: 'bold' } }, grid: { display: false } } } }
+                });
+            } catch(e){}
+        }
+
+        async function syncData() {
+            try {
+                const res = await fetch('/api/finance/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(financeData) });
+                if(res.ok) { renderAccounts(); renderTransactions(); renderSubscriptions(); renderDebts(); if(activeTab === 'dash') updateDashboard(); }
+            } catch (e) { alert("Erreur réseau lors de la sauvegarde."); }
+        }
+
+        window.onload = async () => {
+            try {
+                initMonthSelector(); let changed = await processAutoSubscriptions(); if (changed) await syncData();
+                setTimeout(() => { document.getElementById('splash-screen').classList.add('hidden'); switchTab('dash'); }, 2200);
+                renderAccounts(); renderTransactions(); renderSubscriptions(); renderDebts();
+            } catch (e) {}
+        };
+    
+        // --- Animations tactiles : ondulation + retour haptique sur chaque bouton ---
+        (function () {
+            const SELECTOR = '.btn, .btn-back, .btn-outline, .btn-cancel, .btn-close, .tab-btn, .fab, .list-item, .account-card, details.group-details > summary';
+            document.addEventListener('pointerdown', function (e) {
+                const el = e.target.closest(SELECTOR);
+                if (!el) return;
+                const r = el.getBoundingClientRect();
+                const size = Math.max(r.width, r.height) * 2.2;
+                const ripple = document.createElement('span');
+                ripple.className = 'ripple';
+                ripple.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + (e.clientX - r.left - size / 2) + 'px;top:' + (e.clientY - r.top - size / 2) + 'px;';
+                el.appendChild(ripple);
+                ripple.addEventListener('animationend', function () { ripple.remove(); });
+                if (navigator.vibrate) { try { navigator.vibrate(8); } catch (_) {} }
+            }, { passive: true });
+        })();
+    </script>
+</body>
+</html>

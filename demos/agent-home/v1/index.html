@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<script src="/demos/agent-home/moteur.js" data-version="v1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#060814">
+<meta name="color-scheme" content="dark">
+<title>Home Assistant</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Cpolyline points='9 22 9 12 15 12 15 22'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/demos/agent-home/polices/polices.css">
+<style>
+:root{
+  --bg:#060814;
+  --ink:rgba(255,255,255,.96); --ink-2:rgba(228,236,255,.68); --ink-3:rgba(228,236,255,.44);
+  --blue:#5aa2ff; --violet:#9b7bff; --cyan:#3de0ff; --pink:#ff7ac6;
+  --success:#34d399; --warning:#fbbf24; --danger:#fb7185;
+  --grad:linear-gradient(135deg,#5aa2ff,#9b7bff);
+  --color-cpu:#5aa2ff; --color-ram:#a78bfa; --color-temp:#fb7185; --color-gpu:#fbbf24; --color-disk:#34d399;
+  --ink-c:#22d3ee; --ink-m:#f472b6; --ink-y:#facc15; --ink-k:#94a3b8;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+body{font-family:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);height:100vh;height:100dvh;overflow:hidden;-webkit-font-smoothing:antialiased;line-height:1.45}
+button{font:inherit;color:inherit}
+.tnum{font-variant-numeric:tabular-nums}
+.muted{color:var(--ink-2)}
+:focus-visible{outline:2px solid rgba(160,200,255,.9);outline-offset:3px}
+
+/* ============ FOND : lumière colorée derrière le verre ============ */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#0e1336 0%,var(--bg) 62%)}
+.blob{position:absolute;border-radius:50%;width:56vmax;height:56vmax;will-change:transform}
+.b1{left:-16vmax;top:-22vmax;background:radial-gradient(circle,rgba(59,130,246,.6),transparent 65%);animation:d1 38s ease-in-out infinite alternate}
+.b2{right:-20vmax;top:6vh;background:radial-gradient(circle,rgba(139,92,246,.55),transparent 65%);animation:d2 46s ease-in-out infinite alternate}
+.b3{left:18vw;bottom:-30vmax;background:radial-gradient(circle,rgba(34,211,238,.4),transparent 65%);animation:d3 54s ease-in-out infinite alternate}
+.b4{right:8vw;bottom:-24vmax;width:40vmax;height:40vmax;background:radial-gradient(circle,rgba(244,114,182,.32),transparent 65%);animation:d1 60s ease-in-out infinite alternate-reverse}
+@keyframes d1{to{transform:translate(12vmax,8vmax) scale(1.1)}}
+@keyframes d2{to{transform:translate(-14vmax,10vmax) scale(.92)}}
+@keyframes d3{to{transform:translate(10vmax,-12vmax) scale(1.12)}}
+
+/* ============ LIQUID GLASS ============ */
+.glass{
+  --r:28px;
+  position:relative;isolation:isolate;border-radius:var(--r);
+  background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 55%,rgba(255,255,255,.09));
+  -webkit-backdrop-filter:blur(26px) saturate(190%) brightness(1.06);
+  backdrop-filter:blur(26px) saturate(190%) brightness(1.06);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.06),inset 1px 0 0 rgba(255,255,255,.14),0 14px 44px rgba(0,0,0,.38);
+}
+/* arête lumineuse (rim light) */
+.glass::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(145deg,rgba(255,255,255,.6),rgba(255,255,255,.06) 38%,rgba(255,255,255,.02) 62%,rgba(255,255,255,.34));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+/* reflet spéculaire qui suit le pointeur */
+.glass::before{content:'';position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:radial-gradient(280px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.2),transparent 62%)}
+.glass:hover::before{opacity:1}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:rgba(24,28,52,.92)}}
+
+.inset,.metric-box,.list-item,.weather-data-box,.service-icon{
+  background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);border-radius:18px}
+
+/* ============ BOUTONS ============ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font-size:.85rem;font-weight:600;padding:.6rem 1.1rem;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.18);background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 6px 18px rgba(0,0,0,.28);transition:transform .25s var(--ease),background .25s,box-shadow .25s}
+.btn:hover{background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.09))}
+.btn:active{transform:scale(.95)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.btn-sm{font-size:.78rem;padding:.4rem .85rem}
+.btn-primary{background:linear-gradient(180deg,rgba(140,185,255,.9),rgba(112,104,255,.75));border-color:rgba(255,255,255,.34);text-shadow:0 1px 2px rgba(0,0,40,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 24px rgba(90,110,255,.4)}
+.btn-primary:hover{background:linear-gradient(180deg,rgba(160,200,255,.95),rgba(125,115,255,.85))}
+.btn-danger{background:linear-gradient(180deg,rgba(251,113,133,.7),rgba(225,60,100,.55));border-color:rgba(255,200,210,.4)}
+.btn-danger:hover{background:linear-gradient(180deg,rgba(251,113,133,.85),rgba(225,60,100,.7))}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:none;background:transparent;color:var(--ink-3);cursor:pointer;transition:all .2s}
+.icon-btn:hover{color:var(--ink);background:rgba(255,255,255,.12)}
+.icon-btn.fav.active{color:#fde047;filter:drop-shadow(0 0 6px rgba(253,224,71,.5))}
+.icon-btn.del{position:absolute;top:12px;right:12px;font-size:1.2rem;line-height:1;z-index:2}
+.icon-btn.del:hover{color:var(--danger);background:rgba(251,113,133,.15)}
+
+/* ============ AUTH ============ */
+.overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(4,6,16,.4);
+  -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);opacity:0;pointer-events:none;transition:opacity .35s ease}
+.overlay.open{opacity:1;pointer-events:auto}
+.overlay[hidden]{display:none}
+#auth{z-index:9999}
+.sheet{transform:translateY(14px) scale(.97);transition:transform .45s var(--ease)}
+.overlay.open .sheet{transform:none}
+.pin-box{--r:38px;width:100%;max-width:350px;padding:2.5rem 2rem 2rem;text-align:center}
+.pin-box h2{font-size:1.4rem;font-weight:700;letter-spacing:-.02em;margin:.9rem 0 .25rem}
+.pin-box .lock-ico{width:60px;height:60px;border-radius:20px;margin:0 auto;display:grid;place-items:center;color:#fff;background:var(--grad);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 30px rgba(90,110,255,.5)}
+.pin-display{display:flex;justify-content:center;gap:1rem;margin:1.6rem 0 .6rem}
+.pin-dot{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);transition:all .25s var(--ease)}
+.pin-dot.filled{background:#fff;border-color:#fff;box-shadow:0 0 14px rgba(160,200,255,.9);transform:scale(1.15)}
+.pin-dot.error{background:var(--danger);border-color:var(--danger);box-shadow:0 0 14px var(--danger)}
+.pin-display.shake{animation:shake .4s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.pin-msg{min-height:1.2rem;font-size:.8rem;color:var(--danger);margin-bottom:.8rem}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.key{--r:24px;height:64px;border:none;cursor:pointer;font-size:1.5rem;font-weight:500;display:flex;align-items:center;justify-content:center;color:#fff;transition:transform .2s var(--ease)}
+.key:active{transform:scale(.9)}
+.key.ok{color:var(--success)}
+
+/* ============ DIALOGUES & TOASTS ============ */
+.dialog-sheet{--r:30px;width:100%;max-width:420px;padding:1.75rem}
+.dialog-sheet h3{font-size:1.15rem;font-weight:700;letter-spacing:-.01em;margin-bottom:.4rem}
+.dialog-sheet p{font-size:.88rem;color:var(--ink-2);margin-bottom:.8rem}
+.field{display:flex;flex-direction:column;gap:.35rem;margin-top:.9rem;font-size:.8rem;color:var(--ink-2);font-weight:600}
+.field input,.field select{font:inherit;font-size:.92rem;font-weight:500;color:var(--ink);padding:.75rem .95rem;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);box-shadow:inset 0 2px 6px rgba(0,0,0,.25);outline:none;transition:border-color .2s,box-shadow .2s}
+.field input:focus,.field select:focus{border-color:rgba(140,185,255,.85);box-shadow:inset 0 2px 6px rgba(0,0,0,.25),0 0 0 3px rgba(90,162,255,.25)}
+.field select option{background:#12162e;color:#fff}
+.sheet-actions{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1.5rem}
+.logs-sheet{--r:30px;width:100%;max-width:820px;padding:1.75rem}
+.logs-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.1rem}
+.logs-head h3{font-size:1.1rem;font-weight:700}
+#logs-content{background:rgba(2,4,14,.55);padding:1.25rem;border-radius:18px;color:#a7f3d0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem;line-height:1.55;max-height:55vh;overflow:auto;border:1px solid rgba(255,255,255,.08);white-space:pre-wrap;word-break:break-word}
+#toasts{position:fixed;top:max(18px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:11000;display:flex;flex-direction:column;gap:.5rem;align-items:center;pointer-events:none}
+.toast{--r:999px;padding:.65rem 1.1rem;font-size:.85rem;font-weight:600;display:flex;align-items:center;gap:.6rem;opacity:0;transform:translateY(-12px) scale(.96);transition:all .4s var(--ease)}
+.toast.in{opacity:1;transform:none}
+.toast .dot{margin:0;color:var(--success)}
+.toast.err .dot{color:var(--danger)}
+
+/* ============ LAYOUT ============ */
+#app{display:none}
+.app{display:flex;height:100vh;height:100dvh;width:100vw;padding:14px;gap:14px}
+.sidebar{--r:34px;width:88px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;padding:1.5rem 0;z-index:50}
+.sidebar-logo{width:46px;height:46px;border-radius:15px;background:var(--grad);display:grid;place-items:center;margin-bottom:2rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 24px rgba(90,110,255,.5)}
+.nav-tabs{display:flex;flex-direction:column;gap:.5rem;align-items:center;width:100%}
+.nav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;width:68px;height:62px;border-radius:22px;border:1px solid transparent;background:transparent;color:var(--ink-3);cursor:pointer;transition:all .35s var(--ease)}
+.nav-btn svg{width:22px;height:22px}
+.nav-btn span{font-size:.66rem;font-weight:600}
+.nav-btn:hover{color:var(--ink);background:rgba(255,255,255,.07)}
+.nav-btn.active{color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.08));border-color:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 18px rgba(0,0,0,.3)}
+.btn-lock-side{margin-top:auto;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--danger);border:1px solid rgba(251,113,133,.3);background:rgba(251,113,133,.08);transition:all .25s}
+.btn-lock-side:hover{background:rgba(251,113,133,.22);transform:scale(.94)}
+
+.main{flex:1;min-width:0;overflow-y:auto;padding:.6rem 1.4rem 2rem;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.main::-webkit-scrollbar{width:6px}.main::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:10px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.8rem}
+.header h1{font-size:1.9rem;font-weight:800;letter-spacing:-.035em;line-height:1.1}
+.header .sub{font-size:.85rem;color:var(--ink-3);font-weight:500;margin-top:.2rem}
+.header-widgets{display:flex;gap:.7rem}
+.widget{--r:999px;display:flex;align-items:center;gap:.6rem;padding:.65rem 1.2rem;font-size:.86rem;font-weight:600;border:none;cursor:default}
+button.widget{cursor:pointer;transition:transform .25s var(--ease)}
+button.widget:active{transform:scale(.96)}
+.widget .sep{width:1px;height:14px;background:rgba(255,255,255,.22)}
+#date{color:var(--ink-2);text-transform:capitalize}
+
+.page{display:none}
+.page.active{display:block;animation:reveal .6s var(--ease)}
+@keyframes reveal{from{opacity:0;filter:blur(10px);transform:scale(.985)}to{opacity:1;filter:none;transform:none}}
+
+.bento-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem}
+.bento-grid.services{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.bento-card{padding:1.6rem;transition:box-shadow .35s}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:.6rem;font-size:.98rem;font-weight:700;letter-spacing:-.01em;margin-bottom:1.2rem}
+.section-title small{font-size:.75rem;font-weight:600;color:var(--ink-3)}
+.page-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.4rem;flex-wrap:wrap}
+.page-bar .section-title{margin:0}
+.page-bar .actions{display:flex;gap:.6rem}
+
+.global-grid{display:grid;grid-template-columns:minmax(300px,350px) 1fr minmax(300px,350px);gap:1.5rem;align-items:stretch;height:calc(100dvh - 190px);min-height:560px}
+.col{display:flex;flex-direction:column;gap:1.25rem;min-height:0}
+
+/* ============ MÉTÉO ============ */
+.weather-hero{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.6rem}
+.weather-temp-main{font-size:5rem;font-weight:300;line-height:.95;letter-spacing:-.05em}
+.weather-desc-main{font-size:1.05rem;color:var(--ink-2);margin-top:.5rem;font-weight:600}
+.weather-icon-main svg{width:72px;height:72px;stroke-width:1.4;filter:drop-shadow(0 0 18px currentColor)}
+.weather-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:1.2rem}
+.weather-data-box{padding:.9rem 1rem;display:flex;flex-direction:column;gap:.25rem}
+.weather-data-label{font-size:.74rem;color:var(--ink-3);font-weight:600}
+.weather-data-val{font-size:1.02rem;font-weight:700}
+.alert-box{display:flex;align-items:flex-start;gap:.7rem;padding:.9rem 1.1rem;border-radius:18px;font-size:.85rem;font-weight:600;line-height:1.4;margin-top:auto;border:1px solid transparent}
+.alert-box svg{flex-shrink:0;margin-top:1px}
+.alert-box.success{color:var(--success);background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.28)}
+.alert-box.warning{color:var(--warning);background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.3)}
+.alert-box.danger{color:var(--danger);background:rgba(251,113,133,.13);border-color:rgba(251,113,133,.32)}
+#weather-alert{margin-top:auto}
+
+/* ============ ORBE EN VERRE (clair + animé) ============ */
+.orb-wrap{display:flex;align-items:center;justify-content:center;position:relative;perspective:1200px;min-height:0}
+.orb-glow{position:absolute;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(130,200,255,.75),rgba(160,130,255,.38) 45%,transparent 70%);animation:glow 5s ease-in-out infinite}
+@keyframes glow{50%{transform:scale(1.2);opacity:.65}}
+.orb-float{position:relative;width:min(300px,34vw);aspect-ratio:1;animation:floaty 8s ease-in-out infinite;transform:rotateX(var(--ty,0deg)) rotateY(var(--tx,0deg));transition:transform .5s var(--ease)}
+@keyframes floaty{50%{translate:0 -16px}}
+.orb-rings{position:absolute;inset:-4%;transform-style:preserve-3d;transform:rotateX(15deg) rotateZ(-10deg);animation:spin 26s linear infinite}
+.orb-rings .ring,.orb-rings .ring-h{border-color:rgba(210,230,255,.6)}
+@keyframes spin{to{transform:rotateX(15deg) rotateZ(-10deg) rotateY(360deg)}}
+.ring,.ring-h{position:absolute;border-radius:50%;border:1px solid rgba(200,225,255,.55)}
+.ring{inset:0;box-shadow:inset 0 0 14px rgba(150,200,255,.15)}
+.orb{position:absolute;inset:0;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 50% 42%,rgba(205,232,255,.6),rgba(150,180,255,.4) 55%,rgba(130,120,255,.32) 100%);
+  -webkit-backdrop-filter:blur(2px) saturate(200%) brightness(1.3);backdrop-filter:blur(2px) saturate(200%) brightness(1.3);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -26px 60px rgba(190,160,255,.55),inset 0 24px 46px rgba(255,255,255,.3),inset 0 0 80px rgba(150,215,255,.4),0 40px 100px -10px rgba(110,170,255,.7),0 0 70px rgba(160,205,255,.4)}
+.orb-fluid{position:absolute;width:72%;height:72%;border-radius:50%;filter:blur(24px);mix-blend-mode:screen;opacity:.95}
+.orb-fluid.f1{left:-10%;top:-8%;background:radial-gradient(circle,#8fe0ff,transparent 68%);animation:swirl1 9s ease-in-out infinite alternate}
+.orb-fluid.f2{right:-12%;bottom:-10%;background:radial-gradient(circle,#c3a8ff,transparent 68%);animation:swirl2 11s ease-in-out infinite alternate}
+.orb-fluid.f3{left:24%;top:28%;width:52%;height:52%;background:radial-gradient(circle,#ffb0e2,transparent 70%);opacity:.7;animation:swirl3 13s ease-in-out infinite alternate}
+@keyframes swirl1{0%{transform:translate(0,0) scale(1)}50%{transform:translate(48%,30%) scale(1.25)}100%{transform:translate(18%,62%) scale(.9)}}
+@keyframes swirl2{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-52%,-24%) scale(1.2)}100%{transform:translate(-20%,-58%) scale(.92)}}
+@keyframes swirl3{0%{transform:translate(-30%,10%) scale(.9)}50%{transform:translate(35%,-25%) scale(1.3)}100%{transform:translate(-5%,35%) scale(1)}}
+.orb-sweep{position:absolute;inset:0;border-radius:50%;mix-blend-mode:overlay;opacity:.85;
+  background:conic-gradient(from 0deg,transparent 0,rgba(255,255,255,.5) 12%,transparent 30%,rgba(190,225,255,.4) 55%,transparent 72%,rgba(255,200,240,.4) 88%,transparent);animation:sweep 10s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.orb-shine{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 21%,rgba(255,255,255,.98) 0,rgba(255,255,255,.3) 8%,transparent 23%);animation:shine 7s ease-in-out infinite}
+@keyframes shine{50%{transform:translate(5%,4%) scale(1.06);opacity:.75}}
+.orb::after{content:'';position:absolute;left:18%;right:18%;bottom:4%;height:22%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.6),transparent 70%);filter:blur(6px);animation:caustic 6s ease-in-out infinite}
+@keyframes caustic{50%{opacity:.45;transform:translateX(9%) scaleX(1.18)}}
+
+/* ============ JAUGES & MONITORING ============ */
+.progress-track{width:100%;height:8px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+.progress-fill{height:100%;background:var(--grad);border-radius:999px;box-shadow:0 0 12px rgba(120,150,255,.7);transition:width .9s var(--ease)}
+.progress-fill.cyan{background:var(--ink-c);box-shadow:0 0 10px var(--ink-c)}
+.progress-fill.magenta{background:var(--ink-m);box-shadow:0 0 10px var(--ink-m)}
+.progress-fill.yellow{background:var(--ink-y);box-shadow:0 0 10px var(--ink-y)}
+.progress-fill.black{background:var(--ink-k);box-shadow:none}
+.stat-header{display:flex;justify-content:space-between;margin-bottom:.4rem;font-size:.8rem}
+.stat-header span:first-child{color:var(--ink-2)}
+.stat-header span:last-child{font-weight:700}
+.ink{margin-bottom:.9rem}
+.gauge-row{margin-bottom:.9rem}
+
+.grafana-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.metric-box{padding:.9rem 1rem;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.metric-box.span-2{grid-column:span 2}
+.metric-head{display:flex;justify-content:space-between;align-items:baseline;font-size:.78rem;color:var(--ink-2);font-weight:600}
+.metric-head b{font-size:1.15rem;font-weight:700}
+.spark{height:38px;margin-top:.5rem}
+.spark svg{width:100%;height:100%;display:block;overflow:visible}
+.gauge-box{display:flex;align-items:center;gap:.9rem;justify-content:center}
+.gauge{position:relative;width:68px;height:68px;flex-shrink:0}
+.gauge svg{width:100%;height:100%}
+.gauge-bg,.gauge-fg{fill:none;stroke-width:6}
+.gauge-bg{stroke:rgba(255,255,255,.1)}
+.gauge-fg{stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;filter:drop-shadow(0 0 5px currentColor)}
+.gauge-val{position:absolute;inset:0;display:grid;place-items:center;font-size:.85rem;font-weight:700}
+.gauge-label{font-size:.8rem;color:var(--ink-2);font-weight:600}
+.is-off{opacity:.55}
+.dev-ip{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.74rem;color:var(--ink-3);font-weight:500;margin-left:.5rem}
+
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.28rem .7rem;border-radius:999px;font-size:.74rem;font-weight:700;white-space:nowrap;color:var(--success);background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.28)}
+.badge.warning{color:var(--warning);background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.3)}
+.badge.danger{color:var(--danger);background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.3)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor;display:inline-block;flex-shrink:0}
+.dot.pulse{animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* ============ LISTES ============ */
+.list-container{max-height:460px;overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.list-item{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.85rem 1.1rem;margin-bottom:.6rem;transition:background .25s,transform .3s var(--ease)}
+.list-item:hover{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05))}
+.list-item.off{opacity:.55}
+.device-info{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.device-name{display:flex;align-items:center;gap:.4rem;font-size:.92rem;font-weight:600}
+.device-name .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.device-sub{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.74rem;color:var(--ink-3)}
+.empty{grid-column:1/-1;display:flex;flex-direction:column;gap:.3rem;text-align:center;padding:2.2rem 1rem;font-size:.85rem;color:var(--ink-3)}
+.empty b{color:var(--ink-2);font-size:.92rem}
+
+.service-card{display:flex;align-items:center;gap:1rem;padding:1.2rem;cursor:pointer}
+.service-card.fail{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(251,113,133,.45),0 0 30px rgba(251,113,133,.15),0 14px 44px rgba(0,0,0,.38)}
+.service-icon{width:52px;height:52px;display:grid;place-items:center;flex-shrink:0;color:var(--ink-2)}
+.service-card h3{font-size:.92rem;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace;margin-bottom:.15rem;word-break:break-all;padding-right:1.5rem}
+.service-card p{font-size:.78rem;color:var(--ink-3);margin-bottom:.5rem}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:1100px){
+  .global-grid{grid-template-columns:1fr;height:auto;min-height:0;gap:1.25rem}
+  .orb-wrap{display:none}
+}
+@media (max-width:768px){
+  .app{flex-direction:column;padding:0}
+  .sidebar{--r:30px;position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));width:auto;height:72px;flex-direction:row;padding:0 .6rem;z-index:100;justify-content:space-between}
+  .sidebar-logo{display:none}
+  .nav-tabs{flex-direction:row;justify-content:space-evenly;gap:0}
+  .nav-btn{width:64px;height:56px}
+  .btn-lock-side{margin:0;width:42px;height:42px;flex-shrink:0}
+  .main{padding:max(1rem,env(safe-area-inset-top)) 1rem 110px}
+  .header{flex-direction:column;align-items:flex-start;margin-bottom:1.3rem}
+  .header h1{font-size:1.55rem}
+  .header-widgets{width:100%}
+  .widget{flex:1;justify-content:center}
+  .bento-grid,.bento-grid.services{grid-template-columns:1fr;gap:1rem}
+  .bento-card{padding:1.25rem}
+  .grafana-grid{grid-template-columns:1fr 1fr}
+  .weather-temp-main{font-size:4rem}
+  .pin-box{padding:2rem 1.4rem 1.6rem}
+  .numpad{gap:.55rem}
+  .key{height:56px;font-size:1.25rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i></div>
+
+<!-- VERROUILLAGE -->
+<div id="auth" class="overlay open">
+  <div class="glass sheet pin-box">
+    <div class="lock-ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+    <h2>Home Assistant</h2>
+    <p class="muted" style="font-size:.85rem">Entrez votre code à 4 chiffres</p>
+    <div class="pin-display" id="pin-display" role="img" aria-label="Code saisi">
+      <div class="pin-dot" id="dot-1"></div><div class="pin-dot" id="dot-2"></div><div class="pin-dot" id="dot-3"></div><div class="pin-dot" id="dot-4"></div>
+    </div>
+    <p class="pin-msg" id="pin-msg" role="alert"></p>
+    <div class="numpad">
+      <button class="glass key" onclick="addPin('1')">1</button><button class="glass key" onclick="addPin('2')">2</button><button class="glass key" onclick="addPin('3')">3</button>
+      <button class="glass key" onclick="addPin('4')">4</button><button class="glass key" onclick="addPin('5')">5</button><button class="glass key" onclick="addPin('6')">6</button>
+      <button class="glass key" onclick="addPin('7')">7</button><button class="glass key" onclick="addPin('8')">8</button><button class="glass key" onclick="addPin('9')">9</button>
+      <button class="glass key ok" onclick="verifyPin()" aria-label="Valider"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <button class="glass key" onclick="addPin('0')">0</button>
+      <button class="glass key" onclick="clearPin()" aria-label="Effacer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGS -->
+<div id="logs-modal" class="overlay" hidden>
+  <div class="glass sheet logs-sheet" role="dialog" aria-modal="true" aria-labelledby="logs-title">
+    <div class="logs-head">
+      <h3 id="logs-title">Diagnostic</h3>
+      <button class="icon-btn" onclick="closeOv($('logs-modal'))" aria-label="Fermer" style="font-size:1.5rem">&times;</button>
+    </div>
+    <pre id="logs-content"></pre>
+  </div>
+</div>
+
+<!-- DIALOGUE GÉNÉRIQUE -->
+<div id="dialog" class="overlay" hidden>
+  <form class="glass sheet dialog-sheet" id="dialog-form" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+    <h3 id="dialog-title"></h3>
+    <p id="dialog-text" hidden></p>
+    <div id="dialog-fields"></div>
+    <div class="sheet-actions">
+      <button type="button" class="btn" id="dialog-cancel">Annuler</button>
+      <button type="submit" class="btn btn-primary" id="dialog-ok">Valider</button>
+    </div>
+  </form>
+</div>
+
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<!-- APPLICATION -->
+<div class="app" id="app">
+  <aside class="glass sidebar">
+    <div class="sidebar-logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+    <nav class="nav-tabs" aria-label="Navigation principale">
+      <button class="nav-btn active" data-tab="accueil" onclick="switchTab('accueil',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1.5"/><rect width="7" height="5" x="14" y="3" rx="1.5"/><rect width="7" height="9" x="14" y="12" rx="1.5"/><rect width="7" height="5" x="3" y="16" rx="1.5"/></svg><span>Accueil</span></button>
+      <button class="nav-btn" data-tab="monitoring" onclick="switchTab('monitoring',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2.5"/><path d="M3 9h18"/><path d="M9 21V9"/></svg><span>Matériel</span></button>
+      <button class="nav-btn" data-tab="serveur" onclick="switchTab('serveur',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg><span>Services</span></button>
+      <button class="nav-btn" data-tab="wol" onclick="switchTab('wol',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><span>Réseau</span></button>
+    </nav>
+    <button class="btn-lock-side" onclick="lockDashboard()" title="Verrouiller" aria-label="Verrouiller"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></button>
+  </aside>
+
+  <main class="main">
+    <header class="header">
+      <div><h1>Home Assistant</h1><div class="sub" id="page-sub">Vue d'ensemble</div></div>
+      <div class="header-widgets">
+        <button class="glass widget" onclick="changeLocationCity()" aria-label="Changer de ville">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span id="header-city">Lyon</span>
+        </button>
+        <div class="glass widget"><span id="date"></span><span class="sep"></span><span id="clock" class="tnum">00:00:00</span></div>
+      </div>
+    </header>
+
+    <!-- ACCUEIL -->
+    <section id="accueil" class="page active">
+      <div class="global-grid">
+        <div class="glass bento-card" style="display:flex;flex-direction:column">
+          <div class="section-title">Environnement</div>
+          <div class="weather-hero">
+            <div><div class="weather-temp-main tnum" id="w-temp">--°</div><div class="weather-desc-main" id="w-desc">Chargement…</div></div>
+            <div class="weather-icon-main" id="w-icon"></div>
+          </div>
+          <div class="weather-grid">
+            <div class="weather-data-box"><span class="weather-data-label">Min / Max</span><span class="weather-data-val tnum" id="w-minmax">-- / --°C</span></div>
+            <div class="weather-data-box"><span class="weather-data-label">Ressenti</span><span class="weather-data-val tnum" id="w-feels">--°C</span></div>
+            <div class="weather-data-box"><span class="weather-data-label">Vent</span><span class="weather-data-val tnum" id="w-wind">-- km/h</span></div>
+            <div class="weather-data-box"><span class="weather-data-label">Qualité de l'air</span><span class="weather-data-val tnum" id="w-aqi">--</span></div>
+          </div>
+          <div id="weather-alert"></div>
+        </div>
+
+        <div class="orb-wrap" aria-hidden="true">
+          <div class="orb-glow"></div>
+          <div class="orb-float">
+            <div class="orb-rings">
+              <div class="ring" style="transform:rotateY(0deg)"></div><div class="ring" style="transform:rotateY(30deg)"></div><div class="ring" style="transform:rotateY(60deg)"></div>
+              <div class="ring" style="transform:rotateY(90deg)"></div><div class="ring" style="transform:rotateY(120deg)"></div><div class="ring" style="transform:rotateY(150deg)"></div>
+              <div class="ring-h" style="top:50%;left:0;width:100%;height:100%;transform:translateY(-50%) rotateX(90deg)"></div>
+              <div class="ring-h" style="top:25%;left:6.7%;width:86.6%;height:86.6%;transform:translateY(-50%) rotateX(90deg)"></div>
+              <div class="ring-h" style="top:75%;left:6.7%;width:86.6%;height:86.6%;transform:translateY(-50%) rotateX(90deg)"></div>
+            </div>
+            <div class="orb"><i class="orb-fluid f1"></i><i class="orb-fluid f2"></i><i class="orb-fluid f3"></i><i class="orb-sweep"></i><i class="orb-shine"></i></div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="glass bento-card">
+            <div class="section-title">Nœud principal</div>
+            <div class="gauge-row">
+              <div class="stat-header"><span>Charge CPU</span><span class="tnum" id="sum-cpu">--%</span></div>
+              <div class="progress-track"><div class="progress-fill" id="sum-cpu-bar" style="width:0%"></div></div>
+            </div>
+            <div class="gauge-row">
+              <div class="stat-header"><span>Mémoire utilisée</span><span class="tnum" id="sum-ram">--%</span></div>
+              <div class="progress-track"><div class="progress-fill" id="sum-ram-bar" style="width:0%"></div></div>
+            </div>
+            <div class="inset" style="display:flex;justify-content:space-between;align-items:center;padding:.95rem 1.2rem;margin-top:1.2rem">
+              <span style="font-size:.85rem;color:var(--ink-2);font-weight:600">Appareils en ligne</span>
+              <div style="display:flex;align-items:center;gap:.5rem"><span class="dot pulse" style="color:var(--success)"></span><span class="tnum" style="font-size:1.45rem;font-weight:700" id="sum-network">--</span></div>
+            </div>
+          </div>
+          <div class="glass bento-card" style="flex:1;display:flex;flex-direction:column;min-height:0">
+            <div class="section-title">Réveil rapide</div>
+            <div id="quick-wol-list" style="display:flex;flex-direction:column;gap:.5rem;overflow-y:auto">
+              <div class="empty">Recherche des favoris…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MATÉRIEL -->
+    <section id="monitoring" class="page">
+      <div class="page-bar">
+        <div class="section-title">Supervision matérielle</div>
+        <div class="actions">
+          <button class="btn" id="btn-refresh-mon" onclick="fetchMonitoring(true)"></button>
+          <button class="btn btn-primary" onclick="promptAddMonitoring()">+ Ajouter</button>
+        </div>
+      </div>
+      <div class="bento-grid" id="monitoring-list"><div class="empty">Chargement du parc informatique…</div></div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="serveur" class="page">
+      <div class="page-bar">
+        <div class="section-title">Services système</div>
+        <button class="btn btn-primary" onclick="promptAddService()">+ Service</button>
+      </div>
+      <div class="bento-grid services" id="services-list"><div class="empty">Recherche des services…</div></div>
+    </section>
+
+    <!-- RÉSEAU -->
+    <section id="wol" class="page">
+      <div class="bento-grid">
+        <div class="glass bento-card">
+          <div class="section-title">
+            <span>Inventaire réseau <small id="net-count"></small></span>
+            <button class="btn btn-sm" id="scan-btn" onclick="runNetworkScan(true)">Scan rapide</button>
+          </div>
+          <div class="list-container" id="scan-results"><div class="empty">En attente du scan…</div></div>
+        </div>
+        <div class="glass bento-card">
+          <div class="section-title">Appareils éteints</div>
+          <div class="list-container" id="wol-list"><div class="empty">En attente du scan…</div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ============ OUTILS ============ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => (v === '--' || v == null || isNaN(v)) ? 0 : parseFloat(v);
+const show = (v, u = '') => (v === '--' || v == null) ? '--' : v + u;
+const api = (path, body) => fetch('/homelab/api/' + path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const ic = (d, s = 18, w = 1.7) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const P = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+  rain: '<path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24"/><path d="M16 14v6M8 14v6M12 16v6"/>',
+  snow: '<path d="m8 15 4-4 4 4"/><path d="m16 9-4 4-4-4"/><path d="M12 2v20"/>',
+  storm: '<path d="M6 16.33A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.97"/><path d="m13 12-3 5h4l-3 5"/>',
+  flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  wind: '<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+  check: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  refresh: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  server: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 7h10M7 12h10M7 17h10"/>',
+  star: f => `<svg width="17" height="17" viewBox="0 0 24 24" fill="${f ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`
+};
+const emptyState = (t, h = '') => `<div class="empty"><b>${esc(t)}</b>${h ? `<span>${esc(h)}</span>` : ''}</div>`;
+
+let currentPin = '', verifying = false, locked = true;
+let currentCity = 'Lyon';
+try { currentCity = localStorage.getItem('ha_city') || currentCity; } catch (e) {}
+let monitoringInterval, servicesInterval;
+
+/* ============ REFLET QUI SUIT LE POINTEUR ============ */
+document.addEventListener('pointermove', e => {
+  const g = e.target.closest && e.target.closest('.glass');
+  if (!g) return;
+  const r = g.getBoundingClientRect();
+  g.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  g.style.setProperty('--my', (e.clientY - r.top) + 'px');
+}, { passive: true });
+
+
+/* inclinaison de l'orbe vers la souris */
+document.addEventListener('pointermove', e => {
+  const f = document.querySelector('.orb-float');
+  if (!f || !f.offsetParent) return;
+  const r = f.getBoundingClientRect();
+  const dx = (e.clientX - (r.left + r.width / 2)) / window.innerWidth;
+  const dy = (e.clientY - (r.top + r.height / 2)) / window.innerHeight;
+  f.style.setProperty('--tx', (dx * 30).toFixed(1) + 'deg');
+  f.style.setProperty('--ty', (-dy * 30).toFixed(1) + 'deg');
+}, { passive: true });
+
+/* ============ OVERLAYS, DIALOGUES, TOASTS ============ */
+function openOv(el) { el.hidden = false; void el.offsetWidth; requestAnimationFrame(() => el.classList.add('open')); }
+function closeOv(el) { el.classList.remove('open'); setTimeout(() => { if (!el.classList.contains('open')) el.hidden = true; }, 380); }
+
+let dlgResolve = null;
+function closeDialog(val) { closeOv($('dialog')); const r = dlgResolve; dlgResolve = null; if (r) r(val); }
+function askForm({ title, text = '', fields = [], ok = 'Valider', danger = false }) {
+  return new Promise(resolve => {
+    if (dlgResolve) closeDialog(null);
+    dlgResolve = resolve;
+    $('dialog-title').textContent = title;
+    $('dialog-text').textContent = text; $('dialog-text').hidden = !text;
+    $('dialog-fields').innerHTML = fields.map(f => `<label class="field"><span>${esc(f.label)}</span>${f.options
+      ? `<select name="${f.name}">${f.options.map(([v, l]) => `<option value="${esc(v)}" ${v === f.value ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`
+      : `<input name="${f.name}" type="text" value="${esc(f.value || '')}" placeholder="${esc(f.placeholder || '')}" autocomplete="off" spellcheck="false" ${f.required ? 'required' : ''}>`}</label>`).join('');
+    const okBtn = $('dialog-ok'); okBtn.textContent = ok; okBtn.className = 'btn ' + (danger ? 'btn-danger' : 'btn-primary');
+    openOv($('dialog'));
+    setTimeout(() => { const first = $('dialog-fields').querySelector('input,select'); (first || okBtn).focus(); if (first && first.select) first.select(); }, 60);
+  });
+}
+const confirmBox = (title, text, ok = 'Confirmer') => askForm({ title, text, ok, danger: true }).then(r => !!r);
+$('dialog-form').addEventListener('submit', e => { e.preventDefault(); closeDialog(Object.fromEntries(new FormData(e.target))); });
+$('dialog-cancel').addEventListener('click', () => closeDialog(null));
+$('dialog').addEventListener('mousedown', e => { if (e.target === e.currentTarget) closeDialog(null); });
+$('logs-modal').addEventListener('mousedown', e => { if (e.target === e.currentTarget) closeOv($('logs-modal')); });
+
+function toast(msg, type = 'ok') {
+  const t = document.createElement('div');
+  t.className = 'glass toast ' + type;
+  t.innerHTML = `<span class="dot"></span>${esc(msg)}`;
+  $('toasts').appendChild(t);
+  requestAnimationFrame(() => t.classList.add('in'));
+  setTimeout(() => { t.classList.remove('in'); setTimeout(() => t.remove(), 450); }, 3200);
+}
+
+/* ============ SPARKLINES ============ */
+const chartHistory = {};
+let gid = 0;
+function updateHistory(id, val) {
+  if (!chartHistory[id]) chartHistory[id] = Array(15).fill(0);
+  chartHistory[id].push(num(val));
+  if (chartHistory[id].length > 15) chartHistory[id].shift();
+  return chartHistory[id];
+}
+function sparkline(data, color, max = 100) {
+  const id = 'sg' + (gid++), w = 100, h = 30, sw = 2;
+  const pts = data.map((v, i) => [data.length > 1 ? i / (data.length - 1) * w : 0, h - sw - (Math.min(num(v), max) / max) * (h - sw * 2)]);
+  const line = pts.map(p => p.join(',')).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="color:${color}" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".38"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><polygon points="0,${h} ${line} ${w},${h}" fill="url(#${id})"/><polyline points="${line}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="filter:drop-shadow(0 0 4px currentColor)"/></svg>`;
+}
+function gauge(val, color, label) {
+  const v = Math.min(100, num(val)), c = 2 * Math.PI * 30;
+  return `<div class="gauge-box"><div class="gauge" style="color:${color}"><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" class="gauge-bg"/><circle cx="36" cy="36" r="30" class="gauge-fg" stroke="currentColor" stroke-dasharray="${(v / 100 * c).toFixed(1)} ${c.toFixed(1)}"/></svg><div class="gauge-val tnum" style="color:var(--ink)">${show(val, '%')}</div></div><span class="gauge-label">${esc(label)}</span></div>`;
+}
+const metric = (label, val, hist, color, unit = '%') => `<div class="metric-box"><div class="metric-head"><span>${label}</span><b class="tnum" style="color:${color}">${show(val, unit)}</b></div><div class="spark">${sparkline(hist, color)}</div></div>`;
+
+/* ============ AUTHENTIFICATION ============ */
+window.addEventListener('DOMContentLoaded', () => { if (sessionStorage.getItem('homelab_auth') === 'true') unlockDashboard(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (!$('dialog').hidden) closeDialog(null);
+    else if (!$('logs-modal').hidden) closeOv($('logs-modal'));
+    return;
+  }
+  if (!locked) return;
+  if (e.key >= '0' && e.key <= '9') addPin(e.key);
+  else if (e.key === 'Backspace') clearPin();
+  else if (e.key === 'Enter') verifyPin();
+});
+
+const setPinMsg = t => { $('pin-msg').textContent = t; };
+function resetPinError() {
+  document.querySelectorAll('.pin-dot').forEach(d => d.classList.remove('error'));
+  $('pin-display').classList.remove('shake'); setPinMsg('');
+}
+function updatePinDots() { for (let i = 1; i <= 4; i++) $('dot-' + i).classList.toggle('filled', i <= currentPin.length); }
+function addPin(n) {
+  if (verifying) return;
+  if ($('dot-1').classList.contains('error')) { currentPin = ''; resetPinError(); }
+  if (currentPin.length < 4) {
+    currentPin += n; updatePinDots();
+    if (currentPin.length === 4) verifyPin();
+  }
+}
+function clearPin() {
+  if ($('dot-1').classList.contains('error')) { currentPin = ''; resetPinError(); }
+  else currentPin = currentPin.slice(0, -1);
+  updatePinDots();
+}
+async function verifyPin() {
+  if (!currentPin.length || verifying) return;
+  verifying = true;
+  try {
+    const r = await api('auth', { pin: currentPin });
+    if (r.ok) { sessionStorage.setItem('homelab_auth', 'true'); unlockDashboard(); }
+    else showPinError('Code incorrect');
+  } catch (e) { showPinError('Serveur injoignable'); }
+  finally { verifying = false; }
+}
+function showPinError(msg) {
+  document.querySelectorAll('.pin-dot').forEach(d => d.classList.add('error'));
+  const display = $('pin-display');
+  display.classList.remove('shake'); void display.offsetWidth; display.classList.add('shake');
+  setPinMsg(msg);
+}
+function startPolling() {
+  clearInterval(monitoringInterval); clearInterval(servicesInterval);
+  monitoringInterval = setInterval(() => { if (!document.hidden) fetchMonitoring(false); }, 3000);
+  servicesInterval = setInterval(() => { if (!document.hidden) fetchServices(); }, 10000);
+}
+function unlockDashboard() {
+  locked = false;
+  $('app').style.display = 'flex';
+  closeOv($('auth'));
+  setTimeout(() => {
+    updateLocation(); fetchServices(); fetchDevicesList(); fetchMonitoring(false);
+    startPolling();
+    setTimeout(() => runNetworkScan(false), 1000);
+  }, 400);
+}
+function lockDashboard() {
+  locked = true;
+  sessionStorage.removeItem('homelab_auth');
+  if (!$('dialog').hidden) closeDialog(null);
+  closeOv($('logs-modal'));
+  openOv($('auth'));
+  setTimeout(() => {
+    $('app').style.display = 'none';
+    currentPin = ''; updatePinDots(); resetPinError();
+    clearInterval(monitoringInterval); clearInterval(servicesInterval);
+  }, 400);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !locked) { fetchMonitoring(false); fetchServices(); } });
+
+/* ============ NAVIGATION & HORLOGE ============ */
+const SUBS = { accueil: "Vue d'ensemble", monitoring: 'Matériel', serveur: 'Services', wol: 'Réseau' };
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === tabId));
+  $('page-sub').textContent = SUBS[tabId] || '';
+  document.querySelector('.main').scrollTo(0, 0);
+}
+function tick() {
+  const d = new Date();
+  $('clock').textContent = d.toLocaleTimeString('fr-FR');
+  $('date').textContent = d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+tick(); setInterval(tick, 1000);
+$('header-city').textContent = currentCity;
+
+/* ============ MÉTÉO ============ */
+async function changeLocationCity() {
+  const r = await askForm({ title: 'Changer de ville', text: 'La météo et la qualité de l’air seront mises à jour.', fields: [{ name: 'city', label: 'Ville', value: currentCity, required: true }], ok: 'Mettre à jour' });
+  if (r && r.city.trim()) {
+    currentCity = r.city.trim();
+    try { localStorage.setItem('ha_city', currentCity); } catch (e) {}
+    $('header-city').textContent = currentCity;
+    updateLocation();
+  }
+}
+function weatherInfo(code) {
+  if (code === 0) return { d: 'Dégagé', i: P.sun, c: '#fbbf24' };
+  if (code >= 1 && code <= 3) return { d: 'Nuageux', i: P.cloud, c: '#cbd5e1' };
+  if (code === 45 || code === 48) return { d: 'Brouillard', i: P.cloud, c: '#cbd5e1' };
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { d: 'Pluie', i: P.rain, c: '#7dd3fc' };
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { d: 'Neige', i: P.snow, c: '#fff' };
+  if (code >= 95) return { d: 'Orage', i: P.storm, c: '#fbbf24' };
+  return { d: 'Dégagé', i: P.sun, c: '#fbbf24' };
+}
+const alertHtml = (type, icon, text) => `<div class="alert-box ${type}">${ic(P[icon], 18, 2)}<div>${text}</div></div>`;
+async function updateLocation() {
+  const box = $('weather-alert');
+  $('w-desc').textContent = 'Recherche…';
+  try {
+    const geo = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(currentCity)}&count=1&language=fr&format=json`)).json();
+    if (!geo.results || !geo.results.length) throw new Error('Ville introuvable');
+    const { latitude: lat, longitude: lon } = geo.results[0];
+    const [w, a] = await Promise.all([
+      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto`).then(r => r.json()),
+      fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=european_aqi`).then(r => r.json()).catch(() => null)
+    ]);
+    const temp = Math.round(w.current.temperature_2m), feels = Math.round(w.current.apparent_temperature), wind = Math.round(w.current.wind_speed_10m), code = w.current.weather_code;
+    const maxT = Math.round(w.daily.temperature_2m_max[0]), minT = Math.round(w.daily.temperature_2m_min[0]);
+    const aqi = a && a.current && a.current.european_aqi != null ? a.current.european_aqi : '--';
+    const info = weatherInfo(code);
+    const aqiText = aqi === '--' ? '' : aqi <= 40 ? ' · Bon' : aqi <= 80 ? ' · Moyen' : ' · Mauvais';
+
+    $('w-temp').textContent = `${temp}°`;
+    $('w-desc').textContent = info.d;
+    $('w-icon').innerHTML = `<span style="color:${info.c}">${ic(info.i, 72, 1.4)}</span>`;
+    $('w-minmax').textContent = `${minT}° / ${maxT}°C`;
+    $('w-feels').textContent = `${feels}°C`;
+    $('w-wind').textContent = `${wind} km/h`;
+    $('w-aqi').textContent = `${aqi}${aqiText}`;
+
+    if (temp > 35) box.innerHTML = alertHtml('danger', 'flame', 'Alerte canicule.');
+    else if (code >= 95) box.innerHTML = alertHtml('danger', 'storm', 'Alerte orage.');
+    else if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) box.innerHTML = alertHtml('warning', 'rain', 'Alerte pluie.');
+    else if (wind > 80) box.innerHTML = alertHtml('warning', 'wind', 'Alerte tempête.');
+    else if (aqi !== '--' && aqi > 80) box.innerHTML = alertHtml('warning', 'shield', 'Qualité de l’air dégradée.');
+    else box.innerHTML = alertHtml('success', 'check', 'Conditions optimales');
+  } catch (err) {
+    $('w-desc').textContent = 'Indisponible';
+    box.innerHTML = alertHtml('warning', 'cloud', err.message === 'Ville introuvable' ? `Ville introuvable : « ${esc(currentCity)} ». Choisissez-en une autre.` : 'Météo injoignable. Nouvel essai au prochain changement de ville.');
+  }
+}
+
+/* ============ SERVICES ============ */
+async function promptAddService() {
+  const r = await askForm({ title: 'Ajouter un service', fields: [
+    { name: 'name', label: 'Nom du service', placeholder: 'docker.service', required: true },
+    { name: 'desc', label: 'Description', value: 'Service système' }], ok: 'Ajouter' });
+  if (!r || !r.name.trim()) return;
+  let name = r.name.trim();
+  if (!/\.(service|timer|socket)$/.test(name)) name += '.service';
+  try {
+    const res = await api('services/add', { name, description: r.desc.trim() || 'Service' });
+    if (res.ok) { toast('Service ajouté'); fetchServices(); } else toast('Ajout impossible', 'err');
+  } catch (e) { toast('Serveur injoignable', 'err'); }
+}
+async function removeService(name) {
+  if (!await confirmBox('Retirer ce service ?', name, 'Retirer')) return;
+  try {
+    const res = await api('services/remove', { name });
+    if (res.ok) { toast('Service retiré'); fetchServices(); } else toast('Suppression impossible', 'err');
+  } catch (e) { toast('Serveur injoignable', 'err'); }
+}
+async function fetchServices() {
+  const c = $('services-list');
+  try {
+    const data = await (await api('services')).json();
+    c.dataset.ok = '1';
+    c.innerHTML = data.services.length ? data.services.map(s => {
+      const on = s.is_active;
+      return `<div class="glass bento-card service-card ${on ? '' : 'fail'}" data-act="svc-logs" data-name="${esc(s.name)}" tabindex="0" role="button" aria-label="Voir les logs de ${esc(s.name)}">
+        <button class="icon-btn del" data-act="svc-del" data-name="${esc(s.name)}" aria-label="Retirer ${esc(s.name)}">×</button>
+        <div class="service-icon">${ic(P.server, 24, 1.5)}</div>
+        <div><h3>${esc(s.name)}</h3><p>${esc(s.description)}</p>
+        <div class="badge ${on ? '' : 'danger'}"><span class="dot ${on ? 'pulse' : ''}"></span>${on ? 'Service actif' : 'En erreur'}</div></div>
+      </div>`;
+    }).join('') : emptyState('Aucun service suivi', 'Ajoutez un service systemd avec le bouton + Service.');
+  } catch (e) { if (!c.dataset.ok) c.innerHTML = emptyState('Serveur injoignable', 'Les services s’afficheront dès que l’API répond.'); }
+}
+async function showServiceLogs(name) {
+  $('logs-title').textContent = 'Diagnostic : ' + name;
+  $('logs-content').textContent = 'Chargement…';
+  openOv($('logs-modal'));
+  try {
+    const data = await (await api('service/logs', { service: name })).json();
+    $('logs-content').textContent = data.logs || 'Erreur système : ' + data.error;
+  } catch (e) { $('logs-content').textContent = 'Erreur de connexion.'; }
+}
+
+/* ============ MONITORING ============ */
+const REFRESH_LABEL = `${ic(P.refresh, 14, 2)} Actualiser`;
+$('btn-refresh-mon').innerHTML = REFRESH_LABEL;
+async function promptAddMonitoring() {
+  const r = await askForm({ title: 'Superviser un appareil', fields: [
+    { name: 'name', label: 'Nom', placeholder: 'PC Bureau', required: true },
+    { name: 'ip', label: 'Adresse IP', placeholder: '192.168.10.50', required: true },
+    { name: 'type', label: 'Type', value: 'pc', options: [['server', 'Serveur Linux'], ['pc', 'PC Windows'], ['printer', 'Imprimante']] }], ok: 'Ajouter' });
+  if (!r) return;
+  try {
+    const res = await api('monitoring/add', { name: r.name.trim(), ip: r.ip.trim(), type: r.type });
+    if (res.ok) { toast('Appareil ajouté'); fetchMonitoring(true); } else toast('Ajout impossible', 'err');
+  } catch (e) { toast('Serveur injoignable', 'err'); }
+}
+async function removeMonitoring(ip) {
+  if (!await confirmBox('Arrêter la supervision ?', `L’appareil ${ip} ne sera plus suivi.`, 'Arrêter')) return;
+  try { await api('monitoring/remove', { ip }); toast('Appareil retiré'); fetchMonitoring(true); } catch (e) { toast('Serveur injoignable', 'err'); }
+}
+async function fetchMonitoring(isManual = false) {
+  const btn = $('btn-refresh-mon'), c = $('monitoring-list');
+  if (isManual) { btn.disabled = true; btn.innerHTML = '<span class="dot pulse"></span> Ping…'; }
+  try {
+    const data = await (await api('monitoring')).json();
+    c.dataset.ok = '1';
+    let mainCPU = '--', mainRAM = '--';
+    c.innerHTML = data.hardware.length ? data.hardware.map(dev => {
+      const s = dev.stats;
+      let badge = dev.is_online ? `<div class="badge"><span class="dot pulse"></span>En ligne</div>` : `<div class="badge danger"><span class="dot"></span>Éteint</div>`;
+      if (dev.is_online && dev.ip !== '127.0.0.1' && s.cpu === '--' && dev.type !== 'printer') badge = `<div class="badge warning" title="En attente de l'agent réseau"><span class="dot pulse"></span>Attente</div>`;
+      const hCpu = updateHistory(`${dev.ip}_cpu`, s.cpu), hRam = updateHistory(`${dev.ip}_ram`, s.ram), hTemp = updateHistory(`${dev.ip}_temp`, s.temp);
+      const hGpu = dev.type === 'pc' ? updateHistory(`${dev.ip}_gpu`, s.gpu) : [];
+      let m = '';
+      if (dev.type === 'server') {
+        if (dev.ip === '127.0.0.1') { mainCPU = s.cpu; mainRAM = s.ram; }
+        m = `<div class="grafana-grid">${metric('CPU', s.cpu, hCpu, 'var(--color-cpu)')}${metric('RAM', s.ram, hRam, 'var(--color-ram)')}${metric('Température', s.temp, hTemp, 'var(--color-temp)', '°C')}<div class="metric-box" style="justify-content:center">${gauge(s.disk, 'var(--color-disk)', 'Stockage principal')}</div></div>`;
+      } else if (dev.type === 'pc') {
+        m = `<div class="grafana-grid">${metric('CPU', s.cpu, hCpu, 'var(--color-cpu)')}${metric('GPU', s.gpu, hGpu, 'var(--color-gpu)')}${metric('RAM', s.ram, hRam, 'var(--color-ram)')}${metric('Température', s.temp, hTemp, 'var(--color-temp)', '°C')}<div class="metric-box span-2" style="justify-content:center">${gauge(s.disk, 'var(--color-disk)', 'Disque (C:)')}</div></div>`;
+      } else if (dev.type === 'printer') {
+        m = '<div>' + [['Cyan', 'c', 'cyan'], ['Magenta', 'm', 'magenta'], ['Jaune', 'y', 'yellow'], ['Noir', 'k', 'black']].map(([l, k, cl]) => {
+          const v = s['ink_' + k];
+          return `<div class="ink"><div class="stat-header"><span>${l}</span><span class="tnum">${show(v, '%')}</span></div><div class="progress-track"><div class="progress-fill ${cl}" style="width:${Math.min(100, num(v))}%"></div></div></div>`;
+        }).join('') + '</div>';
+      }
+      return `<div class="glass bento-card ${dev.is_online ? '' : 'is-off'}">
+        <button class="icon-btn del" data-act="mon-del" data-ip="${esc(dev.ip)}" aria-label="Retirer ${esc(dev.name)}">×</button>
+        <div class="section-title" style="padding-right:2rem"><span>${esc(dev.name)}<span class="dev-ip">${esc(dev.ip)}</span></span>${badge}</div>
+        ${m}</div>`;
+    }).join('') : emptyState('Aucun appareil supervisé', 'Ajoutez un serveur, un PC ou une imprimante.');
+    if ($('sum-cpu')) {
+      $('sum-cpu').textContent = show(mainCPU, '%'); $('sum-cpu-bar').style.width = Math.min(100, num(mainCPU)) + '%';
+      $('sum-ram').textContent = show(mainRAM, '%'); $('sum-ram-bar').style.width = Math.min(100, num(mainRAM)) + '%';
+    }
+  } catch (e) { if (!c.dataset.ok) c.innerHTML = emptyState('Serveur injoignable', 'La supervision reprendra dès que l’API répond.'); if (isManual) toast('Serveur injoignable', 'err'); }
+  if (isManual) { btn.disabled = false; btn.innerHTML = REFRESH_LABEL; }
+}
+
+/* ============ RÉSEAU & WOL ============ */
+async function renameDevice(mac, currentName) {
+  const r = await askForm({ title: 'Renommer l’appareil', fields: [{ name: 'name', label: 'Nouveau nom', value: currentName, required: true }], ok: 'Renommer' });
+  if (r && r.name.trim() && r.name.trim() !== currentName) {
+    try { const res = await api('rename', { mac, name: r.name.trim() }); if (res.ok) { toast('Appareil renommé'); fetchDevicesList(); } } catch (e) { toast('Serveur injoignable', 'err'); }
+  }
+}
+async function sendWoL(mac, name) {
+  try {
+    const res = await api('wol', { mac });
+    if (res.ok) toast(`Paquet magique envoyé${name ? ' à ' + name : ''}`); else toast('Envoi impossible', 'err');
+  } catch (e) { toast('Serveur injoignable', 'err'); }
+}
+async function toggleFavorite(mac, current) {
+  try { await api('favorite', { mac, favorite: !current }); fetchDevicesList(); } catch (e) { toast('Serveur injoignable', 'err'); }
+}
+async function fetchDevicesList() {
+  try { renderDevicesUI((await (await api('devices')).json()).devices); } catch (e) {}
+}
+async function runNetworkScan(manual = false) {
+  const b = $('scan-btn');
+  b.disabled = true; b.textContent = 'Balayage…';
+  try { renderDevicesUI((await (await api('scan')).json()).devices); }
+  catch (e) { if (manual) toast('Scan impossible', 'err'); }
+  b.disabled = false; b.textContent = 'Scan rapide';
+}
+function renderDevicesUI(devices) {
+  const results = $('scan-results'), wol = $('wol-list'), quick = $('quick-wol-list');
+  if (!devices || !devices.length) {
+    results.innerHTML = emptyState('Aucun appareil détecté', 'Lancez un scan rapide.');
+    wol.innerHTML = emptyState('Aucun appareil connu');
+    quick.innerHTML = emptyState('Aucun favori', 'Marquez des appareils avec l’étoile dans l’onglet Réseau.');
+    $('net-count').textContent = '';
+    return;
+  }
+  let online = 0, resHtml = '', wolHtml = '', favHtml = '';
+  devices.forEach(d => {
+    const on = d.status === 'online', fav = d.favorite === true;
+    if (on) online++;
+    const favBtn = `<button class="icon-btn fav ${fav ? 'active' : ''}" data-act="fav" data-mac="${esc(d.mac)}" data-fav="${fav}" aria-pressed="${fav}" aria-label="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}">${P.star(fav)}</button>`;
+    const editBtn = `<button class="icon-btn" data-act="rename" data-mac="${esc(d.mac)}" data-name="${esc(d.name)}" aria-label="Renommer ${esc(d.name)}">${ic(P.edit, 15)}</button>`;
+    const wolBtn = `<button class="btn btn-primary btn-sm" data-act="wol" data-mac="${esc(d.mac)}" data-name="${esc(d.name)}">Réveiller</button>`;
+    resHtml += `<div class="list-item ${on ? '' : 'off'}"><div class="device-info"><span class="device-name"><span class="dot ${on ? 'pulse' : ''}" style="color:var(--${on ? 'success' : 'danger'})"></span><span class="nm">${esc(d.name)}</span>${favBtn}${editBtn}</span><span class="device-sub">${esc(d.ip)}</span></div></div>`;
+    if (!on) wolHtml += `<div class="list-item"><div class="device-info"><span class="device-name"><span class="nm">${esc(d.name)}</span>${favBtn}</span><span class="device-sub">${esc(d.mac)}</span></div>${wolBtn}</div>`;
+    if (fav) favHtml += `<div class="list-item" style="margin-bottom:0"><div class="device-info"><span class="device-name"><span class="nm">${esc(d.name)}</span></span></div>${on ? '<div class="badge"><span class="dot pulse"></span>Actif</div>' : wolBtn}</div>`;
+  });
+  results.innerHTML = resHtml;
+  wol.innerHTML = wolHtml || emptyState('Tout est allumé', 'Aucun appareil à réveiller.');
+  quick.innerHTML = favHtml || emptyState('Aucun favori', 'Marquez des appareils avec l’étoile dans l’onglet Réseau.');
+  $('net-count').textContent = `${online}/${devices.length} en ligne`;
+  if ($('sum-network')) $('sum-network').textContent = online;
+}
+
+/* ============ ACTIONS (délégation d'événements) ============ */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const d = el.dataset;
+  switch (d.act) {
+    case 'svc-logs': showServiceLogs(d.name); break;
+    case 'svc-del': removeService(d.name); break;
+    case 'mon-del': removeMonitoring(d.ip); break;
+    case 'wol': sendWoL(d.mac, d.name); break;
+    case 'fav': toggleFavorite(d.mac, d.fav === 'true'); break;
+    case 'rename': renameDevice(d.mac, d.name); break;
+  }
+});
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.service-card')) { e.preventDefault(); showServiceLogs(e.target.dataset.name); }
+});
+</script>
+</body>
+</html>

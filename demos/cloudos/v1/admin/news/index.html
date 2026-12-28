@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<script src="/demos/cloudos/moteur.js" data-version="v1" data-maintenant="1796319720000"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Actualités - CloudOS</title>
+    <style>
+        :root {
+            --bg: #09090E; --card: rgba(18, 22, 34, 0.65); --element: rgba(0, 0, 0, 0.3);
+            --border: rgba(255, 255, 255, 0.1); --text-main: #F8FAFC; --text-muted: #94A3B8;
+            --accent: #00E5FF; --danger: #FF3B30; --success: #30D158;
+        }
+
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background-color: var(--bg); background-image: radial-gradient(circle at 10% 20%, rgba(20, 50, 90, 0.3), transparent 40%), radial-gradient(circle at 90% 80%, rgba(130, 20, 100, 0.15), transparent 40%); background-attachment: fixed; color: var(--text-main); margin: 0; padding: 40px 30px; -webkit-font-smoothing: antialiased; }
+        * { box-sizing: border-box; }
+        .main-container { max-width: 1200px; margin: 0 auto; width: 100%; }
+
+        /* HEADER */
+        .header-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; flex-wrap: wrap; gap: 15px;}
+        .page-title { font-size: 28px; font-weight: 900; display: flex; align-items: center; gap: 12px; margin: 0;}
+        .page-title svg { color: var(--accent); }
+        .header-actions { display: flex; gap: 10px; }
+        .btn-header { color: var(--text-main); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; background: var(--card); padding: 10px 20px; border-radius: 14px; transition: 0.2s; border: 1px solid var(--border); font-size: 13px; cursor: pointer;}
+        .btn-header:hover { background: var(--text-main); color: var(--bg); }
+        .btn-primary { background: var(--accent); color: #000; border: none; }
+        .btn-primary:hover { background: #00e0fa; box-shadow: 0 4px 15px rgba(0,229,255,0.2); transform: translateY(-2px); color: #000;}
+
+        /* GRILLE ACTUALITÉS */
+        .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+        .news-card { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 25px; backdrop-filter: blur(25px); display: flex; flex-direction: column; gap: 15px; transition: 0.2s; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .news-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.2); }
+        
+        .news-header { border-bottom: 1px dashed var(--border); padding-bottom: 15px; }
+        .news-title { font-size: 18px; font-weight: 800; color: var(--accent); margin-bottom: 5px; }
+        .news-date { font-size: 11px; color: var(--text-muted); font-family: monospace; }
+        .news-body { font-size: 13px; line-height: 1.6; color: var(--text-main); white-space: pre-wrap; background: var(--element); padding: 15px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.05); flex-grow: 1;}
+
+        .action-btn { padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 12px; border: 1px solid rgba(255,59,48,0.3); background: rgba(255,59,48,0.1); color: var(--danger); cursor: pointer; transition: 0.2s; text-align: center; width: 100%;}
+        .action-btn:hover { background: var(--danger); color: white; }
+
+        /* MODALE PUBLICATION */
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 2000; opacity: 0; pointer-events: none; transition: 0.3s; padding: 20px; }
+        .modal.show { opacity: 1; pointer-events: auto; }
+        .modal-content { background: var(--card); border: 1px solid var(--border); border-radius: 28px; padding: 30px; width: 100%; max-width: 450px; transform: scale(0.95); transition: 0.3s; position: relative; }
+        .modal.show .modal-content { transform: scale(1); }
+        .btn-close { position: absolute; top: 15px; right: 15px; background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 5px; border-radius: 8px; transition: 0.2s;}
+        .btn-close:hover { background: var(--element); color: white; }
+
+        .input-group { margin-bottom: 18px; }
+        .input-group label { display: block; font-size: 12px; color: var(--text-muted); font-weight: 700; margin-bottom: 8px; text-transform: uppercase;}
+        .input-group input, .input-group textarea { width: 100%; background: var(--element); border: 1px solid var(--border); color: white; padding: 14px 16px; border-radius: 14px; font-size: 16px; outline: none; box-sizing: border-box; font-family: inherit;}
+        .input-group input:focus, .input-group textarea:focus { border-color: var(--accent); }
+        .btn-submit { width: 100%; padding: 16px; border-radius: 14px; font-weight: 800; font-size: 15px; cursor: pointer; border: none; transition: 0.2s; background: var(--accent); color: #000; margin-top: 10px;}
+
+        @media (max-width: 600px) {
+            body { padding: 20px 15px; }
+            .header-nav { flex-direction: column; align-items: flex-start; }
+            .header-actions { width: 100%; justify-content: space-between; }
+            .news-grid { grid-template-columns: 1fr; }
+            .modal-content { border-radius: 28px 28px 16px 16px; align-self: flex-end; }
+        }
+    </style>
+</head>
+<body>
+
+    <svg style="display:none;">
+        <symbol id="icon-news" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path><path d="M18 14h-8"></path><path d="M15 18h-5"></path><path d="M10 6h8v4h-8V6Z"></path></symbol>
+        <symbol id="icon-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></symbol>
+        <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></symbol>
+        <symbol id="icon-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></symbol>
+    </svg>
+
+    <div class="main-container">
+        <div class="header-nav">
+            <h1 class="page-title"><svg width="32" height="32"><use href="#icon-news"></use></svg> Actualités du Serveur</h1>
+            <div class="header-actions">
+                <a href="/demos/cloudos/v1/admin/" class="btn-header"><svg width="16" height="16"><use href="#icon-back"></use></svg> Retour</a>
+                <button class="btn-header btn-primary" onclick="openModal()"><svg width="16" height="16"><use href="#icon-plus"></use></svg> Publier</button>
+            </div>
+        </div>
+
+        
+            <div class="news-grid">
+                
+                <div class="news-card">
+                    <div class="news-header">
+                        <div class="news-title">Bienvenue sur CloudOS</div>
+                        <div class="news-date">Publié le 01/12/2026 09:00</div>
+                    </div>
+                    <div class="news-body">Le Drive, les Finances et CinéVerse sont ouverts à toute la famille.</div>
+                    <button class="action-btn" onclick="deleteNews('1')">Supprimer cette annonce</button>
+                </div>
+                
+            </div>
+        
+    </div>
+
+    <!-- MODALE PUBLICATION -->
+    <div class="modal" id="newsModal">
+        <div class="modal-content">
+            <button class="btn-close" onclick="closeModal()"><svg width="24" height="24"><use href="#icon-x"></use></svg></button>
+            <h2 style="margin-top:0; font-size: 22px; font-weight:800; margin-bottom: 25px;">Nouvelle Actualité</h2>
+            
+            <div class="input-group">
+                <label>Titre de l'annonce</label>
+                <input type="text" id="m-title" placeholder="Ex: Nouveau film disponible !">
+            </div>
+            <div class="input-group">
+                <label>Contenu du message</label>
+                <textarea id="m-content" rows="4" placeholder="Tapez les détails ici..."></textarea>
+            </div>
+            <div class="input-group">
+                <label style="color: var(--danger);">Validation Admin (Votre PIN)</label>
+                <input type="password" id="m-pin" placeholder="Code PIN requis" maxlength="4" inputmode="numeric">
+            </div>
+            <button class="btn-submit" onclick="submitNews()">Diffuser aux utilisateurs</button>
+        </div>
+    </div>
+
+    <script>
+        function openModal() { document.getElementById('newsModal').classList.add('show'); }
+        function closeModal() { document.getElementById('newsModal').classList.remove('show'); }
+
+        async function submitNews() {
+            const payload = {
+                action: 'add',
+                title: document.getElementById('m-title').value.trim(),
+                content: document.getElementById('m-content').value.trim(),
+                pin: document.getElementById('m-pin').value
+            };
+            if (!payload.title || !payload.content || !payload.pin) return alert("Veuillez remplir tous les champs.");
+
+            try {
+                const res = await fetch('/api/admin/news/action', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.statut === "succes") location.reload();
+                else alert(data.erreur || "Erreur.");
+            } catch (e) { alert("Erreur réseau."); }
+        }
+
+        async function deleteNews(newsId) {
+            const adminPin = prompt("Entrez votre PIN Admin pour supprimer cette actualité :");
+            if (!adminPin) return;
+
+            try {
+                const res = await fetch('/api/admin/news/action', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ action: 'delete', id: newsId, pin: adminPin })
+                });
+                const data = await res.json();
+                if (data.statut === "succes") location.reload();
+                else alert(data.erreur || "Erreur.");
+            } catch (e) { alert("Erreur réseau."); }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+/* Fitness */
+.toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.form-grid.three { grid-template-columns: 1.4fr 1fr 1fr; }
+.sport-ico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; }
+.sport-ico .icon { width: 17px; height: 17px; }
+.list-item .meta-right { text-align: right; font-size: 12px; color: var(--text-3); white-space: nowrap; }
+.list-item .meta-right strong { display: block; color: var(--text); font-size: 13.5px; }
+
+/* Objectifs */
+.goal-mini { display: flex; flex-direction: column; gap: 16px; }
+.goal-line .top { display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 6px; gap: 8px; }
+.goal-line .top span:last-child { color: var(--text-3); white-space: nowrap; }
+.goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.goal-card { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.goal-card .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.goal-card .pct { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; }
+.goal-card .vals { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--text-3); }
+.goal-card .vals strong { color: var(--text); }
+.goal-card .update { display: flex; gap: 8px; }
+.goal-card.done { border-color: color-mix(in srgb, var(--success) 40%, var(--border)); }
+
+/* Historique */
+.month-group { margin-bottom: 24px; }
+.month-group > h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); font-weight: 600; margin-bottom: 10px; }
+.session { padding: 16px 20px; margin-bottom: 10px; }
+.session .head { display: flex; align-items: center; gap: 12px; }
+.session .head .grow { flex: 1; min-width: 0; }
+.session .head .t { font-weight: 600; }
+.session .head .s { font-size: 12.5px; color: var(--text-3); }
+.session .notes { margin-top: 12px; padding-left: 12px; border-left: 2px solid var(--border-strong); font-size: 13px; color: var(--text-2); font-style: italic; }
+.session .table { margin-top: 12px; }
+.session .table th, .session .table td { padding: 7px 12px; }
+
+/* Formulaire séance */
+.exo-head { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 8px; }
+.exo-grid { display: grid; grid-template-columns: minmax(0, 2fr) 72px 92px minmax(0, 1fr) 32px; gap: 8px; align-items: center; margin-bottom: 8px; }
+.exo-labels span { font-size: 11.5px; color: var(--text-3); font-weight: 500; }
+
+@media (max-width: 1100px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .form-grid.three { grid-template-columns: 1fr; }
+  .exo-grid { grid-template-columns: minmax(0, 1fr) 56px 56px 32px; }
+  .exo-grid > :nth-child(4) { grid-column: 1 / 4; grid-row: 2; }
+  .exo-labels { display: none; }
+}

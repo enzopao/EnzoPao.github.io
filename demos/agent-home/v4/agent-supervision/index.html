@@ -1,0 +1,2634 @@
+<!DOCTYPE html>
+<html lang="fr" data-agent="supervision" data-port="5002">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<script src="/demos/agent-home/moteur.js" data-version="v4"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Supervision</title>
+<script>try{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
+<style>
+:root{--bg:#E4EBEF;--surface:#F8FAFB;--ink:#14213D;--muted:#566A80;--line:#CBD6DD;--route:#1F7A8C;--park:#D9962B;--late:#8E2447;--ok:#2E7D5B;--warn:#B8741A;--on:#fff;--hero:#13203A;--wait:#CBD6DD;--c-local:#1F7A8C;--c-ts:#7C5CD6;--c-nb:#D9962B}
+:root[data-theme="dark"]{--bg:#0B1422;--surface:#132036;--ink:#E6EDF3;--muted:#9AAABB;--line:#263954;--route:#4DB6C9;--park:#E8B04F;--late:#E0708F;--ok:#5BC49A;--warn:#E8B04F;--on:#0B1422;--hero:#0F1A2E;--wait:#2B3D55;--c-local:#4DB6C9;--c-ts:#A78BFA;--c-nb:#E8B04F}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
+html.theming *{transition:background-color .35s,color .35s,border-color .35s!important}
+main{max-width:1120px;margin:0 auto;padding:22px 20px 56px}
+h1,h2,.big{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+a{color:var(--route)}
+.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.muted{color:var(--muted)}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em}
+.num{font-variant-numeric:tabular-nums}
+
+/* En-tête */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:40px;height:40px;border-radius:13px;background:var(--route);color:#fff;display:grid;place-items:center;box-shadow:0 8px 18px -8px var(--route);flex:none}
+.logo .ic{width:21px;height:21px}
+h1{font-size:1.2rem;font-weight:700;line-height:1.1}
+h1 small{display:block;font:500 .8rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cta{height:42px;display:inline-flex;align-items:center;gap:7px;padding:0 14px;border:0;border-radius:13px;background:var(--route);color:#fff;font:600 .88rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;cursor:pointer;box-shadow:0 8px 18px -8px var(--route);transition:transform .2s,filter .2s;text-decoration:none}
+.cta:hover{filter:brightness(1.06);transform:translateY(-1px)}.cta:active{transform:scale(.95)}
+.cta:disabled{opacity:.65;cursor:wait;transform:none}
+.cta.loading .ic,.icon.loading .ic{animation:spin .8s linear infinite}
+.icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--ink);cursor:pointer;padding:0;transition:transform .2s,border-color .2s;text-decoration:none}
+.icon:hover{border-color:var(--route)}.icon:active{transform:scale(.93)}
+.icon .ic{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.icon.gear:hover .ic{transform:rotate(90deg)}.icon.theme:hover .ic{transform:rotate(25deg) scale(1.1)}
+.conn{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:500;color:var(--muted);padding:0 12px;height:42px;border:1px solid var(--line);border-radius:13px;background:var(--surface);white-space:nowrap}
+.conn i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:ping 2.4s infinite;flex:none}
+.conn.bad i{background:var(--late);animation:none}
+.conn.wait i{background:var(--warn);animation:none}
+@media(max-width:700px){.conn span,.cta span{display:none}.conn{padding:0 15px}.cta{width:42px;padding:0;justify-content:center}}
+
+/* Onglets de navigation */
+.nav{display:flex;gap:6px;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:20px;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:0;color:var(--muted);padding:10px 14px;border-radius:12px;font:600 .9rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;cursor:pointer;white-space:nowrap;transition:background-color .3s,color .3s}
+.nav button:hover{color:var(--ink)}
+.nav button.active{background:var(--ink);color:var(--on-ink)}
+.nav .count{font-size:.75rem;padding:1px 7px;border-radius:999px;background:var(--late);color:#fff}
+
+/* Bandeau d'erreur */
+.err{display:none;background:var(--late);color:var(--on);padding:12px 16px;border-radius:14px;margin-bottom:16px;animation:drop .4s cubic-bezier(.2,.9,.3,1.2)}
+.err.show{display:flex;gap:10px;align-items:center}
+
+/* Hero */
+.hero{background:var(--hero);color:#EAF1F5;border-radius:28px;padding:clamp(20px,4vw,34px);margin-bottom:20px;box-shadow:0 34px 60px -36px rgba(8,16,34,.7);border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden}
+.hero-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:12px}
+.sub{display:flex;gap:8px;align-items:center;margin:0;color:#9DB0C3;font-size:.95rem;flex-wrap:wrap}
+.sub .ic{color:#4DB6C9}
+.row-big{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 28px;margin-bottom:22px}
+.big{font-size:clamp(4.2rem,16vw,8.6rem);font-weight:800;line-height:.9;letter-spacing:-.045em;font-variant-numeric:tabular-nums;font-variation-settings:"wdth" 88,"opsz" 96}
+.big small{font-size:.38em;letter-spacing:-.02em;color:#9DB0C3;font-weight:700;margin-left:.08em}
+.big.ok{color:#5BC49A}.big.warn{color:#E8B04F}.big.bad{color:#F6A3BA}
+.big-side{display:grid;gap:10px;padding-bottom:6px}
+.big-label{color:#9DB0C3;font-size:1.02rem;font-weight:500;line-height:1.35}
+.when{display:inline-flex;align-items:center;gap:9px;padding:9px 15px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-weight:600;font-size:1rem;width:max-content;max-width:100%}
+.when .ic{color:#4DB6C9}
+.when.ok{background:rgba(91,196,154,.16);border-color:rgba(91,196,154,.4);color:#5BC49A}
+.when.warn{background:rgba(232,176,79,.16);border-color:rgba(232,176,79,.45);color:#E8B04F}
+.when.bad{background:rgba(246,163,186,.14);border-color:rgba(246,163,186,.4);color:#F6A3BA}
+.when.ok .ic,.when.warn .ic,.when.bad .ic{color:inherit}
+.hero.boot .big{animation:breathe 1.6s ease-in-out infinite}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);min-width:0;transition:background-color .2s}
+button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer}
+button.stat:hover{background:rgba(255,255,255,.1)}
+.stat-l{display:flex;align-items:center;gap:7px;color:#9DB0C3;font-size:.8rem;font-weight:600}
+.stat-l .ic{width:1.05em;height:1.05em;color:#4DB6C9}
+.stat-v{font:800 1.55rem/1.15 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",sans-serif;margin-top:6px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat-d{color:#9DB0C3;font-size:.78rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat.ok .stat-v{color:#5BC49A}.stat.warn .stat-v{color:#E8B04F}.stat.bad .stat-v{color:#F6A3BA}
+.gauge{height:6px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:9px;overflow:hidden}
+.gauge i{display:block;height:100%;width:0;border-radius:inherit;background:#4DB6C9;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.gauge.warn i{background:#E8B04F}.gauge.bad i{background:#F6A3BA}
+.bar{display:flex;gap:3px;height:58px;padding:4px;border-radius:18px;background:rgba(255,255,255,.07);position:relative;overflow:hidden}
+.seg{height:100%;border-radius:14px;overflow:hidden;min-width:0;flex:0 1 auto;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1);border:0;padding:0;cursor:pointer;font:inherit}
+.seg .in{display:flex;align-items:center;gap:8px;height:100%;padding:0 14px;font-size:.88rem;font-weight:600;white-space:nowrap}
+.seg:hover{filter:brightness(1.1)}
+.bar-msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#9DB0C3;font-size:.9rem}
+.bar.empty .bar-msg{display:flex}
+
+/* Cartes */
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}
+.grid.even{grid-template-columns:1fr 1fr}
+.grid+.grid,.grid+.card,.card+.grid,.card+.card{margin-top:20px}
+.stack{display:grid;gap:20px;align-content:start;min-width:0}.stack>.card,.grid>.card,.grid>.stack{margin-top:0}
+@media(max-width:820px){.grid,.grid.even{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;min-width:0}
+.full{grid-column:1/-1}
+h2{font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:9px;margin-bottom:16px}
+h2 .ic{color:var(--route)}
+h2 .count{font:600 .78rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;color:var(--muted);background:var(--bg);border:1px solid var(--line);padding:2px 9px;border-radius:999px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.card-head h2{margin:0}
+.tile{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;color:var(--c,var(--route));background:color-mix(in srgb,var(--c,var(--route)) 15%,transparent)}
+.tile.sm{width:36px;height:36px;border-radius:12px}
+.tile.ok{--c:var(--ok)}.tile.warn{--c:var(--warn)}.tile.bad{--c:var(--late)}.tile.off{--c:var(--muted)}
+.dot{display:inline-block;flex:none;width:9px;height:9px;border-radius:50%;background:var(--wait);border:1px solid var(--muted)}
+.dot.on,.dot.ok{background:var(--ok);border-color:var(--ok)}
+.dot.on{animation:ping 2.4s infinite;color:var(--ok)}
+.dot.warn{background:var(--warn);border-color:var(--warn)}.dot.bad{background:var(--late);border-color:var(--late)}
+
+/* Listes */
+.rows{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.row{display:flex;align-items:flex-start;gap:14px;padding:13px 14px;border-radius:16px;background:var(--bg);border:1px solid var(--line);min-width:0;animation:viewin .3s both}
+.row-body{flex:1;min-width:0}
+.row-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.row-sub{color:var(--muted);font-size:.85rem;margin-top:3px;overflow-wrap:anywhere}
+.row-meta{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;color:var(--muted);font-size:.8rem;margin-top:6px}
+.row-meta .ic{width:1em;height:1em}
+.row-meta span{display:inline-flex;align-items:center;gap:5px}
+.row-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none;font-size:.8rem;color:var(--muted);text-align:right}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.row.lvl-bad{border-left:4px solid var(--late)}.row.lvl-warn{border-left:4px solid var(--warn)}.row.lvl-ok{border-left:4px solid var(--ok)}.row.lvl-info{border-left:4px solid var(--route)}
+.empty{display:grid;justify-items:center;gap:8px;padding:26px 12px;color:var(--muted);text-align:center;font-size:.92rem}
+.empty .ic{width:30px;height:30px;color:var(--ok)}
+.timeline{margin:0;padding:0 0 0 18px;list-style:none;font-size:.88rem;color:var(--muted);display:grid;gap:2px;border-left:2px solid var(--line)}
+.timeline li{position:relative;display:flex;gap:12px;padding:6px 10px;border-radius:10px;overflow-wrap:anywhere}
+.timeline li::before{content:"";position:absolute;left:-24px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--route)}
+.timeline li.ok::before{border-color:var(--ok)}.timeline li.warn::before{border-color:var(--warn)}.timeline li.bad::before{border-color:var(--late)}
+.timeline b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;flex:none}
+.timeline .new{animation:flash 2.4s ease-out}
+
+/* Badges, pastilles, puces */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:.76rem;font-weight:700;white-space:nowrap;background:var(--wait);color:var(--ink);line-height:1.3}
+.badge.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.badge.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.badge.bad{background:color-mix(in srgb,var(--late) 16%,transparent);color:var(--late)}
+.badge.info{background:color-mix(in srgb,var(--route) 16%,transparent);color:var(--route)}
+.badge.off{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.badge.solid.ok{background:var(--ok);color:#fff}.badge.solid.bad{background:var(--late);color:#fff}.badge.solid.warn{background:var(--warn);color:#fff}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:8px;font:600 .75rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;background:var(--surface);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.exposed{border-color:color-mix(in srgb,var(--late) 45%,var(--line));color:var(--late)}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.chip-group{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:11px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 .82rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;cursor:pointer;transition:border-color .2s,background-color .2s,color .2s;white-space:nowrap}
+.chip .ic{width:1em;height:1em}
+.chip:hover{border-color:var(--route)}
+.chip.selected{border-color:var(--route);background:color-mix(in srgb,var(--route) 16%,var(--bg));color:var(--route)}
+.chip.selected.bad{border-color:var(--late);background:color-mix(in srgb,var(--late) 14%,var(--bg));color:var(--late)}
+.chip.selected.warn{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 15%,var(--bg));color:var(--warn)}
+.chip.selected.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg));color:var(--ok)}
+.chip .n{font-size:.72rem;opacity:.75}
+
+/* Barre de filtres */
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+.search{position:relative;flex:1;min-width:200px}
+.search .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);width:1.05em;height:1.05em;pointer-events:none}
+.search input{margin:0!important;padding-left:36px!important}
+
+/* Boutons */
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border:1px solid transparent;border-radius:13px;background:var(--ink);color:var(--on-ink);font:600 .92rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;cursor:pointer;transition:transform .2s,box-shadow .2s,background-color .3s;text-decoration:none;white-space:nowrap}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 18px -10px var(--ink)}.btn:active{transform:scale(.96)}
+.btn.route{background:var(--route);color:#fff}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.alt:hover{border-color:var(--route);box-shadow:none}
+.btn.ok{background:var(--ok);color:#fff}.btn.bad{background:var(--late);color:#fff}.btn.warn{background:var(--warn);color:#fff}
+.btn.ghost-bad{background:transparent;color:var(--late);border-color:color-mix(in srgb,var(--late) 40%,var(--line))}
+.btn.ghost-bad:hover{background:color-mix(in srgb,var(--late) 10%,transparent);box-shadow:none}
+.btn.sm{padding:7px 11px;font-size:.82rem;border-radius:11px}
+.btn.xs{padding:5px 9px;font-size:.78rem;border-radius:9px;gap:5px}
+.btn.xs .ic,.btn.sm .ic{width:1.05em;height:1.05em}
+.btn:disabled{opacity:.6;cursor:wait;transform:none;box-shadow:none}
+.btn.loading .ic{animation:spin .8s linear infinite}
+.btn.block{width:100%}
+:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+.mini-link{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--route);font:600 .8rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;cursor:pointer;padding:4px 8px;border-radius:8px;transition:background-color .2s;text-decoration:none}
+.mini-link:hover{background:color-mix(in srgb,var(--route) 12%,transparent)}
+.mini-link.bad{color:var(--late)}.mini-link.bad:hover{background:color-mix(in srgb,var(--late) 12%,transparent)}
+.mini-link .ic{width:.95em;height:.95em}
+.mini-link:disabled{opacity:.6;cursor:wait}
+
+/* Tableaux */
+.table-wrap{overflow-x:auto;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{text-align:left;font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px dashed var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.actions-cell{text-align:right;white-space:nowrap}
+td .sous{display:block;color:var(--muted);font-size:.78rem;margin-top:2px;overflow-wrap:anywhere}
+.tag.m{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:500}
+.tag.pve{border-color:color-mix(in srgb,var(--route) 45%,var(--line));color:var(--route)}
+.tag .ic{width:1em;height:1em}
+h3 .quand{margin-left:auto;font:500 .74rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;color:var(--muted)}
+h3.wrap{flex-wrap:wrap}
+table.t-esp td .sous.mob{display:none}
+@media(max-width:560px){table.t-esp .opt{display:none}table.t-esp td .sous.mob{display:block}table.t-esp td:first-child{min-width:110px}}
+
+/* Modales */
+.modal-overlay{display:flex;position:fixed;inset:0;background:rgba(6,12,24,.62);z-index:999;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.modal-overlay.open{opacity:1;visibility:visible;transition:opacity .25s}
+.modal{background:var(--surface);padding:24px;border-radius:24px;width:100%;max-width:540px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);border:1px solid var(--line);max-height:90vh;overflow-y:auto;transform:translateY(22px) scale(.96);transition:transform .4s cubic-bezier(.2,.9,.3,1.15)}
+.modal.wide{max-width:760px}.modal.xl{max-width:980px}
+.modal-overlay.open .modal{transform:none}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);margin-bottom:16px;padding-bottom:14px}
+.mhead h2{margin:0}
+.mfoot{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.tabs{display:flex;gap:6px;padding:5px;background:var(--bg);border-radius:15px;margin-bottom:6px}
+.tab-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:0;color:var(--muted);padding:10px 8px;border-radius:11px;font:600 .88rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;cursor:pointer;transition:background-color .3s,color .3s}
+.tab-btn.active{background:var(--ink);color:var(--on-ink)}
+.view{animation:viewin .35s cubic-bezier(.2,.8,.2,1)}
+h3{margin:20px 0 8px;font-size:.95rem;padding-top:14px;border-top:1px solid var(--line);display:flex;align-items:center;gap:8px}
+h3.first{margin-top:14px;border:0;padding:0}
+h3 .ic{color:var(--route);width:1.1em;height:1.1em}
+
+/* Formulaires */
+label{display:block;font-size:.85rem;font-weight:600;color:var(--muted);margin-top:14px}
+.field{position:relative}
+.field>.ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);width:1.1em;height:1.1em;transition:color .2s;margin-top:2.5px;pointer-events:none}
+.field:focus-within>.ic{color:var(--route)}
+input[type="text"],input[type="password"],input[type="number"],input[type="email"],input[type="search"],input[type="url"]{width:100%;height:44px;padding:10px 12px;margin-top:5px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;transition:border-color .2s,box-shadow .2s}
+.field input{padding-left:38px}
+input:focus,textarea:focus{outline:none;border-color:var(--route);box-shadow:0 0 0 3px color-mix(in srgb,var(--route) 25%,transparent)}
+input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
+textarea{display:block;width:100%;min-height:90px;padding:10px 12px;margin-top:5px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical;transition:border-color .2s,box-shadow .2s}
+textarea.code{font:500 .82rem/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;min-height:340px;white-space:pre;tab-size:2}
+.hint{font-size:.78rem;color:var(--muted);margin-top:5px;line-height:1.45}
+.hint code,.row-sub code{background:var(--bg);border:1px solid var(--line);padding:0 5px;border-radius:6px;font-size:.92em}
+.select-box{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 12px;margin-top:5px;border:1px solid var(--line);border-radius:12px;background:var(--bg);transition:border-color .2s,box-shadow .2s}
+.select-box:focus-within{border-color:var(--route);box-shadow:0 0 0 3px color-mix(in srgb,var(--route) 25%,transparent)}
+.select-box .ic{color:var(--muted);width:1.1em;height:1.1em;flex:none}
+.select-box select{flex:1;min-width:0;height:100%;margin:0;padding:0 22px 0 0;border:0;background-color:transparent;color:var(--ink);font:inherit;-webkit-appearance:none;appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23566A80' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 2px center;background-size:15px}
+:root[data-theme="dark"] .select-box select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239AAABB' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E")}
+.select-box select:focus{outline:none}
+.select-box.inline{width:auto;margin:0;height:42px}
+.two-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.two-cols>*,.three-cols>*{min-width:0}
+@media(max-width:560px){.two-cols,.three-cols{grid-template-columns:1fr}}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.switch-row:last-child{border-bottom:0}
+.switch-row .t{font-weight:600;font-size:.93rem}.switch-row .d{color:var(--muted);font-size:.8rem;margin-top:2px}
+.switch{position:relative;width:46px;height:28px;flex:none}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch span{position:absolute;inset:0;border-radius:99px;background:var(--wait);border:1px solid var(--line);cursor:pointer;transition:background-color .25s}
+.switch span::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.switch input:checked+span{background:var(--route);border-color:var(--route)}
+.switch input:checked+span::after{transform:translateX(18px)}
+.switch input:focus-visible+span{outline:3px solid var(--route);outline-offset:2px}
+.check{display:flex;align-items:center;gap:9px;margin-top:14px;font-weight:600;font-size:.88rem;color:var(--ink);cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--route)}
+.inline-err{margin-top:12px;padding:10px 12px;border-radius:11px;background:color-mix(in srgb,var(--late) 15%,transparent);color:var(--late);font-size:.86rem;font-weight:600}
+.inline-ok{margin-top:12px;padding:10px 12px;border-radius:11px;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);font-size:.86rem;font-weight:600}
+
+/* Notifications */
+.toasts{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1200;display:grid;gap:8px;width:min(92vw,460px);pointer-events:none}
+.toast{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:14px;background:var(--ink);color:var(--on-ink);font-size:.9rem;font-weight:500;line-height:1.4;box-shadow:0 18px 40px -18px rgba(0,0,0,.6);animation:toastin .35s cubic-bezier(.2,.9,.3,1.2);pointer-events:auto;transition:opacity .3s,transform .3s}
+.toast .ic{margin-top:1px}
+.toast.ok{background:var(--ok);color:var(--on)}.toast.bad{background:var(--late);color:var(--on)}
+.toast.out{opacity:0;transform:translateY(8px)}
+.foot{margin-top:26px;text-align:center;color:var(--muted);font-size:.8rem}
+
+@keyframes toastin{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@keyframes breathe{50%{opacity:.55}}
+@keyframes ping{70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes drop{from{transform:translateY(-12px);opacity:0}}
+@keyframes viewin{from{transform:translateY(8px);opacity:0}}
+@keyframes flash{from{background:color-mix(in srgb,var(--route) 22%,transparent)}}
+@keyframes roll{from{transform:translateY(40%);opacity:0;filter:blur(6px)}to{transform:none;opacity:1;filter:none}}
+.roll{display:inline-block;animation:roll .7s cubic-bezier(.2,.8,.2,1) both}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+/* ---- Supervision ---- */
+.min0{min-width:0}
+.ic.rot{transform:rotate(-90deg)}
+.switch{margin-top:0}
+h3 .count{font:600 .74rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;color:var(--muted);background:var(--bg);border:1px solid var(--line);padding:1px 8px;border-radius:999px}
+.cmd{display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px 6px 6px 12px;border-radius:11px;background:var(--surface);border:1px solid var(--line)}
+.cmd code{flex:1;min-width:0;font:500 .8rem ui-monospace,"SF Mono",Menlo,Consolas,monospace;overflow-wrap:anywhere;color:var(--ink)}
+.modal .cmd{background:var(--bg)}
+.row .cmd,.mcard .cmd{background:var(--surface)}
+.srv-err{margin-top:8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--late) 12%,transparent);color:var(--late);font-size:.82rem;font-weight:600;overflow-wrap:anywhere}
+.srv-err.warn{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.srv-info{display:flex;align-items:flex-start;gap:8px;margin-top:8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--route) 12%,transparent);color:var(--route);font-size:.82rem;font-weight:600;overflow-wrap:anywhere}
+.srv-info .ic{flex:none;width:1.05em;height:1.05em;margin-top:1px}
+.mcard .srv-info{margin-top:0}
+.mcard.lvl-info{border-left:4px solid var(--route)}
+.row-meta .ko{color:var(--late)}
+/* Allumer, éteindre, programmations */
+.srv-info.off{background:color-mix(in srgb,var(--muted) 13%,transparent);color:var(--muted)}
+.power-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#dHaut .power-bar{margin-top:4px}
+.prog-jours{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.prog-jours .chip[data-jour]{flex:1 1 0;min-width:34px;max-width:50px;justify-content:center;padding-left:0;padding-right:0}
+.prog-jours .saut{flex-basis:100%;height:0}
+#pgAction,#pgMode{display:flex;width:100%;margin-top:5px}
+#pgAction button,#pgMode button{flex:1}
+#pgRegle{margin-top:14px}
+.row-title .ic{width:1.05em;height:1.05em;color:var(--muted)}
+/* Redémarrage programmé : date et heure */
+input[type="date"],input[type="time"]{width:100%;height:44px;padding:10px 12px 10px 38px;margin-top:5px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;transition:border-color .2s,box-shadow .2s}
+:root[data-theme="dark"] input[type="date"],:root[data-theme="dark"] input[type="time"]{color-scheme:dark}
+#rbRapide{margin-top:10px}
+#rbRapide .ic{width:1em;height:1em}
+#rbRegle{margin-top:14px}
+details.raw{margin-top:8px}
+details.raw summary{cursor:pointer;display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:.78rem;font-weight:600;list-style:none;border-radius:6px}
+details.raw summary::-webkit-details-marker{display:none}
+details.raw summary .ic{width:.9em;height:.9em;transition:transform .2s;transform:rotate(-90deg)}
+details.raw[open] summary .ic{transform:none}
+details.raw code{display:block;margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font:500 .78rem/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.big-txt{display:block;color:#EAF1F5;font-weight:600;margin-top:4px}
+.nav .n{font-size:.75rem;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.nav button.active .n{border-color:currentColor;color:inherit}
+
+/* Cartes des machines */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.mgrid>.empty{grid-column:1/-1}
+.mcard{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:18px;background:var(--bg);border:1px solid var(--line);cursor:pointer;min-width:0;transition:border-color .2s,transform .2s,box-shadow .2s;animation:viewin .3s both}
+.mcard:hover{border-color:var(--route);transform:translateY(-2px);box-shadow:0 14px 28px -22px rgba(8,16,34,.6)}
+.mcard.lvl-bad{border-left:4px solid var(--late)}.mcard.lvl-warn{border-left:4px solid var(--warn)}
+.mcard.stale .meters,.mcard.stale .facts{opacity:.45}
+.mhd{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.mtitle{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.msub{color:var(--muted);font-size:.8rem;margin:3px 0 0;overflow-wrap:anywhere;display:flex;align-items:center;gap:6px}
+.meters{display:grid;gap:8px}
+.meter{display:grid;grid-template-columns:minmax(74px,max-content) 1fr 50px;align-items:center;gap:10px;font-size:.8rem}
+.meter .t{color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+.meter .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.track{display:block;height:8px;border-radius:99px;background:color-mix(in srgb,var(--route) 15%,transparent);overflow:hidden}
+.track i{display:block;height:100%;border-radius:inherit;background:var(--route);animation:pousse .9s cubic-bezier(.2,.8,.2,1)}
+.track.warn{background:color-mix(in srgb,var(--warn) 18%,transparent)}.track.warn i{background:var(--warn)}
+.track.bad{background:color-mix(in srgb,var(--late) 16%,transparent)}.track.bad i{background:var(--late)}
+@keyframes pousse{from{width:0}}
+.facts{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:.78rem}
+.facts span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.facts .ic{width:1em;height:1em}
+.pbs{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.pbs li{display:flex;align-items:flex-start;gap:8px;font-size:.8rem;line-height:1.35;overflow-wrap:anywhere}
+.pbs .dot{margin-top:4px}
+.pbs .plus{color:var(--muted);padding-left:17px}
+.mcard .srv-err,.mcard .cmd{margin-top:0}
+.mbas{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px dashed var(--line);padding-top:10px;margin-top:auto}
+.spark{display:flex;align-items:center;gap:9px;min-width:0;font-size:.74rem;color:var(--muted)}
+.spark svg{flex:none;overflow:visible;cursor:crosshair}
+.spark .sl{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;opacity:.8}
+.spark .sd{fill:var(--route);stroke:var(--bg);stroke-width:2}
+.spark .sx{stroke:var(--muted);stroke-width:1;opacity:.6}
+.spark-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.spark-l .lg{display:none}}
+
+/* Choix des machines */
+.rows .sep{font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:12px 4px 0}
+.choix .row{align-items:flex-start}
+.choix .switch{margin-top:2px}
+.row.lvl-off{opacity:.85}
+#cleCorps h3{font-size:.88rem}
+.svc-ajout{display:flex;gap:8px;align-items:center;margin-top:10px}
+.svc-ajout input{margin:0!important;flex:1}
+.svc-sel{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.svc-sel .chip{cursor:default;padding:4px 4px 4px 11px}
+.svc-sel .chip button{border:0;background:transparent;color:inherit;cursor:pointer;padding:0 6px;font-size:1.05rem;line-height:1;border-radius:6px}
+.svc-sel .chip button:hover{background:color-mix(in srgb,var(--route) 18%,transparent)}
+.svc-liste{list-style:none;margin:8px 0 0;padding:0;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.svc-liste li label{display:flex;align-items:center;gap:10px;margin:0;padding:8px 12px;border-bottom:1px dashed var(--line);font-size:.84rem;font-weight:500;color:var(--ink);cursor:pointer}
+.svc-liste li:last-child label{border-bottom:0}
+.svc-liste input{width:17px;height:17px;accent-color:var(--route);flex:none;margin:0}
+.svc-liste .n{font-weight:600;white-space:nowrap}
+.svc-liste .d{color:var(--muted);font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.seuils-g{display:grid;grid-template-columns:1fr 100px 100px;gap:8px 10px;align-items:center}
+.seuils-g .h{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.seuils-g label{margin:0;color:var(--ink);font-weight:600;font-size:.88rem}
+.seuils-g input{margin:0!important}
+
+/* Détail d'une machine */
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+@media(max-width:560px){#dHaut .row{flex-wrap:wrap}#dHaut .row-side{flex-basis:100%;align-items:flex-start;text-align:left;padding-left:50px;margin-top:-8px}}
+.dfact{padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);min-width:0}
+.dfact .l{font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.dfact .v{font-size:.9rem;font-weight:600;margin-top:2px;overflow-wrap:anywhere}
+.dfact .s{font-size:.76rem;color:var(--muted);overflow-wrap:anywhere}
+.histo-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:20px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+.histo-head h3{margin:0;padding:0;border:0}
+.histo-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg-ctl{display:inline-flex;gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.seg-ctl button{border:0;background:transparent;color:var(--muted);font:600 .8rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;padding:6px 12px;border-radius:9px;cursor:pointer;transition:background-color .2s,color .2s}
+.seg-ctl button.active{background:var(--ink);color:var(--on-ink)}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:.76rem;color:var(--muted);margin:0 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{display:inline-block;width:16px;height:2px;border-radius:2px;background:var(--route)}
+.legend i.band{height:10px;border-radius:3px;background:color-mix(in srgb,var(--route) 20%,transparent)}
+.legend i.th{height:0;background:none;border-top:1px dashed var(--warn)}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;transition:opacity .2s}
+.charts.reload{opacity:.55}
+.charts>.empty{grid-column:1/-1}
+@media(max-width:720px){.charts{grid-template-columns:1fr}}
+.chart{position:relative;padding:12px 12px 4px;border-radius:16px;background:var(--bg);border:1px solid var(--line);min-width:0}
+.chart:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+.chart-h{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;margin-bottom:2px;flex-wrap:wrap}
+.chart-h b{font-size:.86rem}
+.chart-h span{font-size:.74rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.chart svg{display:block;overflow:visible;touch-action:pan-y}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .base{stroke:color-mix(in srgb,var(--muted) 55%,transparent);stroke-width:1}
+.chart .ax{fill:var(--muted);font:500 10.5px -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;font-variant-numeric:tabular-nums}
+.chart .ln{fill:none;stroke:var(--route);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .pt1{fill:var(--route)}
+.chart .ar{fill:var(--route);opacity:.1}
+.chart .bd{fill:var(--route);opacity:.16}
+.chart .th{stroke-width:1;stroke-dasharray:4 4}
+.chart .th.warn{stroke:var(--warn)}.chart .th.bad{stroke:var(--late)}
+.chart .xh{stroke:var(--ink);stroke-width:1;opacity:.35}
+.chart .pt{fill:var(--route);stroke:var(--bg);stroke-width:2}
+.tip{position:absolute;top:40px;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:.74rem;line-height:1.35;box-shadow:0 10px 24px -14px rgba(0,0,0,.5);white-space:nowrap;z-index:2}
+.tip b{display:block;font-size:.95rem;font-variant-numeric:tabular-nums}
+.tip span{display:block;color:var(--muted)}
+.table-histo{max-height:420px;overflow:auto}
+.table-histo td,.table-histo th{white-space:nowrap;font-variant-numeric:tabular-nums}
+.table-histo td.p{font-weight:600}
+#dBas table td{font-size:.86rem}
+#dBas .meter{grid-template-columns:1fr 50px}
+.raw table{font-size:.82rem}
+/* ==================== Liquid Glass (refonte du 21/12/2026) ====================
+   Verre dépoli discret : fond coloré flou, panneaux translucides avec reflet,
+   onglets dans un panneau à gauche (en bas sur téléphone). */
+:root{--page:#E8EDF3;--bg:rgba(255,255,255,.5);--surface:rgba(255,255,255,.6);--line:rgba(20,33,61,.1);--wait:rgba(20,33,61,.1);--on-ink:#F6F8FA;--solid:#F7F9FB;
+  --verre:blur(24px) saturate(180%);
+  --reflet:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.3);
+  --reflet-l:inset 0 1px 0 rgba(255,255,255,.55);
+  --ombre:0 1px 2px rgba(20,33,61,.05),0 18px 40px -22px rgba(20,33,61,.32);
+  --actif:rgba(255,255,255,.85);--barre:rgba(250,252,254,.8);
+  --actif-o:inset 0 1px 0 #fff,0 1px 2px rgba(20,33,61,.08),0 8px 18px -10px rgba(20,33,61,.35);
+  --side-w:252px}
+:root[data-theme="dark"]{--page:#060B15;--bg:rgba(255,255,255,.05);--surface:rgba(22,33,54,.55);--line:rgba(255,255,255,.09);--wait:rgba(255,255,255,.12);--on-ink:#0B1422;--solid:#111C2E;
+  --reflet:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.04);
+  --reflet-l:inset 0 1px 0 rgba(255,255,255,.05);
+  --ombre:0 1px 2px rgba(0,0,0,.35),0 22px 48px -24px rgba(0,0,0,.8);
+  --actif:rgba(255,255,255,.12);--barre:rgba(14,22,38,.82);
+  --actif-o:inset 0 1px 0 rgba(255,255,255,.14),0 8px 18px -10px rgba(0,0,0,.6)}
+/* Réglage « Réduire la transparence » de l'appareil : panneaux opaques */
+@media(prefers-reduced-transparency:reduce){
+  :root{--bg:#EEF2F5;--surface:#F8FAFB;--barre:#F8FAFB}
+  :root[data-theme="dark"]{--bg:#0E1828;--surface:#132036;--barre:#132036}}
+
+/* Fond : quelques halos de couleur que le verre laisse deviner */
+body{background:var(--page);letter-spacing:-.006em}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(42% 40% at 6% 4%,rgba(31,122,140,.34),transparent 70%),
+  radial-gradient(40% 46% at 96% 10%,rgba(124,92,214,.25),transparent 70%),
+  radial-gradient(48% 42% at 80% 98%,rgba(217,150,43,.21),transparent 70%),
+  radial-gradient(38% 38% at 10% 92%,rgba(46,125,91,.13),transparent 70%)}
+:root[data-theme="dark"] body::before{background:
+  radial-gradient(42% 40% at 6% 4%,rgba(77,182,201,.2),transparent 70%),
+  radial-gradient(40% 46% at 96% 10%,rgba(167,139,250,.17),transparent 70%),
+  radial-gradient(48% 42% at 80% 98%,rgba(232,176,79,.08),transparent 70%),
+  radial-gradient(38% 38% at 10% 92%,rgba(91,196,154,.08),transparent 70%)}
+main{max-width:1180px;padding:24px 24px 56px}
+.big{font-weight:700;letter-spacing:-.05em;font-variation-settings:normal}
+.stat-v,.ag-time{font-weight:700;letter-spacing:-.02em}
+h1,h2{letter-spacing:-.015em}
+
+/* Panneaux en verre */
+.card,.alert-card{border-radius:26px;box-shadow:var(--reflet),var(--ombre);-webkit-backdrop-filter:var(--verre);backdrop-filter:var(--verre)}
+.alert-card{border-radius:20px}
+.row,.mcard,.ag-ev,.compte{box-shadow:var(--reflet-l)}
+.row{border-radius:18px}.mcard,.ccard{border-radius:20px}
+.top{padding:10px 10px 10px 12px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--reflet),var(--ombre);-webkit-backdrop-filter:var(--verre);backdrop-filter:var(--verre)}
+.logo{border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -8px var(--route)}
+/* Éléments posés sur le contenu : fond plein pour rester lisibles */
+.timeline li::before,.log li::before,.tip{background:var(--solid)}
+.stub::before,.stub::after{background:var(--page)}
+.selbar.on{background:color-mix(in srgb,var(--route) 8%,var(--barre));-webkit-backdrop-filter:var(--verre);backdrop-filter:var(--verre)}
+
+/* Bandeau principal : verre sombre teinté, dans les deux thèmes */
+.hero{border-radius:30px;background:linear-gradient(150deg,rgba(14,26,48,.9),rgba(16,38,60,.85) 55%,rgba(30,28,66,.87));border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 30px 60px -34px rgba(8,16,34,.7);-webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%);isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:radial-gradient(55% 90% at 0% 0%,rgba(77,182,201,.22),transparent 65%),radial-gradient(50% 80% at 100% 100%,rgba(167,139,250,.18),transparent 65%)}
+.stat{border-radius:20px;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.11);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+button.stat:hover{background:rgba(255,255,255,.12)}
+.when,.hero-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+
+/* Boutons en capsule */
+.btn,.cta,.add-ev-btn,.chip,.mini-link{border-radius:999px}
+.btn.sm,.btn.xs{border-radius:999px}
+.btn.alt{background:var(--bg);border-color:var(--line);box-shadow:var(--reflet-l)}
+.cta,.add-ev-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 22px -12px var(--route)}
+.icon,.conn{border-radius:999px;background:var(--bg);border-color:var(--line);box-shadow:var(--reflet-l)}
+.qbtn{border-radius:999px;background:var(--bg);border-color:var(--line)}
+.seg-ctl,.tabs{border-radius:999px}.seg-ctl button,.tab-btn{border-radius:999px}
+.seg-ctl button.active,.tab-btn.active{box-shadow:var(--actif-o)}
+input[type="text"],input[type="password"],input[type="number"],input[type="email"],input[type="search"],input[type="url"],textarea,.select-box{border-radius:14px}
+.tile{border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+
+/* Fenêtres */
+.modal-overlay{background:rgba(6,12,24,.4);-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%)}
+.modal{border-radius:28px;background:color-mix(in srgb,var(--solid) 94%,transparent);box-shadow:var(--reflet),0 40px 80px -30px rgba(0,0,0,.55)}
+.toast{border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 18px 40px -18px rgba(0,0,0,.6)}
+
+/* ==================== Bleu plan (refonte du 24/12/2026) ====================
+   Même design que le tableau de bord : fond bleu stylo quadrillé, cartes pleines, jaune pour ce qui demande une action,
+   police arrondie, onglets dans une barre flottante en bas. Remplace le verre dépoli (Liquid Glass) ci-dessus. */
+:root{--champ:#2f3bb3;--champ2:#3d4bc9;--page:#2f3bb3;--bg:#eef0fb;--surface:#fff;--solid:#fff;--ink:#14183f;--muted:#5d6392;--line:#e3e6f5;--wait:#dfe2f2;--route:#2f3bb3;--on-ink:#fff;--soleil:#ffd23f;--barre:#fff;
+  --ombre:0 10px 30px rgba(8,12,64,.26);--reflet:0 0 0 transparent;--reflet-l:0 0 0 transparent;--actif:var(--champ);--actif-o:none;
+  --police:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",system-ui,sans-serif}
+:root[data-theme="dark"]{--champ:#0d1140;--champ2:#1b2277;--page:#0d1140;--bg:#232a6a;--surface:#171c52;--solid:#171c52;--ink:#eef0ff;--muted:#a6acd8;--line:#2a3175;--wait:#2a3175;--route:#8f9bff;--on-ink:#0d1140;--barre:#171c52;--ombre:0 10px 30px rgba(0,0,0,.45)}
+:root[data-theme="dark"] .btn.route{color:#0d1140}
+body{font-family:var(--police);letter-spacing:0;background:radial-gradient(ellipse 70% 80% at 38% 46%,var(--champ2) 0%,var(--champ) 62%) fixed var(--champ)}
+body::before,:root[data-theme="dark"] body::before{background:none;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:32px 32px}
+h1,h2,h1 small,h2 .count,.big,.stat-v,.btn,.cta,.mini-link,.nav button,.badge,.toast,.when,.hero-t,.hero-t small,.jour-l,.jour-s,.cal-j,.cal-n{font-family:var(--police)}
+.card,.alert-card{background:var(--surface);border:0;box-shadow:var(--ombre);-webkit-backdrop-filter:none;backdrop-filter:none}
+.row,.mcard,.ag-ev,.compte{box-shadow:none}
+.modal{background:var(--surface)}
+.hero{background:linear-gradient(150deg,#141a63,#1b2380 60%,#221c6e);border:1px solid rgba(255,255,255,.1);box-shadow:var(--ombre);-webkit-backdrop-filter:none;backdrop-filter:none;position:relative;overflow:hidden;isolation:isolate}
+:root[data-theme="dark"] .hero{background:linear-gradient(150deg,#141948,#1a2060 60%,#1d1850)}
+.hero::before{background:radial-gradient(55% 90% at 0% 0%,rgba(255,210,63,.1),transparent 65%),radial-gradient(50% 80% at 100% 100%,rgba(154,165,255,.16),transparent 65%)}
+.sub .ic,.when .ic,.stat-l .ic,.hero-btn .ic,.cal-j{color:#9aa5ff}
+.hero-ic{background:rgba(154,165,255,.16);color:#b9c1ff}
+.gauge i{background:#9aa5ff}
+.foot{color:rgba(255,255,255,.72)}
+
+/* Mise en page : en-tête en haut, onglets dans une barre flottante en bas (plus de panneau à gauche) */
+.side{display:contents}
+.top{position:relative;z-index:45;margin-bottom:22px;padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.top h1{color:#fff}.top h1 small{color:rgba(255,255,255,.75)}
+.logo{background:#fff;color:var(--champ);box-shadow:var(--ombre)}
+:root[data-theme="dark"] .logo{background:var(--soleil);color:#14183f}
+.top .icon,.top .conn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);color:#fff;box-shadow:none}
+.top .conn{color:rgba(255,255,255,.9)}
+.top .cta{background:#fff;color:var(--champ);box-shadow:0 8px 20px -10px rgba(0,0,0,.45)}
+:root[data-theme="dark"] .top .cta{background:var(--soleil);color:#14183f}
+main{max-width:1180px;padding:22px 24px calc(130px + env(safe-area-inset-bottom))}
+.side .nav{position:fixed;z-index:40;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-direction:row;gap:2px;margin:0;padding:7px;border:0;border-radius:24px;background:var(--surface);box-shadow:0 14px 40px rgba(6,10,60,.42);overflow-x:auto;max-width:calc(100vw - 24px);-webkit-backdrop-filter:none;backdrop-filter:none}
+.side .nav button{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:80px;padding:9px 8px 8px;border-radius:17px;color:var(--muted);font-size:.74rem;font-weight:600;background:none;box-shadow:none}
+.side .nav button:hover{color:var(--ink);background:var(--bg)}
+.side .nav button .ic{display:block;width:22px;height:22px;color:inherit}
+.side .nav button.active,.side .nav button.active:hover{background:var(--champ);color:#fff}
+:root[data-theme="dark"] .side .nav button.active{background:var(--soleil);color:#14183f}
+.side .nav .count,.side .nav .n{position:absolute;top:3px;left:calc(50% + 7px);margin:0;font-size:.64rem;line-height:1.45;padding:0 5px;min-width:18px;text-align:center;border:2px solid var(--surface)}
+.side .nav .n{background:#3b6cf6;color:#fff}
+.side .nav .nmode{position:absolute;top:4px;left:calc(50% + 8px);margin:0}
+.side .nav .count~.nmode,.side .nav .n~.nmode{display:none}
+@media(max-width:999.98px){
+  .toasts{bottom:calc(98px + env(safe-area-inset-bottom))}
+  main{padding:16px 14px calc(104px + env(safe-area-inset-bottom))}
+  .side .nav{left:10px;right:10px;transform:none;max-width:none;padding:6px;border-radius:26px}
+  .side .nav button{flex:1 0 auto;min-width:62px;padding:7px 6px 6px;font-size:.64rem}
+}
+
+body:not(:has(.side .nav)) main{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4.5M12 8h.01"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a14.5 14.5 0 0 1 3.8 9.5 14.5 14.5 0 0 1-3.8 9.5 14.5 14.5 0 0 1-3.8-9.5A14.5 14.5 0 0 1 12 2.5z"/></symbol>
+<symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+<symbol id="i-network" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="6" rx="1.5"/><rect x="2.5" y="15.5" width="6" height="6" rx="1.5"/><rect x="15.5" y="15.5" width="6" height="6" rx="1.5"/><path d="M5.5 15.5V12h13v3.5M12 12V8.5"/></symbol>
+<symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M19 9h3M19 15h3M2 9h3M2 15h3"/></symbol>
+<symbol id="i-ram" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="2"/><path d="M6.5 10.5v3M10 10.5v3M14 10.5v3M17.5 10.5v3M6 17v2.5M18 17v2.5"/></symbol>
+<symbol id="i-disk" viewBox="0 0 24 24"><path d="M22 12H2M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1zM6 16h.01M10 16h.01"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-thermo" viewBox="0 0 24 24"><path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/></symbol>
+<symbol id="i-updown" viewBox="0 0 24 24"><path d="M7 19V5M3 9l4-4 4 4M17 5v14M13 15l4 4 4-4"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 8 9 6 9-6"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="m4 13 2-7h12l2 7v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 13h4l1 3h6l1-3h4"/></symbol>
+<symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 5l3 3M14 8l2 2"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-power" viewBox="0 0 24 24"><path d="M18.4 6.6a9 9 0 1 1-12.8 0M12 2v10"/></symbol>
+<symbol id="i-siren" viewBox="0 0 24 24"><path d="M6.5 18v-5a5.5 5.5 0 0 1 11 0v5"/><path d="M4 18h16v3H4zM12 2.5v2M20.5 8l-1.6 1M3.5 8l1.6 1"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+<symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/></symbol>
+<symbol id="i-news" viewBox="0 0 24 24"><path d="M4 21h15a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2M17 14h-7M14 18h-4M10 7h7v3h-7z"/></symbol>
+<symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+<symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5M9 8V2M15 8V2M18 8v4a6 6 0 0 1-12 0V8z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15h-.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></symbol>
+</svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-package" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></symbol>
+<symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></symbol>
+<symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+</svg>
+
+<main>
+  <aside class="side">
+  <header class="top">
+    <div class="brand">
+      <div class="logo"><svg class="ic"><use href="#i-activity"/></svg></div>
+      <h1>Supervision<small id="hostTxt">Connexion à l'agent…</small></h1>
+    </div>
+    <div class="tools">
+      <div class="conn wait" id="conn"><i></i><span>Connexion…</span></div>
+      <button class="cta" id="bReleve" type="button" title="Relever toutes les machines maintenant"><svg class="ic"><use href="#i-refresh"/></svg><span>Relever</span></button>
+      <button class="icon theme" id="bTheme" type="button" aria-label="Changer de thème"><svg class="ic"><use id="themeUse" href="#i-moon"/></svg></button>
+      <button class="icon gear" id="bSettings" type="button" aria-label="Paramètres"><svg class="ic"><use href="#i-gear"/></svg></button>
+    </div>
+  </header>
+  <nav class="nav" id="nav" aria-label="Vues">
+    <button type="button" class="active" data-vue="ensemble" aria-current="page" data-nom="Vue d'ensemble"><svg class="ic"><use href="#i-activity"/></svg>Vue d'ensemble<span class="count" id="navAlertes" hidden></span></button>
+    <button type="button" data-vue="machines" data-nom="Choisir les machines"><svg class="ic"><use href="#i-sliders"/></svg>Choisir les machines<span class="n" id="navMachines" hidden></span></button>
+  </nav>
+  </aside>
+  <div class="err" id="err" role="alert"><svg class="ic"><use href="#i-alert"/></svg><span></span></div>
+
+
+  <section id="vue-ensemble" class="view">
+    <div class="hero boot" id="hero">
+      <div class="hero-top">
+        <p class="sub"><svg class="ic"><use href="#i-pulse"/></svg><span id="releveTxt">Premier relevé en cours…</span></p>
+        <span class="when" id="etatPill"><svg class="ic"><use href="#i-activity"/></svg><span>Relevé…</span></span>
+      </div>
+      <div class="row-big">
+        <div class="big" id="bigNum">–</div>
+        <div class="big-side">
+          <div class="big-label"><span id="bigLab">machines opérationnelles</span><span class="big-txt" id="bigTxt">premier relevé en cours…</span></div>
+        </div>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
+
+    <div class="card" id="cMachines">
+      <div class="card-head">
+        <h2><svg class="ic"><use href="#i-server"/></svg>Machines suivies <span class="count" id="nbMachines">0</span></h2>
+        <button class="btn alt sm" type="button" data-vue="machines"><svg class="ic"><use href="#i-sliders"/></svg>Choisir les machines</button>
+      </div>
+      <div class="filters">
+        <div class="chip-group" id="chipsNiv" role="group" aria-label="État des machines"></div>
+        <div class="search"><svg class="ic"><use href="#i-search"/></svg><input type="search" id="fQ" placeholder="Nom, adresse, système…" aria-label="Rechercher une machine"></div>
+      </div>
+      <div class="mgrid" id="grille"><div class="empty"><svg class="ic"><use href="#i-clock"/></svg>Connexion à l'agent…</div></div>
+      <p class="hint" id="pauseTxt" hidden></p>
+    </div>
+
+    <div class="card choix" id="cProg" hidden>
+      <div class="card-head">
+        <h2><svg class="ic"><use href="#i-calendar"/></svg>Programmations <span class="count" id="nbProg">0</span></h2>
+        <button class="btn alt sm" type="button" data-prog-new="0"><svg class="ic"><use href="#i-plus"/></svg>Programmer</button>
+      </div>
+      <p class="hint" id="progAide" style="margin:-6px 0 14px" hidden></p>
+      <ul class="rows" id="listeProg"></ul>
+    </div>
+  </section>
+
+  <section id="vue-machines" class="view" hidden>
+    <div class="grid">
+      <div class="card choix" id="cChoix">
+        <div class="card-head">
+          <h2><svg class="ic"><use href="#i-sliders"/></svg>Machines à superviser</h2>
+          <button class="btn route sm" id="bAjout" type="button"><svg class="ic"><use href="#i-plus"/></svg>Ajouter</button>
+        </div>
+        <p class="hint" style="margin:-6px 0 14px">Active l'interrupteur des machines à suivre ; une machine en pause garde son historique. Les suggestions viennent de ce serveur, d'agent-secu et d'agent-monitoring.</p>
+        <ul class="rows" id="listeChoix"></ul>
+      </div>
+      <div class="stack">
+        <div class="card" id="cCle">
+          <h2><svg class="ic"><use href="#i-key"/></svg>Clé SSH de ce serveur</h2>
+          <div id="cleCorps"><p class="hint">Chargement…</p></div>
+        </div>
+        <div class="card">
+          <h2><svg class="ic"><use href="#i-info"/></svg>Comment ça marche</h2>
+          <ul class="timeline">
+            <li>Rien à installer sur les machines : l'agent s'y connecte en SSH avec la clé ci-dessus. Linux : /proc, df, systemctl, apt ; macOS : top, vm_stat, df, softwareupdate ; Windows (serveur OpenSSH) : PowerShell, services et Windows Update.</li>
+            <li id="infoReleve">Un relevé par minute, sur une connexion SSH gardée ouverte entre deux relevés.</li>
+            <li id="infoMaj">Mises à jour comptées toutes les 6 h et après chaque apt upgrade, jamais installées.</li>
+            <li>Historique : 24 h en détail, 7 jours par quart d'heure.</li>
+            <li>Allumer : paquet Wake-on-LAN vers l'adresse MAC, relevée toute seule. Éteindre et redémarrer : par SSH. Les relevés suivants vérifient le résultat.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+  <p class="foot" id="foot"></p>
+</main>
+
+<!-- Modale machine -->
+<div class="modal-overlay" id="mMachine">
+  <form class="modal wide" id="formMachine" role="dialog" aria-modal="true" aria-labelledby="mMachineTitre" autocomplete="off" novalidate>
+    <div class="mhead"><h2 id="mMachineTitre"><svg class="ic"><use href="#i-server"/></svg>Ajouter une machine</h2>
+      <button class="icon" type="button" data-close aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <label for="fNom">Nom</label>
+    <div class="field"><svg class="ic"><use href="#i-server"/></svg><input type="text" id="fNom" maxlength="64" placeholder="pve-01"></div>
+    <label for="fPiece">Pièce (facultative)</label>
+    <div class="field"><svg class="ic"><use href="#i-target"/></svg><input type="text" id="fPiece" maxlength="40" placeholder="Garage" list="listePieces"></div>
+    <datalist id="listePieces"></datalist>
+    <p class="hint">Place la machine dans cette pièce sur la maquette de l'accueil du tableau de bord.</p>
+    <div class="two-cols">
+      <div><label for="fHote">Adresse</label><div class="field"><svg class="ic"><use href="#i-home"/></svg><input type="text" id="fHote" maxlength="253" placeholder="192.168.10.10" spellcheck="false" autocapitalize="off"></div></div>
+      <div><label for="fSecours">Adresse de secours (VPN)</label><div class="field"><svg class="ic"><use href="#i-lock"/></svg><input type="text" id="fSecours" maxlength="253" placeholder="facultative : 100.x.y.z" spellcheck="false" autocapitalize="off"></div></div>
+    </div>
+    <div class="two-cols" id="champsSsh">
+      <div><label for="fUser">Utilisateur SSH</label><div class="field"><svg class="ic"><use href="#i-user"/></svg><input type="text" id="fUser" maxlength="32" placeholder="root" spellcheck="false" autocapitalize="off"></div></div>
+      <div><label for="fPort">Port SSH</label><div class="field"><svg class="ic"><use href="#i-plug"/></svg><input type="number" id="fPort" min="1" max="65535" placeholder="22"></div></div>
+    </div>
+    <p class="hint" id="aideLocal" hidden>Adresse 127.0.0.1 : l'agent relève sa propre machine, sans SSH.</p>
+    <p class="hint" id="aideRoot">root conseillé : un autre compte ne peut ni lire tous les journaux ni rafraîchir les listes apt.</p>
+    <div class="actions" style="margin-top:14px"><button class="btn alt sm" type="button" id="bTester"><svg class="ic"><use href="#i-zap"/></svg>Tester la connexion</button></div>
+    <div id="testRes"></div>
+    <h3 id="titreSvc"><svg class="ic"><use href="#i-list"/></svg>Services à surveiller</h3>
+    <p class="hint">Facultatif : la machine passe en alerte si l'un d'eux s'arrête. Les unités systemd en échec sont signalées dans tous les cas.</p>
+    <div class="svc-sel" id="svcChoisis"></div>
+    <div class="svc-ajout"><input type="text" id="fSvc" maxlength="300" placeholder="nginx, docker…" spellcheck="false" autocapitalize="off" aria-label="Nom d'un service à surveiller"><button class="btn alt sm" type="button" id="bSvcAjout"><svg class="ic"><use href="#i-plus"/></svg>Ajouter</button></div>
+    <div id="svcBox" hidden>
+      <div class="search" style="margin-top:10px"><svg class="ic"><use href="#i-search"/></svg><input type="search" id="fSvcQ" placeholder="Filtrer les services de la machine…" aria-label="Filtrer les services de la machine"></div>
+      <ul class="svc-liste" id="svcListe"></ul>
+    </div>
+    <p class="hint" id="svcAide">Teste la connexion pour choisir dans la liste des services de la machine.</p>
+    <div id="champsPower">
+      <h3><svg class="ic"><use href="#i-power"/></svg>Allumer, éteindre</h3>
+      <div class="switch-row"><div><div class="t">Peut être éteinte</div><div class="d">PC de bureau, machine allumée à la demande : quand elle ne répond pas, elle passe « Éteinte », sans alerte.</div></div>
+        <label class="switch"><input type="checkbox" id="fEteinte"><span></span></label></div>
+      <div class="two-cols">
+        <div><label for="fMac">Adresse MAC (réveil par le réseau)</label><div class="field"><svg class="ic"><use href="#i-zap"/></svg><input type="text" id="fMac" maxlength="17" placeholder="relevée automatiquement" spellcheck="false" autocapitalize="off"></div></div>
+        <div><label for="fSysteme">Système</label><div class="select-box"><svg class="ic"><use href="#i-terminal"/></svg><select id="fSysteme"><option value="auto">Détection automatique</option><option value="linux">Linux</option><option value="macos">macOS</option><option value="windows">Windows (serveur OpenSSH)</option></select></div></div>
+      </div>
+      <p class="hint" id="aideMac"></p>
+      <label for="fWol">Envoyer le réveil à (facultatif)</label>
+      <div class="field"><svg class="ic"><use href="#i-network"/></svg><input type="text" id="fWol" maxlength="15" placeholder="automatique : réseau de la machine" spellcheck="false" autocapitalize="off"></div>
+      <p class="hint">Adresse de diffusion du réseau de la machine (192.168.10.255…), seulement si elle n'est pas sur le même réseau que ce serveur.</p>
+      <p class="hint" id="aideWindows" hidden>Windows : active « Serveur OpenSSH » (Paramètres › Système › Fonctionnalités facultatives) et connecte-toi avec un compte administrateur ; sa clé se place dans C:\ProgramData\ssh\administrators_authorized_keys.</p>
+      <p class="hint" id="aideMacos" hidden>macOS : active « Session à distance » (Réglages Système › Général › Partage) et connecte-toi avec ton compte du Mac, root y est désactivé. Pour éteindre et redémarrer, ce compte doit pouvoir lancer /sbin/shutdown par sudo sans mot de passe.</p>
+    </div>
+    <div class="inline-err" id="machineErr" hidden></div>
+    <div class="mfoot"><button class="btn alt" type="button" data-close>Annuler</button><button class="btn route" type="submit" id="bSaveMachine"><svg class="ic"><use href="#i-check"/></svg>Enregistrer</button></div>
+  </form>
+</div>
+
+<!-- Modale détail -->
+<div class="modal-overlay" id="mDetail">
+  <div class="modal xl" role="dialog" aria-modal="true" aria-labelledby="dTitre">
+    <div class="mhead"><h2 id="dTitre">Machine</h2>
+      <button class="icon" type="button" data-close aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div id="dHaut"></div>
+    <div class="histo-head">
+      <h3><svg class="ic"><use href="#i-history"/></svg>Historique</h3>
+      <div class="histo-tools">
+        <div class="seg-ctl" id="dPeriode" role="group" aria-label="Période"><button type="button" class="active" data-periode="24h" aria-pressed="true">24 h</button><button type="button" data-periode="7j" aria-pressed="false">7 jours</button></div>
+        <button class="btn alt xs" type="button" id="bTable" aria-pressed="false"><svg class="ic"><use href="#i-table"/></svg><span>Tableau</span></button>
+      </div>
+    </div>
+    <div class="legend" id="dLegende"></div>
+    <div class="charts" id="graphes"></div>
+    <div class="table-wrap table-histo" id="tableHisto" hidden></div>
+    <div id="dBas"></div>
+    <div class="mfoot" id="dActions"></div>
+  </div>
+</div>
+
+<!-- Modale paramètres -->
+<div class="modal-overlay" id="mSettings">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="mSettingsTitre">
+    <div class="mhead"><h2 id="mSettingsTitre"><svg class="ic"><use href="#i-gear"/></svg>Paramètres</h2>
+      <button class="icon" type="button" data-close aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <h3 class="first"><svg class="ic"><use href="#i-alert"/></svg>Seuils</h3>
+    <p class="hint" style="margin-bottom:12px">Au-delà du premier seuil, la machine passe « À surveiller » ; au-delà du second, « En alerte ». Communs à toutes les machines. Celui des disques vaut pour les partitions montées et les stockages Proxmox.</p>
+    <div class="seuils-g" id="seuilsG"></div>
+    <h3><svg class="ic"><use href="#i-package"/></svg>Mises à jour</h3>
+    <div class="switch-row"><div><div class="t">Rafraîchir les listes apt avant de compter</div><div class="d">apt-get update sur chaque machine, sinon le compte repose sur des listes parfois anciennes. Rien n'est jamais installé.</div></div>
+      <label class="switch"><input type="checkbox" id="sApt"><span></span></label></div>
+    <p class="hint" id="sMajTxt"></p>
+    <h3><svg class="ic"><use href="#i-refresh"/></svg>Actualisation de la page</h3>
+    <div class="switch-row"><div><div class="t">Actualisation automatique</div><div class="d">Relit le dernier relevé tant que la page est visible.</div></div>
+      <label class="switch"><input type="checkbox" id="sAuto"><span></span></label></div>
+    <label for="sInterval">Intervalle (secondes)</label>
+    <input type="number" id="sInterval" min="10" max="3600" step="5">
+    <p class="hint" id="sReleveTxt"></p>
+    <h3><svg class="ic"><use href="#i-download"/></svg>Données</h3>
+    <div class="actions">
+      <button class="btn alt sm" type="button" id="bJson"><svg class="ic"><use href="#i-download"/></svg>Relevé complet (JSON)</button>
+      <button class="btn ghost-bad sm" type="button" id="bReset"><svg class="ic"><use href="#i-undo"/></svg>Seuils par défaut</button>
+    </div>
+    <div class="inline-err" id="settingsErr" hidden></div>
+    <div class="mfoot"><button class="btn alt" type="button" data-close>Annuler</button><button class="btn route" type="button" id="bSaveSettings"><svg class="ic"><use href="#i-check"/></svg>Enregistrer</button></div>
+  </div>
+</div>
+
+<!-- Modale redémarrage programmé -->
+<div class="modal-overlay" id="mReboot">
+  <form class="modal" id="formReboot" role="dialog" aria-modal="true" aria-labelledby="mRebootTitre" autocomplete="off" novalidate>
+    <div class="mhead"><h2 id="mRebootTitre"><svg class="ic"><use href="#i-power"/></svg><span>Programmer le redémarrage</span></h2>
+      <button class="icon" type="button" data-close aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <p class="muted" id="rbRaison" style="margin:0"></p>
+    <label for="rbDate">Quand ?</label>
+    <div class="two-cols">
+      <div class="field"><svg class="ic"><use href="#i-calendar"/></svg><input type="date" id="rbDate" required></div>
+      <div class="field"><svg class="ic"><use href="#i-clock"/></svg><input type="time" id="rbHeure" required aria-label="Heure"></div>
+    </div>
+    <div class="chip-group" id="rbRapide" role="group" aria-label="Choix rapide"></div>
+    <label for="rbCal">Calendrier</label>
+    <div class="select-box"><svg class="ic"><use href="#i-calendar"/></svg><select id="rbCal"></select></div>
+    <p class="hint" id="rbCalAide"></p>
+    <ul class="timeline" id="rbRegle"></ul>
+    <div class="inline-err" id="rbErr" hidden></div>
+    <div class="mfoot"><button class="btn ghost-bad" type="button" id="bRbRetirer" hidden><svg class="ic"><use href="#i-x"/></svg>Retirer la programmation</button><span style="flex:1"></span>
+      <button class="btn alt" type="button" data-close>Fermer</button><button class="btn route" type="submit" id="bRbOk"><svg class="ic"><use href="#i-check"/></svg><span>Programmer</span></button></div>
+  </form>
+</div>
+
+<!-- Modale programmation : allumer, éteindre, redémarrer à heure fixe -->
+<div class="modal-overlay" id="mProg">
+  <form class="modal" id="formProg" role="dialog" aria-modal="true" aria-labelledby="mProgTitre" autocomplete="off" novalidate>
+    <div class="mhead"><h2 id="mProgTitre"><svg class="ic"><use href="#i-calendar"/></svg><span>Programmer</span></h2>
+      <button class="icon" type="button" data-close aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <label for="pgMachine">Machine</label>
+    <div class="select-box"><svg class="ic"><use href="#i-server"/></svg><select id="pgMachine"></select></div>
+    <label id="pgActionLbl">Action</label>
+    <div class="seg-ctl" id="pgAction" role="group" aria-labelledby="pgActionLbl">
+      <button type="button" data-action="allumer" aria-pressed="false">Allumer</button><button type="button" data-action="eteindre" aria-pressed="false">Éteindre</button><button type="button" data-action="redemarrer" aria-pressed="false">Redémarrer</button>
+    </div>
+    <label id="pgQuandLbl">Quand ?</label>
+    <div class="seg-ctl" id="pgMode" role="group" aria-labelledby="pgQuandLbl">
+      <button type="button" data-mode="jours" aria-pressed="false">Certains jours</button><button type="button" data-mode="date" aria-pressed="false">Une seule fois</button>
+    </div>
+    <div class="prog-jours" id="pgJours" role="group" aria-label="Jours de la semaine"></div>
+    <div class="two-cols" style="margin-top:10px">
+      <div class="field" id="pgDateBox"><svg class="ic"><use href="#i-calendar"/></svg><input type="date" id="pgDate" aria-label="Date"></div>
+      <div class="field"><svg class="ic"><use href="#i-clock"/></svg><input type="time" id="pgHeure" required aria-label="Heure"></div>
+    </div>
+    <label for="pgCal">Calendrier</label>
+    <div class="select-box"><svg class="ic"><use href="#i-calendar"/></svg><select id="pgCal"></select></div>
+    <p class="hint" id="pgCalAide"></p>
+    <label for="pgNote">Note (facultative)</label>
+    <div class="field"><svg class="ic"><use href="#i-edit"/></svg><input type="text" id="pgNote" maxlength="120" placeholder="Sauvegarde de nuit…"></div>
+    <ul class="timeline" id="pgRegle"></ul>
+    <div class="inline-err" id="pgErr" hidden></div>
+    <div class="mfoot"><button class="btn ghost-bad" type="button" id="bPgRetirer" hidden><svg class="ic"><use href="#i-trash"/></svg>Retirer</button><span style="flex:1"></span>
+      <button class="btn alt" type="button" data-close>Fermer</button><button class="btn route" type="submit" id="bPgOk"><svg class="ic"><use href="#i-check"/></svg><span>Programmer</span></button></div>
+  </form>
+</div>
+
+<script>
+/* ---- Kit commun des agents : API, thème, notifications, modales, formats ---- */
+const $ = (id) => document.getElementById(id);
+const AGENT = document.documentElement.dataset.agent;
+const AGENT_PORT = document.documentElement.dataset.port;
+// Sur le port de l'agent : /api ; derrière nginx : /api-<agent>/ (ou api/ relatif à la page), sinon /api
+const API_CANDIDATS = location.port === AGENT_PORT ? ["/api"] : [...new Set([`/api-${AGENT}`, new URL("api", location.href).pathname, "/api"])];
+let API_BASE = API_CANDIDATS[API_CANDIDATS.length - 1];
+const apiPret = (async () => {
+  for (const base of API_CANDIDATS) {
+    try {
+      const r = await fetch(base + "/health", { cache: "no-store" });
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.agent === AGENT) { API_BASE = base; return base; }
+      }
+    } catch (e) { /* candidat suivant */ }
+  }
+  return API_BASE;
+})();
+
+async function api(path, opts = {}) {
+  await apiPret;
+  const o = Object.assign({ cache: "no-store" }, opts);
+  if (o.json !== undefined) {
+    o.body = JSON.stringify(o.json);
+    o.headers = Object.assign({ "Content-Type": "application/json" }, o.headers || {});
+    delete o.json;
+  }
+  let r;
+  try { r = await fetch(API_BASE + path, o); }
+  catch (e) { const err = new Error("Agent injoignable (réseau ou service arrêté)."); err.status = 0; throw err; }
+  const type = r.headers.get("content-type") || "";
+  let data = null;
+  if (type.includes("json")) { try { data = await r.json(); } catch (e) { data = null; } }
+  else { data = await r.text(); }
+  if (r.status === 401 && data && typeof data === "object" && data.connexion) allerConnexion(data.page);
+  if (!r.ok) {
+    const err = new Error((data && typeof data === "object" && (data.error || data.message)) || `Erreur ${r.status}`);
+    err.status = r.status; err.data = data;
+    throw err;
+  }
+  return data;
+}
+const lienApi = (path) => API_BASE + path;
+function allerConnexion(page) {
+  // session absente ou expirée : page de connexion, puis retour ici
+  if (allerConnexion.fait) return;
+  allerConnexion.fait = true;
+  const p = page || "/connexion/";
+  location.href = p + (p.includes("?") ? "&" : "?") + "suite=" + encodeURIComponent(location.href);
+}
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function linkify(s) {
+  return esc(s).replace(/https?:\/\/[^\s<>"]+/g, (u) => {
+    const m = u.match(/(&#39;|&quot;|[.,;:!?)\]])+$/);
+    const fin = m ? m[0] : "", url = fin ? u.slice(0, -fin.length) : u;
+    const court = url.replace(/^https?:\/\/(www\.)?/, "");
+    return `<a href="${url}" target="_blank" rel="noopener noreferrer">${court.length > 48 ? court.slice(0, 45) + "…" : court}</a>${fin}`;
+  });
+}
+// Lien externe sûr : http(s) uniquement (les flux RSS ou les données peuvent contenir « javascript: »)
+const lienSur = (u) => (typeof u === "string" && /^https?:\/\/[^\s"'<>]+$/i.test(u.trim()) ? u.trim() : null);
+const ico = (nom, cls = "") => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${nom}"/></svg>`;
+const pluriel = (n, mot, motPluriel) => `${n} ${n > 1 ? (motPluriel || mot + "s") : mot}`;
+
+/* Dates */
+function lireDate(v) {
+  if (!v) return null;
+  if (v instanceof Date) return v;
+  const d = new Date(typeof v === "string" && /^\d{4}-\d\d-\d\d \d/.test(v) ? v.replace(" ", "T") : v);
+  return isNaN(d) ? null : d;
+}
+function rel(v) {
+  const d = lireDate(v);
+  if (!d) return "—";
+  const s = Math.round((Date.now() - d) / 1000), a = Math.abs(s);
+  if (a < 45) return "à l'instant";
+  let t;
+  if (a < 3600) t = `${Math.round(a / 60)} min`;
+  else if (a < 86400) t = `${Math.round(a / 3600)} h`;
+  else if (a < 86400 * 30) t = `${Math.round(a / 86400)} j`;
+  else return "le " + d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+  return s < 0 ? `dans ${t}` : `il y a ${t}`;
+}
+// « depuis 5 min », « depuis un instant », « depuis le 3 déc. 2026 »
+function depuis(v) {
+  const r = rel(v);
+  if (r === "—") return "";
+  if (r.startsWith("il y a ")) return "depuis " + r.slice(7);
+  return r === "à l'instant" || r.startsWith("dans ") ? "depuis un instant" : "depuis " + r;
+}
+function hm(v) { const d = lireDate(v); return d ? d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "—"; }
+function quand(v) {
+  const d = lireDate(v);
+  if (!d) return "—";
+  const auj = new Date(), hier = new Date(Date.now() - 864e5);
+  const jour = d.toDateString() === auj.toDateString() ? "Aujourd'hui" : d.toDateString() === hier.toDateString() ? "Hier"
+    : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: d.getFullYear() === auj.getFullYear() ? undefined : "numeric" });
+  return `${jour} · ${hm(d)}`;
+}
+function duree(sec) {
+  if (sec == null) return "—";
+  const j = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
+  return j ? `${j} j ${h} h` : h ? `${h} h ${String(m).padStart(2, "0")}` : `${m} min`;
+}
+
+/* Notifications */
+function toast(msg, type = "", ms = 3800) {
+  let box = $("toasts");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "toasts"; box.className = "toasts";
+    box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite");
+    document.body.appendChild(box);
+  }
+  const el = document.createElement("div");
+  el.className = "toast " + type;
+  el.innerHTML = ico(type === "bad" ? "alert" : type === "ok" ? "check" : "info") + "<span></span>";
+  el.querySelector("span").textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 320); }, ms);
+}
+
+/* Thème (même clé que agent-opti) */
+function appliquerTheme(t, anim) {
+  const html = document.documentElement;
+  if (anim) { html.classList.add("theming"); setTimeout(() => html.classList.remove("theming"), 420); }
+  html.dataset.theme = t;
+  const u = $("themeUse");
+  if (u) u.setAttribute("href", t === "dark" ? "#i-sun" : "#i-moon");
+  document.dispatchEvent(new CustomEvent("theme", { detail: t }));
+}
+function basculerTheme() {
+  const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem("theme", t); } catch (e) {}
+  appliquerTheme(t, true);
+}
+
+/* Modales */
+let _pressionSurFond = null;
+const niveauModale = (o) => +o.style.zIndex || 999;
+function ouvrir(id) {
+  const m = $(id);
+  if (!m) return;
+  // La dernière fenêtre ouverte passe devant les autres, quel que soit son rang dans la page
+  m.style.zIndex = Math.max(999, ...[...document.querySelectorAll(".modal-overlay.open")].filter((o) => o !== m).map(niveauModale)) + 1;
+  m.classList.add("open");
+  document.body.classList.add("lock");
+  const f = m.querySelector("[autofocus]") || m.querySelector("input:not([type=checkbox]):not([type=hidden]), select, textarea");
+  if (f) setTimeout(() => f.focus({ preventScroll: true }), 80);
+}
+function fermer(id) {
+  const m = $(id);
+  if (!m || !m.classList.contains("open")) return;
+  m.classList.remove("open");
+  if (!document.querySelector(".modal-overlay.open")) document.body.classList.remove("lock");
+  m.dispatchEvent(new Event("fermee"));
+}
+document.addEventListener("mousedown", (e) => { _pressionSurFond = e.target; });
+document.addEventListener("click", (e) => {
+  const t = e.target;
+  if (t.classList && t.classList.contains("modal-overlay") && _pressionSurFond === t) fermer(t.id);
+  const b = t.closest && t.closest("[data-close]");
+  if (b) fermer(b.closest(".modal-overlay").id);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  const ouverts = [...document.querySelectorAll(".modal-overlay.open")];
+  if (ouverts.length) fermer(ouverts.reduce((a, o) => (niveauModale(o) >= niveauModale(a) ? o : a)).id);   // celle du dessus
+});
+
+/* Confirmation / saisie dans le style de l'interface (remplace confirm/prompt) */
+function confirmer(titre, texte = "", { ok = "Confirmer", danger = false, saisie = null, valeur = "", placeholder = "" } = {}) {
+  return new Promise((resolve) => {
+    let m = $("kitConfirm");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "kitConfirm"; m.className = "modal-overlay";
+      m.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="kcTitre" style="max-width:440px">
+        <div class="mhead"><h2 id="kcTitre"></h2></div><p id="kcTexte" class="muted" style="margin:0"></p>
+        <div id="kcSaisieBox"><label for="kcSaisie" id="kcSaisieLabel"></label><input type="text" id="kcSaisie" maxlength="500"></div>
+        <div class="mfoot"><button class="btn alt" id="kcNon" type="button">Annuler</button><button class="btn" id="kcOui" type="button"></button></div></div>`;
+      document.body.appendChild(m);
+    }
+    $("kcTitre").textContent = titre;
+    $("kcTexte").textContent = texte;
+    $("kcTexte").hidden = !texte;
+    $("kcSaisieBox").hidden = saisie == null;
+    $("kcSaisieLabel").textContent = saisie || "";
+    $("kcSaisie").value = valeur;
+    $("kcSaisie").placeholder = placeholder;
+    const oui = $("kcOui");
+    oui.textContent = ok;
+    oui.className = "btn " + (danger ? "bad" : "route");
+    let reponse = null;
+    const fin = () => { m.removeEventListener("fermee", fin); resolve(reponse); };
+    m.addEventListener("fermee", fin);
+    oui.onclick = () => { reponse = saisie == null ? true : $("kcSaisie").value.trim(); fermer("kitConfirm"); };
+    $("kcNon").onclick = () => { reponse = saisie == null ? false : null; fermer("kitConfirm"); };
+    $("kcSaisie").onkeydown = (e) => { if (e.key === "Enter") oui.click(); };
+    ouvrir("kitConfirm");
+    if (saisie == null) setTimeout(() => oui.focus(), 80);
+  });
+}
+
+/* Pastille de connexion */
+function etatConnexion(ok, texte) {
+  const c = $("conn");
+  if (!c) return;
+  c.classList.toggle("bad", ok === false);
+  c.classList.toggle("wait", ok === null);
+  c.querySelector("span").textContent = texte;
+  const bandeau = $("err");
+  if (bandeau) {
+    bandeau.classList.toggle("show", ok === false);
+    if (ok === false) bandeau.querySelector("span").textContent = texte;
+  }
+}
+
+/* Bouton occupé pendant une action asynchrone */
+async function occupe(btn, fn) {
+  if (!btn) return fn();
+  if (btn.disabled) return;
+  btn.disabled = true; btn.classList.add("loading");
+  try { return await fn(); }
+  finally { btn.disabled = false; btn.classList.remove("loading"); }
+}
+
+/* Rafraîchissement périodique, suspendu quand l'onglet est caché, relancé à son retour */
+function boucle(fn, delai) {
+  let t = null;
+  const prochain = () => { clearTimeout(t); t = setTimeout(tick, typeof delai === "function" ? delai() : delai); };
+  const tick = async () => {
+    if (!document.hidden) { try { await fn(); } catch (e) { /* affiché par fn */ } }
+    prochain();
+  };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+  prochain();
+  return { relancer: prochain };
+}
+
+/* Remplace le contenu seulement s'il a changé : les animations d'entrée ne se rejouent pas à chaque actualisation */
+function majHtml(el, html) {
+  if (typeof el === "string") el = $(el);
+  if (!el || el._html === html) return false;
+  el._html = html;
+  el.innerHTML = html;
+  return true;
+}
+
+/* Copie dans le presse-papiers (repli pour les pages servies en http simple) */
+async function copier(texte) {
+  try { await navigator.clipboard.writeText(texte); return true; }
+  catch (e) {
+    const t = Object.assign(document.createElement("textarea"), { value: texte });
+    t.setAttribute("readonly", "");
+    t.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(t);
+    t.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+    t.remove();
+    return ok;
+  }
+}
+
+/* Valeur animée (compteur) */
+function animer(el, valeur) {
+  if (!el) return;
+  const texte = String(valeur);
+  if (el.dataset.v === texte) return;
+  el.dataset.v = texte;
+  el.innerHTML = `<span class="roll">${esc(texte)}</span>`;
+}
+
+appliquerTheme(document.documentElement.dataset.theme || "light");
+
+</script>
+<script>
+const DEFAUTS = { auto: true, interval: 30 };
+function chargerReglages() {
+  try { return { ...DEFAUTS, ...JSON.parse(localStorage.getItem("agentSupervision") || "{}") }; }
+  catch (e) { return { ...DEFAUTS }; }
+}
+let R = chargerReglages();
+let rapport = null, suggestions = null, cle = null, reglages = null;
+const filtre = { niv: "tout", q: "" };
+const NIV = {
+  ok: { c: "ok", t: "Opérationnelle" },
+  warn: { c: "warn", t: "À surveiller" },
+  bad: { c: "bad", t: "En alerte" },
+  down: { c: "bad", t: "Injoignable" },
+  pause: { c: "off", t: "En pause" },
+  attente: { c: "off", t: "Premier relevé…" },
+  reboot: { c: "info", t: "Redémarrage en cours" },
+  allumage: { c: "info", t: "Allumage en cours" },
+  off: { c: "off", t: "Éteinte" },
+};
+const ORDRE_NIV = { down: 0, bad: 1, warn: 2, reboot: 3, allumage: 3, attente: 4, ok: 5, off: 6, pause: 7 };
+const VIRT = { physique: "machine physique", lxc: "conteneur LXC", "lxc-libvirt": "conteneur LXC", kvm: "VM KVM", qemu: "VM QEMU",
+  vmware: "VM VMware", microsoft: "VM Hyper-V", oracle: "VM VirtualBox", xen: "VM Xen", parallels: "VM Parallels", amazon: "VM Amazon",
+  google: "VM Google", "systemd-nspawn": "conteneur nspawn", docker: "conteneur Docker", podman: "conteneur Podman", openvz: "conteneur OpenVZ", wsl: "WSL" };
+const DEMARRAGE = { enabled: "démarre avec la machine", disabled: "ne démarre pas avec la machine", static: "lancé par une autre unité",
+  masked: "masqué", generated: "généré", indirect: "indirect", "enabled-runtime": "activé jusqu'au redémarrage" };
+const ICONE_PB = { cpu: "cpu", ram: "ram", disque: "disk", stockage: "database", temp: "thermo", charge: "activity", service: "list", unites: "list",
+  reboot: "power", maj: "package", "maj-secu": "package", "maj-err": "package", horloge: "clock", ssh: "power", power: "power", eteinte: "power" };
+const LOCAUX = ["127.0.0.1", "localhost", "::1"];
+const SERVICE_RE = /^[A-Za-z0-9][A-Za-z0-9@._:+-]{0,127}$/;
+
+const nb = (v, dec = 0) => v == null || isNaN(v) ? "—" : Number(v).toLocaleString("fr-FR", { maximumFractionDigits: dec });
+const pct = (v) => v == null ? "—" : `${nb(v)} %`;
+const secondes = (ms) => ms == null ? "—" : ms < 1000 ? `${ms} ms` : `${nb(ms / 1000, 1)} s`;
+const court = (u) => String(u || "").replace(/\.service$/, "");
+const estLocal = (h) => LOCAUX.includes(String(h || "").trim().toLowerCase());
+function octets(n) {
+  if (n == null) return "—";
+  const u = ["o", "Ko", "Mo", "Go", "To"];
+  let i = 0;
+  while (Math.abs(n) >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return `${nb(n, i ? 1 : 0)} ${u[i]}`;
+}
+function dureeCourte(s) {
+  if (!s) return "—";
+  if (s % 86400 === 0) return pluriel(s / 86400, "jour");
+  if (s % 3600 === 0) return `${s / 3600} h`;
+  return s % 60 === 0 ? `${s / 60} min` : `${s} s`;
+}
+function niveauSeuil(v, cle) {
+  const s = rapport && rapport.seuils && rapport.seuils[cle];
+  if (v == null || !s) return "";
+  return v >= s[1] ? "bad" : v >= s[0] ? "warn" : "";
+}
+const suivies = () => (rapport ? rapport.machines.filter((m) => m.enabled) : []);
+const machine = (id) => (rapport ? rapport.machines.find((m) => m.id === id) : null);
+// Partition ou stockage Proxmox suivi le plus rempli (un stockage « dossier » est suivi par sa partition).
+const pireDisque = (m) => [...(m.disks || []).map((d) => ({ nom: d.mount, titre: `Disque ${d.mount}`, pct: d.pct, free: d.free, size: d.size })),
+  ...(m.storages || []).filter((s) => s.watched).map((s) => ({ nom: s.name, titre: `Stockage ${s.name}`, pct: s.pct, free: s.free, size: s.size }))]
+  .reduce((a, d) => (!a || d.pct > a.pct ? d : a), null);
+const GENRE_DISQUE = { hdd: "Disque dur", ssd: "SSD", nvme: "SSD NVMe", usb: "Disque USB", sd: "Carte SD / eMMC", virtuel: "Disque virtuel",
+  iscsi: "iSCSI", disque: "Disque" };
+const TYPE_STOCKAGE = { dir: "Dossier", lvmthin: "LVM-Thin", lvm: "LVM", zfspool: "ZFS", zfs: "ZFS sur iSCSI", nfs: "NFS", cifs: "SMB/CIFS",
+  pbs: "Proxmox Backup", cephfs: "CephFS", rbd: "Ceph RBD", glusterfs: "GlusterFS", iscsi: "iSCSI", iscsidirect: "iSCSI", btrfs: "Btrfs", esxi: "ESXi" };
+const commande = (cmd) => `<div class="cmd"><code>${esc(cmd)}</code><button class="btn alt xs" type="button" data-copy="${esc(cmd)}">${ico("copy")}Copier</button></div>`;
+function cmdCopyId(m, via) {
+  const p = +m.port || 22, h = via && via !== "local" ? via : m.host;
+  return `ssh-copy-id ${p !== 22 ? `-p ${p} ` : ""}${m.user || "root"}@${h}`;
+}
+function cmdAjoutCle() {
+  const k = cle && cle.public_key ? (cle.public_key.includes("'") ? cle.public_key.split(/\s+/).slice(0, 2).join(" ") : cle.public_key) : "CLÉ";
+  return `mkdir -p ~/.ssh && chmod 700 ~/.ssh && echo '${k}' >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys`;
+}
+// Windows (compte administrateur) : clé dans administrators_authorized_keys, lisible par les seuls administrateurs et SYSTEM
+function cmdAjoutCleWindows() {
+  const k = cle && cle.public_key ? cle.public_key.split(/\s+/).slice(0, 2).join(" ") : "CLÉ";
+  return `Add-Content -Path "$env:ProgramData\\ssh\\administrators_authorized_keys" -Value '${k}'; icacls.exe "$env:ProgramData\\ssh\\administrators_authorized_keys" /inheritance:r /grant "*S-1-5-32-544:F" /grant "SYSTEM:F"`;
+}
+function aideCle(m, via) {
+  if (!cle || !cle.exists) return `<p class="hint">Ce serveur n'a pas encore de clé SSH : crée-la dans « Choisir les machines », carte « Clé SSH de ce serveur ».</p>`;
+  if (estWindows(m)) return `<p class="hint">Windows : autorise la clé de ce serveur depuis PowerShell lancé en administrateur sur la machine (${esc(m.user || "root")} doit être administrateur) :</p>${commande(cmdAjoutCleWindows())}`;
+  let h = `<p class="hint">Autorise la clé de ce serveur sur la machine, avec cette commande lancée sur la machine (en ${esc(m.user || "root")}) :</p>${commande(cmdAjoutCle())}
+    <p class="hint">ou depuis ce serveur, si la machine accepte encore le mot de passe :</p>${commande(cmdCopyId(m, via))}`;
+  // Système « Détection automatique » jamais relevé : ce peut être un Windows
+  if ((m.systeme || "auto") === "auto" && !m.famille)
+    h += `<p class="hint">Un PC Windows ? Choisis « Windows (serveur OpenSSH) » dans son réglage Système et lance plutôt, dans PowerShell en administrateur :</p>${commande(cmdAjoutCleWindows())}`;
+  return h;
+}
+function erreurHtml(m) {
+  if (!m.error) return "";
+  let h = `<div class="srv-err">${esc(m.error)}</div>`;
+  if (/Clé SSH refusée/.test(m.error) && !m.local) h += aideCle(m, m.via);
+  const hk = m.error.match(/ssh-keygen -R (\S+)/);
+  if (hk) h += commande(`ssh-keygen -R ${hk[1]}`);
+  return h;
+}
+
+/* ---------- chargement ---------- */
+async function charger(force) {
+  try {
+    rapport = force ? await api("/refresh", { method: "POST" }) : await api("/report");
+    etatConnexion(true, "Connecté");
+    rendre();
+  } catch (e) {
+    etatConnexion(false, e.message);
+    throw e;
+  }
+}
+async function chargerSuggestions() {
+  try { suggestions = await api("/suggestions"); } catch (e) { suggestions = null; }
+  rendreChoix();
+}
+async function chargerCle() {
+  try { cle = await api("/cle"); } catch (e) { cle = null; }
+  rendreCle();
+}
+
+function rendre() {
+  if (!rapport) return;
+  const c = rapport.counts;
+  $("hostTxt").textContent = `${c.suivies ? pluriel(c.suivies, "machine suivie", "machines suivies") : "Aucune machine suivie"} · relevé toutes les ${rapport.interval} s`;
+  rendreHero();
+  rendreGrille();
+  rendreChoix();
+  rendreProg();
+  const alertes = c.bad + c.down;
+  $("navAlertes").hidden = !alertes;
+  $("navAlertes").textContent = alertes;
+  $("navMachines").hidden = !c.total;
+  $("navMachines").textContent = c.total;
+  $("foot").textContent = rapport.scanned_at && c.suivies
+    ? `Dernier relevé : ${quand(rapport.scanned_at).toLowerCase()} · ${pluriel(c.suivies, "machine", "machines")} en ${secondes(rapport.cycle_ms)}` : "";
+  $("infoReleve").textContent = `Un relevé toutes les ${rapport.interval} s, sur une connexion SSH gardée ouverte entre deux relevés.`;
+  $("infoMaj").textContent = `Mises à jour comptées toutes les ${dureeCourte(rapport.updates_interval)} et après chaque apt upgrade, jamais installées.`;
+  if ($("mDetail").classList.contains("open")) {
+    rendreDetail();
+    if (Date.now() - histoCharge > 55000) chargerHisto(true);
+  }
+}
+
+/* ---------- vue d'ensemble ---------- */
+function rendreHero() {
+  const r = rapport, c = r.counts, liste = suivies();
+  const attente = liste.length > 0 && (!r.scanned_at || c.attente === liste.length);
+  $("hero").classList.toggle("boot", attente);
+  const niv = r.level === "info" ? "" : r.level;
+  const eteintes = c.off || 0, allumees = liste.length - eteintes;      // éteintes exprès : hors du compte
+  const html = !liste.length ? "0" : allumees ? `${c.ok}<small>/${allumees}</small>` : String(eteintes);
+  if ($("bigNum").dataset.v !== html) { $("bigNum").dataset.v = html; $("bigNum").innerHTML = `<span class="roll">${html}</span>`; }
+  $("bigNum").className = "big " + (attente ? "" : niv);
+  $("bigLab").textContent = !liste.length ? "machine suivie" : !allumees ? (eteintes > 1 ? "machines éteintes" : "machine éteinte")
+    : c.ok > 1 ? "machines opérationnelles" : "machine opérationnelle";
+  const parties = [c.down ? `${c.down} injoignable${c.down > 1 ? "s" : ""}` : "", c.bad ? `${c.bad} en alerte` : "",
+    c.warn ? `${c.warn} à surveiller` : "", c.reboot ? `${c.reboot} en redémarrage` : "", c.allumage ? `${c.allumage} en allumage` : "",
+    c.attente ? `${c.attente} en attente du premier relevé` : "",
+    eteintes && allumees ? `${eteintes} éteinte${eteintes > 1 ? "s" : ""}` : ""].filter(Boolean);
+  $("bigTxt").textContent = !liste.length ? "choisis les machines à superviser" : parties.length ? parties.join(" · ")
+    : allumees ? "toutes les machines vont bien" : "rien à signaler";
+  const pill = $("etatPill");
+  pill.className = "when " + niv;
+  pill.innerHTML = ico(r.level === "ok" ? "check" : r.level === "info" ? "activity" : "alert") + `<span>${esc(r.label)}</span>`;
+  $("releveTxt").textContent = r.scanned_at ? `Dernier relevé ${rel(r.scanned_at)}` : "Premier relevé en cours…";
+  majHtml("stats", tuiles(liste));
+}
+
+function pire(liste, f) {
+  let res = null;
+  for (const m of liste) {
+    const x = f(m);
+    if (x && x.v != null && (!res || x.v > res.v)) res = { ...x, m };
+  }
+  return res;
+}
+function tuiles(liste) {
+  if (!liste.length) return `<button class="stat" type="button" data-vue="machines"><div class="stat-l">${ico("plus")}Pour commencer</div><div class="stat-v">Choisir</div><div class="stat-d">les machines à superviser</div></button>`;
+  const ok = liste.filter((m) => m.reachable);
+  const plusieurs = ok.length > 1;
+  const mesure = (titre, icone, cle, x, detail, unite = " %") => {
+    if (!x) return `<div class="stat"><div class="stat-l">${ico(icone)}${titre}</div><div class="stat-v">—</div><div class="stat-d">en attente d'un relevé</div></div>`;
+    const n = niveauSeuil(x.v, cle);
+    return `<button class="stat ${n || "ok"}" type="button" data-ouvrir="${x.m.id}" title="Ouvrir ${esc(x.m.name)}">
+      <div class="stat-l">${ico(icone)}${titre}</div><div class="stat-v">${nb(x.v)}${unite}</div><div class="stat-d" title="${esc(detail(x))}">${esc(detail(x))}</div>
+      ${unite === " %" ? `<div class="gauge ${n}"><i style="width:${Math.min(100, x.v)}%"></i></div>` : ""}</button>`;
+  };
+  const t = [
+    mesure("Processeur", "cpu", "cpu", pire(ok, (m) => ({ v: m.cpu })), (x) => x.m.name + (plusieurs ? " · le plus chargé" : "")),
+    mesure("Mémoire", "ram", "ram", pire(ok, (m) => m.ram && { v: m.ram.pct }), (x) => `${x.m.name} · ${octets(x.m.ram.used)} sur ${octets(x.m.ram.total)}`),
+    mesure("Disque", "disk", "disque", pire(ok, (m) => { const d = pireDisque(m); return d && { v: d.pct, d }; }), (x) => `${x.m.name} · ${x.d.nom}`),
+  ];
+  const chaud = pire(ok, (m) => m.temp && { v: m.temp.max });
+  if (chaud) t.push(mesure("Température", "thermo", "temp", chaud, (x) => x.m.name + (plusieurs ? " · la plus chaude" : ""), " °C"));
+  const comptees = liste.filter((m) => m.updates && m.updates.checked_at);
+  const total = comptees.reduce((s, m) => s + (m.updates.count || 0), 0), secu = comptees.reduce((s, m) => s + (m.updates.security || 0), 0);
+  const reboots = liste.filter((m) => m.reboot && m.reboot.required && !rebootPrevu(m)).length, prevus = liste.filter(rebootPrevu).length;
+  const detailMaj = !comptees.length ? "premier comptage en cours" : [total ? (secu ? `dont ${secu} de sécurité` : "aucune de sécurité") : "tout est à jour",
+    reboots ? pluriel(reboots, "redémarrage nécessaire", "redémarrages nécessaires") : "", prevus ? pluriel(prevus, "redémarrage prévu", "redémarrages prévus") : ""].filter(Boolean).join(" · ");
+  t.push(`<div class="stat ${secu || reboots ? "warn" : comptees.length ? "ok" : ""}"><div class="stat-l">${ico("package")}Mises à jour</div>
+    <div class="stat-v">${comptees.length ? total : "—"}</div><div class="stat-d" title="${esc(detailMaj)}">${esc(detailMaj)}</div></div>`);
+  const sv = ok.flatMap((m) => m.service_states || []), svOk = sv.filter((s) => s.level === "ok").length;
+  const echecs = ok.reduce((s, m) => s + (m.units_failed || []).length, 0);
+  const detailSv = [sv.length ? "surveillés en marche" : "aucun service choisi", echecs ? pluriel(echecs, "unité en échec", "unités en échec") : ""].filter(Boolean).join(" · ");
+  t.push(`<div class="stat ${sv.some((s) => s.level === "bad") ? "bad" : svOk < sv.length || echecs ? "warn" : "ok"}"><div class="stat-l">${ico("list")}Services</div>
+    <div class="stat-v">${sv.length ? `${svOk}/${sv.length}` : "—"}</div><div class="stat-d" title="${esc(detailSv)}">${esc(detailSv)}</div></div>`);
+  return t.join("");
+}
+
+function rendreGrille() {
+  const liste = suivies();
+  const compte = (f) => liste.filter(f).length;
+  const alerte = (m) => m.level === "bad" || m.level === "down";
+  const chips = [["tout", "Toutes", liste.length, ""], ["alerte", "En alerte", compte(alerte), "bad"],
+    ["warn", "À surveiller", compte((m) => m.level === "warn"), "warn"], ["ok", "Opérationnelles", compte((m) => m.level === "ok"), "ok"]];
+  const nbOff = compte((m) => m.level === "off");
+  if (nbOff || filtre.niv === "off") chips.push(["off", "Éteintes", nbOff, ""]);
+  majHtml("chipsNiv", chips.map(([v, t, n, c]) => {
+    const actif = filtre.niv === v;
+    return `<button class="chip${actif ? " selected " + c : ""}" type="button" data-niv="${v}" aria-pressed="${actif}">${t} <span class="n">${n}</span></button>`;
+  }).join(""));
+  const q = filtre.q.toLowerCase();
+  const visibles = liste.filter((m) => (filtre.niv === "tout" || (filtre.niv === "alerte" ? alerte(m) : m.level === filtre.niv))
+      && (!q || [m.name, m.host, m.fallback, m.info && m.info.os, m.info && m.info.hostname].some((v) => v && String(v).toLowerCase().includes(q))))
+    .sort((a, b) => (ORDRE_NIV[a.level] ?? 9) - (ORDRE_NIV[b.level] ?? 9) || a.name.localeCompare(b.name, "fr"));
+  $("nbMachines").textContent = liste.length;
+  let html;
+  if (!rapport.machines.length) html = `<div class="empty">${ico("server")}<b>Aucune machine suivie pour l'instant.</b>Choisis les machines à superviser : ce serveur et ceux des autres agents te sont proposés.<button class="btn route sm" type="button" data-vue="machines">${ico("sliders")}Choisir les machines</button></div>`;
+  else if (!liste.length) html = `<div class="empty">${ico("pause")}Toutes les machines sont en pause.<button class="btn alt sm" type="button" data-vue="machines">${ico("sliders")}Choisir les machines</button></div>`;
+  else if (!visibles.length) html = `<div class="empty">${ico("search")}Aucune machine ne correspond.<button class="btn alt sm" type="button" data-raz>${ico("undo")}Effacer les filtres</button></div>`;
+  else html = visibles.map(carte).join("");
+  majHtml("grille", html);
+  const pause = rapport.counts.pause;
+  $("pauseTxt").hidden = !pause || !liste.length;
+  if (pause) majHtml("pauseTxt", `${pluriel(pause, "machine en pause", "machines en pause")}, sans relevé. <button class="mini-link" type="button" data-vue="machines">${ico("sliders")}Gérer</button>`);
+}
+
+function jauge(titre, v, cle, detail) {
+  if (v == null) return "";
+  const n = niveauSeuil(v, cle);
+  return `<div class="meter" title="${esc(detail || "")}"><span class="t">${esc(titre)}</span><span class="track ${n}"><i style="width:${Math.max(0, Math.min(100, v))}%"></i></span><span class="v">${pct(v)}</span></div>`;
+}
+function carte(m) {
+  const n = NIV[m.level] || NIV.attente, i = m.info || {};
+  const sous = [m.piece, i.os || (m.local ? "ce serveur" : m.host), VIRT[i.virt] || i.virt, i.boot_at && m.reachable !== false ? `allumée ${depuis(i.boot_at)}` : ""].filter(Boolean).join(" · ");
+  let corps = "";
+  if (m.level === "attente") corps += `<p class="msub">${ico("clock")}Premier relevé en cours…</p>`;
+  if (m.cpu != null || m.ram || (m.disks || []).length) {
+    const d = pireDisque(m);
+    corps += `<div class="meters">${jauge("Processeur", m.cpu, "cpu", i.ncpu ? pluriel(i.ncpu, "cœur") : "")}${jauge("Mémoire", m.ram && m.ram.pct, "ram", m.ram ? `${octets(m.ram.used)} utilisés sur ${octets(m.ram.total)}` : "")}${d ? jauge(d.titre, d.pct, "disque", `${octets(d.free)} libres sur ${octets(d.size)}`) : ""}</div>`;
+    const faits = [];
+    if (m.load) faits.push(`<span title="Charge sur 1, 5 et 15 min : ${m.load.map((x) => nb(x, 2)).join(" · ")}">${ico("activity")}charge ${nb(m.load[0], 2)}</span>`);
+    if (m.temp) faits.push(`<span title="${esc(m.temp.sensor)}">${ico("thermo")}${nb(m.temp.max)} °C</span>`);
+    const sv = m.service_states || [];
+    if (sv.length) faits.push(`<span>${ico("list")}${sv.filter((s) => s.level === "ok").length}/${sv.length} service${sv.length > 1 ? "s" : ""}</span>`);
+    const u = m.updates || {};
+    if (u.count != null) faits.push(`<span>${ico("package")}${u.count ? pluriel(u.count, "mise à jour", "mises à jour") : "à jour"}${u.security ? ` (${u.security} sécu)` : ""}</span>`);
+    if (faits.length) corps += `<div class="facts">${faits.join("")}</div>`;
+  }
+  if (m.error) corps += m.level === "reboot" ? rebootEnCours(m) : eteinteVue(m) ? etatEteinte(m)
+    : erreurHtml(m) + (m.last_ok ? `<p class="msub">Dernier relevé réussi ${rel(m.last_ok)}.</p>` : "");
+  if (peutAllumer(m)) corps += `<div class="power-bar"><button class="btn route xs" type="button" data-power="allumer" data-id="${m.id}">${ico("zap")}Allumer</button></div>`;
+  // injoignable : l'encadré ci-dessus dit déjà pourquoi (panne, extinction, allumage en cours)
+  const masques = m.reachable === false ? ["ssh", "power", "eteinte"] : ["ssh"];
+  const pbs = (m.problems || []).filter((p) => !masques.includes(p.key));
+  if (pbs.length) corps += `<ul class="pbs">${pbs.slice(0, 3).map((p) => `<li><span class="dot ${p.level === "info" ? "" : p.level}"></span><span>${esc(p.title)}</span></li>`).join("")}${pbs.length > 3 ? `<li class="plus">et ${pluriel(pbs.length - 3, "autre point", "autres points")}</li>` : ""}</ul>`;
+  const sp = sparkline(m.trend || []);
+  corps += `<div class="mbas"><div class="spark">${sp ? `${sp}<span class="spark-l">${SPARK_TITRE}</span>` : `<span class="spark-l">${m.checked_at ? `relevé ${rel(m.checked_at)}` : ""}</span>`}</div><span class="mini-link">Détails${ico("chevron", "rot")}</span></div>`;
+  return `<div class="mcard lvl-${n.c}${m.reachable === false ? " stale" : ""}" role="button" tabindex="0" data-ouvrir="${m.id}" aria-label="${esc(m.name)} : ${n.t}">
+    <div class="mhd"><div class="tile sm ${n.c}">${ico(m.local ? "home" : "server")}</div><div class="min0">
+      <div class="mtitle">${esc(m.name)} <span class="badge ${n.c}">${n.t}</span></div><div class="msub">${esc(sous)}</div></div></div>${corps}</div>`;
+}
+
+/* Mini-courbe : moyenne horaire du processeur sur 24 h (0 à 100 %), heure en cours en couleur */
+const SP = { w: 90, h: 28 }, SPARK_TITRE = `<span class="lg">Processeur </span>24 h`;
+function sparkline(vals) {
+  if (vals.filter((v) => v != null).length < 2) return "";
+  const n = vals.length, x = (i) => (i / (n - 1)) * SP.w, y = (v) => SP.h - 2 - (Math.max(0, Math.min(100, v)) / 100) * (SP.h - 4);
+  let d = "", stylo = false;
+  vals.forEach((v, i) => {
+    if (v == null) { stylo = false; return; }
+    d += `${stylo ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`;
+    stylo = true;
+  });
+  let k = n - 1;
+  while (k > 0 && vals[k] == null) k--;
+  return `<svg class="sp" width="${SP.w}" height="${SP.h}" viewBox="0 0 ${SP.w} ${SP.h}" aria-hidden="true" data-k="${k}"><path class="sl" d="${d}"/><line class="sx" x1="0" x2="0" y1="0" y2="${SP.h}" visibility="hidden"/><circle class="sd" cx="${x(k).toFixed(1)}" cy="${y(vals[k]).toFixed(1)}" r="3.5"/></svg>`;
+}
+function survolSpark(svg, e) {
+  const carteEl = svg.closest("[data-ouvrir]"), m = carteEl && machine(+carteEl.dataset.ouvrir);
+  if (!m || !m.trend) return;
+  const vals = m.trend, n = vals.length, lab = svg.parentNode.querySelector(".spark-l"), dot = svg.querySelector(".sd"), ligne = svg.querySelector(".sx");
+  let i = e ? Math.round(((e.clientX - svg.getBoundingClientRect().left) / SP.w) * (n - 1)) : +svg.dataset.k;
+  i = Math.max(0, Math.min(n - 1, i));
+  const x = (i / (n - 1)) * SP.w, v = vals[i];
+  if (!e) { lab.innerHTML = SPARK_TITRE; ligne.setAttribute("visibility", "hidden"); }
+  else {
+    const fin = new Date(rapport.generated_at).getTime() - (n - 1 - i) * 3600e3;
+    lab.textContent = `${hm(fin - 3600e3)}–${hm(fin)} · ${v == null ? "pas de relevé" : pct(v)}`;
+    ligne.setAttribute("x1", x); ligne.setAttribute("x2", x); ligne.setAttribute("visibility", "visible");
+  }
+  if (v != null) { dot.setAttribute("cx", x.toFixed(1)); dot.setAttribute("cy", (SP.h - 2 - (Math.max(0, Math.min(100, v)) / 100) * (SP.h - 4)).toFixed(1)); }
+}
+$("grille").addEventListener("pointermove", (e) => { const s = e.target.closest && e.target.closest("svg.sp"); if (s) survolSpark(s, e); });
+$("grille").addEventListener("pointerout", (e) => {
+  const s = e.target.closest && e.target.closest("svg.sp");
+  if (s && !s.contains(e.relatedTarget)) survolSpark(s, null);
+});
+
+/* ---------- choix des machines ---------- */
+function adresseTxt(m) {
+  if (estLocal(m.host)) return "Relevé sur place, sans SSH";
+  return `SSH <span class="mono">${esc(m.user || "root")}@${esc(m.host)}${+m.port && +m.port !== 22 ? ":" + esc(m.port) : ""}</span>${m.fallback ? ` · secours <span class="mono">${esc(m.fallback)}</span>` : ""}`;
+}
+function rendreChoix() {
+  if (!rapport) return;
+  const ms = [...rapport.machines].sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  let html = ms.map((m) => {
+    const n = NIV[m.level] || NIV.attente;
+    const sv = (m.services.length ? ` · ${pluriel(m.services.length, "service surveillé", "services surveillés")}` : "") + (m.eteinte_ok ? " · peut être éteinte" : "");
+    return `<li class="row lvl-${n.c}">
+      <label class="switch" title="${m.enabled ? "Suivie : cliquer pour la mettre en pause" : "En pause : cliquer pour reprendre le suivi"}"><input type="checkbox" data-suivre="${m.id}"${m.enabled ? " checked" : ""} aria-label="Suivre ${esc(m.name)}"><span></span></label>
+      <div class="row-body"><div class="row-title">${esc(m.name)} <span class="badge ${n.c}">${n.t}</span></div>
+      <div class="row-sub">${adresseTxt(m)}${sv}</div>${m.enabled ? erreurHtml(m) : ""}
+      <div class="row-actions">${m.enabled ? `<button class="mini-link" type="button" data-ouvrir="${m.id}">${ico("chart")}Détails</button>` : ""}<button class="mini-link" type="button" data-edit="${m.id}">${ico("edit")}Modifier</button><button class="mini-link bad" type="button" data-del="${m.id}">${ico("trash")}Retirer</button></div></div></li>`;
+  }).join("");
+  if (!ms.length) html = `<li class="empty">${ico("server")}Aucune machine pour l'instant : active une suggestion ou ajoute une machine.</li>`;
+  const sug = suggestions || [];
+  if (sug.length) {
+    html += `<li class="sep">Suggestions</li>` + sug.map((s, i) => `<li class="row">
+      <label class="switch" title="Suivre cette machine"><input type="checkbox" data-sugg="${i}" aria-label="Suivre ${esc(s.name)}"><span></span></label>
+      <div class="row-body"><div class="row-title">${esc(s.name)} <span class="tag">${esc(s.source)}</span></div>
+      <div class="row-sub">${adresseTxt(s)}</div>
+      <div class="row-actions"><button class="mini-link" type="button" data-sugg-edit="${i}">${ico("edit")}Ajuster avant d'ajouter</button></div></div></li>`).join("");
+  } else if (suggestions && ms.length) {
+    html += `<li class="sep">Suggestions</li><li class="empty" style="padding:12px">${ico("check")}Toutes les machines connues des autres agents sont dans la liste.</li>`;
+  }
+  majHtml("listeChoix", html);
+}
+async function suivre(id, actif) {
+  try {
+    await api(`/machines/${id}`, { method: "PUT", json: { enabled: actif } });
+    toast(actif ? "Suivi repris : relevé en cours…" : "Machine en pause : plus de relevé, historique conservé.", "ok");
+    await charger();
+    if (actif) setTimeout(() => charger().catch(() => {}), 3500);
+  } catch (err) { toast(err.message, "bad"); throw err; }
+}
+async function ajouterSuggestion(s) {
+  await api("/machines", { method: "POST", json: { name: s.name, host: s.host, fallback: s.fallback, user: s.user, port: s.port, enabled: true, services: [] } });
+  toast(`${s.name} est suivie : premier relevé en cours…`, "ok");
+  await Promise.all([chargerSuggestions(), charger().catch(() => {})]);
+  setTimeout(() => charger().catch(() => {}), 3500);
+}
+$("listeChoix").addEventListener("change", async (e) => {
+  const t = e.target;
+  if (t.dataset.suivre) {
+    t.disabled = true;
+    try { await suivre(+t.dataset.suivre, t.checked); } catch (err) { t.checked = !t.checked; }
+    finally { t.disabled = false; }
+  } else if (t.dataset.sugg != null) {
+    const s = (suggestions || [])[+t.dataset.sugg];
+    if (!s) return;
+    t.disabled = true;
+    try { await ajouterSuggestion(s); }
+    catch (err) { t.checked = false; t.disabled = false; toast(err.message, "bad"); }
+  }
+});
+async function retirer(id) {
+  const m = machine(id);
+  const ok = await confirmer("Retirer cette machine ?", `« ${m ? m.name : ""} » ne sera plus supervisée et son historique sera effacé. Pour arrêter le suivi sans rien effacer, mets-la plutôt en pause.`, { ok: "Retirer", danger: true });
+  if (!ok) return;
+  try {
+    await api(`/machines/${id}`, { method: "DELETE" });
+    toast("Machine retirée.", "ok");
+    if (detailId === id) fermer("mDetail");
+    chargerSuggestions();
+    await charger();
+  } catch (err) { toast(err.message, "bad"); }
+}
+
+/* ---------- clé SSH ---------- */
+function rendreCle() {
+  if (!cle) return majHtml("cleCorps", `<p class="hint">Clé indisponible : agent injoignable.</p>`);
+  if (!cle.exists) {
+    return majHtml("cleCorps", `<div class="inline-err" style="margin-top:0">Le compte ${esc(cle.user)} de ce serveur n'a pas encore de clé SSH.</div>
+      <p class="hint">L'agent en a besoin pour se connecter aux machines (sauf à ce serveur lui-même).</p>
+      <div class="actions" style="margin-top:10px"><button class="btn route sm" type="button" id="bCreerCle">${ico("key")}Créer la clé</button></div>
+      <p class="hint">Équivalent sur ce serveur : <code>ssh-keygen -t ed25519</code></p>`);
+  }
+  majHtml("cleCorps", `<p class="hint" style="margin-top:0">L'agent se connecte avec la clé du compte <b>${esc(cle.user)}</b> de <b>${esc(cle.hostname)}</b>. Autorise-la une fois sur chaque machine à suivre, en lançant sur la machine :</p>
+    ${commande(cmdAjoutCle())}
+    <p class="hint">Ou depuis ce serveur (la machine demande alors son mot de passe ; Debian le refuse pour root en SSH, d'où la commande ci-dessus) :</p>
+    ${commande("ssh-copy-id root@ADRESSE-DE-LA-MACHINE")}
+    <details class="raw"><summary>${ico("chevron")}Clé publique</summary><code>${esc(cle.public_key)}</code></details>
+    <p class="hint">${esc(cle.path)}</p>`);
+}
+
+/* ---------- modale machine ---------- */
+let edition = null, familleEdition = null, svcChoisis = [], unitesTest = null;
+function lireForm() {
+  return { name: $("fNom").value.trim(), host: $("fHote").value.trim(), fallback: $("fSecours").value.trim(),
+    user: $("fUser").value.trim() || "root", port: +$("fPort").value || 22, systeme: $("fSysteme").value };
+}
+function erreurForm(msg) { $("machineErr").textContent = msg; $("machineErr").hidden = !msg; }
+function majLocal() {
+  const local = estLocal($("fHote").value);
+  $("aideLocal").hidden = !local;
+  $("champsSsh").hidden = local;
+  // système choisi, sinon celui reconnu au dernier relevé (« root conseillé » ne vaut que pour Linux)
+  const sys = $("fSysteme").value !== "auto" ? $("fSysteme").value : familleEdition || "auto";
+  $("aideRoot").hidden = local || ($("fUser").value.trim() || "root") === "root" || sys === "windows" || sys === "macos";
+  $("champsPower").hidden = local;
+  $("aideWindows").hidden = sys !== "windows";
+  $("aideMacos").hidden = sys !== "macos";
+}
+const normMac = (v) => String(v || "").trim().toLowerCase().replace(/-/g, ":");
+function majAideMac(m) {
+  $("aideMac").textContent = (m && m.mac ? (m.mac_auto ? "Relevée automatiquement." : "Saisie à la main : vide le champ pour la relever automatiquement.")
+    : "Vide : relevée dès que la machine répond.") + " À la main : ip link (Linux), ifconfig (macOS), getmac /v (Windows).";
+}
+function ouvrirMachine(m, pre, focusServices) {
+  edition = m ? m.id : null;
+  familleEdition = m && m.famille ? m.famille : null;
+  const src = m || pre || {};
+  $("mMachineTitre").innerHTML = ico("server") + (m ? "Modifier la machine" : "Ajouter une machine");
+  $("fNom").value = src.name || "";
+  $("fHote").value = src.host || "";
+  $("fSecours").value = src.fallback || "";
+  $("fUser").value = src.user || "root";
+  $("fPort").value = src.port || 22;
+  $("fEteinte").checked = !!src.eteinte_ok;
+  $("fMac").value = src.mac || "";
+  $("fSysteme").value = SYSTEMES_PAGE.includes(src.systeme) ? src.systeme : "auto";
+  $("fWol").value = src.wol_ip || "";
+  $("fPiece").value = src.piece || "";
+  // pièces de la maquette, puis celles déjà données à d'autres machines
+  $("listePieces").innerHTML = [...new Set([...PIECES_MAISON, ...((rapport && rapport.machines) || []).map((x) => x.piece).filter(Boolean)])]
+    .map((p) => `<option value="${esc(p)}">`).join("");
+  majAideMac(m);
+  svcChoisis = [...(src.services || [])];
+  unitesTest = null;
+  $("testRes").innerHTML = "";
+  $("fSvc").value = "";
+  $("fSvcQ").value = "";
+  erreurForm("");
+  majLocal();
+  rendreSvc();
+  ouvrir("mMachine");
+  if (focusServices) {
+    setTimeout(() => $("titreSvc").scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+    tester();
+  }
+}
+["fHote", "fUser"].forEach((id) => $(id).addEventListener("input", majLocal));
+$("fSysteme").addEventListener("change", majLocal);
+const SYSTEMES_PAGE = ["auto", "linux", "macos", "windows"];
+const PIECES_MAISON = ["Séjour", "Cuisine", "Entrée", "Toilettes", "Bureau", "Placard", "Garage", "Buanderie", "Jardin",
+  "Chambre de Léa", "Suite parentale", "Placard étage", "Toilettes étage", "Palier", "Chambre de Hugo", "Salle de bain", "Lingerie"];
+async function tester() {
+  const corps = lireForm();
+  if (!corps.host) return erreurForm("Renseigne l'adresse de la machine.");
+  erreurForm("");
+  await occupe($("bTester"), async () => {
+    $("testRes").innerHTML = `<p class="hint">${ico("clock")} Connexion à ${esc(corps.host)}…</p>`;
+    try {
+      const r = await api("/test", { method: "POST", json: corps });
+      if (r.ok) {
+        unitesTest = r.units || [];
+        const secours = r.via && r.via !== "local" && r.via !== corps.host ? ` (par l'adresse de secours ${esc(r.via)})` : "";
+        $("testRes").innerHTML = `<div class="inline-ok">${ico("check")} Connexion réussie en ${secondes(r.duration_ms)}${secours} : ${esc(r.hostname || "?")}${r.os ? ` · ${esc(r.os)}` : ""}${r.virt ? ` · ${esc(VIRT[r.virt] || r.virt)}` : ""}</div>`
+          + (r.systemd || r.famille === "windows" ? "" : `<p class="hint">systemd absent : les services ne pourront pas être vérifiés.</p>`);
+        if (!$("fNom").value.trim() && r.hostname) $("fNom").value = r.hostname;
+      } else {
+        unitesTest = null;
+        $("testRes").innerHTML = `<div class="inline-err">${esc(r.error || "Connexion impossible.")}</div>` + (/Clé SSH refusée/.test(r.error || "") ? aideCle(corps, r.via) : "");
+      }
+    } catch (err) {
+      $("testRes").innerHTML = `<div class="inline-err">${esc(err.message)}</div>`;
+    }
+    rendreSvc();
+  });
+}
+$("bTester").addEventListener("click", tester);
+function rendreSvc() {
+  $("svcChoisis").innerHTML = svcChoisis.length
+    ? svcChoisis.map((s) => `<span class="chip selected">${esc(court(s))}<button type="button" data-retirer="${esc(s)}" aria-label="Ne plus surveiller ${esc(court(s))}">×</button></span>`).join("")
+    : `<span class="hint" style="margin:0">Aucun service choisi.</span>`;
+  $("svcAide").hidden = !!unitesTest;
+  $("svcBox").hidden = !unitesTest;
+  if (!unitesTest) return;
+  const q = $("fSvcQ").value.trim().toLowerCase();
+  const liste = unitesTest.filter((u) => !q || u.name.toLowerCase().includes(q) || (u.description || "").toLowerCase().includes(q));
+  $("svcListe").innerHTML = liste.length ? liste.slice(0, 300).map((u) => {
+    const coche = svcChoisis.includes(u.name) || svcChoisis.includes(court(u.name));
+    const etat = u.active === "active" ? `<span class="badge ok">actif</span>` : u.active === "failed" ? `<span class="badge bad">en échec</span>`
+      : `<span class="badge off">${u.file === "disabled" ? "désactivé" : u.file === "masked" ? "masqué" : "arrêté"}</span>`;
+    return `<li><label><input type="checkbox" value="${esc(u.name)}"${coche ? " checked" : ""}><span class="n">${esc(court(u.name))}</span><span class="d">${esc(u.description)}</span>${etat}</label></li>`;
+  }).join("") + (liste.length > 300 ? `<li class="empty" style="padding:10px">Affine le filtre : ${liste.length - 300} autres.</li>` : "")
+    : `<li class="empty" style="padding:14px">Aucun service ne correspond.</li>`;
+}
+$("svcListe").addEventListener("change", (e) => {
+  const t = e.target;
+  if (t.type !== "checkbox") return;
+  svcChoisis = svcChoisis.filter((s) => s !== t.value && s !== court(t.value));
+  if (t.checked) svcChoisis.push(t.value);
+  $("svcChoisis").innerHTML = "";
+  rendreSvc();
+});
+$("svcChoisis").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-retirer]");
+  if (!b) return;
+  svcChoisis = svcChoisis.filter((s) => s !== b.dataset.retirer);
+  rendreSvc();
+});
+function ajouterSvcSaisis() {
+  const noms = $("fSvc").value.split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean);
+  const invalides = noms.filter((s) => !SERVICE_RE.test(s));
+  if (invalides.length) { erreurForm(`Nom de service invalide : ${invalides[0]}`); return false; }
+  noms.forEach((s) => { if (!svcChoisis.includes(s) && !svcChoisis.includes(s + ".service")) svcChoisis.push(s); });
+  $("fSvc").value = "";
+  erreurForm("");
+  rendreSvc();
+  return true;
+}
+$("bSvcAjout").addEventListener("click", ajouterSvcSaisis);
+$("fSvc").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ajouterSvcSaisis(); } });
+let tFiltreSvc = null;
+$("fSvcQ").addEventListener("input", () => { clearTimeout(tFiltreSvc); tFiltreSvc = setTimeout(rendreSvc, 120); });
+$("fSvcQ").addEventListener("keydown", (e) => { if (e.key === "Enter") e.preventDefault(); });
+$("formMachine").addEventListener("submit", (e) => {
+  e.preventDefault();
+  occupe($("bSaveMachine"), async () => {
+    if ($("fSvc").value.trim() && !ajouterSvcSaisis()) return;
+    const corps = { ...lireForm(), services: svcChoisis, eteinte_ok: $("fEteinte").checked, wol_ip: $("fWol").value.trim(), piece: $("fPiece").value.trim() };
+    const avant = edition ? machine(edition) : null, mac = $("fMac").value.trim();
+    if (!avant || normMac(mac) !== normMac(avant.mac)) corps.mac = mac;      // inchangée : reste « relevée automatiquement »
+    if (!corps.name || !corps.host) return erreurForm("Le nom et l'adresse sont obligatoires.");
+    try {
+      if (edition) await api(`/machines/${edition}`, { method: "PUT", json: corps });
+      else await api("/machines", { method: "POST", json: { ...corps, enabled: true } });
+      fermer("mMachine");
+      toast(edition ? "Machine modifiée : nouveau relevé en cours…" : `${corps.name} est suivie : premier relevé en cours…`, "ok");
+      chargerSuggestions();
+      await charger().catch(() => {});
+      setTimeout(() => charger().catch(() => {}), 3500);
+    } catch (err) { erreurForm(err.message); }
+  });
+});
+
+/* ---------- détail d'une machine ---------- */
+let detailId = null, periode = "24h", histo = null, histoCharge = 0, vueTable = false, majDetail = null, paquetsOuverts = false;
+function ouvrirDetail(id) {
+  detailId = id; histo = null; majDetail = null; paquetsOuverts = false;
+  $("dHaut")._html = $("dBas")._html = $("dActions")._html = $("dTitre")._html = null;
+  rendreDetail();
+  dessinerGraphes();
+  ouvrir("mDetail");
+  chargerHisto();
+  chargerMajDetail();
+}
+async function chargerMajDetail() {
+  const id = detailId;
+  try { const u = await api(`/machines/${id}/updates`); if (id === detailId) { majDetail = u; rendreDetail(); } } catch (e) { /* pas de liste */ }
+}
+function lignePb(p, m) {
+  const c = p.level === "info" ? "info" : p.level;
+  return `<li class="row lvl-${c}"><div class="tile sm ${p.level === "info" ? "" : p.level}">${ico(ICONE_PB[p.key.split(":")[0]] || "alert")}</div><div class="row-body">
+    <div class="row-title">${esc(p.title)}</div>${p.detail ? `<div class="row-sub">${esc(p.detail)}</div>` : ""}${m && p.key.startsWith("reboot") ? actionsReboot(m) : ""}${m && p.key === "power:echec" ? actionsEchec(m) : ""}</div>
+    ${p.since ? `<div class="row-side" title="${esc(quand(p.since))}">${esc(depuis(p.since))}</div>` : ""}</li>`;
+}
+
+/* ---------- redémarrage programmé (fait à la main) : l'alerte revient 20 min après l'heure prévue ---------- */
+const MARGE_REBOOT = 20 * 60e3;
+const rebootPrevu = (m) => !!(m.reboot_plan && !m.reboot_plan.late);
+// « aujourd'hui à 22:00 », « demain à 08:00 », « le mer. 10 déc. à 22:00 »
+function jourHeure(v) {
+  const d = lireDate(v);
+  if (!d) return "—";
+  const j0 = new Date(); j0.setHours(0, 0, 0, 0);
+  const ecart = Math.round((new Date(d).setHours(0, 0, 0, 0) - j0) / 864e5);
+  const jour = { 0: "aujourd'hui", 1: "demain", [-1]: "hier" }[ecart]
+    || "le " + d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: d.getFullYear() === j0.getFullYear() ? undefined : "numeric" });
+  return `${jour} à ${hm(d)}`;
+}
+function etatCalendrier(plan) {
+  const e = plan.event || {};
+  if (e.state === "none") return `<span>${ico("calendar")}Sans événement dans le calendrier</span>`;
+  if (e.state === "pending") return `<span>${ico("clock")}Ajout au calendrier « ${esc(e.calendar)} » en cours…</span>`;
+  if (e.state === "error") return `<span class="ko">${ico("alert")}Calendrier : ${esc(e.error)}${e.retry_at ? ` · nouvel essai ${esc(rel(e.retry_at))}` : " · nouvel essai dans 5 min"}</span>`;
+  return `<span>${ico("calendar")}Événement dans le calendrier « ${esc(e.calendar)} »</span>`;
+}
+function actionsReboot(m) {
+  if (!m.enabled) return "";
+  const p = m.reboot_plan;
+  if (!p) return `<div class="row-actions"><button class="btn route xs" type="button" data-reboot="${m.id}">${ico("calendar")}Programmer le redémarrage</button></div>`;
+  return `<div class="row-meta">${etatCalendrier(p)}</div><div class="row-actions">
+    <button class="btn alt xs" type="button" data-reboot="${m.id}">${ico("edit")}${p.late ? "Reprogrammer" : "Modifier"}</button>
+    <button class="btn ghost-bad xs" type="button" data-reboot-retirer="${m.id}">${ico("x")}Retirer la programmation</button></div>`;
+}
+// Injoignable autour de l'heure prévue : attendu, pas une alerte.
+function rebootEnCours(m) {
+  const p = (m.problems || []).find((x) => x.key === "ssh" || x.key === "power") || {};
+  return `<div class="srv-info">${ico("power")}<span>${esc(p.title || "Redémarrage en cours")}${p.detail ? ` · ${esc(p.detail)}` : ""}</span></div>`;
+}
+function paquetsHtml() {
+  const p = majDetail && majDetail.packages;
+  if (!p || !p.length) return "";
+  const n = 200;
+  return `<details class="raw" id="dPaquets"${paquetsOuverts ? " open" : ""}><summary>${ico("chevron")}${p.length > 1 ? `Voir les ${p.length} paquets` : "Voir le paquet"}</summary>
+    <div class="table-wrap" style="margin-top:8px;max-height:320px;overflow:auto"><table><thead><tr><th>Paquet</th><th>Installé</th><th>Disponible</th><th></th></tr></thead><tbody>
+    ${p.slice(0, n).map((x) => `<tr><td class="mono">${esc(x.name)}</td><td class="mono muted">${esc(x.from || "nouveau")}</td><td class="mono">${esc(x.to)}</td><td>${x.security ? `<span class="badge warn">Sécurité</span>` : ""}</td></tr>`).join("")}
+    </tbody></table>${p.length > n ? `<p class="hint">… et ${p.length - n} autres.</p>` : ""}</div></details>`;
+}
+const jaugeTable = (v) => `<div class="meter"><span class="track ${niveauSeuil(v, "disque")}"><i style="width:${Math.max(0, Math.min(100, v))}%"></i></span><span class="v">${pct(v)}</span></div>`;
+function genreDisque(d) {
+  const t = GENRE_DISQUE[d.kind] || d.kind;
+  return ["hdd", "ssd", "disque"].includes(d.kind) && d.tran ? `${t} · ${d.tran.toUpperCase()}` : t;
+}
+// Ce que porte le disque : points de montage, LVM, ZFS…, puis les stockages Proxmox qui s'y trouvent.
+function contenuDisque(d) {
+  const tags = [...(d.mounts || []).map((x) => `<span class="tag m">${esc(x)}</span>`), ...(d.parts || []).map((x) => `<span class="tag">${esc(x)}</span>`),
+    ...(d.storages || []).map((x) => `<span class="tag pve" title="Stockage Proxmox ${esc(x)}">${ico("database")}${esc(x)}</span>`)];
+  return tags.length ? `<div class="tags">${tags.join("")}</div>` : `<span class="muted">—</span>`;
+}
+function rendreDetail() {
+  const m = machine(detailId);
+  if (!m) { fermer("mDetail"); return; }
+  const n = NIV[m.level] || NIV.attente, i = m.info || {};
+  majHtml("dTitre", `${ico(m.local ? "home" : "server")}${esc(m.name)} <span class="badge ${n.c}">${n.t}</span>`);
+  const faits = [
+    ["Adresse", m.local ? "Ce serveur, sans SSH" : `${m.user}@${m.via && m.via !== "local" ? m.via : m.host}${+m.port !== 22 ? ":" + m.port : ""}`, m.fallback ? `secours ${m.fallback}` : ""],
+    ["Système", i.os || "—", [i.kernel, i.arch].filter(Boolean).join(" · ")],
+    ["Type", VIRT[i.virt] || i.virt || "—", i.hostname && i.hostname !== m.name ? `nom d'hôte ${i.hostname}` : ""],
+    ["Processeur", i.ncpu ? pluriel(i.ncpu, "cœur") : "—", i.model || ""],
+    ["Mémoire", m.ram ? octets(m.ram.total) : "—", m.ram ? (m.ram.swap_total ? `swap ${octets(m.ram.swap_used)} sur ${octets(m.ram.swap_total)}` : "pas de swap") : ""],
+    m.reachable === false ? ["Dernière réponse", m.last_ok ? rel(m.last_ok) : "—", m.last_ok ? quand(m.last_ok) : ""]
+      : ["Allumée", i.boot_at ? depuis(i.boot_at) : "—", i.boot_at ? quand(i.boot_at) : ""],
+    ...(m.local ? [] : [["Réveil réseau", m.mac ? "Possible" : "MAC inconnue",
+      m.mac ? `${m.mac} · ${m.mac_auto ? "relevée" : "saisie"}${m.wol_ip ? ` · vers ${m.wol_ip}` : ""}` : "relevée dès qu'elle répond"]]),
+    ["Dernier relevé", m.checked_at ? rel(m.checked_at) : "—", m.duration_ms != null ? `en ${secondes(m.duration_ms)}` : ""],
+  ];
+  let haut = `<div class="dgrid">${faits.map(([l, v, s]) => `<div class="dfact"><div class="l">${l}</div><div class="v">${esc(v)}</div>${s ? `<div class="s">${esc(s)}</div>` : ""}</div>`).join("")}</div>`;
+  if (m.error && !eteinteVue(m)) haut += `<div style="margin-top:12px">${m.level === "reboot" ? rebootEnCours(m) : erreurHtml(m)}</div>`;
+  const pbs = (m.problems || []).filter((p) => p.key !== "ssh" && !(m.level === "reboot" && p.key === "power"));
+  haut += `<h3>${ico("alert")}Points à traiter</h3>` + (pbs.length ? `<ul class="rows">${pbs.map((p) => lignePb(p, m)).join("")}</ul>`
+    : `<p class="hint">${m.level === "pause" ? "Machine en pause : aucun relevé." : m.level === "attente" ? "Premier relevé en cours…" : m.reachable === false ? "Aucune donnée récente." : "Rien à signaler."}</p>`);
+  haut += blocPower(m);
+  majHtml("dHaut", haut);
+
+  let bas = "";
+  const disques = m.drives || [], stockages = m.storages || [];
+  // Tableaux des disques : sur petit écran, les colonnes « opt » passent sous le nom (lignes « mob »).
+  if (disques.length) {
+    bas += `<h3>${ico("disk")}${disques.every((d) => d.kind === "virtuel") ? "Disques virtuels" : "Disques"} <span class="count">${disques.length}</span></h3>
+      <div class="table-wrap"><table class="t-esp"><thead><tr><th>Disque</th><th class="opt">Type</th><th class="opt">Taille</th><th>Contenu</th></tr></thead><tbody>
+      ${disques.map((d) => `<tr><td><span class="mono">${esc(d.name)}</span>${d.model ? `<span class="sous">${esc(d.model)}</span>` : ""}<span class="sous mob">${esc(genreDisque(d))} · ${octets(d.size)}</span></td>
+        <td class="opt">${esc(genreDisque(d))}</td><td class="num opt">${octets(d.size)}</td><td>${contenuDisque(d)}</td></tr>`).join("")}
+      </tbody></table></div>`;
+  }
+  if (stockages.length) {
+    bas += `<h3 class="wrap">${ico("database")}Stockages Proxmox <span class="count">${stockages.length}</span>${m.storages_at ? `<span class="quand" title="${esc(quand(m.storages_at))}">relevés ${rel(m.storages_at)}</span>` : ""}</h3>
+      <div class="table-wrap"><table class="t-esp"><thead><tr><th>Stockage</th><th class="opt">Type</th><th class="opt">Taille</th><th class="opt">Libres</th><th style="width:34%">Utilisation</th></tr></thead><tbody>
+      ${stockages.map((s) => {
+        const actif = s.status === "active", type = TYPE_STOCKAGE[s.type] || s.type;
+        return `<tr><td><span class="mono">${esc(s.name)}</span>${(s.drives || []).length ? `<span class="sous">sur ${esc(s.drives.join(", "))}</span>` : ""}<span class="sous mob">${esc(type)}${actif ? ` · ${octets(s.free)} libres sur ${octets(s.size)}` : ""}</span></td>
+        <td class="opt">${esc(type)}</td><td class="num opt">${actif ? octets(s.size) : "—"}</td><td class="num opt">${actif ? octets(s.free) : "—"}</td>
+        <td>${!actif ? `<span class="badge warn">${ico("alert")}Inaccessible</span>` : s.pct == null ? "—" : jaugeTable(s.pct)}</td></tr>`;
+      }).join("")}
+      </tbody></table></div>`;
+  }
+  if ((m.disks || []).length) {
+    bas += `<h3>${ico("folder")}Partitions montées <span class="count">${m.disks.length}</span></h3><div class="table-wrap"><table class="t-esp"><thead><tr><th>Montage</th><th class="opt">Type</th><th class="opt">Taille</th><th class="opt">Libres</th><th style="width:34%">Utilisation</th></tr></thead><tbody>
+      ${m.disks.map((d) => `<tr><td><span class="mono">${esc(d.mount)}</span><span class="sous mob">${esc(d.type || "—")} · ${octets(d.free)} libres sur ${octets(d.size)}</span></td><td class="opt">${esc(d.type || "—")}</td><td class="num opt">${octets(d.size)}</td><td class="num opt">${octets(d.free)}</td>
+        <td>${jaugeTable(d.pct)}</td></tr>`).join("")}
+      </tbody></table></div>`;
+  }
+  const sv = m.service_states || [];
+  bas += `<h3>${ico("list")}Services surveillés <span class="count">${m.services.length}</span></h3>`;
+  bas += m.services.length ? `<ul class="rows">${m.services.map((nom) => {
+    const s = sv.find((x) => x.name === nom), c = s ? s.level : "off";
+    const demarrage = s && s.enabled ? ` · ${DEMARRAGE[s.enabled] || s.enabled}` : "";
+    return `<li class="row lvl-${c}"><div class="tile sm ${c}">${ico(c === "ok" ? "check" : c === "off" ? "clock" : "alert")}</div><div class="row-body"><div class="row-title">${esc(court(nom))}</div>
+      <div class="row-sub">${esc(s ? s.text + demarrage : "vérifié au prochain relevé")}</div></div></li>`;
+  }).join("")}</ul>` : `<p class="hint">Aucun service choisi : seules les unités systemd en échec sont signalées.</p>`;
+  bas += `<div class="actions" style="margin-top:10px"><button class="btn alt sm" type="button" data-services="${m.id}">${ico("sliders")}Choisir les services</button></div>`;
+  const suivis = new Set(m.services.flatMap((s) => [s, s + ".service"]));
+  const echecs = (m.units_failed || []).filter((u) => !suivis.has(u.unit));      // les services choisis sont listés plus haut
+  if (echecs.length) {
+    bas += `<h3>${ico("alert")}Unités systemd en échec <span class="count">${echecs.length}</span></h3><ul class="rows">${echecs.map((u) => `<li class="row lvl-warn"><div class="row-body">
+      <div class="row-title mono">${esc(u.unit)}</div>${u.description ? `<div class="row-sub">${esc(u.description)}</div>` : ""}<div class="row-sub"><code>journalctl -u ${esc(u.unit)} -n 50</code></div></div></li>`).join("")}</ul>`;
+  }
+  if (m.temp) bas += `<h3>${ico("thermo")}Températures</h3><div class="tags">${m.temp.sensors.map((s) => `<span class="tag">${esc(s.name)} · ${nb(s.value)} °C</span>`).join("")}</div>`;
+  const u = m.updates || {};
+  bas += `<h3>${ico("package")}Mises à jour</h3><p class="row-sub" style="margin:0">${u.running ? `${ico("clock")} Comptage en cours…` : u.count != null && u.checked_at
+    ? `${u.count ? pluriel(u.count, "mise à jour en attente", "mises à jour en attente") : "Système à jour"}${u.security ? `, dont ${u.security} de sécurité` : ""} · compté ${rel(u.checked_at)}`
+    : !m.enabled ? "Machine en pause." : u.error ? "Non comptées." : "Pas encore comptées."}</p>`;
+  if (u.refresh && !u.refresh.ok && u.refresh.message) bas += `<p class="hint">${esc(u.refresh.message)}</p>`;
+  if (u.error) bas += `<div class="srv-err">${esc(u.error)}</div>`;
+  if (m.reboot && m.reboot.required) bas += rebootPrevu(m)
+    ? `<div class="srv-info">${ico("calendar")}<span>Redémarrage programmé ${esc(jourHeure(m.reboot_plan.at))} : ${esc(m.reboot.reason)}</span></div>`
+    : `<div class="srv-err warn">Redémarrage nécessaire : ${esc(m.reboot.reason)}</div>`;
+  bas += paquetsHtml();
+  if (m.enabled) bas += `<div class="actions" style="margin-top:10px"><button class="btn alt sm" type="button" data-compter="${m.id}"${u.running ? " disabled" : ""}>${ico("refresh")}Compter maintenant</button></div>`;
+  majHtml("dBas", bas);
+  majHtml("dActions", `<button class="btn ghost-bad" type="button" data-del="${m.id}">${ico("trash")}Retirer</button><span style="flex:1"></span>
+    ${m.enabled ? `<button class="btn alt" type="button" data-pause="${m.id}">${ico("pause")}Mettre en pause</button>` : `<button class="btn alt" type="button" data-reprendre="${m.id}">${ico("play")}Reprendre le suivi</button>`}
+    <button class="btn route" type="button" data-edit="${m.id}">${ico("edit")}Modifier</button>`);
+}
+$("dBas").addEventListener("toggle", (e) => { if (e.target.id === "dPaquets") paquetsOuverts = e.target.open; }, true);
+async function compter(id) {
+  try { await api(`/machines/${id}/updates`, { method: "POST" }); } catch (err) { return toast(err.message, "bad"); }
+  toast("Comptage des mises à jour lancé : jusqu'à quelques minutes avec apt-get update.");
+  const m = machine(id);
+  if (m) { m.updates = { ...(m.updates || {}), running: true }; if (detailId === id) rendreDetail(); }
+  const debut = Date.now();
+  const verifier = async () => {
+    if (Date.now() - debut > 300000) return;
+    try {
+      const u = await api(`/machines/${id}/updates`);
+      if (!u.running) {
+        if (detailId === id) majDetail = u;
+        await charger().catch(() => {});
+        toast(u.error ? `Comptage impossible : ${u.error}` : u.count ? `${pluriel(u.count, "mise à jour en attente", "mises à jour en attente")}${u.security ? `, dont ${u.security} de sécurité` : ""}.` : "Système à jour.", u.error ? "bad" : "ok");
+        return;
+      }
+    } catch (e) { /* nouvel essai */ }
+    setTimeout(verifier, 4000);
+  };
+  setTimeout(verifier, 3000);
+}
+
+/* ---------- fenêtre « Programmer le redémarrage » ---------- */
+let rbId = null, rbCals = null, rbCalChoix = null;
+const deux = (n) => String(n).padStart(2, "0");
+const valDate = (d) => `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`;
+const valHeure = (d) => `${deux(d.getHours())}:${deux(d.getMinutes())}`;
+function choixRapides() {
+  const n = new Date(), soir = new Date(n), matin = new Date(n);
+  soir.setHours(20, 0, 0, 0);
+  const tard = soir - n < 30 * 60e3;
+  if (tard) soir.setDate(soir.getDate() + 1);
+  matin.setDate(matin.getDate() + 1); matin.setHours(8, 0, 0, 0);
+  return [["Dans 1 h", new Date(Math.ceil((n.getTime() + 3600e3) / 300e3) * 300e3)], [tard ? "Demain 20 h" : "Ce soir 20 h", soir], ["Demain 8 h", matin]];
+}
+function lireChoix() {
+  const d = $("rbDate").value, h = $("rbHeure").value;
+  const t = d && h ? new Date(`${d}T${h}`) : null;          // heure locale du navigateur
+  return t && !isNaN(t) ? t : null;
+}
+function majRegle() {
+  const t = lireChoix();
+  $("rbRapide").querySelectorAll("[data-rapide]").forEach((b) => {
+    const sel = !!t && Math.abs(t - +b.dataset.rapide) < 60e3;
+    b.classList.toggle("selected", sel); b.setAttribute("aria-pressed", sel);
+  });
+  if (!t) return majHtml("rbRegle", "");
+  if (t < Date.now() - 60e3) return majHtml("rbRegle", `<li class="warn">Heure passée : choisis une heure à venir.</li>`);
+  if (t > Date.now() + 60 * 864e5) return majHtml("rbRegle", `<li class="warn">60 jours à l'avance au plus.</li>`);
+  const avant = new Date(t - MARGE_REBOOT), apres = new Date(+t + MARGE_REBOOT);
+  majHtml("rbRegle", `<li>Jusque-là, plus d'alerte « Redémarrage nécessaire ».</li>
+    <li>Injoignable entre ${hm(avant)} et ${hm(apres)} : « Redémarrage en cours », sans alerte.</li>
+    <li class="warn">Pas redémarrée ${esc(jourHeure(apres))} : l'alerte revient.</li>`);
+}
+function remplirCalendriers() {
+  const sel = $("rbCal"), c = rbCals;
+  if (!c) {
+    sel.innerHTML = `<option value="">Chargement des calendriers…</option>`;
+    sel.disabled = true;
+    $("rbCalAide").textContent = "";
+    return;
+  }
+  const noms = [...(c.calendars || [])], v = rbCalChoix ?? c.default ?? "";
+  if (v && !noms.includes(v)) noms.unshift(v);               // déjà choisi, liste indisponible
+  sel.innerHTML = noms.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("") + `<option value="">Sans événement</option>`;
+  sel.disabled = false;
+  sel.value = v;
+  $("rbCalAide").textContent = c.error ? `Calendriers indisponibles : ${c.error}.${noms.length ? " L'événement sera ajouté dès que possible." : ""}`
+    : "Événement « 🔄 Redémarrer … » avec une notification à l'heure prévue (identifiants Apple d'agent-opti).";
+}
+async function chargerCalendriers() {
+  if (rbCals && !rbCals.error && Date.now() - rbCals.t < 120e3) return majCalendriers();
+  rbCals = null;
+  majCalendriers();
+  let c;
+  try { c = await api("/calendriers"); } catch (e) { c = { calendars: [], default: "", error: e.message }; }
+  rbCals = { ...c, t: Date.now() };
+  majCalendriers();
+}
+function majCalendriers() { remplirCalendriers(); remplirCalProg(); }
+function ouvrirReboot(id) {
+  const m = machine(id);
+  if (!m) return;
+  const p = m.reboot_plan;
+  rbId = id;
+  rbCalChoix = p ? p.calendar : null;
+  $("mRebootTitre").querySelector("span").textContent = p ? `Redémarrage de ${m.name}` : "Programmer le redémarrage";
+  $("rbRaison").innerHTML = `<b>${esc(m.name)}</b>${m.reboot && m.reboot.reason ? ` · ${esc(m.reboot.reason)}` : ""}`;
+  const rapides = choixRapides(), prevu = p && lireDate(p.at);
+  const t = prevu && prevu > Date.now() ? prevu : rapides[1][1];     // heure dépassée (retard) : on repart du choix par défaut
+  $("rbDate").value = valDate(t);
+  $("rbHeure").value = valHeure(t);
+  $("rbDate").min = valDate(new Date());
+  majHtml("rbRapide", rapides.map(([l, d]) => `<button class="chip" type="button" data-rapide="${d.getTime()}" aria-pressed="false">${ico("clock")}${l}</button>`).join(""));
+  $("rbErr").hidden = true;
+  $("bRbRetirer").hidden = !p;
+  $("bRbOk").querySelector("span").textContent = p ? "Enregistrer" : "Programmer";
+  majRegle();
+  remplirCalendriers();
+  ouvrir("mReboot");
+  chargerCalendriers();
+}
+function erreurRb(msg) { $("rbErr").textContent = msg; $("rbErr").hidden = !msg; }
+async function enregistrerReboot() {
+  const t = lireChoix();
+  erreurRb("");
+  if (!t) return erreurRb("Choisis une date et une heure.");
+  if (t < Date.now() - 60e3) return erreurRb("Choisis une heure à venir.");
+  const calendar = $("rbCal").disabled ? rbCalChoix : $("rbCal").value;     // null : le dernier calendrier choisi
+  try {
+    const r = await api(`/machines/${rbId}/reboot`, { method: "POST", json: { at: Math.round(t / 1000), calendar } });
+    fermer("mReboot");
+    toast(r.message, r.calendar_ok === false ? "bad" : "ok", 6500);
+    await charger().catch(() => {});
+  } catch (err) { erreurRb(err.message); }
+}
+async function retirerReboot(id) {
+  const m = machine(id), p = m && m.reboot_plan;
+  if (!p) return;
+  const avenir = lireDate(p.at) > Date.now() && p.event && p.event.state === "ok";
+  const ok = await confirmer("Retirer la programmation ?", `L'alerte « Redémarrage nécessaire » de ${m.name} revient tout de suite${avenir ? " et l'événement quitte le calendrier" : ""}.`, { ok: "Retirer", danger: true });
+  if (!ok) return;
+  try {
+    const r = await api(`/machines/${id}/reboot`, { method: "DELETE" });
+    fermer("mReboot");
+    toast(r.message, r.calendar_ok === false ? "bad" : "ok", 6000);
+    await charger().catch(() => {});
+  } catch (err) { toast(err.message, "bad"); }
+}
+$("formReboot").addEventListener("submit", (e) => { e.preventDefault(); occupe($("bRbOk"), enregistrerReboot); });
+$("bRbRetirer").addEventListener("click", () => retirerReboot(rbId));
+$("rbCal").addEventListener("change", () => { rbCalChoix = $("rbCal").value; });
+["rbDate", "rbHeure"].forEach((id) => $(id).addEventListener("input", majRegle));
+$("rbRapide").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-rapide]");
+  if (!b) return;
+  const d = new Date(+b.dataset.rapide);
+  $("rbDate").value = valDate(d);
+  $("rbHeure").value = valHeure(d);
+  majRegle();
+});
+
+/* ---------- allumer, éteindre, redémarrer ---------- */
+const ACTIONS_TXT = { allumer: "Allumer", eteindre: "Éteindre", redemarrer: "Redémarrer" };
+const ICONE_ACTION = { allumer: "zap", eteindre: "power", redemarrer: "refresh" };
+const enCours = (m) => !!(m.power && m.power.state === "en_cours");
+const peutAllumer = (m) => m.enabled && m.can_wake && m.reachable === false && !enCours(m);
+const estWindows = (m) => m.systeme === "windows" || m.famille === "windows";
+const estMac = (m) => m.systeme === "macos" || m.famille === "macos";
+// Éteinte exprès, ou allumage / extinction suivi : un encadré gris, pas l'erreur SSH en rouge
+const eteinteVue = (m) => m.reachable === false && m.level !== "reboot" && (m.problems || []).some((p) => p.key === "power" || p.key === "eteinte");
+// Page de connexion du tableau de bord (création du mot de passe) : /connexion/ derrière nginx, sinon son port
+const PAGE_CONNEXION = location.port === AGENT_PORT ? `${location.protocol}//${location.hostname}:5060/connexion` : "/connexion/";
+function etatEteinte(m) {
+  const p = (m.problems || []).find((x) => x.key === "power" || x.key === "eteinte") || {};
+  return `<div class="srv-info${enCours(m) ? "" : " off"}">${ico(enCours(m) ? "clock" : "power")}<span>${esc(p.title || "Éteinte")}${p.detail ? ` · ${esc(p.detail)}` : ""}</span></div>`;
+}
+function actionsEchec(m) {
+  const a = m.power && m.power.action;
+  const refaire = a === "allumer" ? m.can_wake && m.reachable !== true : !!a && m.can_shutdown && m.reachable !== false;
+  return `<div class="row-actions"><button class="btn alt xs" type="button" data-power-ok="${m.id}">${ico("check")}OK, vu</button>${refaire ? `<button class="btn alt xs" type="button" data-power="${a}" data-id="${m.id}">${ico("refresh")}Réessayer</button>` : ""}</div>`;
+}
+function blocPower(m) {
+  let h = `<h3>${ico("power")}Allumer, éteindre</h3>`;
+  if (m.local) return h + `<p class="hint">Ce serveur fait tourner l'agent : il reste allumé. Éteins-le ou redémarre-le depuis sa console.</p>`;
+  const occupee = enCours(m), rep = m.reachable;
+  const bouton = (action, actif, principal) => `<button class="btn ${principal ? "route" : "alt"} sm" type="button" data-power="${action}" data-id="${m.id}"${actif ? "" : " disabled"}>${ico(ICONE_ACTION[action])}${ACTIONS_TXT[action]}</button>`;
+  h += `<div class="power-bar">${bouton("allumer", m.can_wake && rep !== true && !occupee, rep === false)}${bouton("eteindre", rep !== false && !occupee)}${bouton("redemarrer", rep !== false && !occupee)}
+    <button class="btn alt sm" type="button" data-prog-new="${m.id}">${ico("calendar")}Programmer</button></div>`;
+  const aides = [];
+  if (occupee) aides.push(`${m.power.title} : vérifié jusqu'à ${hm(m.power.until)}.`);
+  aides.push(m.can_wake ? `Allumage par le réseau (Wake-on-LAN) vers ${m.mac}${m.wol_ip ? ` par ${m.wol_ip}` : ""} : ${estMac(m)
+      ? "réveil pour l'accès au réseau à activer (Réglages Système › Énergie, ou Batterie › Options sur un portable). Un Mac se réveille de la veille, jamais après un arrêt complet"
+      : `à activer dans le BIOS/UEFI${estWindows(m) ? ", sur la carte réseau, et « démarrage rapide » de Windows coupé" : ""}`}.`
+    : "Allumage à distance impossible pour l'instant : adresse MAC inconnue. Elle est relevée dès que la machine répond, ou saisis-la dans « Modifier ».");
+  aides.push(estWindows(m) ? "Extinction et redémarrage : shutdown.exe par SSH (compte administrateur)."
+    : m.user === "root" ? "Extinction et redémarrage : par SSH (systemctl poweroff, reboot)."
+    : `Extinction et redémarrage : par SSH, avec sudo sans mot de passe pour ${m.user}.`);
+  h += aides.map((t) => `<p class="hint">${esc(t)}</p>`).join("");
+  if (rapport && rapport.commandes === false) h += `<div class="srv-err warn">Commandes bloquées tant que le mot de passe des agents n'existe pas. <button class="mini-link" type="button" data-connexion>${ico("lock")}Créer le mot de passe</button></div>`;
+  const progs = ((rapport && rapport.programmations) || []).filter((p) => p.machine_id === m.id);
+  if (progs.length) h += `<ul class="rows" style="margin-top:12px">${progs.map((p) => ligneProg(p, false)).join("")}</ul>`;
+  return h;
+}
+async function actionPower(id, action, bouton) {
+  const m = machine(id);
+  const q = m && {
+    allumer: [`Allumer ${m.name} ?`, `Paquet de réveil (Wake-on-LAN) envoyé à ${m.mac || "?"}${m.wol_ip ? ` par ${m.wol_ip}` : ""}. Elle doit répondre dans les 10 min.`, false],
+    eteindre: [`Éteindre ${m.name} ?`, `Arrêt complet par SSH. ${!m.can_wake ? "Adresse MAC inconnue : il faudra la rallumer sur place." : estMac(m) ? "Un Mac éteint ne se réveille pas par le réseau : il faudra l'allumer sur place." : "Tu pourras la rallumer d'ici (réveil par le réseau)."}`, true],
+    redemarrer: [`Redémarrer ${m.name} ?`, "Redémarrage par SSH : elle ne répond plus pendant quelques minutes, sans alerte (suivi 20 min).", true],
+  }[action];
+  if (!q || !(await confirmer(q[0], q[1], { ok: ACTIONS_TXT[action], danger: q[2] }))) return;
+  const lancer = async () => {
+    try {
+      const r = await api(`/machines/${id}/power`, { method: "POST", json: { action } });
+      toast(r.message, "ok", 7000);
+      await charger().catch(() => {});
+      minuterie.relancer();          // relit l'état toutes les 5 s pendant le suivi
+    } catch (err) { erreurCommande(err); }
+  };
+  return bouton && bouton.isConnected ? occupe(bouton, lancer) : lancer();
+}
+async function effacerPower(id) {
+  try { await api(`/machines/${id}/power`, { method: "DELETE" }); } catch (err) { toast(err.message, "bad"); }
+  await charger().catch(() => {});
+}
+function erreurCommande(err) {
+  if (err.data && err.data.mot_de_passe_requis) return demanderMotDePasse(err.message);
+  toast(err.message, "bad", 8000);
+}
+async function demanderMotDePasse(texte) {
+  if (await confirmer("Mot de passe des agents à créer", texte, { ok: "Créer le mot de passe" })) allerCreerMotDePasse();
+}
+function allerCreerMotDePasse() { location.href = PAGE_CONNEXION + "?suite=" + encodeURIComponent(location.href); }
+
+/* ---------- programmations : allumer, éteindre, redémarrer à heure fixe ---------- */
+const JOURS_LONGS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
+const PRESETS_JOURS = [["Semaine", [0, 1, 2, 3, 4]], ["Week-end", [5, 6]], ["Tous les jours", [0, 1, 2, 3, 4, 5, 6]]];
+const TZ_NAV = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; } })();
+const autreFuseau = () => !!(rapport && rapport.tz && TZ_NAV && rapport.tz !== TZ_NAV);
+let pg = null;
+function texteJours(js) {
+  if (js.length === 7) return "chaque jour";
+  if (js.join() === "0,1,2,3,4") return "du lundi au vendredi";
+  if (js.join() === "5,6") return "le week-end";
+  const n = js.map((j) => "le " + JOURS_LONGS[j]);
+  return n.length === 1 ? n[0] : n.slice(0, -1).join(", ") + " et " + n[n.length - 1];
+}
+function ligneProg(p, avecMachine = true) {
+  const d = p.derniere, meta = [];
+  if (p.next) meta.push(`<span>${ico("clock")}Prochaine fois ${esc(jourHeure(p.next))}</span>`);
+  if (d) meta.push(`<span${d.ok === false ? ` class="ko"` : ""}>${ico(d.ok === false ? "alert" : "check")}${d.ok === false ? "Échec" : "Faite"} ${esc(rel(d.at))}${d.message ? ` : ${esc(d.message)}` : ""}</span>`);
+  meta.push(etatCalendrier(p));
+  if (p.note) meta.push(`<span>${ico("tag")}${esc(p.note)}</span>`);
+  const etat = p.termine ? `<span class="badge off">Terminée</span>` : !p.actif ? `<span class="badge off">En pause</span>` : "";
+  const titre = p.termine ? "Terminée : modifie-la pour la reprogrammer" : p.actif ? "Active : cliquer pour la mettre en pause" : "En pause : cliquer pour la réactiver";
+  return `<li class="row${p.termine || !p.actif ? " lvl-off" : ""}">
+    <label class="switch" title="${titre}"><input type="checkbox" data-prog-actif="${p.id}"${p.actif && !p.termine ? " checked" : ""}${p.termine ? " disabled" : ""} aria-label="${esc(titre)}"><span></span></label>
+    <div class="row-body"><div class="row-title">${ico(ICONE_ACTION[p.action] || "power")}${esc(p.label)}${avecMachine ? ` ${esc(p.machine)}` : ""} ${etat}</div>
+    <div class="row-sub">${esc(p.texte)}</div><div class="row-meta">${meta.join("")}</div>
+    <div class="row-actions"><button class="mini-link" type="button" data-prog-edit="${p.id}">${ico("edit")}Modifier</button><button class="mini-link bad" type="button" data-prog-del="${p.id}">${ico("trash")}Retirer</button></div></div></li>`;
+}
+function rendreProg() {
+  const progs = rapport.programmations || [], pilotables = rapport.machines.filter((m) => !m.local);
+  $("cProg").hidden = !progs.length && !pilotables.length;
+  $("nbProg").textContent = progs.length;
+  const aide = autreFuseau() ? `Heures de ${rapport.tz}, le fuseau de l'agent.` : "";
+  $("progAide").textContent = aide;
+  $("progAide").hidden = !aide;
+  majHtml("listeProg", progs.length ? progs.map((p) => ligneProg(p)).join("")
+    : `<li class="empty">${ico("calendar")}<b>Aucune programmation.</b>Allume, éteins ou redémarre une machine à heure fixe, une fois ou certains jours.<button class="btn route sm" type="button" data-prog-new="0">${ico("plus")}Programmer</button></li>`);
+}
+$("pgJours").innerHTML = JOURS_LONGS.map((j, i) => `<button class="chip" type="button" data-jour="${i}" aria-pressed="false" aria-label="${j}" title="${j}">${j[0].toUpperCase()}</button>`).join("")
+  + `<span class="saut" aria-hidden="true"></span>` + PRESETS_JOURS.map(([t, js]) => `<button class="chip" type="button" data-jours="${js.join(",")}">${t}</button>`).join("");
+function ouvrirProg(pid, mid) {
+  if (!rapport) return;
+  const p = pid ? (rapport.programmations || []).find((x) => x.id === pid) : null;
+  if (pid && !p) return toast("Programmation introuvable.", "bad");
+  const pilotables = rapport.machines.filter((m) => !m.local).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  if (!pilotables.length) return toast("Ajoute d'abord une machine autre que ce serveur.", "bad");
+  const m0 = pilotables.find((m) => m.id === (p ? p.machine_id : mid)) || pilotables[0];
+  const action = p ? p.action : m0.can_wake && m0.reachable === false ? "allumer" : m0.can_wake ? "allumer" : "eteindre";
+  pg = { id: p ? p.id : null, action, mode: p && !p.jours.length ? "date" : "jours", jours: new Set(p && p.jours.length ? p.jours : [0, 1, 2, 3, 4]),
+    calendar: p ? p.calendar : null, heureTouchee: !!p };
+  $("mProgTitre").querySelector("span").textContent = p ? "Modifier la programmation" : "Programmer";
+  $("pgMachine").innerHTML = pilotables.map((m) => `<option value="${m.id}">${esc(m.name)}${m.enabled ? "" : " (en pause)"}</option>`).join("");
+  $("pgMachine").value = String(m0.id);
+  $("pgHeure").value = p ? p.heure : action === "allumer" ? "07:30" : "23:00";
+  $("pgDate").value = p && p.date ? p.date : valDate(new Date(Date.now() + 864e5));
+  $("pgDate").min = valDate(new Date());
+  $("pgNote").value = p ? p.note : "";
+  $("bPgRetirer").hidden = !p;
+  $("bPgOk").querySelector("span").textContent = p ? "Enregistrer" : "Programmer";
+  erreurPg("");
+  majProg();
+  remplirCalProg();
+  ouvrir("mProg");
+  chargerCalendriers();
+}
+function majProg() {
+  const marquer = (sel, f) => document.querySelectorAll(sel).forEach((b) => { const on = f(b); b.classList.toggle(b.classList.contains("chip") ? "selected" : "active", on); b.setAttribute("aria-pressed", on); });
+  marquer("#pgAction [data-action]", (b) => b.dataset.action === pg.action);
+  marquer("#pgMode [data-mode]", (b) => b.dataset.mode === pg.mode);
+  marquer("#pgJours [data-jour]", (b) => pg.jours.has(+b.dataset.jour));
+  const parJours = pg.mode === "jours";
+  $("pgJours").hidden = !parJours;
+  $("pgDateBox").hidden = parJours;
+  const m = machine(+$("pgMachine").value), h = $("pgHeure").value, regle = [];
+  const jours = [...pg.jours].sort((a, b) => a - b), d = $("pgDate").value;
+  const quandTxt = !h ? "" : parJours ? (jours.length ? `${texteJours(jours)} à ${h}` : "")
+    : d ? `le ${new Date(d + "T12:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })} à ${h}` : "";
+  if (m && quandTxt) regle.push(`<li>${esc(ACTIONS_TXT[pg.action])} ${esc(m.name)} ${esc(quandTxt)}${autreFuseau() ? ` (heure de ${esc(rapport.tz)})` : ""}.</li>`);
+  if (m) {
+    if (pg.action === "allumer") regle.push(m.can_wake ? `<li>Paquet de réveil vers ${esc(m.mac)} ; sans réponse 10 min après : « Allumage programmé non abouti ».</li>`
+      : `<li class="warn">Adresse MAC inconnue : le réveil ne peut pas partir. Allume-la une fois pour qu'elle soit relevée, ou saisis-la dans sa fiche.</li>`);
+    else regle.push(`<li>Par SSH ; ${pg.action === "eteindre" ? "si elle répond encore 10 min après : « Extinction programmée non aboutie »" : "sans alerte pendant 20 min, puis avertissement si elle n'a pas redémarré"}.</li>`);
+    if (!m.enabled) regle.push(`<li class="warn">Machine en pause : l'action part, mais son résultat n'est pas vérifié.</li>`);
+  }
+  regle.push(`<li>Agent arrêté à l'heure dite : action rattrapée dans les 15 min, sinon signalée comme manquée.</li>`);
+  majHtml("pgRegle", regle.join(""));
+}
+function remplirCalProg() {
+  if (!pg) return;
+  const sel = $("pgCal"), c = rbCals;
+  if (!c) {
+    sel.innerHTML = `<option value="">Chargement des calendriers…</option>`;
+    sel.disabled = true;
+    $("pgCalAide").textContent = "";
+    return;
+  }
+  const noms = [...(c.calendars || [])], v = pg.calendar ?? c.default ?? "";
+  if (v && !noms.includes(v)) noms.unshift(v);
+  sel.innerHTML = noms.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("") + `<option value="">Sans événement</option>`;
+  sel.disabled = false;
+  sel.value = v;
+  $("pgCalAide").textContent = c.error ? `Calendriers indisponibles : ${c.error}.${noms.length ? " L'événement sera ajouté dès que possible." : ""}`
+    : c.configured === false ? "Pas d'identifiants de calendrier (ceux d'agent-opti) : programmation sans événement."
+    : "Événement à l'heure prévue, répété comme la programmation, sans notification : l'action est automatique.";
+}
+function erreurPg(msg) { $("pgErr").textContent = msg; $("pgErr").hidden = !msg; }
+function lireProg() {
+  const machine_id = +$("pgMachine").value, heure = $("pgHeure").value;
+  if (!machine_id) return "Choisis une machine.";
+  if (!/^\d\d:\d\d$/.test(heure)) return "Choisis l'heure.";
+  const corps = { machine_id, action: pg.action, heure, note: $("pgNote").value.trim(), calendar: $("pgCal").disabled ? pg.calendar : $("pgCal").value };
+  if (pg.mode === "jours") {
+    if (!pg.jours.size) return "Choisis au moins un jour.";
+    corps.jours = [...pg.jours].sort((a, b) => a - b);
+    corps.date = "";
+  } else {
+    if (!$("pgDate").value) return "Choisis la date.";
+    corps.jours = [];
+    corps.date = $("pgDate").value;
+  }
+  return corps;
+}
+async function enregistrerProg() {
+  erreurPg("");
+  const corps = lireProg();
+  if (typeof corps === "string") return erreurPg(corps);
+  try {
+    const r = pg.id ? await api(`/programmations/${pg.id}`, { method: "PUT", json: corps }) : await api("/programmations", { method: "POST", json: corps });
+    fermer("mProg");
+    const ev = r.programmation && r.programmation.event;
+    toast(r.message, ev && ev.state === "error" ? "bad" : "ok", 7000);
+    await charger().catch(() => {});
+  } catch (err) {
+    if (err.data && err.data.mot_de_passe_requis) { fermer("mProg"); return demanderMotDePasse(err.message); }
+    erreurPg(err.message);
+  }
+}
+async function retirerProg(pid) {
+  const p = ((rapport && rapport.programmations) || []).find((x) => x.id === pid);
+  if (!p) return;
+  const texte = `${p.label} ${p.machine} : ${p.texte.charAt(0).toLowerCase()}${p.texte.slice(1)}.${p.event && p.event.state === "ok" ? " Son événement quitte le calendrier." : ""}`;
+  if (!(await confirmer("Retirer la programmation ?", texte, { ok: "Retirer", danger: true }))) return;
+  try {
+    const r = await api(`/programmations/${pid}`, { method: "DELETE" });
+    fermer("mProg");
+    toast(r.message, /encore dans le calendrier/.test(r.message) ? "bad" : "ok", 6000);
+    await charger().catch(() => {});
+  } catch (err) { erreurCommande(err); }
+}
+async function basculerProg(caseACocher) {
+  const pid = +caseACocher.dataset.progActif, actif = caseACocher.checked;
+  caseACocher.disabled = true;
+  try {
+    const r = await api(`/programmations/${pid}`, { method: "PUT", json: { actif } });
+    toast(r.message, "ok", 5000);
+    await charger().catch(() => {});
+  } catch (err) { caseACocher.checked = !actif; erreurCommande(err); }
+  finally { caseACocher.disabled = false; }
+}
+$("pgAction").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-action]");
+  if (!b) return;
+  pg.action = b.dataset.action;
+  if (!pg.heureTouchee) $("pgHeure").value = pg.action === "allumer" ? "07:30" : "23:00";
+  majProg();
+});
+$("pgMode").addEventListener("click", (e) => { const b = e.target.closest("[data-mode]"); if (b) { pg.mode = b.dataset.mode; majProg(); } });
+$("pgJours").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-jour], [data-jours]");
+  if (!b) return;
+  if (b.dataset.jours) pg.jours = new Set(b.dataset.jours.split(",").map(Number));
+  else { const j = +b.dataset.jour; if (pg.jours.has(j)) pg.jours.delete(j); else pg.jours.add(j); }
+  majProg();
+});
+$("pgHeure").addEventListener("input", () => { pg.heureTouchee = true; majProg(); });
+$("pgDate").addEventListener("input", majProg);
+$("pgMachine").addEventListener("change", majProg);
+$("pgCal").addEventListener("change", () => { pg.calendar = $("pgCal").value; });
+$("formProg").addEventListener("submit", (e) => { e.preventDefault(); occupe($("bPgOk"), enregistrerProg); });
+$("bPgRetirer").addEventListener("click", () => { if (pg && pg.id) retirerProg(pg.id); });
+document.addEventListener("change", (e) => { if (e.target.dataset && e.target.dataset.progActif) basculerProg(e.target); });
+
+/* ---------- historique : petits graphiques (un par mesure), réticule partagé ---------- */
+const METRIQUES = [
+  { k: "cpu", titre: "Processeur", u: " %", pct: true, seuil: "cpu", max: "cpu_max" },
+  { k: "ram", titre: "Mémoire", u: " %", pct: true, seuil: "ram", max: "ram_max" },
+  { k: "disque", titre: "Disque le plus rempli", u: " %", pct: true, seuil: "disque" },
+  { k: "charge", titre: "Charge (1 min)", u: "", dec: 2, seuil: "charge", max: "charge_max" },
+  { k: "temp", titre: "Température", u: " °C", seuil: "temp", max: "temp_max" },
+];
+let graphes = [];
+async function chargerHisto(silencieux) {
+  const id = detailId, p = periode;
+  if (!silencieux) $("graphes").classList.add("reload");
+  try {
+    const h = await api(`/machines/${id}/history?periode=${p}`);
+    if (id !== detailId || p !== periode) return;
+    histo = h;
+  } catch (e) {
+    if (id === detailId) histo = { erreur: e.message };
+  } finally {
+    $("graphes").classList.remove("reload");
+  }
+  histoCharge = Date.now();
+  dessinerGraphes();
+}
+function pasNet(etendue, n) {
+  const brut = etendue / n, p = Math.pow(10, Math.floor(Math.log10(brut))), r = brut / p;
+  return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10) * p;
+}
+function graduations(min, max, n) {
+  const pas = pasNet(max - min || 1, n), res = [];
+  for (let v = Math.floor(min / pas) * pas; v <= Math.ceil(max / pas) * pas + pas / 2; v += pas) res.push(+v.toFixed(6));
+  return res;
+}
+function dessinerGraphes() {
+  const box = $("graphes");
+  graphes = [];
+  const sept = periode === "7j";
+  $("dLegende").innerHTML = sept
+    ? `<span><i></i>moyenne par quart d'heure</span><span><i class="band"></i>jusqu'au maximum</span><span><i class="th"></i>seuils (surveillance, alerte)</span>`
+    : `<span><i></i>un point par relevé${histo && histo.pas ? ` (${histo.pas} s)` : ""}</span><span><i class="th"></i>seuils (surveillance, alerte)</span>`;
+  if (!histo || histo.erreur || !histo.points.length) {
+    const m = machine(detailId), vide = m && m.reachable === false ? "Aucun relevé sur cette période : la machine ne répond pas."
+      : "Pas encore d'historique : il se remplit à chaque relevé.";
+    box.innerHTML = `<div class="empty">${ico(histo && histo.erreur ? "alert" : "history")}${!histo ? "Chargement de l'historique…" : histo.erreur ? esc(histo.erreur) : vide}</div>`;
+    tableHisto();
+    return;
+  }
+  const col = Object.fromEntries(histo.colonnes.map((c, i) => [c, i]));
+  const fin = histo.generated_at * 1000, debut = fin - (sept ? 7 * 864e5 : 864e5);
+  box.innerHTML = "";
+  for (const g of METRIQUES) {
+    const iv = col[g.k], im = sept && g.max ? col[g.max] : undefined;
+    const t = [], v = [], mx = im != null ? [] : null;
+    for (const p of histo.points) { t.push(p[0] * 1000); v.push(p[iv]); if (mx) mx.push(p[im]); }
+    if (!v.some((x) => x != null)) continue;      // pas de capteur de température (VM, conteneur…)
+    graphes.push(new Graphe(box, g, { t, v, mx, pas: histo.pas * 1000, debut, fin, ncpu: histo.ncpu, seuils: histo.seuils }));
+  }
+  tableHisto();
+}
+function survolTous(t) { graphes.forEach((g) => g.survol(t)); }
+
+let _decoupes = 0;
+class Graphe {
+  constructor(parent, def, s) {
+    this.def = def; this.s = s; this.i = null;
+    this.el = document.createElement("div");
+    this.el.className = "chart";
+    this.el.tabIndex = 0;
+    parent.appendChild(this.el);
+    this.rendre();
+    this.el.addEventListener("pointermove", (e) => {
+      const r = this.svg.getBoundingClientRect(), x = e.clientX - r.left;
+      if (x < this.m.l - 6 || x > this.W - this.m.r + 6) return survolTous(null);
+      survolTous(this.s.debut + ((x - this.m.l) / this.pw) * (this.s.fin - this.s.debut));
+    });
+    this.el.addEventListener("pointerleave", () => survolTous(null));
+    this.el.addEventListener("focus", () => { if (this.i == null) survolTous(this.s.t[this.dernier()]); });
+    this.el.addEventListener("blur", () => survolTous(null));
+    this.el.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") return survolTous(null);
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      const pas = (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 10 : 1);
+      let i = this.i == null ? this.dernier() : this.i + pas;
+      i = Math.max(0, Math.min(this.s.t.length - 1, i));
+      survolTous(this.s.t[i]);
+    });
+  }
+  dernier() { let k = this.s.v.length - 1; while (k > 0 && this.s.v[k] == null) k--; return k; }
+  f(v) { return v == null ? "—" : `${nb(v, this.def.dec || 0)}${this.def.u}`; }
+  rendre() {
+    const { def: g, s } = this;
+    const vals = s.v.filter((x) => x != null), maxs = s.mx ? s.mx.filter((x) => x != null) : vals;
+    const haut = Math.max(...vals, ...maxs), bas = Math.min(...vals);
+    const moy = vals.reduce((a, b) => a + b, 0) / vals.length;
+    // seuils : la charge se compare par cœur, le graphique montre la charge brute
+    const seuils = ((s.seuils || {})[g.seuil] || []).map((x, i) => ({ v: g.k === "charge" ? (s.ncpu ? x * s.ncpu : null) : x, c: i ? "bad" : "warn" })).filter((x) => x.v != null);
+    let ticks;
+    if (g.pct) ticks = [0, 25, 50, 75, 100];
+    else if (g.k === "charge") ticks = graduations(0, Math.max(haut * 1.15, 0.5), 4);
+    else ticks = graduations(Math.max(0, bas - 4), haut + 4, 4);
+    const y0 = ticks[0], y1 = ticks[ticks.length - 1];
+    const W = this.W = Math.max(240, Math.floor(this.el.clientWidth - 24 || 420)), H = 150;
+    const m = this.m = { l: 34, r: 8, t: 8, b: 22 };
+    const pw = this.pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const X = (t) => m.l + ((t - s.debut) / (s.fin - s.debut)) * pw;
+    const Y = (v) => m.t + ph - ((Math.max(y0, Math.min(y1, v)) - y0) / (y1 - y0)) * ph;
+    this.X = X; this.Y = Y;
+    let svg = "";
+    ticks.forEach((v, i) => {
+      const y = Math.round(Y(v)) + 0.5;
+      svg += `<line class="${i ? "gl" : "base"}" x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}"/>`;
+      if (!g.pct || v % 50 === 0) svg += `<text class="ax" x="${m.l - 6}" y="${y + 3.5}" text-anchor="end">${nb(v, v % 1 ? 1 : 0)}</text>`;
+    });
+    // graduations du temps : toutes les 3 h (6 h si étroit) sur 24 h, chaque jour à minuit sur 7 jours
+    const d = new Date(s.debut);
+    if (periode === "7j") { d.setHours(24, 0, 0, 0); }
+    else { const pas = W < 420 ? 6 : 3; d.setMinutes(0, 0, 0); d.setHours(d.getHours() + 1); while (d.getHours() % pas) d.setHours(d.getHours() + 1); }
+    for (let k = 0; k < 40 && d.getTime() < s.fin; k++) {
+      const x = X(d.getTime());
+      if (x > m.l + 14 && x < W - m.r - 14) {
+        const lab = periode === "7j" ? d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" }) : `${String(d.getHours()).padStart(2, "0")} h`;
+        svg += `<text class="ax" x="${x.toFixed(1)}" y="${H - 6}" text-anchor="middle">${esc(lab)}</text>`;
+      }
+      if (periode === "7j") d.setDate(d.getDate() + 1); else d.setHours(d.getHours() + (W < 420 ? 6 : 3));
+    }
+    // segments continus (coupés aux trous de relevé)
+    const rupture = s.pas * 2.5, segments = [];
+    let cur = [];
+    for (let i = 0; i < s.t.length; i++) {
+      if (s.v[i] == null || (i && s.t[i] - s.t[i - 1] > rupture)) { if (cur.length) segments.push(cur); cur = []; }
+      if (s.v[i] != null) cur.push(i);
+    }
+    if (cur.length) segments.push(cur);
+    const xy = (i, arr = s.v) => `${X(s.t[i]).toFixed(1)} ${Y(arr[i]).toFixed(1)}`;
+    // les courbes restent dans le cadre, même avec un point hors de la période
+    const decoupe = `decoupe${++_decoupes}`, dans = `<g clip-path="url(#${decoupe})">`;
+    svg += `<defs><clipPath id="${decoupe}"><rect x="${m.l - 1}" y="${m.t - 4}" width="${pw + 2}" height="${ph + 8}"/></clipPath></defs>${dans}`;
+    for (const seg of segments) {
+      if (s.mx) {
+        const haut2 = seg.filter((i) => s.mx[i] != null);
+        if (haut2.length > 1) svg += `<path class="bd" d="M${haut2.map((i) => xy(i, s.mx)).join("L")}L${[...seg].reverse().map((i) => xy(i)).join("L")}Z"/>`;
+      } else if (seg.length > 1) {
+        const yb = (Y(y0)).toFixed(1);
+        svg += `<path class="ar" d="M${X(s.t[seg[0]]).toFixed(1)} ${yb}L${seg.map((i) => xy(i)).join("L")}L${X(s.t[seg[seg.length - 1]]).toFixed(1)} ${yb}Z"/>`;
+      }
+    }
+    svg += "</g>";
+    for (const th of seuils) {
+      if (th.v <= y0 || th.v >= y1) continue;
+      const y = Math.round(Y(th.v)) + 0.5;
+      svg += `<line class="th ${th.c}" x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}"/>`;
+    }
+    svg += dans;
+    for (const seg of segments) {
+      if (seg.length > 1) svg += `<path class="ln" d="M${seg.map((i) => xy(i)).join("L")}"/>`;
+      else svg += `<circle class="pt1" cx="${X(s.t[seg[0]]).toFixed(1)}" cy="${Y(s.v[seg[0]]).toFixed(1)}" r="2"/>`;
+    }
+    svg += "</g>";
+    svg += `<line class="xh" y1="${m.t}" y2="${m.t + ph}" visibility="hidden"/><circle class="pt" r="4.5" visibility="hidden"/>`;
+    const k = this.dernier(), ancien = s.fin - s.t[k] > Math.max(3 * s.pas, 300e3);      // machine éteinte, injoignable
+    const resume = `${ancien ? `dernier ${this.f(s.v[k])} (${rel(s.t[k])})` : `actuel ${this.f(s.v[k])}`} · moy. ${this.f(moy)} · max ${this.f(haut)}`;
+    this.el.setAttribute("aria-label", `${g.titre}, ${periode === "7j" ? "7 jours" : "24 heures"} : ${resume}. Flèches gauche et droite pour parcourir les valeurs.`);
+    this.el.innerHTML = `<div class="chart-h"><b>${esc(g.titre)}${g.k === "charge" && s.ncpu ? ` <span>· ${pluriel(s.ncpu, "cœur")}</span>` : ""}</b><span>${esc(resume)}</span></div>
+      <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${svg}</svg><div class="tip" hidden></div>`;
+    this.svg = this.el.querySelector("svg");
+    this.xh = this.svg.querySelector(".xh");
+    this.pt = this.svg.querySelector(".pt");
+    this.tip = this.el.querySelector(".tip");
+    this.largeur = this.el.clientWidth;
+  }
+  survol(t) {
+    const s = this.s;
+    let i = null;
+    if (t != null && s.t.length) {
+      let a = 0, b = s.t.length - 1;
+      while (b - a > 1) { const c = (a + b) >> 1; if (s.t[c] <= t) a = c; else b = c; }
+      i = Math.abs(s.t[a] - t) <= Math.abs(s.t[b] - t) ? a : b;
+      if (Math.abs(s.t[i] - t) > s.pas * 1.5 || s.v[i] == null) i = null;
+    }
+    this.i = i;
+    if (i == null) { this.xh.setAttribute("visibility", "hidden"); this.pt.setAttribute("visibility", "hidden"); this.tip.hidden = true; return; }
+    const x = this.X(s.t[i]), y = this.Y(s.v[i]);
+    this.xh.setAttribute("x1", x); this.xh.setAttribute("x2", x); this.xh.setAttribute("visibility", "visible");
+    this.pt.setAttribute("cx", x); this.pt.setAttribute("cy", y); this.pt.setAttribute("visibility", "visible");
+    const quand7 = (v) => new Date(v).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+    const moment = periode === "7j" ? `${quand7(s.t[i])} · ${hm(s.t[i])}–${hm(s.t[i] + 900e3)}` : `${quand7(s.t[i])} · ${hm(s.t[i])}`;
+    this.tip.innerHTML = `<b></b><span></span>${s.mx && s.mx[i] != null ? "<span></span>" : ""}`;
+    const sp = this.tip.querySelectorAll("span");
+    this.tip.querySelector("b").textContent = this.f(s.v[i]);
+    sp[0].textContent = moment;
+    if (sp[1]) sp[1].textContent = `max ${this.f(s.mx[i])}`;
+    this.tip.hidden = false;
+    const w = this.tip.offsetWidth;
+    let gauche = x + 12 + 12;
+    if (gauche + w > this.el.clientWidth - 4) gauche = x + 12 - 12 - w;
+    this.tip.style.left = `${Math.max(4, gauche)}px`;
+  }
+}
+new ResizeObserver(() => {
+  if (!graphes.length) return;
+  const l = graphes[0].el.clientWidth;
+  if (Math.abs(l - graphes[0].largeur) > 2) dessinerGraphes();
+}).observe($("graphes"));
+
+/* Vue tableau de l'historique : moyennes et maximums par heure (24 h) ou par jour (7 jours) */
+function tableHisto() {
+  const el = $("tableHisto");
+  if (!histo || histo.erreur || !histo.points.length) { el.innerHTML = `<p class="hint">Aucune donnée.</p>`; return; }
+  const col = Object.fromEntries(histo.colonnes.map((c, i) => [c, i]));
+  const sept = histo.periode === "7j", groupes = new Map();
+  for (const p of histo.points) {
+    const d = new Date(p[0] * 1000);
+    const cle = sept ? d.toDateString() : `${d.toDateString()} ${d.getHours()}`;
+    if (!groupes.has(cle)) groupes.set(cle, { d, pts: [] });
+    groupes.get(cle).pts.push(p);
+  }
+  const agg = (pts, k, kmax) => {
+    const v = pts.map((p) => p[col[k]]).filter((x) => x != null);
+    const vm = kmax && col[kmax] != null ? pts.map((p) => p[col[kmax]]).filter((x) => x != null) : v;
+    return v.length ? [v.reduce((a, b) => a + b, 0) / v.length, Math.max(...(vm.length ? vm : v))] : [null, null];
+  };
+  const fixe = (v, dec) => Number(v).toLocaleString("fr-FR", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  const paire = (x, u, dec = 0) => x[0] == null ? "—" : `${fixe(x[0], dec)} / ${fixe(x[1], dec)}${u}`;
+  const lignes = [...groupes.values()].reverse().map(({ d, pts }) => {
+    const per = sept ? d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "short" })
+      : `${d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })} · ${String(d.getHours()).padStart(2, "0")} h`;
+    return `<tr><td class="p">${esc(per)}</td><td>${paire(agg(pts, "cpu", "cpu_max"), " %")}</td><td>${paire(agg(pts, "ram", "ram_max"), " %")}</td>
+      <td>${(() => { const x = agg(pts, "disque"); return x[1] == null ? "—" : `${nb(x[1])} %`; })()}</td><td>${paire(agg(pts, "charge", "charge_max"), "", 2)}</td><td>${paire(agg(pts, "temp", "temp_max"), " °C")}</td></tr>`;
+  });
+  el.innerHTML = `<table><thead><tr><th>${sept ? "Jour" : "Heure"}</th><th>Processeur moy. / max</th><th>Mémoire moy. / max</th><th>Disque max</th><th>Charge moy. / max</th><th>Température moy. / max</th></tr></thead><tbody>${lignes.join("")}</tbody></table>`;
+}
+$("dPeriode").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-periode]");
+  if (!b || b.dataset.periode === periode) return;
+  periode = b.dataset.periode;
+  $("dPeriode").querySelectorAll("button").forEach((x) => { x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", x === b); });
+  chargerHisto();
+});
+$("bTable").addEventListener("click", () => {
+  vueTable = !vueTable;
+  $("bTable").setAttribute("aria-pressed", vueTable);
+  $("bTable").querySelector("span").textContent = vueTable ? "Graphiques" : "Tableau";
+  $("bTable").querySelector("use").setAttribute("href", vueTable ? "#i-chart" : "#i-table");
+  $("graphes").hidden = vueTable;
+  $("dLegende").hidden = vueTable;
+  $("tableHisto").hidden = !vueTable;
+  if (!vueTable) dessinerGraphes();
+});
+
+/* ---------- navigation et actions ---------- */
+function choisirVue(v) {
+  if (v !== "machines") v = "ensemble";
+  $("vue-ensemble").hidden = v !== "ensemble";
+  $("vue-machines").hidden = v !== "machines";
+  document.querySelectorAll("#nav [data-vue]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.vue === v);
+    if (b.dataset.vue === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  try { history.replaceState(null, "", v === "machines" ? "#machines" : location.pathname + location.search); } catch (e) {}
+  if (v === "machines") { chargerSuggestions(); chargerCle(); }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+async function copierCommande(texte) {
+  const ok = await copier(texte);
+  toast(ok ? "Commande copiée." : "Copie impossible : sélectionne le texte à la main.", ok ? "ok" : "bad");
+}
+document.addEventListener("click", async (e) => {
+  const t = e.target;
+  if (!t.closest) return;
+  const cp = t.closest("[data-copy]");
+  if (cp) { e.stopPropagation(); return copierCommande(cp.dataset.copy); }
+  const v = t.closest("[data-vue]");
+  if (v) return choisirVue(v.dataset.vue);
+  const niv = t.closest("[data-niv]");
+  if (niv) { filtre.niv = niv.dataset.niv; return rendreGrille(); }
+  if (t.closest("[data-raz]")) { filtre.niv = "tout"; filtre.q = ""; $("fQ").value = ""; return rendreGrille(); }
+  const pw = t.closest("[data-power]");
+  if (pw) return actionPower(+pw.dataset.id, pw.dataset.power, pw);
+  const pok = t.closest("[data-power-ok]");
+  if (pok) return effacerPower(+pok.dataset.powerOk);
+  const pn = t.closest("[data-prog-new]");
+  if (pn) return ouvrirProg(null, +pn.dataset.progNew || null);
+  const pe = t.closest("[data-prog-edit]");
+  if (pe) return ouvrirProg(+pe.dataset.progEdit);
+  const pd = t.closest("[data-prog-del]");
+  if (pd) return retirerProg(+pd.dataset.progDel);
+  if (t.closest("[data-connexion]")) return allerCreerMotDePasse();
+  if (t.closest(".srv-err, .cmd, details")) return;      // sélection de texte, détails : pas d'ouverture de carte
+  const ed = t.closest("[data-edit]");
+  if (ed) { const m = machine(+ed.dataset.edit); return m && ouvrirMachine(m); }
+  const sv = t.closest("[data-services]");
+  if (sv) { const m = machine(+sv.dataset.services); return m && ouvrirMachine(m, null, true); }
+  const del = t.closest("[data-del]");
+  if (del) return retirer(+del.dataset.del);
+  const pa = t.closest("[data-pause]"), re = t.closest("[data-reprendre]");
+  if (pa || re) return suivre(+(pa || re).dataset[pa ? "pause" : "reprendre"], !pa).catch(() => {});
+  const cpt = t.closest("[data-compter]");
+  if (cpt) return compter(+cpt.dataset.compter);
+  const rb = t.closest("[data-reboot]");
+  if (rb) return ouvrirReboot(+rb.dataset.reboot);
+  const rbr = t.closest("[data-reboot-retirer]");
+  if (rbr) return retirerReboot(+rbr.dataset.rebootRetirer);
+  const se = t.closest("[data-sugg-edit]");
+  if (se) { const s = (suggestions || [])[+se.dataset.suggEdit]; return s && ouvrirMachine(null, s); }
+  if (t.closest("#bCreerCle")) {
+    return occupe(t.closest("#bCreerCle"), async () => {
+      try { cle = await api("/cle", { method: "POST" }); toast("Clé SSH créée.", "ok"); rendreCle(); }
+      catch (err) { toast(err.message, "bad"); }
+    });
+  }
+  const o = t.closest("[data-ouvrir]");
+  if (o && !t.closest("#mDetail")) return ouvrirDetail(+o.dataset.ouvrir);
+});
+document.addEventListener("keydown", (e) => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".mcard[data-ouvrir]")) { e.preventDefault(); ouvrirDetail(+e.target.dataset.ouvrir); }
+});
+let tRecherche = null;
+$("fQ").addEventListener("input", () => { clearTimeout(tRecherche); tRecherche = setTimeout(() => { filtre.q = $("fQ").value.trim(); if (rapport) rendreGrille(); }, 160); });
+$("bAjout").addEventListener("click", () => ouvrirMachine(null));
+$("bTheme").addEventListener("click", basculerTheme);
+document.addEventListener("theme", () => { if ($("mDetail").classList.contains("open")) dessinerGraphes(); });
+$("bReleve").addEventListener("click", () => occupe($("bReleve"), async () => {
+  $("releveTxt").textContent = "Relevé en cours…";
+  try {
+    await charger(true);
+    const c = rapport.counts;
+    toast(c.suivies ? `Relevé terminé : ${c.ok}/${c.suivies} opérationnelle${c.ok > 1 ? "s" : ""}.` : "Aucune machine suivie.", c.bad + c.down ? "bad" : "ok");
+  } catch (e) { toast(e.message, "bad"); }
+}));
+
+/* ---------- paramètres ---------- */
+const SEUILS = [["cpu", "Processeur", "%", 1], ["ram", "Mémoire", "%", 1], ["disque", "Disques", "%", 1], ["temp", "Température", "°C", 1], ["charge", "Charge par cœur", "", 0.1]];
+function remplirReglages(seuils, apt) {
+  $("seuilsG").innerHTML = `<span></span><span class="h">À surveiller</span><span class="h">Alerte</span>` + SEUILS.map(([k, t, u, pas]) =>
+    `<label for="s_${k}_0">${t}${u ? ` (${u})` : ""}</label><input type="number" id="s_${k}_0" step="${pas}" min="0" value="${seuils[k][0]}" aria-label="${t} : seuil de surveillance"><input type="number" id="s_${k}_1" step="${pas}" min="0" value="${seuils[k][1]}" aria-label="${t} : seuil d'alerte">`).join("");
+  $("sApt").checked = apt;
+  $("sAuto").checked = R.auto;
+  $("sInterval").value = R.interval;
+  $("sMajTxt").textContent = `Comptage toutes les ${dureeCourte(reglages.updates_interval)} (SUPERVISION_UPDATES_INTERVAL) et après chaque apt upgrade. Il faut le compte root sur la machine pour rafraîchir les listes.`;
+  $("sReleveTxt").textContent = `L'agent relève les machines toutes les ${reglages.interval} s (SUPERVISION_INTERVAL) ; la page relit simplement son dernier relevé.`;
+}
+$("bSettings").addEventListener("click", async () => {
+  $("settingsErr").hidden = true;
+  try { reglages = await api("/settings"); } catch (e) { return toast(e.message, "bad"); }
+  remplirReglages(reglages.seuils, reglages.apt_update);
+  ouvrir("mSettings");
+});
+$("bReset").addEventListener("click", () => { if (reglages) remplirReglages(reglages.defaults, $("sApt").checked); });
+$("bSaveSettings").addEventListener("click", () => occupe($("bSaveSettings"), async () => {
+  const seuils = Object.fromEntries(SEUILS.map(([k]) => [k, [parseFloat($(`s_${k}_0`).value), parseFloat($(`s_${k}_1`).value)]]));
+  try { await api("/settings", { method: "PUT", json: { seuils, apt_update: $("sApt").checked } }); }
+  catch (err) { $("settingsErr").textContent = err.message; $("settingsErr").hidden = false; return; }
+  R = { auto: $("sAuto").checked, interval: Math.min(3600, Math.max(10, +$("sInterval").value || 30)) };
+  try { localStorage.setItem("agentSupervision", JSON.stringify(R)); } catch (e) {}
+  fermer("mSettings");
+  toast("Paramètres enregistrés.", "ok");
+  minuterie.relancer();
+  charger().catch(() => {});
+}));
+$("bJson").addEventListener("click", () => {
+  if (!rapport) return toast("Aucun relevé à exporter.", "bad");
+  const url = URL.createObjectURL(new Blob([JSON.stringify(rapport, null, 2)], { type: "application/json" }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: `supervision_${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json` });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+/* ---------- démarrage ---------- */
+const minuterie = boucle(async () => { if (R.auto) await charger().catch(() => {}); },
+  () => (suivies().some((m) => m.level === "attente" || (m.updates && m.updates.running) || enCours(m)) ? 5000 : R.interval * 1000));
+setInterval(() => { if (rapport && rapport.scanned_at && !$("bReleve").disabled) $("releveTxt").textContent = `Dernier relevé ${rel(rapport.scanned_at)}`; }, 15000);
+(async () => {
+  if (location.hash === "#machines") choisirVue("machines");
+  await apiPret;
+  chargerSuggestions();
+  chargerCle();
+  try { await charger(); } catch (e) { /* bandeau affiché */ }
+})();
+</script>
+</body>
+</html>

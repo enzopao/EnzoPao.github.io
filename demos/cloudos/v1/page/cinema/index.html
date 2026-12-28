@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<script src="/demos/cloudos/moteur.js" data-version="v1" data-maintenant="1796319720000"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>CinéVerse - Cloud OS</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+
+            /* --- iOS : couleurs système --- */
+            --bg-color: #f2f2f7;
+            --text-color: #1c1c1e;
+            --text-muted: rgba(60, 60, 67, 0.6);
+
+            /* --- Liquid Glass --- */
+            --glass-bg: rgba(255, 255, 255, 0.5);
+            --glass-bg-strong: rgba(255, 255, 255, 0.68);
+            --modal-bg: rgba(250, 250, 252, 0.72);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-hl: rgba(255, 255, 255, 0.95);
+            --glass-shadow: 0 10px 34px rgba(40, 50, 110, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+            --glass-blur: blur(26px) saturate(190%);
+            --field-bg: rgba(120, 120, 128, 0.12);
+
+            /* Reflets colorés derrière le verre */
+            --orb1: rgba(229, 9, 20, 0.30);
+            --orb2: rgba(10, 132, 255, 0.28);
+            --orb3: rgba(191, 90, 242, 0.24);
+            --orb4: rgba(255, 159, 10, 0.20);
+
+            /* Thème Cinéma : Rouge */
+            --accent: #E50914;
+            --accent-gradient: linear-gradient(135deg, #ff3b47, #E50914 45%, #B20710);
+            --accent-glow: rgba(229, 9, 20, 0.38);
+            --bg-glow: rgba(229, 9, 20, 0.14);
+            --blue-gradient: linear-gradient(135deg, #0a84ff, #5ac8fa);
+
+            /* Mouvement : ressort iOS */
+            --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #000000;
+                --text-color: #f5f5f7;
+                --text-muted: rgba(235, 235, 245, 0.6);
+
+                --glass-bg: rgba(44, 44, 50, 0.46);
+                --glass-bg-strong: rgba(58, 58, 66, 0.62);
+                --modal-bg: rgba(36, 36, 42, 0.68);
+                --glass-border: rgba(255, 255, 255, 0.16);
+                --glass-hl: rgba(255, 255, 255, 0.26);
+                --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.55), 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+                --field-bg: rgba(120, 120, 128, 0.24);
+
+                --orb1: rgba(229, 9, 20, 0.38);
+                --orb2: rgba(10, 132, 255, 0.30);
+                --orb3: rgba(191, 90, 242, 0.28);
+                --orb4: rgba(255, 159, 10, 0.14);
+                --bg-glow: rgba(229, 9, 20, 0.22);
+            }
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.3); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(128, 128, 128, 0.5); }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            background-color: var(--bg-color); color: var(--text-color);
+            margin: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
+            min-height: 100vh; overflow-x: hidden;
+        }
+        /* Halos de couleur qui donnent de la matière au verre */
+        body::before {
+            content: ""; position: fixed; inset: -10%; z-index: -1; pointer-events: none;
+            background:
+                radial-gradient(40% 35% at 14% 10%, var(--orb1), transparent 70%),
+                radial-gradient(36% 40% at 86% 18%, var(--orb2), transparent 70%),
+                radial-gradient(46% 40% at 72% 92%, var(--orb3), transparent 70%),
+                radial-gradient(30% 30% at 8% 86%, var(--orb4), transparent 70%);
+            animation: orbDrift 28s ease-in-out infinite alternate;
+        }
+        @keyframes orbDrift {
+            from { transform: translate3d(0, 0, 0) scale(1); }
+            to   { transform: translate3d(2.5%, -2%, 0) scale(1.07); }
+        }
+
+        /* =====================================================
+           BASE DES BOUTONS : reflet, ondulation, pression
+           ===================================================== */
+        button, .btn-back, .stream-btn-link, .fab, .tab-btn, .btn-more, .btn-remove-saga {
+            position: relative; overflow: hidden; isolation: isolate;
+            font-family: inherit; user-select: none; -webkit-user-select: none;
+            transition: transform 0.45s var(--spring), box-shadow 0.3s ease, background 0.3s ease, background-position 0.5s ease, color 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+        }
+        button:active, .btn-back:active, .stream-btn-link:active, .tab-btn:active, .btn-more:active, .btn-remove-saga:active {
+            transform: scale(0.94);
+            transition-duration: 0.12s;
+        }
+        button:focus-visible, .btn-back:focus-visible, .stream-btn-link:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 2px solid var(--accent); outline-offset: 2px;
+        }
+        button svg, .btn-back svg, .stream-btn-link svg { transition: transform 0.45s var(--spring); flex-shrink: 0; }
+
+        /* Reflet de lumière qui suit le doigt / curseur */
+        .btn::after, .fab::after, .btn-back::after, .btn-more::after, .stream-btn-link::after, .movie-card::after {
+            content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+            background: radial-gradient(130px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.38), transparent 65%);
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        /* Ondulation au toucher */
+        .ripple {
+            position: absolute; border-radius: 50%; pointer-events: none; z-index: 3;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 70%);
+            transform: scale(0); animation: ripple 0.7s ease-out forwards;
+        }
+        @supports (background: color-mix(in srgb, red, blue)) {
+            .ripple { background: radial-gradient(circle, color-mix(in srgb, currentColor 32%, transparent), transparent 70%); }
+        }
+        @keyframes ripple { 0% { transform: scale(0); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+
+        /* =====================================================
+           NAVIGATION (capsule flottante en verre)
+           ===================================================== */
+        nav {
+            display: flex; justify-content: space-between; align-items: center; gap: 15px;
+            position: sticky; top: 10px; z-index: 10; isolation: isolate;
+            width: calc(100% - 28px); max-width: 1172px; margin: 10px auto 0; padding: 12px 22px;
+            border-radius: 28px; border: 1px solid var(--glass-border);
+            background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+            box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-hl), inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+            animation: dropIn 0.7s var(--spring) backwards;
+        }
+        nav::before, .streaming-footer::before, .modal-content::before {
+            content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.06) 38%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.12) 100%);
+        }
+        @keyframes dropIn { from { opacity: 0; transform: translateY(-24px) scale(0.96); } to { opacity: 1; transform: none; } }
+        .nav-left { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+
+        .user-select {
+            appearance: none; -webkit-appearance: none;
+            background-color: var(--glass-bg-strong); border: 1px solid var(--glass-border); color: var(--text-color);
+            padding: 8px 34px 8px 15px; border-radius: 999px; font-size: 13px; font-weight: 600; outline: none; cursor: pointer;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888888' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat; background-position: right 11px center; background-size: 14px;
+            box-shadow: inset 0 1px 0 var(--glass-hl), 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: transform 0.4s var(--spring), box-shadow 0.3s, border-color 0.3s;
+        }
+        .user-select:active { transform: scale(0.95); }
+        .user-select:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--bg-glow), inset 0 1px 0 var(--glass-hl); }
+
+        .btn-back {
+            padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; text-decoration: none;
+            border: 1px solid var(--glass-border); color: var(--text-color); background: var(--glass-bg-strong);
+            display: flex; align-items: center; gap: 6px;
+            box-shadow: inset 0 1px 0 var(--glass-hl), 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        /* =====================================================
+           ONGLETS (contrôle segmenté iOS)
+           ===================================================== */
+        .tabs-container { display: flex; justify-content: center; margin: 22px 0 10px 0; padding: 0 20px; animation: fadeIn 0.7s var(--smooth) 0.1s backwards; }
+        .tabs {
+            position: relative; display: inline-flex; padding: 4px; max-width: 100%; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none;
+            background: var(--glass-bg); border-radius: 999px; border: 1px solid var(--glass-border);
+            backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+            box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-hl);
+        }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab-slider {
+            position: absolute; top: 4px; bottom: 4px; left: 4px; width: 0; border-radius: 999px; z-index: 1;
+            background: var(--accent-gradient);
+            box-shadow: 0 6px 16px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -2px 6px rgba(0, 0, 0, 0.18);
+            transition: left 0.55s var(--spring), width 0.55s var(--spring);
+        }
+        .tab-btn {
+            z-index: 2; padding: 9px 24px; border-radius: 999px; border: none; background: transparent; color: var(--text-color);
+            font-weight: 600; font-size: 14px; cursor: pointer; opacity: 0.72; white-space: nowrap; display: flex; align-items: center; gap: 8px;
+        }
+        .tab-btn:not(.active):hover { opacity: 1; }
+        .tab-btn.active { color: white; opacity: 1; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+        .tab-btn.active svg { animation: tabPop 0.6s var(--spring); }
+        @keyframes tabPop { 0% { transform: scale(0.6) rotate(-18deg); } 100% { transform: scale(1) rotate(0); } }
+
+        /* =====================================================
+           FILTRES ET RECHERCHE
+           ===================================================== */
+        .controls-container { display: flex; gap: 12px; margin-bottom: 22px; width: 100%; animation: fadeIn 0.7s var(--smooth) 0.2s backwards; }
+        .search-box { flex: 2; position: relative; display: flex; align-items: center; }
+        .search-box input {
+            width: 100%; padding: 13px 16px 13px 44px; border-radius: 999px; border: 1px solid var(--glass-border);
+            background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+            color: var(--text-color); font-size: 15px; outline: none;
+            box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-hl);
+            transition: transform 0.45s var(--spring), border-color 0.25s, box-shadow 0.3s;
+        }
+        .search-box input:focus { border-color: var(--accent); transform: scale(1.015); box-shadow: 0 0 0 4px var(--bg-glow), var(--glass-shadow), inset 0 1px 0 var(--glass-hl); }
+        .search-icon { position: absolute; left: 16px; font-size: 16px; opacity: 0.5; pointer-events: none; display: flex; transition: transform 0.45s var(--spring), opacity 0.3s, color 0.3s; }
+        .search-box:focus-within .search-icon { transform: scale(1.2) rotate(-8deg); opacity: 1; color: var(--accent); }
+
+        .filter-select {
+            flex: 1; min-width: 150px; padding: 13px 38px 13px 18px; border-radius: 999px; border: 1px solid var(--glass-border);
+            background-color: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+            color: var(--text-color); font-size: 14px; font-weight: 500; outline: none; appearance: none; -webkit-appearance: none; cursor: pointer;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888888' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat; background-position: right 14px center; background-size: 14px;
+            box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-hl);
+            transition: transform 0.45s var(--spring), border-color 0.25s, box-shadow 0.3s;
+        }
+        .filter-select:active { transform: scale(0.97); }
+        .filter-select:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--bg-glow), var(--glass-shadow), inset 0 1px 0 var(--glass-hl); }
+
+        /* =====================================================
+           CONTENEUR GLOBAL
+           ===================================================== */
+        .container { padding: 5px 30px 40px 30px; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; min-height: 70vh; width: 100%; }
+        #categories-wrapper { transition: opacity 0.3s ease, transform 0.3s var(--smooth); width: 100%; transform: translateX(0); opacity: 1; }
+
+        .category-section { margin-bottom: 38px; animation: fadeIn 0.5s ease; }
+        .category-title {
+            font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 16px 0;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .category-title::before { content: ""; width: 5px; height: 22px; border-radius: 3px; background: var(--accent-gradient); box-shadow: 0 2px 8px var(--accent-glow); flex-shrink: 0; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .btn-more {
+            display: flex; align-items: center; justify-content: center; gap: 6px; margin: 22px auto 10px auto; padding: 11px 26px;
+            background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--glass-border); border-radius: 999px; color: var(--text-color); font-weight: 600; font-size: 13px; cursor: pointer;
+            box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-hl);
+        }
+
+        /* =====================================================
+           GRILLE DES FILMS
+           ===================================================== */
+        .movies-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 22px; width: 100%; }
+        .movie-card {
+            background: var(--glass-bg); border-radius: 22px; border: 1px solid var(--glass-border);
+            overflow: hidden; position: relative; aspect-ratio: 2/3; cursor: pointer; isolation: isolate;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22), inset 0 1px 0 var(--glass-hl);
+            transition: transform 0.55s var(--spring), box-shadow 0.35s ease, border-color 0.3s ease;
+            animation: cardIn 0.65s var(--spring) backwards; animation-delay: calc(var(--i, 0) * 45ms);
+        }
+        @keyframes cardIn { from { opacity: 0; transform: translateY(26px) scale(0.92); } to { opacity: 1; transform: none; } }
+        .movie-card:active { transform: scale(0.95); transition-duration: 0.12s; }
+
+        .movie-poster { width: 100%; height: 100%; object-fit: cover; border: none; transition: transform 0.7s var(--smooth); }
+        .fallback-poster { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; background: linear-gradient(135deg, rgba(229, 9, 20, 0.14), rgba(0, 0, 0, 0.4)); color: var(--text-color); opacity: 0.6; transition: transform 0.7s var(--smooth); }
+
+        .movie-info {
+            position: absolute; bottom: 0; left: 0; right: 0; color: white; padding: 60px 15px 15px 15px; pointer-events: none;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.55) 60%, transparent 100%);
+        }
+        .movie-title { font-weight: 700; font-size: 14px; margin-bottom: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8); line-height: 1.2; letter-spacing: -0.01em; }
+        .movie-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 600; opacity: 0.9; }
+        .movie-horror-stats { display: flex; gap: 12px; font-size: 11px; opacity: 0.85; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.15); flex-wrap: wrap; align-items: center; }
+        .stat-badge { display: flex; align-items: center; gap: 4px; }
+
+        /* =====================================================
+           STREAMING
+           ===================================================== */
+        .streaming-footer {
+            position: relative; isolation: isolate; margin-top: auto; padding: 20px; width: 100%;
+            background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 28px;
+            backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+            box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-hl);
+        }
+        .stream-btn-link {
+            padding: 10px 20px; border-radius: 999px; border: 1px solid var(--glass-border);
+            background: var(--glass-bg-strong); color: var(--text-color); font-weight: 600; font-size: 13px; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 8px;
+            box-shadow: inset 0 1px 0 var(--glass-hl), 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        /* =====================================================
+           FAB
+           ===================================================== */
+        .fab {
+            position: fixed; bottom: 30px; right: 30px; width: 62px; height: 62px; border-radius: 50%;
+            background: var(--accent-gradient); color: white; display: flex; justify-content: center; align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.35); outline: none; cursor: pointer; z-index: 50;
+            box-shadow: 0 12px 28px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -3px 8px rgba(0, 0, 0, 0.2);
+            animation: fabIn 0.8s var(--spring) 0.4s backwards;
+        }
+        .fab::before { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 55%); }
+        .fab svg { position: relative; z-index: 2; }
+        .fab:active { transform: scale(0.86); }
+        @keyframes fabIn { from { opacity: 0; transform: scale(0.3) rotate(-90deg); } to { opacity: 1; transform: none; } }
+
+        /* =====================================================
+           MODALES
+           ===================================================== */
+        .modal {
+            position: fixed; inset: 0; z-index: 1000; display: flex; justify-content: center; align-items: center; padding: 15px;
+            background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+            opacity: 0; pointer-events: none; transition: opacity 0.35s ease;
+        }
+        .modal.show { opacity: 1; pointer-events: auto; }
+        .modal-content {
+            position: relative; isolation: isolate; width: 100%; max-width: 450px; padding: 30px;
+            background: var(--modal-bg); border-radius: 34px; border: 1px solid var(--glass-border);
+            backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--glass-hl), inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+            transform: scale(0.82) translateY(40px); opacity: 0;
+            transition: transform 0.6s var(--spring), opacity 0.3s ease;
+            max-height: 90vh; overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
+        }
+        .modal.show .modal-content { transform: scale(1) translateY(0); opacity: 1; }
+        .modal-header { text-align: center; margin-bottom: 20px; }
+        .modal-header h2 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-color); }
+
+        .form-group { margin-bottom: 12px; }
+        .form-row { display: flex; gap: 12px; }
+        .form-row > div { flex: 1; }
+
+        /* --- NOTES GORE & PEUR --- */
+        .metrics-row { display: flex; gap: 12px; margin-bottom: 12px; width: 100%; animation: fadeIn 0.4s ease; }
+        .metric-input-wrapper { flex: 1; display: flex; align-items: center; background: var(--field-bg); border: 1px solid transparent; border-radius: 16px; padding: 8px 12px; gap: 10px; transition: transform 0.4s var(--spring), border-color 0.25s, background 0.25s, box-shadow 0.3s; }
+        .metric-input-wrapper:focus-within { border-color: var(--accent); transform: scale(1.03); box-shadow: 0 0 0 4px var(--bg-glow); }
+        .metric-icon { display: flex; align-items: center; color: var(--text-color); opacity: 0.7; }
+        .metric-details { display: flex; flex-direction: column; width: 100%; }
+        .metric-details label { font-size: 10px; color: var(--text-muted); font-weight: 600; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .metric-details input { background: transparent !important; border: none !important; color: var(--text-color) !important; font-size: 16px !important; font-weight: 600; padding: 0 !important; width: 100%; outline: none; -webkit-appearance: none; margin: 0 !important; box-shadow: none !important; }
+        .metric-details input::placeholder { color: rgba(128, 128, 128, 0.5); }
+
+        input, select {
+            width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid transparent; background: var(--field-bg);
+            color: var(--text-color); font-size: 15px; outline: none; box-sizing: border-box; font-family: inherit;
+            transition: transform 0.4s var(--spring), border-color 0.25s, background 0.25s, box-shadow 0.3s, opacity 0.25s;
+        }
+        input:focus, select:focus { border-color: var(--accent); background: var(--glass-bg-strong); box-shadow: 0 0 0 4px var(--bg-glow); }
+        input::placeholder { color: var(--text-muted); }
+
+        /* --- Interrupteur iOS --- */
+        .toggle-container { display: flex; justify-content: space-between; align-items: center; background: var(--field-bg); padding: 12px 16px; border-radius: 16px; margin-bottom: 12px; }
+        .toggle-label { font-size: 15px; font-weight: 600; }
+        .toggle-switch { position: relative; width: 51px; height: 31px; flex-shrink: 0; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+        .slider { position: absolute; cursor: pointer; inset: 0; background-color: rgba(120, 120, 128, 0.32); border-radius: 31px; transition: background-color 0.35s ease, box-shadow 0.35s ease; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.15); }
+        .slider:before {
+            position: absolute; content: ""; height: 27px; width: 27px; left: 2px; top: 2px; border-radius: 27px;
+            background: linear-gradient(to bottom, #ffffff, #f1f1f4);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28), 0 0 0 0.5px rgba(0, 0, 0, 0.06), inset 0 1px 0 #fff;
+            transition: transform 0.5s var(--spring), width 0.25s ease;
+        }
+        .toggle-switch:active .slider:before { width: 33px; }
+        input:checked + .slider { background: var(--accent-gradient); box-shadow: 0 0 14px var(--accent-glow), inset 0 1px 3px rgba(0, 0, 0, 0.15); }
+        input:checked + .slider:before { transform: translateX(20px); }
+        .toggle-switch:active input:checked + .slider:before { transform: translateX(14px); }
+        input:focus-visible + .slider { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        .saga-item { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; animation: sagaIn 0.5s var(--spring); }
+        @keyframes sagaIn { from { opacity: 0; transform: translateX(-20px) scale(0.95); } to { opacity: 1; transform: none; } }
+        .saga-item input { padding: 10px 12px; font-size: 13px; }
+        .btn-remove-saga {
+            background: rgba(255, 59, 48, 0.16); color: #ff3b30; border: 1px solid rgba(255, 59, 48, 0.18); border-radius: 50%;
+            width: 36px; height: 36px; display: flex; justify-content: center; align-items: center; cursor: pointer; flex-shrink: 0; padding: 0;
+        }
+
+        .detail-line { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(128, 128, 128, 0.15); font-size: 14px; align-items: center; }
+        .detail-label { font-weight: 600; opacity: 0.7; }
+        .detail-value { font-weight: 700; text-align: right; max-width: 60%; word-break: break-word; display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+
+        .community-notes-container { display: flex; flex-direction: column; gap: 8px; width: 100%; font-size: 13px; margin-top: 5px; }
+        .community-note-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--field-bg); border-radius: 12px; }
+        .community-user { font-weight: 600; opacity: 0.8; display: flex; align-items: center; gap: 6px; }
+
+        /* =====================================================
+           BOUTONS DES MODALES
+           ===================================================== */
+        .btn {
+            width: 100%; padding: 14px; border-radius: 16px; border: 1px solid transparent; font-weight: 700; font-size: 15px; cursor: pointer;
+            margin-top: 10px; display: inline-flex; justify-content: center; align-items: center; gap: 8px; letter-spacing: -0.01em;
+        }
+        .btn::before { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 55%); }
+        .btn-submit, .btn-primary { background-size: 180% 180%; background-position: 0% 0%; }
+        .btn-submit { background-image: var(--accent-gradient); color: white; border-color: rgba(255, 255, 255, 0.3); box-shadow: 0 8px 22px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+        .btn-primary { background-image: var(--blue-gradient); color: white; border-color: rgba(255, 255, 255, 0.3); box-shadow: 0 8px 22px rgba(10, 132, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+        .btn-cancel { background: var(--glass-bg-strong); color: var(--text-color); border-color: var(--glass-border); box-shadow: inset 0 1px 0 var(--glass-hl); }
+        .btn-danger { background: rgba(255, 59, 48, 0.16); color: #ff3b30; border-color: rgba(255, 59, 48, 0.25); }
+        .btn-outline { background: var(--glass-bg-strong); border-color: var(--glass-border); color: var(--text-color); box-shadow: inset 0 1px 0 var(--glass-hl); }
+        .btn-cancel::before, .btn-outline::before, .btn-danger::before { opacity: 0.45; }
+
+        /* =====================================================
+           SURVOLS (souris uniquement, pas de survol collant au tactile)
+           ===================================================== */
+        @media (hover: hover) {
+            .movie-card:hover { transform: translateY(-8px) scale(1.035); box-shadow: 0 24px 46px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 0 var(--glass-hl); border-color: rgba(255, 255, 255, 0.35); }
+            .movie-card:hover .movie-poster, .movie-card:hover .fallback-poster { transform: scale(1.08); }
+            .movie-card:hover::after, .btn:hover::after, .fab:hover::after, .btn-back:hover::after, .btn-more:hover::after, .stream-btn-link:hover::after { opacity: 1; }
+
+            .btn-back:hover { transform: translateX(-3px); }
+            .btn-back:hover svg { transform: translateX(-4px); }
+            .btn-back:active { transform: translateX(-3px) scale(0.94); }
+
+            .tab-btn:not(.active):hover { transform: scale(1.06); }
+            .tab-btn:not(.active):hover svg { transform: scale(1.18) rotate(-6deg); }
+
+            .btn-more:hover { transform: translateY(-3px); border-color: var(--accent); color: var(--accent); }
+            .btn-more:hover svg { animation: nudgeDown 0.9s ease-in-out infinite; }
+            @keyframes nudgeDown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+
+            .stream-btn-link:hover { background: var(--accent-gradient); color: white; border-color: transparent; transform: translateY(-3px); box-shadow: 0 10px 22px var(--accent-glow); }
+            .stream-btn-link:hover svg { transform: translate(3px, -3px) scale(1.1); }
+
+            .fab:hover { transform: scale(1.12) translateY(-3px); box-shadow: 0 18px 38px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -3px 8px rgba(0, 0, 0, 0.2); }
+            .fab:hover svg { transform: rotate(90deg) scale(1.1); }
+            .fab:active { transform: scale(0.86); }
+
+            .btn:hover { transform: translateY(-3px); }
+            .btn:active { transform: scale(0.96); }
+            .btn-submit:hover, .btn-primary:hover { background-position: 100% 100%; }
+            .btn-submit:hover { box-shadow: 0 14px 30px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+            .btn-primary:hover { box-shadow: 0 14px 30px rgba(10, 132, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+            .btn-primary:hover svg, .btn-danger:hover svg { animation: wiggle 0.6s ease; }
+            .btn-danger:hover { background: #ff3b30; color: white; box-shadow: 0 10px 24px rgba(255, 59, 48, 0.4); }
+            .btn-cancel:hover, .btn-outline:hover { background: var(--glass-bg); border-color: var(--accent); }
+            .btn-outline:hover svg { transform: rotate(18deg) scale(1.18); }
+            @keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 55% { transform: rotate(12deg); } 80% { transform: rotate(-6deg); } }
+
+            .btn-remove-saga:hover { background: #ff3b30; color: white; transform: scale(1.12); }
+            .btn-remove-saga:hover svg { transform: rotate(90deg); }
+            .btn-remove-saga:active { transform: scale(0.88); }
+
+            .user-select:hover, .filter-select:hover { transform: translateY(-1px); }
+            .slider:hover:before { box-shadow: 0 4px 10px rgba(0, 0, 0, 0.32); }
+        }
+
+        @media (max-width: 768px) {
+            nav { padding: 12px 18px; border-radius: 24px; }
+            .container { padding: 15px 20px 100px 20px; }
+            .movies-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 15px; }
+            .modal-content { padding: 25px 20px; border-radius: 30px; }
+        }
+
+        @media (max-width: 480px) {
+            nav { padding: 12px 15px; flex-direction: column; align-items: stretch; gap: 10px; }
+            .nav-left { justify-content: space-between; }
+            .container { padding: 5px 10px 100px 10px; }
+            .controls-container { flex-direction: column; gap: 10px; margin-bottom: 15px; }
+            .movies-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }
+            .movie-card { border-radius: 18px; }
+            .category-title { font-size: 19px; margin-top: 5px; margin-bottom: 12px; }
+            .category-title::before { height: 19px; }
+            .movie-info { padding: 40px 8px 10px 8px; background: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.8) 50%, transparent 100%); }
+            .movie-title { font-size: 12px; margin-bottom: 2px; }
+            .movie-meta { font-size: 10px; flex-wrap: wrap; gap: 4px; }
+            .movie-horror-stats { font-size: 9px; gap: 8px; margin-top: 4px; padding-top: 4px; }
+            .form-row { flex-direction: column; gap: 0; }
+            .form-row > div { margin-bottom: 12px; width: 100%; }
+            .form-row > div:last-child { margin-bottom: 0; }
+            .metrics-row { flex-direction: row; gap: 10px; }
+            .btn-outline { padding: 0 12px !important; }
+            .fab { bottom: 20px; right: 20px; width: 56px; height: 56px; }
+        }
+
+        /* Accessibilité : on coupe les animations si l'appareil le demande */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-left">
+            <div style="font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 8px;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>
+                CinéVerse
+            </div>
+            <select id="user-selector" class="user-select" onchange="switchUserView(this.value)">
+                <option value="me">Mon Profil</option>
+            </select>
+        </div>
+        <a href="/demos/cloudos/v1/" class="btn-back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            Retour
+        </a>
+    </nav>
+
+    <div class="tabs-container">
+        <div class="tabs">
+            <div class="tab-slider" id="tab-slider"></div>
+            <button class="tab-btn active" id="tab-biblio" onclick="setCategory('biblio')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                Bibliothèque
+            </button>
+            <button class="tab-btn" id="tab-avoir" onclick="setCategory('avoir')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                À voir
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="controls-container">
+            <div class="search-box">
+                <span class="search-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </span>
+                <input type="text" id="search-input" placeholder="Rechercher une œuvre..." onkeyup="handleFilterChange()">
+            </div>
+            <select id="filter-genre" class="filter-select" onchange="handleFilterChange()">
+                <option value="all">Toutes les catégories</option>
+            </select>
+        </div>
+
+        <div id="categories-wrapper"></div>
+        
+        <div id="empty-state" style="display:none; text-align:center; padding: 50px 20px; color:#888; flex: 1; flex-direction: column; justify-content: center; align-items: center;">
+            <div style="margin-bottom: 20px; opacity: 0.6;">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>
+            </div>
+            <h3 id="empty-state-title" style="margin: 0 0 10px 0; font-size: 20px; color: var(--text-color);">Aucune œuvre ici</h3>
+            <p id="empty-state-desc" style="margin: 0; font-size: 14px; opacity: 0.7;">Rien à afficher pour le moment.</p>
+        </div>
+
+        <div class="streaming-footer" id="streaming-footer-section">
+            <div style="font-weight: 700; font-size: 15px; opacity: 0.8; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                Plateformes de Streaming
+            </div>
+            <div id="streaming-links-list" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <!-- Injecté dynamiquement par JS -->
+            </div>
+        </div>
+
+    </div>
+
+    <button class="fab" id="fab-add" onclick="openModal()">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    </button>
+
+    <!-- MODALE D'AJOUT / MODIFICATION FILM -->
+    <div class="modal" id="add-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title-text">Ajouter une œuvre</h2>
+            </div>
+            
+            <form id="movie-form" onsubmit="saveMovie(event)">
+                <input type="hidden" id="m-id" value="">
+
+                <div class="form-group" style="display: flex; gap: 8px;">
+                    <input type="text" id="m-title" placeholder="Titre original (ex: Inception)" required style="flex: 1;">
+                    <button type="button" class="btn btn-outline" style="width: auto; margin-top: 0; padding: 0 14px; font-size: 18px;" onclick="toggleAdvancedSearch()" title="Affiner la recherche">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    </button>
+                    <button type="button" class="btn btn-outline" style="width: auto; margin-top: 0; padding: 0 14px;" onclick="fetchMovieData()" title="Recherche Auto (TMDB / OMDb)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </button>
+                </div>
+                
+                <div id="advanced-search-container" style="display: none; background: rgba(128,128,128,0.05); padding: 12px 15px; border-radius: 10px; border: 1px solid var(--glass-border); margin-bottom: 12px;">
+                    <div style="font-size: 12px; font-weight: 600; margin-bottom: 8px; opacity: 0.8;">Affiner la recherche :</div>
+                    <input type="number" id="m-search-year" placeholder="Année de sortie (ex: 2021)" style="padding: 10px; font-size: 13px; margin-bottom: 0;">
+                </div>
+                
+                <div class="form-row form-group">
+                    <div>
+                        <select id="m-type">
+                            <option value="Film">Film</option>
+                            <option value="Série">Série</option>
+                            <option value="Animé">Animé</option>
+                        </select>
+                    </div>
+                    <div>
+                        <select id="m-genre" onchange="toggleHorrorField()">
+                            <option value="Action">💥 Action</option>
+                            <option value="Animation">🎨 Animation</option>
+                            <option value="Aventure">🗺️ Aventure</option>
+                            <option value="Biopic">👤 Biopic</option>
+                            <option value="Comédie">😂 Comédie</option>
+                            <option value="Comédie dramatique">🥲 Comédie dramatique</option>
+                            <option value="Comédie musicale">🎵 Comédie musicale</option>
+                            <option value="Documentaire">🎥 Documentaire</option>
+                            <option value="Drame">🎭 Drame</option>
+                            <option value="Espionnage">🕵️ Espionnage</option>
+                            <option value="Famille">🧸 Famille</option>
+                            <option value="Fantastique">🪄 Fantastique</option>
+                            <option value="Guerre">🪖 Guerre</option>
+                            <option value="Héros">🦸‍♂️ Héros</option>
+                            <option value="Historique">🏛️ Historique</option>
+                            <option value="Horreur">👻 Horreur</option>
+                            <option value="Policier">👮 Policier</option>
+                            <option value="Romance">❤️ Romance</option>
+                            <option value="Sci-Fi">👽 Science-Fiction / Sci-Fi</option>
+                            <option value="Sport">🏅 Sport</option>
+                            <option value="Thriller">🔪 Thriller</option>
+                            <option value="Western">🤠 Western</option>
+                            <option value="Autre">🎬 Autre</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="metrics-row" id="horror-level-container" style="display: none;">
+                    <div class="metric-input-wrapper">
+                        <div class="metric-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
+                        </div>
+                        <div class="metric-details">
+                            <label>Peur (0-5)</label>
+                            <input type="number" id="m-scary-level" min="0" max="5" placeholder="0" pattern="[0-9]*" inputmode="numeric">
+                        </div>
+                    </div>
+                    <div class="metric-input-wrapper">
+                        <div class="metric-icon" style="color: #ff3b30;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"></path></svg>
+                        </div>
+                        <div class="metric-details">
+                            <label>Gore (0-5)</label>
+                            <input type="number" id="m-gore-level" min="0" max="5" placeholder="0" pattern="[0-9]*" inputmode="numeric">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="display: flex; gap: 8px;">
+                    <input type="url" id="m-poster" placeholder="Lien de l'affiche (URL)" style="flex: 1;">
+                    <button type="button" class="btn btn-outline" style="width: auto; margin-top: 0; padding: 0 14px; font-size: 16px;" onclick="document.getElementById('m-poster').value = '';" title="Effacer le lien">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    </button>
+                </div>
+
+                <div class="form-row form-group">
+                    <div>
+                        <select id="m-status" onchange="toggleRatingState()">
+                            <option value="Déjà Vu">Déjà Vu</option>
+                            <option value="En cours">En cours</option>
+                            <option value="À voir">À voir</option>
+                        </select>
+                    </div>
+                    <div>
+                        <input type="text" inputmode="decimal" id="m-rating" placeholder="Note /10 (ex: 8,5 ou ?)">
+                    </div>
+                </div>
+
+                <div class="toggle-container">
+                    <span class="toggle-label">C'est une Saga / Collection</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="m-saga" onchange="toggleSagaEditor()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div id="sagas-editor" style="display: none; background: rgba(128,128,128,0.05); padding: 15px; border-radius: 10px; border: 1px solid var(--glass-border); margin-bottom: 12px;">
+                    <div style="font-size: 13px; font-weight: 600; margin-bottom: 10px;">Épisodes / Films de la saga</div>
+                    <div id="sagas-list-container"></div>
+                    <button type="button" class="btn btn-outline" style="padding: 10px; font-size: 12px; margin-top: 5px; border-style: dashed;" onclick="addSubMovie()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg> 
+                        Ajouter un film
+                    </button>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <input type="text" id="m-platform" placeholder="Plateforme (ex: Netflix, Cinéma...)">
+                </div>
+
+                <button type="submit" class="btn btn-submit">Enregistrer</button>
+                <button type="button" class="btn btn-cancel" onclick="closeModal()">Annuler</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE DE DÉTAILS -->
+    <div class="modal" id="details-modal">
+        <div class="modal-content" style="max-width: 380px;">
+            <div id="details-poster-container" style="width:140px; aspect-ratio:2/3; margin:0 auto 20px auto; border-radius:10px; overflow:hidden; box-shadow:0 8px 20px rgba(0,0,0,0.3); border:1px solid var(--glass-border);"></div>
+            <div class="modal-header" style="margin-bottom: 15px;">
+                <h2 id="det-title" style="font-size:20px;">Titre du film</h2>
+            </div>
+            
+            <div style="background: rgba(128,128,128,0.05); border-radius:14px; padding:10px 15px; border:1px solid var(--glass-border); margin-bottom:20px;">
+                <div class="detail-line"><span class="detail-label">Type</span><span class="detail-value" id="det-type">-</span></div>
+                <div class="detail-line"><span class="detail-label">Catégorie</span><span class="detail-value" id="det-genre">-</span></div>
+                
+                <div class="detail-line" id="line-scary-level" style="display:none;"><span class="detail-label">Niveau de peur</span><span class="detail-value" id="det-scary-level" style="color:var(--accent);">-</span></div>
+                <div class="detail-line" id="line-gore-level" style="display:none;"><span class="detail-label">Niveau de gore</span><span class="detail-value" id="det-gore-level" style="color:#ff3b30;">-</span></div>
+                
+                <div class="detail-line"><span class="detail-label">Statut</span><span class="detail-value" id="det-status">-</span></div>
+                <div class="detail-line"><span class="detail-label">Note globale</span><span class="detail-value" id="det-rating" style="color:var(--accent); font-weight: 800;">-</span></div>
+                
+                <div class="detail-line" style="flex-direction: column; align-items: flex-start; gap: 8px; border-bottom: none; padding-bottom: 0;">
+                    <span class="detail-label">Notes de la famille</span>
+                    <div id="det-community-notes" class="community-notes-container"></div>
+                </div>
+
+                <div class="detail-line" style="margin-top: 10px; border-top: 1px solid rgba(128,128,128,0.15);"><span class="detail-label">Plateforme</span><span class="detail-value" id="det-platform">-</span></div>
+                <div class="detail-line" style="border-bottom:none;"><span class="detail-label">Affiche</span><span class="detail-value" id="det-poster-status">-</span></div>
+                
+                <div id="det-sagas-list"></div>
+            </div>
+
+            <div id="det-action-buttons" style="display: flex; gap: 10px; margin-bottom: 10px;">
+                <button type="button" id="det-edit-btn" class="btn btn-primary" style="margin-top: 0;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg> 
+                    Modifier
+                </button>
+                <button type="button" id="det-delete-btn" class="btn btn-danger" style="margin-top: 0;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    Supprimer
+                </button>
+            </div>
+            <button type="button" class="btn btn-cancel" style="margin-top: 0;" onclick="closeDetailsModal()">Fermer</button>
+        </div>
+    </div>
+
+    <script>
+        const TMDB_API_KEY = "";
+        const OMDB_API_KEY = "";
+        const currentUser = "alex";
+        let isReadOnly = false;
+        
+        let allCinemaData = {};
+        let streamingPlatforms = [];
+
+        try {
+            let rawData = {"alex": [{"id": 1700000004001, "title": "Arcane", "type": "Animé", "genre": "Animation", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "9.5", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Netflix", "added_at": "2026-02-04", "watched_at": "2026-02-04"}, {"id": 1700000004002, "title": "Le Voyage de Chihiro", "type": "Animé", "genre": "Animation", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "9", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Netflix", "added_at": "2026-04-25", "watched_at": "2026-04-25"}, {"id": 1700000004003, "title": "Spider-Man : Across the Spider-Verse", "type": "Film", "genre": "Animation", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "9", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Netflix", "added_at": "2026-02-05", "watched_at": "2026-02-05"}, {"id": 1700000004004, "title": "Interstellar", "type": "Film", "genre": "Sci-Fi", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "9.5", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Prime Video", "added_at": "2026-05-10", "watched_at": "2026-05-10"}, {"id": 1700000004005, "title": "Dune : Deuxième partie", "type": "Film", "genre": "Sci-Fi", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "9", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Canal+", "added_at": "2026-05-29", "watched_at": "2026-05-29"}, {"id": 1700000004006, "title": "Blade Runner 2049", "type": "Film", "genre": "Sci-Fi", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "8.5", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Prime Video", "added_at": "2026-08-10", "watched_at": "2026-08-10"}, {"id": 1700000004007, "title": "The Expanse", "type": "Série", "genre": "Sci-Fi", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "8.5", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Prime Video", "added_at": "2026-09-21", "watched_at": "2026-09-21"}, {"id": 1700000004008, "title": "Le Comte de Monte-Cristo", "type": "Film", "genre": "Aventure", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "8.5", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Canal+", "added_at": "2026-03-15", "watched_at": "2026-03-15"}, {"id": 1700000004009, "title": "Parasite", "type": "Film", "genre": "Thriller", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "9", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Canal+", "added_at": "2026-03-23", "watched_at": "2026-03-23"}, {"id": 1700000004010, "title": "Chernobyl", "type": "Série", "genre": "Drame", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "9.5", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Canal+", "added_at": "2026-10-15", "watched_at": "2026-10-15"}, {"id": 1700000004011, "title": "The Bear", "type": "Série", "genre": "Drame", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "8.5", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Disney+", "added_at": "2026-11-06", "watched_at": "2026-11-06"}, {"id": 1700000004012, "title": "Intouchables", "type": "Film", "genre": "Comédie", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "8", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Netflix", "added_at": "2026-10-05", "watched_at": "2026-10-05"}, {"id": 1700000004013, "title": "Your Name", "type": "Film", "genre": "Animation", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "8.5", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Netflix", "added_at": "2026-09-13", "watched_at": "2026-09-13"}, {"id": 1700000004014, "title": "Shining", "type": "Film", "genre": "Horreur", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "8", "scary_level": "4", "gore_level": "2", "is_saga": false, "sagas": [], "platform": "Prime Video", "added_at": "2026-01-13", "watched_at": "2026-01-13"}, {"id": 1700000004015, "title": "Mad Max : Fury Road", "type": "Film", "genre": "Action", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "8.5", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Prime Video", "added_at": "2026-09-10", "watched_at": "2026-09-10"}, {"id": 1700000004016, "title": "Kaamelott", "type": "Série", "genre": "Comédie", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "9", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "M6+", "added_at": "2026-04-28", "watched_at": "2026-04-28"}, {"id": 1700000004017, "title": "Le Seigneur des anneaux", "type": "Film", "genre": "Fantastique", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "9", "scary_level": "", "gore_level": "", "is_saga": true, "sagas": [{"name": "La Communauté de l\u0027anneau", "rating": "9.5", "poster": ""}, {"name": "Les Deux Tours", "rating": "9", "poster": ""}, {"name": "Le Retour du roi", "rating": "10", "poster": ""}], "platform": "Prime Video", "added_at": "2026-10-22", "watched_at": "2026-10-22"}, {"id": 1700000004018, "title": "Stranger Things", "type": "Série", "genre": "Fantastique", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "9", "scary_level": "", "gore_level": "", "is_saga": true, "sagas": [{"name": "Saison 1", "rating": "9", "poster": ""}, {"name": "Saison 2", "rating": "8", "poster": ""}, {"name": "Saison 3", "rating": "8", "poster": ""}, {"name": "Saison 4", "rating": "9", "poster": ""}, {"name": "Saison 5", "rating": "?", "poster": ""}], "platform": "Netflix", "added_at": "2026-05-10", "watched_at": "2026-05-10"}, {"id": 1700000004019, "title": "Toy Story", "type": "Film", "genre": "Animation", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "9", "scary_level": "", "gore_level": "", "is_saga": true, "sagas": [{"name": "Toy Story", "rating": "9", "poster": ""}, {"name": "Toy Story 2", "rating": "8.5", "poster": ""}, {"name": "Toy Story 3", "rating": "9.5", "poster": ""}, {"name": "Toy Story 4", "rating": "?", "poster": ""}], "platform": "Disney+", "added_at": "2026-05-12", "watched_at": "2026-05-12"}, {"id": 1700000004020, "title": "Oppenheimer", "type": "Film", "genre": "Historique", "poster": "", "stream_link": "", "status": "À voir", "rating": "", "is_saga": false, "sagas": [], "platform": "-", "added_at": "2026-10-23"}, {"id": 1700000004021, "title": "Severance", "type": "Série", "genre": "Sci-Fi", "poster": "", "stream_link": "", "status": "À voir", "rating": "", "is_saga": false, "sagas": [], "platform": "-", "added_at": "2026-11-01"}, {"id": 1700000004022, "title": "Le Garçon et le Héron", "type": "Animé", "genre": "Animation", "poster": "", "stream_link": "", "status": "À voir", "rating": "", "is_saga": false, "sagas": [], "platform": "-", "added_at": "2026-10-28"}, {"id": 1700000004023, "title": "Anatomie d\u0027une chute", "type": "Film", "genre": "Drame", "poster": "", "stream_link": "", "status": "À voir", "rating": "", "is_saga": false, "sagas": [], "platform": "-", "added_at": "2026-11-14"}], "camille": [{"id": 1700000007001, "title": "Arcane", "type": "Animé", "genre": "Animation", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "8.5", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Netflix", "added_at": "2026-07-03", "watched_at": "2026-07-03"}, {"id": 1700000007002, "title": "The Bear", "type": "Série", "genre": "Drame", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "8.5", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Disney+", "added_at": "2026-09-11", "watched_at": "2026-09-11"}, {"id": 1700000007003, "title": "Intouchables", "type": "Film", "genre": "Comédie", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "8", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Netflix", "added_at": "2026-11-29", "watched_at": "2026-11-29"}, {"id": 1700000007004, "title": "Le Voyage de Chihiro", "type": "Animé", "genre": "Animation", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "7.5", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Netflix", "added_at": "2026-03-19", "watched_at": "2026-03-19"}, {"id": 1700000007005, "title": "Mad Max : Fury Road", "type": "Film", "genre": "Action", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "7", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Prime Video", "added_at": "2026-03-16", "watched_at": "2026-03-16"}, {"id": 1700000007006, "title": "Parasite", "type": "Film", "genre": "Thriller", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "8", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Canal+", "added_at": "2026-01-14", "watched_at": "2026-01-14"}, {"id": 1700000007007, "title": "Dune : Deuxième partie", "type": "Film", "genre": "Sci-Fi", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "9", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Canal+", "added_at": "2026-01-07", "watched_at": "2026-01-07"}, {"id": 1700000007008, "title": "Blade Runner 2049", "type": "Film", "genre": "Sci-Fi", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "7.5", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Prime Video", "added_at": "2026-01-23", "watched_at": "2026-01-23"}, {"id": 1700000007009, "title": "Your Name", "type": "Film", "genre": "Animation", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "8", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Netflix", "added_at": "2026-09-13", "watched_at": "2026-09-13"}, {"id": 1700000007010, "title": "Le Seigneur des anneaux", "type": "Film", "genre": "Fantastique", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "9", "scary_level": "", "gore_level": "", "is_saga": true, "sagas": [{"name": "La Communauté de l\u0027anneau", "rating": "9.5", "poster": ""}, {"name": "Les Deux Tours", "rating": "9", "poster": ""}, {"name": "Le Retour du roi", "rating": "10", "poster": ""}], "platform": "Prime Video", "added_at": "2026-09-02", "watched_at": "2026-09-02"}, {"id": 1700000007011, "title": "Oppenheimer", "type": "Film", "genre": "Historique", "poster": "", "stream_link": "", "status": "À voir", "rating": "", "is_saga": false, "sagas": [], "platform": "-", "added_at": "2026-10-27"}, {"id": 1700000007012, "title": "Severance", "type": "Série", "genre": "Sci-Fi", "poster": "", "stream_link": "", "status": "À voir", "rating": "", "is_saga": false, "sagas": [], "platform": "-", "added_at": "2026-10-12"}], "lea": [{"id": 1700000003001, "title": "Arcane", "type": "Animé", "genre": "Animation", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "7.5", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Netflix", "added_at": "2026-11-01", "watched_at": "2026-11-01"}, {"id": 1700000003002, "title": "Chernobyl", "type": "Série", "genre": "Drame", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "7", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Canal+", "added_at": "2026-02-13", "watched_at": "2026-02-13"}, {"id": 1700000003003, "title": "Blade Runner 2049", "type": "Film", "genre": "Sci-Fi", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "8.5", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Prime Video", "added_at": "2026-10-18", "watched_at": "2026-10-18"}, {"id": 1700000003004, "title": "Le Comte de Monte-Cristo", "type": "Film", "genre": "Aventure", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "9", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Canal+", "added_at": "2026-10-26", "watched_at": "2026-10-26"}, {"id": 1700000003005, "title": "Kaamelott", "type": "Série", "genre": "Comédie", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "7.5", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "M6+", "added_at": "2026-09-27", "watched_at": "2026-09-27"}, {"id": 1700000003006, "title": "Le Voyage de Chihiro", "type": "Animé", "genre": "Animation", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "8.5", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Netflix", "added_at": "2025-12-28", "watched_at": "2025-12-28"}, {"id": 1700000003007, "title": "Shining", "type": "Film", "genre": "Horreur", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "7.5", "scary_level": "4", "gore_level": "2", "is_saga": false, "sagas": [], "platform": "Prime Video", "added_at": "2026-02-22", "watched_at": "2026-02-22"}, {"id": 1700000003008, "title": "Dune : Deuxième partie", "type": "Film", "genre": "Sci-Fi", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "9", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Canal+", "added_at": "2026-07-18", "watched_at": "2026-07-18"}, {"id": 1700000003009, "title": "Interstellar", "type": "Film", "genre": "Sci-Fi", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "8.5", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Prime Video", "added_at": "2026-01-24", "watched_at": "2026-01-24"}, {"id": 1700000003010, "title": "Le Seigneur des anneaux", "type": "Film", "genre": "Fantastique", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "9", "scary_level": "", "gore_level": "", "is_saga": true, "sagas": [{"name": "La Communauté de l\u0027anneau", "rating": "9.5", "poster": ""}, {"name": "Les Deux Tours", "rating": "9", "poster": ""}, {"name": "Le Retour du roi", "rating": "10", "poster": ""}], "platform": "Prime Video", "added_at": "2026-08-07", "watched_at": "2026-08-07"}, {"id": 1700000003011, "title": "Oppenheimer", "type": "Film", "genre": "Historique", "poster": "", "stream_link": "", "status": "À voir", "rating": "", "is_saga": false, "sagas": [], "platform": "-", "added_at": "2026-10-27"}, {"id": 1700000003012, "title": "Severance", "type": "Série", "genre": "Sci-Fi", "poster": "", "stream_link": "", "status": "À voir", "rating": "", "is_saga": false, "sagas": [], "platform": "-", "added_at": "2026-10-13"}], "lucas": [{"id": 1700000005001, "title": "The Expanse", "type": "Série", "genre": "Sci-Fi", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "7.5", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Prime Video", "added_at": "2026-09-30", "watched_at": "2026-09-30"}, {"id": 1700000005002, "title": "Intouchables", "type": "Film", "genre": "Comédie", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "7", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Netflix", "added_at": "2026-08-07", "watched_at": "2026-08-07"}, {"id": 1700000005003, "title": "Dune : Deuxième partie", "type": "Film", "genre": "Sci-Fi", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "7", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Canal+", "added_at": "2026-06-10", "watched_at": "2026-06-10"}, {"id": 1700000005004, "title": "Kaamelott", "type": "Série", "genre": "Comédie", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "9", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "M6+", "added_at": "2026-02-02", "watched_at": "2026-02-02"}, {"id": 1700000005005, "title": "The Bear", "type": "Série", "genre": "Drame", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "9", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Disney+", "added_at": "2026-08-05", "watched_at": "2026-08-05"}, {"id": 1700000005006, "title": "Mad Max : Fury Road", "type": "Film", "genre": "Action", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "7", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Prime Video", "added_at": "2026-08-10", "watched_at": "2026-08-10"}, {"id": 1700000005007, "title": "Blade Runner 2049", "type": "Film", "genre": "Sci-Fi", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "7", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Prime Video", "added_at": "2026-10-25", "watched_at": "2026-10-25"}, {"id": 1700000005008, "title": "Le Comte de Monte-Cristo", "type": "Film", "genre": "Aventure", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "7", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Canal+", "added_at": "2026-08-05", "watched_at": "2026-08-05"}, {"id": 1700000005009, "title": "Parasite", "type": "Film", "genre": "Thriller", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "8", "scary_level": "", "gore_level": "", "is_saga": false, "sagas": [], "platform": "Canal+", "added_at": "2026-11-14", "watched_at": "2026-11-14"}, {"id": 1700000005010, "title": "Le Seigneur des anneaux", "type": "Film", "genre": "Fantastique", "poster": "", "stream_link": "", "status": "Déjà Vu", "rating": "9", "scary_level": "", "gore_level": "", "is_saga": true, "sagas": [{"name": "La Communauté de l\u0027anneau", "rating": "9.5", "poster": ""}, {"name": "Les Deux Tours", "rating": "9", "poster": ""}, {"name": "Le Retour du roi", "rating": "10", "poster": ""}], "platform": "Prime Video", "added_at": "2026-10-18", "watched_at": "2026-10-18"}, {"id": 1700000005011, "title": "Oppenheimer", "type": "Film", "genre": "Historique", "poster": "", "stream_link": "", "status": "À voir", "rating": "", "is_saga": false, "sagas": [], "platform": "-", "added_at": "2026-10-29"}, {"id": 1700000005012, "title": "Severance", "type": "Série", "genre": "Sci-Fi", "poster": "", "stream_link": "", "status": "À voir", "rating": "", "is_saga": false, "sagas": [], "platform": "-", "added_at": "2026-11-15"}]};
+            allCinemaData = (typeof rawData === 'string') ? JSON.parse(rawData) : rawData;
+        } catch(e) { console.error("Erreur de parsing", e); allCinemaData = {}; }
+
+        try {
+            let rawStream = [{"name": "Netflix", "url": "https://www.netflix.com/"}, {"name": "Disney+", "url": "https://www.disneyplus.com/"}, {"name": "Prime Video", "url": "https://www.primevideo.com/"}, {"name": "Canal+", "url": "https://www.canalplus.com/"}];
+            streamingPlatforms = (typeof rawStream === 'string') ? JSON.parse(rawStream) : rawStream;
+        } catch(e) { console.error("Erreur de parsing des plateformes", e); streamingPlatforms = []; }
+
+        if (!allCinemaData || typeof allCinemaData !== 'object') allCinemaData = {};
+        if (!allCinemaData[currentUser]) allCinemaData[currentUser] = [];
+
+        function findKey(obj, possibleKeys) {
+            const keys = Object.keys(obj);
+            for (let pk of possibleKeys) {
+                const found = keys.find(k => k.toLowerCase() === pk.toLowerCase());
+                if (found !== undefined && obj[found] !== null && obj[found] !== "") return obj[found];
+            }
+            return null;
+        }
+
+        function calculateSagaAverage(sagasArray) {
+            if (!sagasArray || sagasArray.length === 0) return '';
+            let sum = 0; let count = 0;
+            sagasArray.forEach(s => {
+                let r = findKey(s, ['rating', 'note', 'score']);
+                if (r !== null && r !== undefined) {
+                    let parsed = parseFloat(String(r).replace(',', '.'));
+                    if (!isNaN(parsed)) { sum += parsed; count++; }
+                }
+            });
+            return count > 0 ? (sum / count).toFixed(1) : '';
+        }
+
+        function processMovies(rawData) {
+            if (!rawData || !Array.isArray(rawData)) return [];
+            return rawData.map(m => {
+                let rawStatus = findKey(m, ['status', 'statut', 'etat']) || 'À voir';
+                let normStatus = 'À voir';
+                if (rawStatus.toLowerCase().includes('vu')) normStatus = 'Déjà Vu';
+                if (rawStatus.toLowerCase().includes('cours')) normStatus = 'En cours';
+
+                let isSaga = findKey(m, ['is_saga', 'saga']) === true || String(findKey(m, ['is_saga', 'saga'])).toLowerCase() === 'true';
+                let subSagas = findKey(m, ['sagas', 'saga_details']) || [];
+
+                let ratingVal = findKey(m, ['rating', 'note', 'score']);
+                if (ratingVal === null || ratingVal === undefined) ratingVal = '';
+
+                if (normStatus === 'À voir') {
+                    ratingVal = '';
+                    subSagas.forEach(s => s.rating = '');
+                } else if (isSaga && subSagas.length > 0) {
+                    let computedAvg = calculateSagaAverage(subSagas);
+                    if (computedAvg !== '') ratingVal = computedAvg;
+                }
+
+                let rawGenre = findKey(m, ['genre', 'category', 'categorie']) || 'Autre';
+                rawGenre = rawGenre.replace(/^(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])\s*/, '').trim();
+
+                let scaryVal = findKey(m, ['scary_level', 'peur', 'niveau_peur']);
+                if (scaryVal === null || scaryVal === undefined) scaryVal = '';
+                
+                let goreVal = findKey(m, ['gore_level', 'gore', 'niveau_gore']);
+                if (goreVal === null || goreVal === undefined) goreVal = '';
+
+                return {
+                    id: findKey(m, ['id']) || Date.now() + Math.floor(Math.random() * 1000),
+                    title: findKey(m, ['title', 'name', 'titre', 'nom']) || 'Titre Inconnu',
+                    type: findKey(m, ['type', 'format']) || 'Film',
+                    genre: rawGenre,
+                    poster: findKey(m, ['poster', 'poster_url', 'affiche', 'image', 'url']) || '',
+                    stream_link: '', 
+                    status: normStatus,
+                    rating: ratingVal, 
+                    scary_level: scaryVal,
+                    gore_level: goreVal,
+                    is_saga: isSaga,
+                    sagas: subSagas,
+                    platform: findKey(m, ['platform', 'plateforme']) || '-'
+                };
+            });
+        }
+
+        let userMoviesRaw = allCinemaData[currentUser] || [];
+        let userMovies = processMovies(userMoviesRaw);
+        let currentCategory = 'biblio'; 
+        let categoryPages = {}; 
+        const FILMS_PER_PAGE = 12; 
+        let isAnimating = false;
+
+        function updateTabSlider() {
+            const activeTab = document.querySelector('.tab-btn.active');
+            const slider = document.getElementById('tab-slider');
+            if (activeTab && slider) {
+                slider.style.width = activeTab.offsetWidth + 'px';
+                slider.style.left = activeTab.offsetLeft + 'px';
+            }
+        }
+        
+        function updateFilterDropdown() {
+            const select = document.getElementById('filter-genre');
+            const currentVal = select.value;
+            select.innerHTML = '<option value="all">Toutes les catégories</option>';
+            
+            const genres = [...new Set(userMovies.map(m => m.genre))].sort();
+            genres.forEach(g => {
+                if(g) {
+                    let opt = document.createElement('option');
+                    opt.value = g; opt.innerText = g; select.appendChild(opt);
+                }
+            });
+            if (genres.includes(currentVal)) select.value = currentVal;
+            else select.value = 'all';
+        }
+
+        function handleFilterChange() {
+            categoryPages = {}; 
+            renderMovies();
+        }
+
+        function renderStreamingFooter() {
+            const container = document.getElementById('streaming-links-list');
+            container.innerHTML = '';
+            if (streamingPlatforms.length === 0) {
+                container.innerHTML = '<span style="opacity:0.5; font-size:13px; font-style:italic;">Aucun site configuré.</span>';
+                return;
+            }
+            streamingPlatforms.forEach(p => {
+                const link = document.createElement('a');
+                link.className = 'stream-btn-link'; link.href = p.url; link.target = '_blank';
+                link.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg> ${p.name}`; 
+                container.appendChild(link);
+            });
+        }
+
+        function setCategory(category) {
+            if (currentCategory === category || isAnimating) return;
+            isAnimating = true;
+            const wrapper = document.getElementById('categories-wrapper');
+            const isGoingRight = category === 'avoir';
+            wrapper.style.opacity = '0';
+            wrapper.style.transform = isGoingRight ? 'translateX(-30px)' : 'translateX(30px)';
+            
+            document.getElementById('tab-biblio').classList.remove('active');
+            document.getElementById('tab-avoir').classList.remove('active');
+            document.getElementById(`tab-${category}`).classList.add('active');
+            updateTabSlider();
+            
+            setTimeout(() => {
+                currentCategory = category; categoryPages = {}; 
+                document.getElementById('search-input').value = '';
+                document.getElementById('filter-genre').value = 'all';
+                renderMovies();
+                
+                wrapper.style.transform = isGoingRight ? 'translateX(30px)' : 'translateX(-30px)';
+                void wrapper.offsetWidth;
+                wrapper.style.opacity = '1'; wrapper.style.transform = 'translateX(0)';
+                setTimeout(() => { isAnimating = false; }, 300);
+            }, 300);
+        }
+        
+        function renderMovies() {
+            const wrapper = document.getElementById('categories-wrapper');
+            const emptyState = document.getElementById('empty-state');
+            wrapper.innerHTML = '';
+            
+            let mainFiltered = currentCategory === 'biblio' 
+                ? userMovies.filter(m => m.status !== 'À voir') 
+                : userMovies.filter(m => m.status === 'À voir');
+            
+            const searchTerm = document.getElementById('search-input').value.toLowerCase().trim();
+            const filterGenre = document.getElementById('filter-genre').value;
+
+            if (searchTerm !== '') mainFiltered = mainFiltered.filter(m => m.title.toLowerCase().includes(searchTerm));
+            if (filterGenre !== 'all') mainFiltered = mainFiltered.filter(m => m.genre === filterGenre);
+            
+            if (mainFiltered.length === 0) {
+                emptyState.style.display = 'flex';
+                if (searchTerm || filterGenre !== 'all') {
+                    document.getElementById('empty-state-title').innerText = "Aucun résultat";
+                    document.getElementById('empty-state-desc').innerText = "Modifiez vos filtres ou votre recherche.";
+                } else {
+                    document.getElementById('empty-state-title').innerText = "Aucune œuvre ici";
+                    document.getElementById('empty-state-desc').innerText = isReadOnly ? "Rien à afficher pour le moment." : "Cliquez sur le bouton + pour ajouter une nouvelle œuvre.";
+                }
+                return;
+            }
+            emptyState.style.display = 'none';
+
+            const categoriesInUi = [...new Set(mainFiltered.map(m => m.genre))].sort();
+
+            categoriesInUi.forEach(genre => {
+                const moviesInGenre = mainFiltered.filter(m => m.genre === genre).sort((a, b) => {
+                    let ra = a.rating === '' || a.rating === null || isNaN(parseFloat(String(a.rating).replace(',', '.'))) ? -1 : parseFloat(String(a.rating).replace(',', '.'));
+                    let rb = b.rating === '' || b.rating === null || isNaN(parseFloat(String(b.rating).replace(',', '.'))) ? -1 : parseFloat(String(b.rating).replace(',', '.'));
+                    if (rb !== ra) return rb - ra; 
+                    return b.id - a.id; 
+                });
+                
+                const section = document.createElement('div');
+                section.className = 'category-section';
+                section.innerHTML = `<h3 class="category-title">${genre} <span style="font-size:12px; font-weight:normal; opacity:0.6; margin-left:8px;">(${moviesInGenre.length})</span></h3>`;
+                
+                const grid = document.createElement('div');
+                grid.className = 'movies-grid';
+                
+                if (!categoryPages[genre]) categoryPages[genre] = 1;
+                const visibleCount = categoryPages[genre] * FILMS_PER_PAGE;
+                const moviesToShow = moviesInGenre.slice(0, visibleCount);
+                
+                moviesToShow.forEach((movie, idx) => {
+                    let posterUrl = movie.poster.trim();
+                    let posterHtml = posterUrl.startsWith('http') 
+                        ? `<img src="${posterUrl}" onerror="this.parentElement.innerHTML='<div class=\\'fallback-poster\\'><svg width=\\'32\\' height=\\'32\\' viewBox=\\'0 0 24 24\\' fill=\\'none\\' stroke=\\'currentColor\\' stroke-width=\\'2\\'><rect x=\\'2\\' y=\\'2\\' width=\\'20\\' height=\\'20\\' rx=\\'2.18\\' ry=\\'2.18\\'></rect><line x1=\\'7\\' y1=\\'2\\' x2=\\'7\\' y2=\\'22\\'></line><line x1=\\'17\\' y1=\\'2\\' x2=\\'17\\' y2=\\'22\\'></line><line x1=\\'2\\' y1=\\'12\\' x2=\\'22\\' y2=\\'12\\'></line><line x1=\\'2\\' y1=\\'7\\' x2=\\'7\\' y2=\\'7\\'></line><line x1=\\'2\\' y1=\\'17\\' x2=\\'7\\' y2=\\'17\\'></line><line x1=\\'17\\' y1=\\'17\\' x2=\\'22\\' y2=\\'17\\'></line><line x1=\\'17\\' y1=\\'7\\' x2=\\'22\\' y2=\\'7\\'></line></svg></div>';" class="movie-poster" alt="">`
+                        : `<div class="fallback-poster"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg></div>`;
+                    
+                    let ratingStr = String(movie.rating).trim();
+                    let ratingDisplay = '';
+                    if (movie.status === 'À voir') ratingDisplay = '<span style="color:#888;">À voir</span>';
+                    else if (ratingStr === '?') ratingDisplay = '<span class="stat-badge"><svg width="10" height="10" viewBox="0 0 24 24" fill="var(--accent)" stroke="var(--accent)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> ?/10</span>';
+                    else if (ratingStr !== '' && !isNaN(parseFloat(ratingStr))) ratingDisplay = `<span class="stat-badge"><svg width="10" height="10" viewBox="0 0 24 24" fill="var(--accent)" stroke="var(--accent)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> ${ratingStr.replace('.', ',')}/10</span>`;
+                    else ratingDisplay = 'Non noté';
+                    
+                    let horrorDetailsHtml = '';
+                    if (movie.genre === 'Horreur') {
+                        let details = [];
+                        if (String(movie.scary_level).trim() !== '') details.push(`<span class="stat-badge"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg> ${String(movie.scary_level).replace('.', ',')}/5</span>`);
+                        if (String(movie.gore_level).trim() !== '') details.push(`<span class="stat-badge" style="color:#ff3b30;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"></path></svg> ${String(movie.gore_level).replace('.', ',')}/5</span>`);
+                        if (details.length > 0) horrorDetailsHtml = `<div class="movie-horror-stats">${details.join('<span style="opacity:0.3">•</span>')}</div>`;
+                    }
+                    
+                    const card = document.createElement('div');
+                    card.className = 'movie-card';
+                    card.style.setProperty('--i', Math.min(idx, 14));
+                    card.onclick = () => openDetailsModal(movie);
+                    card.innerHTML = `
+                        <div style="position:absolute; inset:0; z-index:1;">${posterHtml}</div>
+                        <div class="movie-info" style="z-index:2;">
+                            <div class="movie-title">${movie.title}</div>
+                            <div class="movie-meta"><span>${movie.type}</span><span>${ratingDisplay}</span></div>
+                            ${horrorDetailsHtml}
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+                
+                section.appendChild(grid);
+                
+                if (moviesInGenre.length > visibleCount) {
+                    const nextCount = Math.min(moviesInGenre.length - visibleCount, FILMS_PER_PAGE);
+                    const btnMore = document.createElement('button');
+                    btnMore.className = 'btn-more';
+                    btnMore.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg> Voir la suite <span style="opacity:0.6;font-size:11px;margin-left:5px;">(+${nextCount})</span>`;
+                    btnMore.onclick = () => {
+                        categoryPages[genre]++;
+                        let tempWrap = document.getElementById('categories-wrapper');
+                        tempWrap.style.transition = 'none'; 
+                        renderMovies();
+                        setTimeout(() => { tempWrap.style.transition = 'opacity 0.3s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)'; }, 50);
+                    };
+                    section.appendChild(btnMore);
+                }
+                wrapper.appendChild(section);
+            });
+        }
+
+        function loadCommunityNotes(title) {
+            const container = document.getElementById('det-community-notes');
+            let notesHtml = ''; let hasNotes = false;
+            
+            Object.keys(allCinemaData).forEach(u => {
+                // On cache ses propres notes ET celles du compte test (sauf si on est soi-même connecté en test)
+                if (u === currentUser || (currentUser !== 'test' && u === 'test')) return; 
+                
+                let userList = allCinemaData[u] || [];
+                let foundMovie = userList.find(m => (findKey(m, ['title', 'name', 'titre', 'nom']) || '').toLowerCase() === title.toLowerCase());
+                
+                if (foundMovie) {
+                    let isSaga = findKey(foundMovie, ['is_saga', 'saga']) === true || String(findKey(foundMovie, ['is_saga', 'saga'])).toLowerCase() === 'true';
+                    let subSagas = findKey(foundMovie, ['sagas', 'saga_details']) || [];
+                    let ratingVal = findKey(foundMovie, ['rating', 'note', 'score']);
+                    
+                    if (isSaga && subSagas.length > 0) {
+                        let computedAvg = calculateSagaAverage(subSagas);
+                        if (computedAvg !== '') ratingVal = computedAvg;
+                    }
+                    
+                    if (ratingVal !== null && ratingVal !== undefined && String(ratingVal).trim() !== '' && String(ratingVal) !== '?') {
+                        hasNotes = true;
+                        notesHtml += `<div class="community-note-item"><span class="community-user"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> ${u}</span><span style="font-weight:bold; color:var(--accent); display:flex; align-items:center; gap:4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> ${String(ratingVal).replace('.', ',')}/10</span></div>`;
+                    }
+                }
+            });
+            container.innerHTML = hasNotes ? notesHtml : '<span style="opacity:0.6;">Personne d\'autre n\'a noté cette œuvre.</span>';
+        }
+
+        function openDetailsModal(movie) {
+            let posterUrl = movie.poster.trim();
+            let posterHtml = posterUrl.startsWith('http') 
+                ? `<img src="${posterUrl}" onerror="this.parentElement.innerHTML='<div class=\\'fallback-poster\\'><svg width=\\'40\\' height=\\'40\\' viewBox=\\'0 0 24 24\\' fill=\\'none\\' stroke=\\'currentColor\\' stroke-width=\\'2\\'><rect x=\\'2\\' y=\\'2\\' width=\\'20\\' height=\\'20\\' rx=\\'2.18\\' ry=\\'2.18\\'></rect><line x1=\\'7\\' y1=\\'2\\' x2=\\'7\\' y2=\\'22\\'></line><line x1=\\'17\\' y1=\\'2\\' x2=\\'17\\' y2=\\'22\\'></line><line x1=\\'2\\' y1=\\'12\\' x2=\\'22\\' y2=\\'12\\'></line><line x1=\\'2\\' y1=\\'7\\' x2=\\'7\\' y2=\\'7\\'></line><line x1=\\'2\\' y1=\\'17\\' x2=\\'7\\' y2=\\'17\\'></line><line x1=\\'17\\' y1=\\'17\\' x2=\\'22\\' y2=\\'17\\'></line><line x1=\\'17\\' y1=\\'7\\' x2=\\'22\\' y2=\\'7\\'></line></svg></div>';" style="width:100%; height:100%; object-fit:cover;" alt="">`
+                : `<div class="fallback-poster" style="height:100%;"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg></div>`;
+
+            let posterStatus = posterUrl.startsWith('http') ? `<a href="${posterUrl}" target="_blank" style="color:var(--accent); text-decoration:none; display:flex; align-items:center; justify-content:flex-end; gap:4px;">Lien <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg></a>` : `<span style="color:#888;">Aucune</span>`;
+            
+            let ratingStr = String(movie.rating).trim();
+            let noteDetail = '<span style="color:#888;">Non noté</span>';
+            if (movie.status === 'À voir') noteDetail = '<span style="color:#888;">-</span>';
+            else if (ratingStr === '?') noteDetail = '<span style="display:flex; align-items:center; gap:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> ? / 10</span>';
+            else if (ratingStr !== '' && !isNaN(parseFloat(ratingStr))) noteDetail = `<span style="display:flex; align-items:center; gap:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> ${ratingStr.replace('.', ',')} / 10</span>`;
+
+            document.getElementById('details-poster-container').innerHTML = posterHtml;
+            document.getElementById('det-title').innerText = movie.title;
+            document.getElementById('det-type').innerText = movie.type;
+            document.getElementById('det-genre').innerText = movie.genre;
+            document.getElementById('det-status').innerText = movie.status;
+            document.getElementById('det-rating').innerHTML = noteDetail;
+            document.getElementById('det-platform').innerText = movie.platform || '-';
+            document.getElementById('det-poster-status').innerHTML = posterStatus;
+            
+            if (movie.genre === 'Horreur') {
+                document.getElementById('line-scary-level').style.display = 'flex';
+                document.getElementById('line-gore-level').style.display = 'flex';
+                document.getElementById('det-scary-level').innerHTML = String(movie.scary_level).trim() !== '' ? `<span style="display:flex; align-items:center; gap:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg> ${String(movie.scary_level).replace('.', ',')} / 5</span>` : 'Non renseigné';
+                document.getElementById('det-gore-level').innerHTML = String(movie.gore_level).trim() !== '' ? `<span style="display:flex; align-items:center; gap:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"></path></svg> ${String(movie.gore_level).replace('.', ',')} / 5</span>` : 'Non renseigné';
+            } else {
+                document.getElementById('line-scary-level').style.display = 'none';
+                document.getElementById('line-gore-level').style.display = 'none';
+            }
+
+            let sagaHtml = '';
+            if (movie.is_saga && movie.sagas && movie.sagas.length > 0) {
+                sagaHtml += '<div style="margin-top: 15px; border-top: 1px solid rgba(128,128,128,0.2); padding-top: 15px;"><div style="font-weight:bold; margin-bottom:10px; font-size:11px; opacity:0.6; text-transform:uppercase;">Liste des œuvres de la saga :</div>';
+                movie.sagas.forEach(s => {
+                    let sRatingStr = String(s.rating).trim(); let subRating = '-';
+                    if (movie.status !== 'À voir') {
+                        if (sRatingStr === '?') subRating = '<span style="display:flex; align-items:center; gap:4px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> ?/10</span>';
+                        else if (sRatingStr !== '' && !isNaN(parseFloat(sRatingStr.replace(',', '.')))) subRating = `<span style="display:flex; align-items:center; gap:4px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> ${sRatingStr.replace('.', ',')}/10</span>`;
+                    }
+                    sagaHtml += `<div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;"><span style="opacity:0.9;">${s.name}</span><span style="font-weight:bold; color:var(--accent);">${subRating}</span></div>`;
+                });
+                sagaHtml += '</div>';
+            }
+            document.getElementById('det-sagas-list').innerHTML = sagaHtml;
+            loadCommunityNotes(movie.title);
+
+            document.getElementById('det-action-buttons').style.display = isReadOnly ? 'none' : 'flex';
+            document.getElementById('det-delete-btn').onclick = () => { deleteMovie(movie.id); closeDetailsModal(); };
+            document.getElementById('det-edit-btn').onclick = () => { editMovie(movie.id); };
+            document.getElementById('details-modal').classList.add('show');
+        }
+
+        function closeDetailsModal() { document.getElementById('details-modal').classList.remove('show'); }
+
+        function loadUsersList() {
+            const selector = document.getElementById('user-selector');
+            Object.keys(allCinemaData).forEach(u => {
+                if (u !== currentUser && (currentUser === 'test' || u !== 'test')) {
+                    let opt = document.createElement('option');
+                    opt.value = u; opt.innerText = u; selector.appendChild(opt);
+                }
+            });
+        }
+
+        function switchUserView(username) {
+            let wrapper = document.getElementById('categories-wrapper');
+            wrapper.style.opacity = '0';
+            setTimeout(() => {
+                if (username === 'me' || username === currentUser) {
+                    isReadOnly = false;
+                    userMovies = processMovies(allCinemaData[currentUser] || []);
+                } else {
+                    isReadOnly = true;
+                    userMovies = processMovies(allCinemaData[username] || []);
+                }
+                document.getElementById('search-input').value = '';
+                updateFilterDropdown();
+                
+                document.getElementById('fab-add').style.display = isReadOnly ? 'none' : 'flex';
+
+                document.getElementById('tab-biblio').classList.add('active');
+                document.getElementById('tab-avoir').classList.remove('active');
+                currentCategory = 'biblio';
+                updateTabSlider();
+                
+                renderMovies();
+                wrapper.style.transform = 'translateX(30px)';
+                void wrapper.offsetWidth;
+                wrapper.style.opacity = '1';
+                wrapper.style.transform = 'translateX(0)';
+            }, 300);
+        }
+
+        function toggleAdvancedSearch() {
+            const container = document.getElementById('advanced-search-container');
+            container.style.display = container.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function toggleRatingState() {
+            const isAvoir = document.getElementById('m-status').value === 'À voir';
+            const isSaga = document.getElementById('m-saga').checked;
+            const ratingInput = document.getElementById('m-rating');
+            
+            if (isAvoir || isSaga) {
+                ratingInput.value = ''; 
+                ratingInput.disabled = true; 
+                ratingInput.style.opacity = '0.3'; 
+                ratingInput.placeholder = isSaga ? "Calculé (Saga)" : "Pas de note";
+            } else {
+                ratingInput.disabled = false; 
+                ratingInput.style.opacity = '1'; 
+                ratingInput.placeholder = "Note /10 (ex: 8,5 ou ?)";
+            }
+            
+            document.querySelectorAll('.saga-item .s-rating').forEach(input => {
+                if (isAvoir) { input.value = ''; input.disabled = true; input.style.opacity = '0.3'; input.placeholder = "-"; }
+                else { input.disabled = false; input.style.opacity = '1'; input.placeholder = "Note"; }
+            });
+        }
+
+        function toggleHorrorField() {
+            const genre = document.getElementById('m-genre').value;
+            const horrorContainer = document.getElementById('horror-level-container');
+            
+            if (genre === 'Horreur') {
+                horrorContainer.style.display = 'flex';
+            } else {
+                horrorContainer.style.display = 'none';
+                document.getElementById('m-scary-level').value = '';
+                document.getElementById('m-gore-level').value = '';
+            }
+        }
+
+        function toggleSagaEditor() { 
+            const isSaga = document.getElementById('m-saga').checked;
+            document.getElementById('sagas-editor').style.display = isSaga ? 'block' : 'none'; 
+            toggleRatingState(); 
+        }
+
+        function addSubMovie(name = '', rating = '') {
+            const isAvoir = document.getElementById('m-status').value === 'À voir';
+            const container = document.getElementById('sagas-list-container');
+            const item = document.createElement('div');
+            item.className = 'saga-item';
+            let safeRating = String(rating).replace('.', ',');
+            
+            item.innerHTML = `
+                <input type="text" class="s-name" placeholder="Titre" value="${name}" style="flex:2;">
+                <input type="text" class="s-rating" placeholder="Note" value="${safeRating}" style="flex:1; opacity:${isAvoir ? '0.3':'1'};" ${isAvoir ? 'disabled':''}>
+                <button type="button" class="btn-remove-saga" onclick="this.parentElement.remove()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            `;
+            container.appendChild(item);
+        }
+
+        const tmdbGenres = {
+            28: 'Action', 12: 'Aventure', 16: 'Animation', 35: 'Comédie', 80: 'Policier',
+            99: 'Documentaire', 18: 'Drame', 10751: 'Famille', 14: 'Fantastique',
+            36: 'Historique', 27: 'Horreur', 10402: 'Comédie musicale', 9648: 'Policier',
+            10749: 'Romance', 878: 'Sci-Fi', 10770: 'Autre', 53: 'Thriller', 10752: 'Guerre',
+            37: 'Western', 10759: 'Action', 10765: 'Fantastique', 10768: 'Guerre' 
+        };
+
+        async function fetchMovieData() {
+            const title = document.getElementById('m-title').value.trim();
+            const year = document.getElementById('m-search-year').value.trim();
+            if (!title) { alert("Veuillez d'abord entrer un titre !"); return; }
+
+            const btn = document.querySelector('button[title="Recherche Auto (TMDB / OMDb)"]');
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>';
+
+            try {
+                // 1. TMDB
+                let tmdbUrl = `https://films.invalid/recherche?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(title)}&language=fr-FR`;
+                let tmdbRes = await fetch(tmdbUrl);
+                let tmdbData = await tmdbRes.json();
+
+                if (tmdbData.results && tmdbData.results.length > 0) {
+                    let result = tmdbData.results.find(r => r.media_type === 'movie' || r.media_type === 'tv');
+
+                    if (result) {
+                        if (result.poster_path) document.getElementById('m-poster').value = `https://image.tmdb.org/t/p/w500${result.poster_path}`;
+
+                        const typeSelect = document.getElementById('m-type');
+                        if (result.media_type === 'tv') typeSelect.value = 'Série';
+                        else typeSelect.value = 'Film';
+
+                        if (result.genre_ids && result.genre_ids.length > 0) {
+                            const genreSelect = document.getElementById('m-genre');
+                            let mainGenreId = result.genre_ids[0];
+                            let matchedGenre = tmdbGenres[mainGenreId];
+                            if (matchedGenre) {
+                                genreSelect.value = matchedGenre;
+                                toggleHorrorField();
+                            }
+                        }
+                        btn.innerHTML = orig;
+                        return;
+                    }
+                }
+
+                // 2. OMDB
+                let omdbUrl = `https://films.invalid/?t=${encodeURIComponent(title)}&apikey=${OMDB_API_KEY}&lang=fr`;
+                if (year) omdbUrl += `&y=${encodeURIComponent(year)}`;
+
+                let omdbRes = await fetch(omdbUrl);
+                let omdbData = await omdbRes.json();
+
+                if (omdbData.Response === "True") {
+                    if (omdbData.Poster && omdbData.Poster !== "N/A") document.getElementById('m-poster').value = omdbData.Poster;
+
+                    if (omdbData.Type) {
+                        const typeSelect = document.getElementById('m-type');
+                        if (omdbData.Type.toLowerCase() === 'series') typeSelect.value = 'Série';
+                        else if (omdbData.Type.toLowerCase() === 'movie') typeSelect.value = 'Film';
+                    }
+
+                    if (omdbData.Genre && omdbData.Genre !== "N/A") {
+                        const mainGenre = omdbData.Genre.split(',')[0].trim().toLowerCase();
+                        const genreSelect = document.getElementById('m-genre');
+                        const genreMap = {
+                            'action': 'Action', 'animation': 'Animation', 'adventure': 'Aventure',
+                            'biography': 'Biopic', 'comedy': 'Comédie', 'documentary': 'Documentaire',
+                            'drama': 'Drame', 'family': 'Famille', 'fantasy': 'Fantastique',
+                            'war': 'Guerre', 'history': 'Historique', 'horror': 'Horreur',
+                            'crime': 'Policier', 'mystery': 'Policier', 'romance': 'Romance',
+                            'sci-fi': 'Sci-Fi', 'sport': 'Sport', 'thriller': 'Thriller',
+                            'western': 'Western', 'musical': 'Comédie musicale'
+                        };
+                        let matchedGenre = genreMap[mainGenre];
+                        if (matchedGenre) {
+                            genreSelect.value = matchedGenre;
+                            toggleHorrorField();
+                        }
+                    }
+                } else {
+                    alert("Œuvre introuvable sur TMDB ni sur OMDb.");
+                }
+            } catch (e) {
+                console.error(e);
+                alert("Erreur de connexion aux API.");
+            } finally {
+                btn.innerHTML = orig;
+            }
+        }
+
+        function openModal() {
+            document.getElementById('add-modal').classList.add('show');
+            document.getElementById('movie-form').reset();
+            document.getElementById('m-id').value = ""; 
+            document.getElementById('m-status').value = currentCategory === 'avoir' ? 'À voir' : 'Déjà Vu';
+            document.getElementById('m-saga').checked = false;
+            document.getElementById('sagas-list-container').innerHTML = '';
+            document.getElementById('advanced-search-container').style.display = 'none';
+            toggleSagaEditor(); toggleHorrorField();
+            document.getElementById('m-title').focus();
+        }
+
+        function editMovie(id) {
+            closeDetailsModal(); 
+            const movie = userMovies.find(m => m.id === id);
+            if(!movie) return;
+            document.getElementById('m-id').value = movie.id;
+            document.getElementById('m-title').value = movie.title;
+            document.getElementById('m-type').value = movie.type;
+            document.getElementById('m-poster').value = movie.poster;
+            document.getElementById('m-status').value = movie.status === 'Vu' ? 'Déjà Vu' : movie.status;
+            document.getElementById('m-platform').value = movie.platform === '-' ? '' : movie.platform;
+            
+            const selectGenre = document.getElementById('m-genre');
+            selectGenre.value = movie.genre;
+            if (selectGenre.selectedIndex === -1) {
+                const clean = movie.genre.replace(/[^a-zA-Z-éèê ]/g, "").trim().toLowerCase();
+                for (let i = 0; i < selectGenre.options.length; i++) {
+                    if (selectGenre.options[i].value.toLowerCase().includes(clean)) { selectGenre.selectedIndex = i; break; }
+                }
+                if(selectGenre.selectedIndex === -1) selectGenre.value = "Autre";
+            }
+            
+            toggleHorrorField();
+            if (movie.genre === 'Horreur') {
+                document.getElementById('m-scary-level').value = movie.scary_level ? String(movie.scary_level).replace(',', '.') : '';
+                document.getElementById('m-gore-level').value = movie.gore_level ? String(movie.gore_level).replace(',', '.') : '';
+            }
+            
+            document.getElementById('m-saga').checked = movie.is_saga;
+            toggleSagaEditor(); 
+            if (movie.status !== 'À voir' && !movie.is_saga) document.getElementById('m-rating').value = String(movie.rating).trim().replace('.', ',');
+            
+            document.getElementById('sagas-list-container').innerHTML = '';
+            if (movie.is_saga && movie.sagas) movie.sagas.forEach(s => addSubMovie(s.name, movie.status === 'À voir' ? '' : s.rating));
+            
+            document.getElementById('modal-title-text').innerText = "Modifier l'œuvre";
+            document.getElementById('add-modal').classList.add('show');
+        }
+
+        function closeModal() { document.getElementById('add-modal').classList.remove('show'); }
+
+        async function saveMovie(e) {
+            e.preventDefault();
+            const editId = document.getElementById('m-id').value;
+            const finalId = editId ? parseInt(editId) : Date.now();
+            const status = document.getElementById('m-status').value;
+            const isSaga = document.getElementById('m-saga').checked;
+            
+            let sagasList = [];
+            if (isSaga) {
+                document.querySelectorAll('.saga-item').forEach(item => {
+                    let name = item.querySelector('.s-name').value.trim();
+                    let rating = item.querySelector('.s-rating').value.trim();
+                    let safe = rating === '?' ? '?' : (rating !== '' ? rating.replace(',', '.') : '');
+                    if (status === 'À voir') safe = '';
+                    if (name) sagasList.push({ name, rating: safe });
+                });
+            }
+
+            let safeRating = '';
+            if (status === 'À voir') safeRating = '';
+            else if (isSaga && sagasList.length > 0) {
+                let sum = 0, count = 0;
+                sagasList.forEach(s => { let parsed = parseFloat(s.rating); if (!isNaN(parsed)) { sum += parsed; count++; } });
+                safeRating = count > 0 ? (sum / count).toFixed(1) : '';
+            } else if (!isSaga) {
+                let raw = document.getElementById('m-rating').value.trim();
+                safeRating = raw === '?' ? '?' : (raw !== '' ? raw.replace(',', '.') : '');
+            }
+            
+            let safeScary = '', safeGore = '';
+            if (document.getElementById('m-genre').value === 'Horreur') {
+                let scaryRaw = document.getElementById('m-scary-level').value.trim();
+                let goreRaw = document.getElementById('m-gore-level').value.trim();
+                safeScary = scaryRaw !== '' ? scaryRaw.replace(',', '.').replace(/[^0-9.]/g, '') : '';
+                safeGore = goreRaw !== '' ? goreRaw.replace(',', '.').replace(/[^0-9.]/g, '') : '';
+            }
+
+            const newMovie = {
+                id: finalId, title: document.getElementById('m-title').value, type: document.getElementById('m-type').value,
+                genre: document.getElementById('m-genre').value, poster: document.getElementById('m-poster').value,
+                stream_link: '', status: status, rating: safeRating,
+                scary_level: safeScary, gore_level: safeGore, is_saga: isSaga, sagas: sagasList, platform: document.getElementById('m-platform').value || '-'
+            };
+
+            if (editId) {
+                await fetch(`/api/cinema/delete/${editId}`, { method: 'POST' });
+                let idx = userMovies.findIndex(m => m.id == editId); if(idx > -1) userMovies.splice(idx, 1);
+                let dIdx = allCinemaData[currentUser].findIndex(m => findKey(m, ['id']) == editId); if (dIdx > -1) allCinemaData[currentUser].splice(dIdx, 1);
+            }
+
+            const response = await fetch('/api/cinema/save', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newMovie)
+            });
+            
+            if ((await response.json()).statut === "succes") {
+                userMovies.push(newMovie); allCinemaData[currentUser].push(newMovie);
+                categoryPages = {}; let temp = document.getElementById('categories-wrapper'); temp.style.transition = 'none';
+                currentCategory = newMovie.status === 'À voir' ? 'avoir' : 'biblio';
+                document.getElementById('tab-biblio').classList.remove('active'); document.getElementById('tab-avoir').classList.remove('active');
+                document.getElementById(`tab-${currentCategory}`).classList.add('active'); updateTabSlider();
+                
+                document.getElementById('search-input').value = ''; updateFilterDropdown(); renderMovies();
+                setTimeout(() => { temp.style.transition = 'opacity 0.3s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)'; }, 50);
+                closeModal();
+            } else { alert("Erreur d'enregistrement."); }
+        }
+
+        async function deleteMovie(id) {
+            if(confirm("Supprimer cette œuvre ?")) {
+                const response = await fetch(`/api/cinema/delete/${id}`, { method: 'POST' });
+                if(response.ok) {
+                    let idx = userMovies.findIndex(m => m.id === id); if(idx > -1) userMovies.splice(idx, 1);
+                    let dIdx = allCinemaData[currentUser].findIndex(m => findKey(m, ['id']) == id); if (dIdx > -1) allCinemaData[currentUser].splice(dIdx, 1);
+                    updateFilterDropdown(); renderMovies();
+                }
+            }
+        }
+
+        window.addEventListener('load', () => { 
+            updateFilterDropdown(); renderMovies(); renderStreamingFooter();
+            setTimeout(updateTabSlider, 100); loadUsersList();
+        });
+        window.addEventListener('resize', updateTabSlider);
+
+        /* === iOS Liquid Glass : ondulation au toucher + reflet qui suit le pointeur === */
+        (function () {
+            const PRESS = 'button, .btn-back, .stream-btn-link, .movie-card';
+            const LIGHT = '.movie-card, .btn, .fab, .btn-back, .btn-more, .stream-btn-link';
+
+            document.addEventListener('pointerdown', e => {
+                const el = e.target.closest(PRESS);
+                if (!el || el.disabled) return;
+                const rect = el.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height) * 2.2;
+                const r = document.createElement('span');
+                r.className = 'ripple';
+                r.style.width = r.style.height = size + 'px';
+                r.style.left = (e.clientX - rect.left - size / 2) + 'px';
+                r.style.top = (e.clientY - rect.top - size / 2) + 'px';
+                el.appendChild(r);
+                r.addEventListener('animationend', () => r.remove());
+            }, { passive: true });
+
+            let frame = null;
+            document.addEventListener('pointermove', e => {
+                const el = e.target.closest && e.target.closest(LIGHT);
+                if (!el || frame) return;
+                frame = requestAnimationFrame(() => {
+                    frame = null;
+                    const r = el.getBoundingClientRect();
+                    el.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+                    el.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+                });
+            }, { passive: true });
+        })();
+
+    </script>
+</body>
+</html>

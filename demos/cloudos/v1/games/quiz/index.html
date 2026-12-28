@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<script src="/demos/cloudos/moteur.js" data-version="v1" data-maintenant="1796319720000"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Srv Quiz - CloudOS</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #05060B;
+            --text-main: #F5F7FA;
+            --text-muted: rgba(235, 240, 255, 0.62);
+            --accent: #FF9F0A;
+            --accent-gradient: linear-gradient(180deg, #FFB340 0%, #FF9F0A 45%, #FF5A3C 100%);
+            --accent-glow: rgba(255, 159, 10, 0.5);
+            --success: #30D158;
+            --danger: #FF453A;
+            --warning: #FF9F0A;
+
+            /* Liquid Glass */
+            --glass-fill: linear-gradient(160deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.05) 55%, rgba(255,255,255,0.09) 100%);
+            --glass-fill-strong: linear-gradient(160deg, rgba(255,255,255,0.23) 0%, rgba(255,255,255,0.09) 55%, rgba(255,255,255,0.14) 100%);
+            --glass-blur: blur(26px) saturate(190%);
+            --glass-edge: inset 0 1px 0.5px rgba(255,255,255,0.45), inset 0 0 0 1px rgba(255,255,255,0.09), inset 0 -10px 18px -10px rgba(255,255,255,0.10);
+            --glass-shadow: 0 12px 34px rgba(0,0,0,0.35);
+            --element: rgba(255,255,255,0.08);
+            --border: rgba(255,255,255,0.12);
+
+            /* Mouvement */
+            --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --smooth: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif; background-color: var(--bg); color: var(--text-main); margin: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0; min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased; letter-spacing: -0.01em; }
+
+        /* Fond lumineux que le verre vient réfracter */
+        .bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+        .bg i { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.5; animation: drift 24s ease-in-out infinite alternate; }
+        .bg i:nth-child(1) { width: 46vmax; height: 46vmax; background: #FF9F0A; top: -14vmax; left: -12vmax; }
+        .bg i:nth-child(2) { width: 40vmax; height: 40vmax; background: #FF375F; top: 18vmax; right: -14vmax; animation-duration: 30s; animation-delay: -8s; }
+        .bg i:nth-child(3) { width: 36vmax; height: 36vmax; background: #5E5CE6; bottom: -16vmax; left: 20vw; opacity: 0.4; animation-duration: 36s; animation-delay: -15s; }
+        @keyframes drift {
+            from { transform: translate3d(0, 0, 0) scale(1); }
+            to   { transform: translate3d(6vmax, 5vmax, 0) scale(1.15); }
+        }
+
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 16px 30px; background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03)); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: inset 0 -1px 0 rgba(255,255,255,0.12), inset 0 1px 0.5px rgba(255,255,255,0.3); position: sticky; top: 0; z-index: 10; }
+        nav > div { font-weight: 800; font-size: 22px; letter-spacing: -0.03em; }
+
+        .container { padding: 30px; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; position: relative; z-index: 1; }
+        .card { background: var(--glass-fill); border-radius: 36px; padding: 35px; box-shadow: var(--glass-edge), var(--glass-shadow); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
+        .card h2 { font-weight: 700 !important; letter-spacing: -0.02em; }
+
+        .view-section { display: none; animation: viewEnter 0.6s var(--spring) forwards; }
+        @keyframes viewEnter {
+            0% { opacity: 0; transform: scale(0.94) translateY(18px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* ========== BOUTONS : base commune ========== */
+        .btn, .btn-back, .select-btn, .answer-btn {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+            cursor: pointer;
+            font-family: inherit;
+            transition: transform 0.45s var(--spring), background 0.3s ease, box-shadow 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+            will-change: transform;
+        }
+        /* Reflet spéculaire qui balaie le bouton */
+        .btn::after, .btn-back::after, .select-btn::after, .answer-btn::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.45) 50%, transparent 70%);
+            transform: translateX(-130%);
+            pointer-events: none;
+        }
+        .btn:hover::after, .btn-back:hover::after, .select-btn:hover::after, .answer-btn:hover::after {
+            transform: translateX(130%);
+            transition: transform 0.75s var(--smooth);
+        }
+        .btn:focus-visible, .btn-back:focus-visible, .select-btn:focus-visible, .answer-btn:focus-visible, .search-input:focus-visible { outline: 2px solid rgba(255,190,90,0.95); outline-offset: 3px; }
+
+        /* Onde au clic (injectée en JS) */
+        .ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.45); transform: scale(0); animation: ripple 0.65s ease-out forwards; pointer-events: none; z-index: -1; }
+        @keyframes ripple { to { transform: scale(3.2); opacity: 0; } }
+
+        /* Bouton retour */
+        .btn-back { padding: 10px 20px; border-radius: 999px; font-size: 14px; font-weight: 600; text-decoration: none; border: none; background: var(--glass-fill); box-shadow: var(--glass-edge); color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+        .btn-back:hover { transform: translateY(-2px) scale(1.05); background: var(--glass-fill-strong); }
+        .btn-back:active { transform: scale(0.92); transition-duration: 0.12s; }
+
+        /* Boutons principaux */
+        .btn { padding: 16px 20px; border-radius: 999px; border: none; font-weight: 600; font-size: 16px; width: 100%; text-align: center; color: var(--text-main); }
+        .btn:hover { transform: translateY(-3px) scale(1.02); }
+        .btn:active { transform: scale(0.94); transition-duration: 0.12s; }
+        .btn-primary { background: var(--accent-gradient); color: #fff; text-shadow: 0 1px 2px rgba(120,40,0,0.35); box-shadow: inset 0 1px 0.5px rgba(255,255,255,0.65), inset 0 -8px 14px -8px rgba(150,40,0,0.55), 0 8px 24px rgba(255,120,10,0.4); }
+        .btn-primary:hover { box-shadow: inset 0 1px 0.5px rgba(255,255,255,0.75), inset 0 -8px 14px -8px rgba(150,40,0,0.55), 0 14px 36px var(--accent-glow); }
+        .btn-outline { background: var(--glass-fill); border: 1px solid rgba(255,255,255,0.1); box-shadow: var(--glass-edge); color: var(--text-main); }
+        .btn-outline:hover { background: var(--glass-fill-strong); }
+
+        .form-group { margin-bottom: 25px; position: relative; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 12px; padding-left: 6px; }
+
+        /* THEMES */
+        .theme-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+        .select-btn { background: var(--glass-fill); box-shadow: var(--glass-edge); border: none; color: var(--text-muted); font-size: 15px; font-weight: 600; text-align: center; }
+        .theme-opt { flex: 1 1 150px; padding: 16px 12px; border-radius: 999px; }
+        .select-btn:hover { background: var(--glass-fill-strong); color: var(--text-main); transform: translateY(-3px) scale(1.04); }
+        .select-btn:active { transform: scale(0.92); transition-duration: 0.12s; }
+        .select-btn.selected { background: linear-gradient(160deg, rgba(255,179,64,0.55), rgba(255,95,60,0.3)); color: #fff; transform: scale(1.04); box-shadow: inset 0 1px 0.5px rgba(255,220,170,0.7), inset 0 0 0 1px rgba(255,159,10,0.55), 0 0 26px rgba(255,159,10,0.4); }
+
+        /* RECHERCHE JOUEURS */
+        .search-input { width: 100%; background: rgba(0,0,0,0.28); border: 1px solid transparent; box-shadow: inset 0 1px 3px rgba(0,0,0,0.45), inset 0 -1px 0 rgba(255,255,255,0.08); color: var(--text-main); padding: 16px 22px; border-radius: 999px; outline: none; font-size: 16px; font-family: inherit; transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease; }
+        .search-input:focus { border-color: rgba(255,159,10,0.85); background: rgba(0,0,0,0.38); box-shadow: inset 0 1px 3px rgba(0,0,0,0.45), 0 0 0 4px rgba(255,159,10,0.25); }
+        .search-input::placeholder { color: rgba(235,240,255,0.35); }
+
+        .dropdown-menu { display: none; position: absolute; top: calc(100% + 6px); left: 0; width: 100%; background: linear-gradient(160deg, rgba(70,74,98,0.82), rgba(34,37,54,0.84)); border-radius: 26px; max-height: 190px; overflow-y: auto; z-index: 100; box-shadow: inset 0 1px 0.5px rgba(255,255,255,0.4), inset 0 0 0 1px rgba(255,255,255,0.08), 0 18px 50px rgba(0,0,0,0.6); backdrop-filter: blur(30px) saturate(190%); -webkit-backdrop-filter: blur(30px) saturate(190%); padding: 8px; }
+        .dropdown-item { padding: 13px 18px; cursor: pointer; font-size: 15px; font-weight: 600; border-radius: 999px; transition: background 0.25s ease, color 0.25s ease, transform 0.4s var(--spring); color: var(--text-muted); }
+        .dropdown-item:hover { background: rgba(255,255,255,0.12); color: var(--text-main); transform: translateX(6px); }
+        .dropdown-item:active { transform: scale(0.96); }
+
+        .selected-players-container { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+        .player-pill { display: flex; align-items: center; gap: 8px; background: linear-gradient(160deg, rgba(255,179,64,0.4), rgba(255,95,60,0.2)); box-shadow: inset 0 1px 0.5px rgba(255,220,170,0.6), inset 0 0 0 1px rgba(255,159,10,0.4); color: #fff; padding: 8px 12px 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; animation: pillIn 0.5s var(--spring) forwards; }
+        @keyframes pillIn { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+        .player-pill .remove-btn { cursor: pointer; color: #fff; background: rgba(255,255,255,0.18); width: 20px; height: 20px; border-radius: 50%; font-size: 15px; line-height: 1; font-weight: 700; display: flex; align-items: center; justify-content: center; transition: transform 0.45s var(--spring), background 0.25s ease; }
+        .player-pill .remove-btn:hover { background: var(--danger); transform: rotate(90deg) scale(1.2); }
+        .player-pill .remove-btn:active { transform: scale(0.8); }
+
+        /* TIMELINE ET JEU */
+        #game-view { text-align: center; }
+        .theme-chip { display: inline-block; padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--text-muted); background: var(--glass-fill); box-shadow: var(--glass-edge); }
+        .timer-container { position: relative; width: 100%; height: 14px; background: rgba(0,0,0,0.4); border-radius: 999px; overflow: hidden; margin: 25px 0; box-shadow: inset 0 2px 5px rgba(0,0,0,0.6), inset 0 -1px 0 rgba(255,255,255,0.1); }
+        .timer-container::after { content: ""; position: absolute; inset: 0 0 50% 0; background: linear-gradient(180deg, rgba(255,255,255,0.35), transparent); border-radius: 999px; pointer-events: none; }
+        .timer-fill { height: 100%; background: linear-gradient(90deg, #30D158, #00E5FF); width: 100%; border-radius: 999px; transition: width 0.1s linear, background-color 0.4s ease, box-shadow 0.4s ease; box-shadow: 0 0 12px rgba(48,209,88,0.5); }
+
+        .question-text { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 30px; line-height: 1.35; animation: viewEnter 0.5s var(--spring) forwards; }
+
+        .answers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .answer-btn { padding: 20px 24px; font-size: 17px; font-weight: 600; background: var(--glass-fill); border: none; box-shadow: var(--glass-edge); border-radius: 28px; color: var(--text-main); animation: answerIn 0.6s var(--spring) backwards; }
+        @keyframes answerIn { from { opacity: 0; transform: translateY(22px) scale(0.92); } }
+        .answer-btn:hover { background: var(--glass-fill-strong); transform: translateY(-3px) scale(1.03); }
+        .answer-btn:active { transform: scale(0.93); transition-duration: 0.12s; }
+
+        .answer-btn.selected-ans { box-shadow: inset 0 1px 0.5px rgba(255,220,170,0.7), inset 0 0 0 2px var(--accent), 0 0 26px rgba(255,159,10,0.4) !important; background: linear-gradient(160deg, rgba(255,179,64,0.45), rgba(255,95,60,0.25)) !important; transform: scale(0.98); animation: selPop 0.5s var(--spring); }
+        @keyframes selPop { 0% { transform: scale(0.9); } 100% { transform: scale(0.98); } }
+        .answer-btn.correct { background: linear-gradient(160deg, rgba(48,209,88,0.55), rgba(48,209,88,0.2)) !important; box-shadow: inset 0 1px 0.5px rgba(190,255,205,0.7), inset 0 0 0 2px var(--success) !important; color: #fff !important; animation: popCorrect 0.7s var(--spring) forwards; }
+        .answer-btn.wrong { background: linear-gradient(160deg, rgba(255,69,58,0.55), rgba(255,69,58,0.2)) !important; box-shadow: inset 0 1px 0.5px rgba(255,190,185,0.7), inset 0 0 0 2px var(--danger) !important; color: #fff !important; animation: shakeWrong 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards; }
+
+        @keyframes popCorrect {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.09); }
+            100% { transform: scale(1.03); }
+        }
+        @keyframes shakeWrong {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .leaderboard-item { display: flex; justify-content: space-between; padding: 15px 22px; background: var(--glass-fill); box-shadow: var(--glass-edge); border-radius: 999px; margin-bottom: 10px; font-weight: 600; font-size: 16px; opacity: 0; animation: slideIn 0.7s var(--spring) forwards; }
+        .leaderboard-item:first-child { background: linear-gradient(160deg, rgba(255,214,10,0.38), rgba(255,159,10,0.16)); box-shadow: inset 0 1px 0.5px rgba(255,240,170,0.7), inset 0 0 0 1px rgba(255,214,10,0.4); }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(34px) scale(0.96); } to { opacity: 1; transform: translateX(0) scale(1); } }
+
+        .lobby-player { display: flex; justify-content: space-between; align-items: center; padding: 13px 22px; background: var(--glass-fill); box-shadow: var(--glass-edge); border-radius: 999px; font-weight: 600; animation: pillIn 0.5s var(--spring); }
+
+        .invite-card { background: linear-gradient(160deg, rgba(255,179,64,0.3), rgba(255,95,60,0.14)); box-shadow: inset 0 1px 0.5px rgba(255,220,170,0.6), inset 0 0 0 1px rgba(255,159,10,0.4), var(--glass-shadow); padding: 14px 14px 14px 24px; border-radius: 999px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; animation: viewEnter 0.6s var(--spring) forwards; backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
+        .x2-badge { display: inline-block; background: linear-gradient(180deg, #FF6A5E, #FF453A); box-shadow: inset 0 1px 0.5px rgba(255,255,255,0.6), 0 4px 16px rgba(255,69,58,0.5); color: white; padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; margin-bottom: 14px; animation: pulse 1s ease-in-out infinite alternate; }
+        @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.1); } }
+
+        @media (max-width: 768px) {
+            .answers-grid { grid-template-columns: 1fr; }
+            .container { padding: 20px 16px; }
+            .card { padding: 26px 20px; border-radius: 30px; }
+            nav { padding: 14px 20px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <nav>
+        <div style="font-weight: 900; font-size: 20px; display: flex; align-items: center; gap: 10px;">
+            Srv Quiz
+        </div>
+        <a href="/demos/cloudos/v1/" class="btn-back">Retour</a>
+    </nav>
+
+    <div class="container">
+        <!-- VUE MENU -->
+        <div id="menu-view" class="view-section">
+            <div id="invites-container"></div>
+            
+            <div class="card">
+                <h2 style="margin-top: 0; margin-bottom: 25px; font-weight: 900; font-size: 24px;">Lancer une partie privée</h2>
+                
+                <div class="form-group">
+                    <label>Sélectionner les thèmes (Manches)</label>
+                    <div class="theme-grid">
+                        
+                        <div class="select-btn theme-opt" onclick="this.classList.toggle('selected')">Youtube FR</div>
+                        
+                        <div class="select-btn theme-opt" onclick="this.classList.toggle('selected')">Musique</div>
+                        
+                        <div class="select-btn theme-opt" onclick="this.classList.toggle('selected')">Histoire</div>
+                        
+                        <div class="select-btn theme-opt" onclick="this.classList.toggle('selected')">Pays et Capitale</div>
+                        
+                        <div class="select-btn theme-opt" onclick="this.classList.toggle('selected')">Jeux video</div>
+                        
+                        <div class="select-btn theme-opt" onclick="this.classList.toggle('selected')">Films et séries</div>
+                        
+                        <div class="select-btn theme-opt" onclick="this.classList.toggle('selected')">Le monde d&#39;Internet</div>
+                        
+                        <div class="select-btn theme-opt" onclick="this.classList.toggle('selected')">Cuisine</div>
+                        
+                        <div class="select-btn theme-opt" onclick="this.classList.toggle('selected')">Sciences</div>
+                        
+                        <div class="select-btn theme-opt" onclick="this.classList.toggle('selected')">Sport</div>
+                        
+                        <div class="select-btn theme-opt" onclick="this.classList.toggle('selected')">Nature et animaux</div>
+                        
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 35px; margin-bottom: 35px;">
+                    <label>Inviter des joueurs</label>
+                    <input type="text" id="player-search" class="search-input" placeholder="Rechercher un pseudo..." autocomplete="off" oninput="filterPlayers()">
+                    <div id="search-dropdown" class="dropdown-menu"></div>
+                    <div id="selected-players" class="selected-players-container"></div>
+                </div>
+
+                <button class="btn btn-primary" onclick="createGame()">Créer le salon</button>
+            </div>
+            
+            <div class="card" style="margin-top: 20px;">
+                <h2 style="margin-top: 0; font-weight: 900;">🌍 Classement Général</h2>
+                <div id="global-leaderboard-list">Chargement...</div>
+            </div>
+        </div>
+
+        <!-- VUE SALON -->
+        <div id="lobby-view" class="card view-section" style="text-align: center;">
+            <h2 style="font-weight: 900;">Salon d'attente</h2>
+            <p style="color: var(--text-muted); margin-bottom: 30px;">En attente des autres joueurs...</p>
+            <div id="lobby-players" style="margin-bottom: 30px; display: flex; flex-direction: column; gap: 10px;"></div>
+            <button class="btn btn-primary" id="start-game-btn" style="display: none; margin-bottom: 10px;" onclick="sendAction('start')">Démarrer la partie</button>
+            <button class="btn btn-outline" id="cancel-lobby-btn" style="display: none; border-color: rgba(255, 59, 48, 0.3); color: var(--danger);" onclick="cancelLobby()">Annuler le salon</button>
+        </div>
+
+        <!-- VUE JEU -->
+        <div id="game-view" class="card view-section">
+            <div id="x2-indicator" style="display: none;"><span class="x2-badge">SCORE x2</span></div>
+            <div class="theme-chip" id="theme-display">Thème</div>
+            
+            <div class="timer-container"><div class="timer-fill" id="timer-fill"></div></div>
+            
+            <div class="question-text" id="question-text">Chargement...</div>
+            <div class="answers-grid" id="answers-grid"></div>
+        </div>
+
+        <!-- VUE CLASSEMENT -->
+        <div id="leaderboard-view" class="card view-section">
+            <h2 style="font-weight: 900; text-align: center;">Classement de la partie</h2>
+            <div id="leaderboard-list" style="margin: 30px 0;"></div>
+            <button class="btn btn-primary" id="next-q-btn" style="display: none; margin-bottom: 10px;" onclick="sendAction('next_question')">Question Suivante</button>
+            <button class="btn btn-primary" id="end-btn" style="display: none; margin-bottom: 10px;" onclick="sendAction('end')">Terminer la partie</button>
+            <button class="btn btn-outline" id="leave-btn" style="display: none;" onclick="location.reload()">Quitter</button>
+        </div>
+    </div>
+
+    <script>
+        const currentUser = "alex";
+        const allUsers = ["camille", "lea", "lucas"];
+        let selectedPlayers = [];
+        
+        let currentGameId = null;
+        let gameState = null;
+        let questionsDb = null;
+        let pollInterval = null;
+        
+        let currentQuestion = null;
+        let hasAnswered = false; 
+        let currentSelection = -1; 
+        let currentPoints = 0; 
+        
+        const TIME_LIMIT = 15;
+
+        // Onde "liquid" au point de clic sur chaque bouton
+        document.addEventListener('pointerdown', (e) => {
+            const el = e.target.closest('.btn, .btn-back, .select-btn, .answer-btn');
+            // Les invitations sont re-rendues par le polling (comparaison innerHTML) : on n'y touche pas
+            if (!el || el.closest('#invites-container')) return;
+            const r = el.getBoundingClientRect();
+            const size = Math.max(r.width, r.height);
+            const dot = document.createElement('span');
+            dot.className = 'ripple';
+            dot.style.width = dot.style.height = size + 'px';
+            dot.style.left = (e.clientX - r.left - size / 2) + 'px';
+            dot.style.top = (e.clientY - r.top - size / 2) + 'px';
+            el.appendChild(dot);
+            dot.addEventListener('animationend', () => dot.remove());
+        });
+
+        // --- GESTION DE LA BARRE DE RECHERCHE ---
+        function filterPlayers() {
+            const val = document.getElementById('player-search').value.toLowerCase().replace('@', '');
+            const dropdown = document.getElementById('search-dropdown');
+            dropdown.innerHTML = '';
+            
+            if (!val) {
+                dropdown.style.display = 'none';
+                return;
+            }
+            
+            const filtered = allUsers.filter(u => u.toLowerCase().includes(val) && !selectedPlayers.includes(u));
+            
+            if (filtered.length > 0) {
+                filtered.forEach(u => {
+                    const div = document.createElement('div');
+                    div.className = 'dropdown-item';
+                    div.innerText = '@' + u;
+                    div.onclick = () => addPlayer(u);
+                    dropdown.appendChild(div);
+                });
+                dropdown.style.display = 'block';
+            } else {
+                dropdown.style.display = 'none';
+            }
+        }
+
+        function addPlayer(username) {
+            if (!selectedPlayers.includes(username)) {
+                selectedPlayers.push(username);
+                renderSelectedPlayers();
+            }
+            document.getElementById('player-search').value = '';
+            document.getElementById('search-dropdown').style.display = 'none';
+        }
+
+        function removePlayer(username) {
+            selectedPlayers = selectedPlayers.filter(u => u !== username);
+            renderSelectedPlayers();
+        }
+
+        function renderSelectedPlayers() {
+            const container = document.getElementById('selected-players');
+            container.innerHTML = selectedPlayers.map(u => `
+                <div class="player-pill">
+                    @${u} <span class="remove-btn" onclick="removePlayer('${u}')">&times;</span>
+                </div>
+            `).join('');
+        }
+
+        // Fermer le dropdown si on clique ailleurs
+        document.addEventListener('click', function(e) {
+            if(e.target.id !== 'player-search') {
+                document.getElementById('search-dropdown').style.display = 'none';
+            }
+        });
+
+        // --- GESTION DES VUES ---
+        function switchView(viewId) {
+            ['menu-view', 'lobby-view', 'game-view', 'leaderboard-view'].forEach(id => {
+                document.getElementById(id).style.display = (id === viewId) ? 'block' : 'none';
+            });
+        }
+
+        async function createGame() {
+            const selectedThemes = Array.from(document.querySelectorAll('.theme-opt.selected')).map(el => el.innerText);
+            
+            if(selectedThemes.length === 0) return alert("Sélectionnez au moins un thème.");
+            
+            try {
+                const res = await fetch('/api/quiz/create', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ themes: selectedThemes, invites: selectedPlayers }) // Utilisation de la nouvelle liste
+                });
+                const data = await res.json();
+                if(data.statut === "succes") {
+                    currentGameId = data.game_id;
+                    switchView('lobby-view');
+                    if (!pollInterval) startPolling();
+                } else {
+                    alert("Erreur du serveur : " + data.erreur);
+                }
+            } catch (err) { alert("Erreur de connexion."); }
+        }
+
+        async function fetchState() {
+            const res = await fetch('/api/quiz/state', { method: 'POST' });
+            const data = await res.json();
+            questionsDb = data.questions;
+            
+            if (data.global_scores && !currentGameId) {
+                const globalArr = Object.entries(data.global_scores).map(([name, val]) => {
+                    if (typeof val === 'number') return { name, score: val, games: 0 };
+                    return { name, score: val.score, games: val.games || 0 };
+                }).sort((a, b) => b.score - a.score);
+                
+                let newHTML = '<p style="color:var(--text-muted); text-align:center;">Aucun score enregistré.</p>';
+                if (globalArr.length > 0) {
+                    newHTML = globalArr.map((p, i) => `
+                        <div class="leaderboard-item" style="align-items: center; animation-delay: ${i * 0.1}s;">
+                            <span>${i === 0 ? '🏆' : ''} @${p.name}</span>
+                            <div style="text-align: right; line-height: 1.2;">
+                                <span style="color:var(--accent); display:block;">${p.score} pts</span>
+                                <span style="font-size: 11px; color:var(--text-muted); font-weight: 600;">${p.games} partie${p.games > 1 ? 's' : ''}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+                const container = document.getElementById('global-leaderboard-list');
+                if (container.innerHTML !== newHTML) container.innerHTML = newHTML;
+            }
+
+            if (!currentGameId) {
+                const newInvitesHTML = data.invites.map(i => `
+                    <div class="invite-card">
+                        <div><strong style="color:var(--text-main);">@${i.host}</strong> vous invite à jouer.</div>
+                        <button class="btn btn-primary" style="width: auto; padding: 8px 16px; font-size: 12px;" onclick="joinGame('${i.id}')">Rejoindre</button>
+                    </div>`).join('');
+                const invContainer = document.getElementById('invites-container');
+                if(invContainer.innerHTML !== newInvitesHTML) invContainer.innerHTML = newInvitesHTML;
+            }
+
+            if (data.active_game) {
+                currentGameId = data.active_game.id;
+                gameState = data.active_game.data;
+                updateUI();
+            } else if (currentGameId) { location.reload(); }
+        }
+
+        function startPolling() {
+            if(pollInterval) clearInterval(pollInterval);
+            fetchState();
+            pollInterval = setInterval(fetchState, 1500);
+        }
+
+        async function joinGame(id) {
+            await fetch('/api/quiz/action', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ game_id: id, action: 'join' }) });
+            switchView('lobby-view');
+            startPolling();
+        }
+
+        async function sendAction(act, extraData = {}) {
+            await fetch('/api/quiz/action', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ game_id: currentGameId, action: act, ...extraData })
+            });
+            fetchState();
+        }
+
+        async function cancelLobby() {
+            if(!confirm("Veux-tu vraiment annuler ce salon ? Tous les joueurs seront renvoyés au menu.")) return;
+            await fetch('/api/quiz/action', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ game_id: currentGameId, action: 'cancel' })
+            });
+            location.reload();
+        }
+
+        function updateUI() {
+            const isHost = gameState.host === currentUser;
+            
+            if (gameState.status === "lobby") {
+                if (document.getElementById('lobby-view').style.display !== 'block') switchView('lobby-view');
+                
+                const newLobbyHTML = Object.entries(gameState.players).map(([name, p]) => `
+                    <div class="lobby-player">
+                        @${name} ${p.status === 'joined' ? '<span style="color:var(--success);">Prêt</span>' : '<span style="color:var(--text-muted);">En attente...</span>'}
+                    </div>`).join('');
+                    
+                const pContainer = document.getElementById('lobby-players');
+                if(pContainer.innerHTML !== newLobbyHTML) pContainer.innerHTML = newLobbyHTML;
+                
+                if(isHost) {
+                    const allJoined = Object.values(gameState.players).every(p => p.status === 'joined');
+                    document.getElementById('start-game-btn').style.display = allJoined ? 'block' : 'none';
+                    document.getElementById('cancel-lobby-btn').style.display = 'block';
+                } else {
+                    document.getElementById('cancel-lobby-btn').style.display = 'none';
+                }
+            } 
+            else if (gameState.status === "playing") {
+                if (document.getElementById('game-view').style.display !== 'block') switchView('game-view');
+                
+                const theme = gameState.themes[gameState.current_round];
+                if (!gameState.question_order || !gameState.question_order[gameState.current_round]) return;
+                
+                const realQuestionIdx = gameState.question_order[gameState.current_round][gameState.current_q_index];
+                const qList = questionsDb[theme];
+                
+                if (!currentQuestion || currentQuestion.q !== qList[realQuestionIdx].q) {
+                    currentQuestion = qList[realQuestionIdx];
+                    hasAnswered = false;
+                    currentSelection = -1;
+                    currentPoints = 0;
+                    window.scoreTimerSet = false; 
+                    window.answersHighlighted = false;
+                    renderQuestion(theme);
+                }
+                
+                const elapsed = (Date.now() / 1000) - gameState.start_time;
+                const remaining = Math.max(0, TIME_LIMIT - elapsed);
+                
+                const fill = document.getElementById('timer-fill');
+                fill.style.width = `${(remaining / TIME_LIMIT) * 100}%`;
+                
+                if (remaining <= 3) {
+                    fill.style.background = 'var(--danger)';
+                    fill.style.boxShadow = '0 0 15px rgba(255, 59, 48, 0.7)';
+                } else if (remaining <= 6) {
+                    fill.style.background = 'var(--warning)';
+                    fill.style.boxShadow = '0 0 12px rgba(255, 159, 10, 0.5)';
+                } else {
+                    fill.style.background = 'linear-gradient(90deg, #30D158, #00E5FF)';
+                    fill.style.boxShadow = '0 0 12px rgba(48, 209, 88, 0.5)';
+                }
+                
+                if (remaining === 0 && !window.answersHighlighted) {
+                    window.answersHighlighted = true;
+                    hasAnswered = true; 
+                    
+                    document.querySelectorAll('.answer-btn').forEach(b => b.style.pointerEvents = 'none');
+                    if (currentSelection === -1) {
+                        sendAction('answer', { points: 0 }); 
+                    }
+                    highlightAnswers();
+                }
+            } 
+            else if (gameState.status === "leaderboard") {
+                showLeaderboard(false);
+            } 
+            else if (gameState.status === "finished") {
+                showLeaderboard(true);
+            }
+        }
+
+        function renderQuestion(themeName) {
+            document.getElementById('theme-display').innerText = `Manche : ${themeName}`;
+            const qText = document.getElementById('question-text');
+            qText.innerText = currentQuestion.q;
+            qText.style.animation = 'none';
+            qText.offsetHeight; 
+            qText.style.animation = null; 
+
+            document.getElementById('x2-indicator').style.display = currentQuestion.x2 ? 'block' : 'none';
+            
+            const grid = document.getElementById('answers-grid');
+            grid.innerHTML = currentQuestion.opts.map((opt, i) => `
+                <button class="answer-btn" id="btn-ans-${i}" onclick="submitAnswer(${i})" style="animation-delay: ${i * 0.07}s;">${opt}</button>
+            `).join('');
+        }
+
+        function submitAnswer(idx) {
+            if(window.answersHighlighted || hasAnswered) return;
+            
+            currentSelection = idx; 
+            const elapsed = (Date.now() / 1000) - gameState.start_time;
+            
+            if (idx === currentQuestion.ans) {
+                currentPoints = Math.max(100, Math.floor(1000 * (1 - (elapsed / TIME_LIMIT))));
+                if (currentQuestion.x2) currentPoints *= 2;
+            } else {
+                currentPoints = 0;
+            }
+            
+            hasAnswered = true;
+            sendAction('answer', { points: currentPoints });
+            
+            document.querySelectorAll('.answer-btn').forEach((b, i) => {
+                if(i === idx) {
+                    b.classList.add('selected-ans');
+                } else {
+                    b.classList.remove('selected-ans');
+                }
+            });
+        }
+
+        function highlightAnswers() {
+            currentQuestion.opts.forEach((_, i) => {
+                const btn = document.getElementById(`btn-ans-${i}`);
+                if(!btn) return;
+                
+                btn.classList.remove('selected-ans');
+                
+                if (i === currentQuestion.ans) {
+                    btn.classList.add('correct');
+                } else if (i === currentSelection) {
+                    btn.classList.add('wrong');
+                }
+                btn.style.pointerEvents = 'none';
+            });
+            
+            if (gameState.host === currentUser) {
+                if (!window.scoreTimerSet) {
+                    window.scoreTimerSet = true;
+                    setTimeout(() => { sendAction('show_scores'); }, 3500);
+                }
+            }
+        }
+
+        function showLeaderboard(final = false) {
+            if (document.getElementById('leaderboard-view').style.display !== 'block') switchView('leaderboard-view');
+            
+            const sortedPlayers = Object.entries(gameState.players).sort((a, b) => b[1].score - a[1].score);
+            
+            const newLeaderboardHTML = sortedPlayers.map(([name, p], i) => `
+                <div class="leaderboard-item" style="animation-delay: ${i * 0.15}s;">
+                    <span>${i === 0 ? '👑' : ''} @${name}</span>
+                    <span style="color:var(--accent);">${p.score} pts</span>
+                </div>
+            `).join('');
+            
+            const lContainer = document.getElementById('leaderboard-list');
+            if(lContainer.innerHTML !== newLeaderboardHTML) lContainer.innerHTML = newLeaderboardHTML;
+            
+            const isHost = gameState.host === currentUser;
+            document.getElementById('next-q-btn').style.display = (isHost && !final) ? 'block' : 'none';
+            document.getElementById('end-btn').style.display = (isHost && !final) ? 'block' : 'none';
+            document.getElementById('leave-btn').style.display = final ? 'block' : 'none';
+        }
+
+        switchView('menu-view');
+        startPolling();
+    </script>
+</body>
+</html>

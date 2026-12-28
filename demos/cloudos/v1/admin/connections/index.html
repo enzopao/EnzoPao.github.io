@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<script src="/demos/cloudos/moteur.js" data-version="v1" data-maintenant="1796319720000"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#05060d">
+    <title>Cloud OS - Sécurité</title>
+    <style>
+        :root {
+            --bg-dark: #05060d;
+            --text-light: #F5F7FF;
+            --text-muted: rgba(235, 240, 255, 0.62);
+            --glass-border: rgba(255, 255, 255, 0.14);
+            --accent: #64D2FF;
+            --accent-2: #0A84FF;
+            --danger: #FF453A;
+            --success: #32D74B;
+            --warning: #FFD60A;
+            --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --blur: blur(28px) saturate(190%);
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0; padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+            min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
+            -webkit-text-size-adjust: 100%;
+            -webkit-overflow-scrolling: touch;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body { overflow-x: hidden; }
+
+        /* ===== FOND AMBIANT ===== */
+        .bg-fixed { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg-dark); }
+        .blob { position: absolute; border-radius: 50%; opacity: 0.7; }
+        .blob.b1 { width: 55vmax; height: 55vmax; left: -15vmax; top: -18vmax; background: radial-gradient(circle at 30% 30%, #0A84FF, transparent 65%); animation: drift1 22s ease-in-out infinite alternate; }
+        .blob.b2 { width: 48vmax; height: 48vmax; right: -14vmax; top: 8vmax; background: radial-gradient(circle at 60% 40%, #BF5AF2, transparent 65%); animation: drift2 26s ease-in-out infinite alternate; }
+        .blob.b3 { width: 50vmax; height: 50vmax; left: 10vmax; bottom: -22vmax; background: radial-gradient(circle at 40% 50%, #64D2FF, transparent 65%); opacity: 0.5; animation: drift3 30s ease-in-out infinite alternate; }
+        .blob.b4 { width: 34vmax; height: 34vmax; right: 4vmax; bottom: -10vmax; background: radial-gradient(circle at 50% 50%, #FF375F, transparent 65%); opacity: 0.38; animation: drift1 34s ease-in-out infinite alternate-reverse; }
+        @keyframes drift1 { to { transform: translate(9vmax, 7vmax) scale(1.12); } }
+        @keyframes drift2 { to { transform: translate(-8vmax, 10vmax) scale(0.92); } }
+        @keyframes drift3 { to { transform: translate(7vmax, -8vmax) scale(1.08); } }
+
+        .app-wrapper {
+            display: flex; flex-direction: column; min-height: 100dvh;
+            transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+        }
+        .app-wrapper.leaving { opacity: 0.4; transform: scale(0.97); }
+
+        @keyframes riseIn { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+        /* ===== LIQUID GLASS : base ===== */
+        .glass {
+            position: relative;
+            background: linear-gradient(135deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03) 45%, rgba(255,255,255,0.08));
+            -webkit-backdrop-filter: var(--blur);
+            backdrop-filter: var(--blur);
+            border: 1px solid var(--glass-border);
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.45),
+                inset 0 -1px 0 rgba(255,255,255,0.06),
+                inset 1px 0 0 rgba(255,255,255,0.12),
+                inset 0 0 22px rgba(255,255,255,0.05),
+                0 18px 40px rgba(0,0,0,0.35),
+                0 2px 6px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .glass::before {
+            content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+            background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 38%);
+            opacity: 0.55;
+        }
+        .glass > * { position: relative; z-index: 1; }
+
+        /* ===== BOUTONS : système commun ===== */
+        .pressable {
+            position: relative; overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none;
+            transition: transform 0.45s var(--spring), box-shadow 0.35s var(--ease), background 0.35s var(--ease), border-color 0.35s var(--ease), color 0.3s var(--ease);
+        }
+        .pressable:active { transform: scale(0.94) !important; transition-duration: 0.12s; }
+        .pressable:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+        .pressable::after {
+            content: ""; position: absolute; top: 0; bottom: 0; left: -70%; width: 50%;
+            background: linear-gradient(105deg, transparent, rgba(255,255,255,0.38), transparent);
+            transform: skewX(-18deg); transition: left 0.75s var(--ease); pointer-events: none;
+        }
+        .pressable:hover::after { left: 130%; }
+
+        .ripple-dot {
+            position: absolute; border-radius: 50%; pointer-events: none;
+            background: radial-gradient(circle, rgba(255,255,255,0.65), rgba(255,255,255,0) 70%);
+            transform: scale(0); opacity: 1; animation: ripple 0.7s var(--ease) forwards;
+        }
+        @keyframes ripple { to { transform: scale(1); opacity: 0; } }
+
+        /* ===== NAV ===== */
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 16px 30px; position: sticky; top: 0; z-index: 10;
+            background: linear-gradient(180deg, rgba(255,255,255,0.1), rgba(255,255,255,0.03));
+            -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+            border-bottom: 1px solid var(--glass-border);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 8px 24px rgba(0,0,0,0.25);
+            animation: navDrop 0.7s var(--ease) both;
+        }
+        @keyframes navDrop { from { opacity: 0; transform: translateY(-100%); } to { opacity: 1; transform: none; } }
+
+        .nav-brand { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 12px; letter-spacing: -0.3px; }
+        .nav-brand .brand-icon {
+            width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--accent);
+            background: linear-gradient(145deg, rgba(255,255,255,0.22), rgba(255,255,255,0.05));
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 6px 14px rgba(0,0,0,0.25);
+            animation: floaty 5s ease-in-out infinite;
+        }
+        .nav-brand .brand-icon svg { filter: drop-shadow(0 0 8px rgba(100,210,255,0.6)); }
+        @keyframes floaty { 50% { transform: translateY(-3px) rotate(-3deg); } }
+
+        .nav-links a {
+            color: var(--text-light); text-decoration: none; font-size: 13px; font-weight: 600;
+            padding: 10px 18px; border-radius: 999px; display: flex; align-items: center; gap: 6px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06));
+            border: 1px solid var(--glass-border);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 6px 16px rgba(0,0,0,0.3);
+        }
+        .nav-links a svg { transition: transform 0.5s var(--spring); }
+        .nav-links a:hover { transform: translateY(-2px) scale(1.05); background: linear-gradient(180deg, rgba(255,255,255,0.3), rgba(255,255,255,0.1)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 12px 26px rgba(0,0,0,0.4), 0 0 22px rgba(100,210,255,0.25); }
+        .nav-links a:hover svg { transform: translateX(-4px) scale(1.15); }
+
+        .container { max-width: 900px; margin: 36px auto 0 auto; padding: 0 20px; flex: 1; width: 100%; }
+
+        /* ===== STATS ===== */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-bottom: 26px; }
+        .stat-card {
+            border-radius: 28px; padding: 26px 22px; text-align: center;
+            animation: riseIn 0.8s var(--ease) both;
+            transition: transform 0.55s var(--spring), box-shadow 0.4s var(--ease);
+        }
+        .stats-grid .stat-card:nth-child(1) { animation-delay: 0.10s; }
+        .stats-grid .stat-card:nth-child(2) { animation-delay: 0.18s; }
+        .stats-grid .stat-card:nth-child(3) { animation-delay: 0.26s; }
+        .stat-card:hover { transform: translateY(-5px) scale(1.03); box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 28px 56px rgba(0,0,0,0.45); }
+        .stat-title { font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.4px; margin-bottom: 12px; }
+        .stat-value { font-size: 38px; font-weight: 800; color: #fff; letter-spacing: -1px; }
+        .stat-value.bump { animation: bump 0.7s var(--spring); }
+        @keyframes bump { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .val-success { color: var(--success); text-shadow: 0 0 22px rgba(50,215,75,0.45); }
+        .val-danger { color: var(--danger); text-shadow: 0 0 22px rgba(255,69,58,0.45); }
+
+        /* ===== FILTRES ===== */
+        .filters-container { display: flex; gap: 14px; margin-bottom: 26px; width: 100%; animation: riseIn 0.8s var(--ease) 0.34s both; }
+
+        .search-bar, .status-select {
+            border-radius: 999px; border: 1px solid var(--glass-border);
+            background-color: rgba(255,255,255,0.07);
+            -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.12), 0 6px 16px rgba(0,0,0,0.2);
+            color: var(--text-light); font-family: inherit; outline: none;
+            transition: transform 0.45s var(--spring), border-color 0.3s var(--ease), box-shadow 0.35s var(--ease), background-color 0.3s var(--ease);
+        }
+        .search-bar {
+            flex: 1; padding: 15px 22px 15px 48px; font-size: 15px;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23aab4cc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3ccircle cx='11' cy='11' r='8'%3e%3c/circle%3e%3cline x1='21' y1='21' x2='16.65' y2='16.65'%3e%3c/line%3e%3c/svg%3e");
+            background-repeat: no-repeat; background-position: 18px center; background-size: 18px;
+        }
+        .search-bar::placeholder { color: rgba(235,240,255,0.4); }
+        .status-select {
+            width: 240px; padding: 15px 44px 15px 22px; font-size: 14px; font-weight: 600; cursor: pointer;
+            appearance: none; -webkit-appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23aab4cc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat; background-position: right 18px center; background-size: 16px;
+        }
+        .search-bar:hover, .status-select:hover { transform: translateY(-2px); background-color: rgba(255,255,255,0.1); }
+        .search-bar:focus, .status-select:focus {
+            transform: translateY(-2px) scale(1.015); border-color: rgba(100,210,255,0.7);
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.3), 0 0 0 4px rgba(100,210,255,0.18), 0 12px 28px rgba(10,132,255,0.25);
+        }
+        .status-select option { background: #12162a; color: white; }
+
+        /* ===== LISTE DES LOGS ===== */
+        .logs-card { border-radius: 32px; padding: 14px; animation: riseIn 0.9s var(--ease) 0.42s both; }
+
+        .log-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 15px;
+            padding: 14px 16px; border-radius: 22px; margin-bottom: 4px;
+            opacity: 0; animation: logIn 0.55s var(--ease) forwards;
+            transition: transform 0.45s var(--spring), background 0.3s var(--ease), box-shadow 0.3s var(--ease);
+            position: relative;
+        }
+        .log-item:not(:last-child)::after {
+            content: ""; position: absolute; left: 74px; right: 16px; bottom: -3px; height: 1px; background: rgba(255,255,255,0.07);
+        }
+        .log-item:hover { transform: translateX(6px) scale(1.012); background: linear-gradient(135deg, rgba(255,255,255,0.14), rgba(255,255,255,0.04)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 10px 24px rgba(0,0,0,0.25); }
+        .log-item:hover::after { opacity: 0; }
+        .log-item:active { transform: scale(0.98); }
+        .log-item.hiding { animation: logOut 0.3s var(--ease) forwards; }
+        @keyframes logIn { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
+        @keyframes logOut { to { opacity: 0; transform: scale(0.94); } }
+
+        .log-info { display: flex; align-items: center; gap: 15px; flex: 1; min-width: 0; }
+        .log-icon {
+            width: 44px; height: 44px; border-radius: 15px; display: flex; justify-content: center; align-items: center; flex-shrink: 0;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 6px 14px rgba(0,0,0,0.25);
+            transition: transform 0.55s var(--spring);
+        }
+        .log-item:hover .log-icon { transform: rotate(-8deg) scale(1.12); }
+        .icon-success { background: linear-gradient(145deg, rgba(50,215,75,0.35), rgba(50,215,75,0.1)); color: #7dffa0; border: 1px solid rgba(50,215,75,0.4); }
+        .icon-danger { background: linear-gradient(145deg, rgba(255,69,58,0.35), rgba(255,69,58,0.1)); color: #ff9a93; border: 1px solid rgba(255,69,58,0.4); }
+        .log-item[data-status="failed"] .icon-danger { animation: alertPulse 2.6s ease-in-out infinite; }
+        @keyframes alertPulse { 50% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 0 20px rgba(255,69,58,0.55); } }
+
+        .log-details { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+        .log-user { font-size: 15px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.2px; }
+        .log-ip {
+            font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; color: var(--text-muted);
+            background: rgba(255,255,255,0.08); padding: 3px 10px; border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.1); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+            display: inline-block; width: fit-content;
+        }
+        .log-time { font-size: 12px; color: var(--text-muted); font-weight: 600; text-align: right; flex-shrink: 0; }
+
+        .empty-state { text-align: center; color: var(--text-muted); padding: 26px 0; font-size: 14px; }
+
+        /* ===== TRANSITION DE SORTIE ===== */
+        #app-transition {
+            position: fixed; inset: 0; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.45s var(--ease);
+            display: flex; justify-content: center; align-items: center; flex-direction: column; color: white;
+            background: rgba(5,6,13,0.55);
+            -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+        }
+        #app-transition.show { opacity: 1; pointer-events: auto; }
+        .tr-icon { margin-bottom: 20px; color: var(--accent); animation: trFloat 1.6s ease-in-out infinite; }
+        @keyframes trFloat { 50% { transform: translateY(-8px) scale(1.06); } }
+
+        .spacer-bottom { height: 100px; width: 100%; pointer-events: none; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        @media (max-width: 768px) {
+            :root { --blur: blur(16px) saturate(150%); }
+            .blob { animation: none !important; }
+            .blob.b4 { display: none; }
+            .blob.b1, .blob.b2, .blob.b3 { width: 80vw; height: 80vw; }
+            .search-bar, .status-select { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(255,255,255,0.1); }
+            #app-transition { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(5,6,13,0.85); }
+            .log-item { animation: none; opacity: 1; }
+            .log-item[data-status="failed"] .icon-danger { animation: none; }
+            nav { padding: 14px 18px; }
+            .nav-brand { font-size: 15px; }
+            .nav-links a { font-size: 12px; padding: 8px 14px; }
+            .container { margin-top: 20px; }
+            .stats-grid { grid-template-columns: 1fr; gap: 14px; }
+            .stat-card { padding: 20px; border-radius: 26px; }
+            .filters-container { flex-direction: column; gap: 12px; }
+            .status-select { width: 100%; }
+            .logs-card { border-radius: 28px; padding: 10px; }
+            .log-item { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .log-item::after { display: none; }
+            .log-time { text-align: left; padding-left: 59px; }
+            .spacer-bottom { height: 250px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+            .log-item { opacity: 1; }
+        }
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+            .glass, nav, .nav-links a, .search-bar, .status-select { background-color: rgba(30, 36, 56, 0.92); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-fixed" aria-hidden="true">
+        <div class="blob b1"></div>
+        <div class="blob b2"></div>
+        <div class="blob b3"></div>
+        <div class="blob b4"></div>
+    </div>
+    <div id="app-transition"></div>
+
+    <div class="app-wrapper" id="appWrapper">
+        <nav>
+            <div class="nav-brand">
+                <span class="brand-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></span>
+                Centre de Sécurité
+            </div>
+            <div class="nav-links">
+                <a href="#" class="pressable" onclick="navigateWithAnimation(event, '/demos/cloudos/v1/admin/')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    Retour
+                </a>
+            </div>
+        </nav>
+
+        <div class="container">
+
+            <div class="stats-grid">
+                <div class="stat-card glass">
+                    <div class="stat-title">Connexions Réussies</div>
+                    <div class="stat-value val-success" id="stat-success">-</div>
+                </div>
+                <div class="stat-card glass">
+                    <div class="stat-title">Tentatives Échouées</div>
+                    <div class="stat-value val-danger" id="stat-failed">-</div>
+                </div>
+                <div class="stat-card glass">
+                    <div class="stat-title">Moyenne (Succès/Jour)</div>
+                    <div class="stat-value" id="stat-avg">-</div>
+                </div>
+            </div>
+
+            <div class="filters-container">
+                <input type="text" id="search-log" class="search-bar" placeholder="Rechercher un utilisateur, une IP, une date..." oninput="filterLogs()">
+                <select id="filter-status" class="status-select" onchange="filterLogs()">
+                    <option value="all">Toutes les connexions</option>
+                    <option value="success">✅ Succès uniquement</option>
+                    <option value="failed">❌ Échecs uniquement</option>
+                </select>
+            </div>
+
+            <div class="logs-card glass" id="logs-container">
+                <div class="empty-state">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+                    <div style="margin-top: 10px; font-size: 14px;">Analyse des logs de sécurité...</div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="spacer-bottom"></div>
+    </div>
+
+    <script>
+        // --- ONDULATION AU CLIC ---
+        document.addEventListener('pointerdown', function (e) {
+            var el = e.target.closest('.pressable');
+            if (!el) return;
+            var rect = el.getBoundingClientRect();
+            var size = Math.max(rect.width, rect.height) * 2;
+            var dot = document.createElement('span');
+            dot.className = 'ripple-dot';
+            dot.style.width = dot.style.height = size + 'px';
+            dot.style.left = (e.clientX - rect.left - size / 2) + 'px';
+            dot.style.top = (e.clientY - rect.top - size / 2) + 'px';
+            el.appendChild(dot);
+            setTimeout(function () { dot.remove(); }, 750);
+        });
+
+        // --- ANIMATION DE SORTIE ---
+        function navigateWithAnimation(event, url) {
+            event.preventDefault();
+
+            document.getElementById('appWrapper').classList.add('leaving');
+
+            const transitionScreen = document.getElementById('app-transition');
+            transitionScreen.innerHTML = `
+                <div class="tr-icon">
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="filter: drop-shadow(0 0 15px rgba(100, 210, 255, 0.55));"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+                </div>
+                <div style="font-size: 13px; font-weight: 600; letter-spacing: 2px; color: #ffffff; opacity: 0.75; text-transform: uppercase; text-align: center; padding: 0 20px;">Retour au centre de commandement...</div>
+            `;
+            transitionScreen.classList.add('show');
+
+            setTimeout(() => { window.location.href = url; }, 600);
+        }
+
+        // --- UTILITAIRE : échappement HTML ---
+        function esc(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function setStat(id, value) {
+            const el = document.getElementById(id);
+            el.innerText = value;
+            el.classList.remove('bump');
+            void el.offsetWidth;
+            el.classList.add('bump');
+        }
+
+        // --- GESTION DES LOGS ---
+        const svgSuccess = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>`;
+        const svgDanger = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><line x1="9" y1="9" x2="15" y2="15"></line><line x1="15" y1="9" x2="9" y2="15"></line></svg>`;
+
+        async function loadConnections() {
+            try {
+                const res = await fetch('/api/admin/connections/data');
+                const data = await res.json();
+
+                // Maj Stats
+                setStat('stat-success', data.stats.total_success);
+                setStat('stat-failed', data.stats.total_failed);
+                setStat('stat-avg', data.stats.average_daily);
+
+                // Construction de la liste
+                const container = document.getElementById('logs-container');
+
+                if (data.realtime.length === 0) {
+                    container.innerHTML = `<div class="empty-state">Aucun log trouvé.</div>`;
+                    return;
+                }
+
+                let html = "";
+                data.realtime.forEach((log, i) => {
+                    const isSuccess = log.status === 'success';
+                    const iconClass = isSuccess ? 'icon-success' : 'icon-danger';
+                    const iconSvg = isSuccess ? svgSuccess : svgDanger;
+
+                    // Formatage de la date
+                    const dateObj = new Date(log.timestamp);
+                    const options = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
+                    const formattedDate = isNaN(dateObj) ? log.timestamp : dateObj.toLocaleDateString('fr-FR', options);
+
+                    // Apparition en cascade (plafonnée pour les longues listes)
+                    const delay = Math.min(i, 20) * 0.04;
+                    const searchData = esc(`${String(log.user).toLowerCase()} ${log.ip} ${log.timestamp}`);
+
+                    html += `
+                        <div class="log-item" style="animation-delay: ${delay}s;" data-search="${searchData}" data-status="${esc(log.status)}">
+                            <div class="log-info">
+                                <div class="log-icon ${iconClass}">${iconSvg}</div>
+                                <div class="log-details">
+                                    <div class="log-user">${esc(log.user)}</div>
+                                    <div class="log-ip">${esc(log.ip)}</div>
+                                </div>
+                            </div>
+                            <div class="log-time">${esc(formattedDate)}</div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+                filterLogs();
+            } catch (e) {
+                document.getElementById('logs-container').innerHTML = `<div class="empty-state" style="color: var(--danger);">Erreur de communication avec le serveur.</div>`;
+            }
+        }
+
+        // --- FILTRAGE DYNAMIQUE COMPLET ---
+        function filterLogs() {
+            const textQuery = document.getElementById('search-log').value.toLowerCase();
+            const statusQuery = document.getElementById('filter-status').value;
+            const items = document.querySelectorAll('.log-item');
+            let shown = 0;
+
+            items.forEach(item => {
+                const searchData = item.getAttribute('data-search');
+                const itemStatus = item.getAttribute('data-status');
+
+                const matchesText = searchData.includes(textQuery);
+                const matchesStatus = (statusQuery === 'all') || (itemStatus === statusQuery);
+                const visible = matchesText && matchesStatus;
+
+                if (visible) {
+                    shown++;
+                    if (item.style.display === 'none') {
+                        // réapparition animée
+                        item.style.display = 'flex';
+                        item.style.animation = 'none';
+                        void item.offsetWidth;
+                        item.style.animation = 'logIn 0.45s var(--ease) forwards';
+                    }
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            const container = document.getElementById('logs-container');
+            let empty = document.getElementById('no-match');
+            if (items.length && shown === 0) {
+                if (!empty) {
+                    empty = document.createElement('div');
+                    empty.id = 'no-match';
+                    empty.className = 'empty-state';
+                    empty.textContent = 'Aucun résultat ne correspond à votre recherche.';
+                    container.appendChild(empty);
+                }
+            } else if (empty) {
+                empty.remove();
+            }
+        }
+
+        loadConnections();
+    </script>
+</body>
+</html>

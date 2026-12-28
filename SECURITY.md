@@ -16,4 +16,4 @@ Je réponds et je corrige au plus vite. Le même contact vaut pour signaler un c
 
 Le site est entièrement statique : pas de compte, pas de formulaire, pas de base de données, aucun cookie et aucune mesure d'audience. Les polices, icônes et feuilles de style sont hébergées dans le dépôt, sans appel à un service tiers.
 
-Les captures d'écran des projets (CloudOS, agent-home) proviennent d'instances de démonstration : toutes les données affichées sont fictives.
+Les captures d'écran et les démos interactives (`/demos/`) des projets CloudOS et agent-home reposent sur des instances de démonstration : toutes les données affichées sont fictives. Les démos n'ont pas de serveur, n'appellent aucun service externe et n'enregistrent rien dans le navigateur.

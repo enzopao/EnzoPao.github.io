@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<script src="/demos/cloudos/moteur.js" data-version="v1" data-maintenant="1796319720000"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Cloud OS - Quotas</title>
+    <style>
+        :root { 
+            --bg-dark: #000000; 
+            --text-light: #ffffff; 
+            --glass-bg: rgba(30, 30, 30, 0.4); 
+            --glass-border: rgba(255, 255, 255, 0.1); 
+            --accent: #0a84ff; 
+            --danger: #ff453a;
+            --success: #32d74b;
+        }
+
+        /* --- DÉVERROUILLAGE TOTAL DU SCROLL SAFARI --- */
+        html, body {
+            margin: 0; padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: -apple-system, sans-serif;
+            min-height: 100dvh;
+            -webkit-text-size-adjust: 100%;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* FOND D'ÉCRAN DANS UN CALQUE FIXE INDÉPENDANT */
+        .bg-fixed {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1;
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at 20% 30%, rgba(10, 132, 255, 0.15), transparent 40%);
+            pointer-events: none;
+        }
+
+        /* Animation d'entrée globale */
+        .app-wrapper {
+            animation: fadeIn 0.4s ease-out;
+            display: flex;
+            flex-direction: column;
+            min-height: 100dvh;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- NAV --- */
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 30px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.05); position: sticky; top: 0; z-index: 10;}
+        .nav-brand { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+        .nav-links a { color: var(--text-light); text-decoration: none; font-size: 13px; font-weight: 600; padding: 8px 16px; border-radius: 10px; background: var(--glass-bg); border: 1px solid var(--glass-border); transition: 0.2s; cursor: pointer; display: flex; align-items: center; gap: 6px;}
+        .nav-links a:hover { background: rgba(255,255,255,0.1); }
+        
+        .container { max-width: 800px; margin: 40px auto 0 auto; padding: 0 20px; flex: 1; width: 100%; box-sizing: border-box; }
+        .card { background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 24px; border: 1px solid var(--glass-border); padding: 30px; margin-bottom: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+        
+        /* --- GLOBAL STATS --- */
+        .global-stats { text-align: center; margin-bottom: 30px; padding: 20px; background: rgba(10, 132, 255, 0.1); border-radius: 20px; border: 1px solid rgba(10, 132, 255, 0.2); }
+        .global-value { font-size: 28px; font-weight: 800; }
+
+        /* --- LISTE --- */
+        .user-quota-item { padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; }
+        .user-quota-item:last-child { border: none; }
+        .user-name { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+        .stats-text { font-size: 13px; color: #a1a1a6; margin-top: 6px; font-weight: 500; }
+        
+        .progress-bg { height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; margin-top: 10px; overflow: hidden; width: 100%; max-width: 300px; }
+        .progress-fill { height: 100%; background: var(--accent); transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        
+        .action-btn { background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: white; padding: 10px 16px; border-radius: 12px; cursor: pointer; transition: 0.2s; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px;}
+        .action-btn:hover { background: var(--accent); transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 4px 15px rgba(10, 132, 255, 0.3); }
+
+        /* --- MODALES --- */
+        #quota-modal { 
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            display: none; justify-content: center; align-items: center; z-index: 1000; padding: 20px;
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal-content { background: rgba(30, 30, 30, 0.85); border: 1px solid var(--glass-border); padding: 30px; border-radius: 24px; width: 100%; max-width: 350px; text-align: center; transform: scale(0.9); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 25px 50px rgba(0,0,0,0.5); }
+        
+        #quota-modal.active { opacity: 1; }
+        #quota-modal.active .modal-content { transform: scale(1); }
+
+        .modal-title { font-size: 18px; font-weight: 700; margin: 0 0 10px 0; color: #fff; }
+        .modal-msg { font-size: 13px; color: #a1a1a6; margin: 0 0 20px 0; line-height: 1.4; }
+
+        input { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(0,0,0,0.5); color: white; margin-bottom: 15px; box-sizing: border-box; text-align: center; font-size: 16px; outline: none; transition: 0.3s;}
+        input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.2); }
+        input[type="password"] { letter-spacing: 4px; }
+
+        /* OVERLAY ANIMATION RETOUR */
+        #app-transition { position: fixed; inset: 0; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; display: flex; justify-content: center; align-items: center; flex-direction: column; color: white; background: #000000;}
+
+        /* --- SÉCURITÉ DE SCROLL (ESPACEUR BAS) --- */
+        .spacer-bottom { height: 100px; width: 100%; pointer-events: none; }
+
+        @media (max-width: 768px) {
+            nav { padding: 15px 20px; }
+            .nav-brand { font-size: 15px; }
+            .nav-links a { font-size: 11px; padding: 6px 10px; }
+            
+            .container { margin-top: 20px; }
+            .card { padding: 20px; border-radius: 20px; }
+            .global-stats { padding: 15px; margin-bottom: 20px; }
+            .global-value { font-size: 24px; }
+
+            /* On passe l'item en colonne sur mobile */
+            .user-quota-item { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .user-quota-item > div { width: 100%; }
+            .progress-bg { max-width: 100%; }
+            .action-btn { width: 100%; padding: 12px; justify-content: center;}
+
+            /* Espace géant sur mobile pour esquiver Safari */
+            .spacer-bottom { height: 250px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-fixed"></div>
+    <div id="app-transition"></div>
+
+    <div class="app-wrapper">
+        <nav>
+            <div class="nav-brand">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:8px;"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
+                Quotas de stockage
+            </div>
+            <div class="nav-links">
+                <a href="#" onclick="navigateWithAnimation(event, '/demos/cloudos/v1/admin/')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    Retour
+                </a>
+            </div>
+        </nav>
+
+        <div class="container">
+            <div class="global-stats" id="global-stats">
+                <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">Stockage Global utilisé</div>
+                <div class="global-value" id="global-text">Calcul en cours...</div>
+            </div>
+
+            <div class="card" id="quota-list">
+                <div style="text-align: center; color: #888; padding: 20px 0;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+                    <div style="margin-top: 10px; font-size: 14px;">Chargement des données...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="spacer-bottom"></div>
+    </div>
+
+    <div id="quota-modal">
+        <div class="modal-content">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" style="margin-bottom: 15px; background: rgba(255,255,255,0.05); border-radius: 14px; padding: 10px;"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
+            <h3 class="modal-title" id="modal-title">Modifier quota</h3>
+            <p class="modal-msg">Définissez la nouvelle limite en Gigaoctets (Go).</p>
+            
+            <input type="number" id="new-quota" placeholder="Ex: 10" inputmode="decimal">
+            <input type="password" id="admin-pin" placeholder="PIN Admin" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password">
+            
+            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                <button class="action-btn" style="flex:1; background: rgba(255,255,255,0.1); border:none;" onclick="closeModal()">Annuler</button>
+                <button class="action-btn" style="flex:1; background:var(--accent); border:none;" onclick="submitQuota()">Valider</button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+
+    <script>
+        let targetUser = "";
+
+        // --- ANIMATION DE SORTIE ---
+        function navigateWithAnimation(event, url) {
+            event.preventDefault();
+            
+            document.querySelector('.app-wrapper').style.filter = 'blur(15px)';
+            
+            const transitionScreen = document.getElementById('app-transition');
+            transitionScreen.innerHTML = `
+                <div style="margin-bottom: 20px; color: var(--accent);">
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="filter: drop-shadow(0 0 15px rgba(10, 132, 255, 0.5));"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+                </div>
+                <div style="font-size: 13px; font-weight: 600; letter-spacing: 2px; color: #ffffff; opacity: 0.7; text-transform: uppercase; text-align: center; padding: 0 20px;">Retour au centre de commandement...</div>
+            `;
+            
+            transitionScreen.style.opacity = '1';
+            transitionScreen.style.pointerEvents = 'auto';
+            
+            setTimeout(() => { window.location.href = url; }, 600);
+        }
+
+        // --- GESTION DES QUOTAS ---
+        function formatSize(bytes) {
+            return (bytes / (1024**3)).toFixed(2) + " Go";
+        }
+
+        async function loadData() {
+            const res = await fetch('/api/admin/cloud/data');
+            const data = await res.json();
+            const list = document.getElementById('quota-list');
+            const globalText = document.getElementById('global-text');
+            
+            let totalUsed = 0;
+            let totalMax = 0;
+            
+            list.innerHTML = "";
+            
+            data.stats.forEach(s => {
+                totalUsed += s.used;
+                totalMax += s.max;
+                
+                const percent = Math.min((s.used / s.max) * 100, 100);
+                list.innerHTML += `
+                    <div class="user-quota-item">
+                        <div>
+                            <div class="user-name">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                ${s.user}
+                            </div>
+                            <div class="stats-text">${formatSize(s.used)} / ${formatSize(s.max)}</div>
+                            <div class="progress-bg"><div class="progress-fill" style="width: ${percent}%"></div></div>
+                        </div>
+                        <button class="action-btn" onclick="openQuotaModal('${s.user}', ${s.max/(1024**3)})">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                            Modifier
+                        </button>
+                    </div>
+                `;
+            });
+
+            globalText.innerText = `${formatSize(totalUsed)} / ${formatSize(totalMax)}`;
+        }
+
+        function openQuotaModal(user, currentMax) {
+            targetUser = user;
+            document.getElementById('modal-title').innerText = `Quota : ${user}`;
+            document.getElementById('new-quota').value = currentMax;
+            document.getElementById('admin-pin').value = '';
+            
+            const modal = document.getElementById('quota-modal');
+            modal.style.display = 'flex';
+            setTimeout(() => modal.classList.add('active'), 10);
+            setTimeout(() => document.getElementById('new-quota').focus(), 300);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('quota-modal');
+            modal.classList.remove('active');
+            setTimeout(() => modal.style.display = 'none', 300);
+        }
+
+        async function submitQuota() {
+            const pin = document.getElementById('admin-pin').value;
+            const quota = document.getElementById('new-quota').value;
+            
+            if(!pin || !quota) return;
+
+            const res = await fetch('/api/admin/cloud/update_quota', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username: targetUser, quota_gb: quota, pin: pin})
+            });
+            const data = await res.json();
+            
+            if(data.statut === "succes") {
+                closeModal();
+                // Affiche temporairement un loader pendant le rafraichissement
+                document.getElementById('quota-list').innerHTML = `
+                    <div style="text-align: center; color: var(--success); padding: 20px 0;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        <div style="margin-top: 10px; font-size: 14px;">Mise à jour réussie...</div>
+                    </div>`;
+                setTimeout(loadData, 500);
+            } else {
+                alert(data.erreur);
+                document.getElementById('admin-pin').value = '';
+                document.getElementById('admin-pin').focus();
+            }
+        }
+
+        // Permet de valider avec la touche Entrée
+        document.getElementById('admin-pin').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') submitQuota();
+        });
+
+        // Lancement au chargement de la page
+        loadData();
+    </script>
+</body>
+</html>

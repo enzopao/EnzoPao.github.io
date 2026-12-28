@@ -1,0 +1,47 @@
+/* Console d'administration */
+.live-pill { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-2); padding: 0 10px; height: 30px; border-radius: 999px; border: 1px solid var(--border); }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 0 var(--success); animation: pulse 2s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 60%, transparent); } 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (max-width: 640px) { .live-pill { display: none; } }
+
+a.kpi { color: inherit; transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease); }
+a.kpi:hover { border-color: var(--border-strong); transform: translateY(-1px); color: inherit; }
+
+.gauges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.gauge { text-align: center; }
+.gauge-ring { position: relative; width: 116px; height: 116px; margin: 0 auto; }
+.gauge-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.gauge-ring circle { fill: none; stroke-width: 9; stroke-linecap: round; }
+.gauge-ring .bg { stroke: var(--surface-3); }
+.gauge-ring .fg { stroke: var(--accent); stroke-dasharray: 326.7; stroke-dashoffset: 326.7; transition: stroke-dashoffset 700ms var(--ease), stroke 300ms; }
+.gauge.warn .fg { stroke: var(--warning); }
+.gauge.crit .fg { stroke: var(--danger); }
+.gauge-val { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 650; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.gauge-val small { font-size: 13px; color: var(--text-3); margin-left: 1px; margin-top: 6px; }
+.gauge-label { margin-top: 10px; font-weight: 600; }
+.gauge-sub { font-size: 12.5px; color: var(--text-3); }
+@media (max-width: 560px) { .gauge-ring { width: 88px; height: 88px; } .gauge-val { font-size: 20px; } }
+
+.sparkline { width: 100%; height: 80px; margin-top: 10px; }
+.sparkline .line { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.sparkline .area { fill: var(--accent-soft); }
+
+.user-cell { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.user-cell .name { font-weight: 600; }
+.user-cell .login { font-size: 12.5px; color: var(--text-3); }
+
+.toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.toolbar .search { flex: 1; min-width: 220px; max-width: 360px; }
+
+.app-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.app-pick .check-card { padding: 8px 10px; gap: 10px; font-size: 13px; font-weight: 550; }
+.app-pick .app-icon { width: 26px; height: 26px; border-radius: 7px; }
+.app-pick .app-icon .icon { width: 14px; height: 14px; }
+
+.ticket { display: flex; flex-direction: column; gap: 12px; }
+.ticket .msg { white-space: pre-line; color: var(--text); font-size: 14px; line-height: 1.6; }
+.ticket .reply { padding: 12px 14px; border-radius: var(--radius); background: var(--accent-soft); border: 1px solid var(--accent-border); font-size: 13.5px; white-space: pre-line; }
+
+.ip-row .mono { font-size: 13.5px; }
+.quota-bar { min-width: 160px; }
+.badge-a2f { margin-left: 4px; gap: 3px; padding: 1px 6px; font-size: 10.5px; vertical-align: 1px; }

@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<script src="/demos/cloudos/moteur.js" data-version="v1" data-maintenant="1796319720000"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Services - Cloud OS</title>
+    <style>
+        :root { 
+            --bg-color: #f5f5f7; 
+            --text-color: #1d1d1f; 
+            --text-muted: #888888;
+            --glass-bg: rgba(255, 255, 255, 0.65); 
+            --modal-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(0, 0, 0, 0.08); 
+            --accent: #007aff; 
+            --accent-gradient: linear-gradient(135deg, #007aff, #00c6ff); 
+            --accent-glow: rgba(0, 122, 255, 0.3);
+        }
+        @media (prefers-color-scheme: dark) { 
+            :root { 
+                --bg-color: #0a0a0c; 
+                --text-color: #f5f5f7; 
+                --text-muted: #a0a0a0;
+                --glass-bg: rgba(28, 28, 30, 0.7); 
+                --modal-bg: rgba(20, 20, 24, 0.95);
+                --glass-border: rgba(255, 255, 255, 0.1); 
+            } 
+        }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.3); border-radius: 10px; }
+
+        body { font-family: -apple-system, sans-serif; background: var(--bg-color); color: var(--text-color); margin: 0; min-height: 100vh; background-image: radial-gradient(circle at 10% 20%, rgba(0, 122, 255, 0.1), transparent 30%), radial-gradient(circle at 90% 80%, rgba(0, 198, 255, 0.1), transparent 30%); padding-bottom: 40px;}
+        * { box-sizing: border-box; }
+
+        /* NAVIGATION */
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--glass-border); position: sticky; top: 0; z-index: 100; }
+        .btn-back { padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid var(--glass-border); color: var(--text-color); transition: 0.2s; display: flex; align-items: center; gap: 6px;}
+        .btn-back:hover { background: rgba(128,128,128,0.1); }
+        .nav-title { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+
+        .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+
+        /* BARRE D'OUTILS */
+        .toolbar { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 30px; align-items: center; background: var(--glass-bg); padding: 15px; border-radius: 16px; border: 1px solid var(--glass-border); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 4px 20px rgba(0,0,0,0.05);}
+        .search-box { flex: 2; position: relative; display: flex; align-items: center; min-width: 200px;}
+        .search-icon { position: absolute; left: 12px; opacity: 0.5; display: flex; pointer-events: none;}
+        input, select, textarea { width: 100%; padding: 12px 15px; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(128,128,128,0.08); color: var(--text-color); outline: none; font-size: 13px; transition: 0.2s; font-family: inherit;}
+        .search-box input { padding-left: 38px; }
+        select:focus, input:focus, textarea:focus { border-color: var(--accent); background: rgba(128,128,128,0.12); }
+        select { flex: 1; appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 12px center; background-size: 14px; cursor: pointer;}
+        
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border: none; border-radius: 10px; font-size: 13px; font-weight: bold; cursor: pointer; transition: 0.2s; white-space: nowrap; }
+        .btn-primary { background: var(--accent-gradient); color: white; box-shadow: 0 4px 15px var(--accent-glow); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px var(--accent-glow); }
+        .btn-outline { background: transparent; border: 1px solid var(--glass-border); color: var(--text-color); }
+        .btn-outline:hover { background: rgba(128,128,128,0.1); }
+
+        /* CATÉGORIES */
+        .category-title { margin: 40px 0 20px 0; font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px;}
+        
+        /* CARTES SERVICES */
+        .doc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .card { background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 16px; transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); position: relative; animation: fadeUp 0.3s ease-out forwards; display: flex; flex-direction: column; box-shadow: 0 8px 24px rgba(0,0,0,0.08); height: 100%; overflow: hidden;}
+        .card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.15); border-color: rgba(255,255,255,0.15); }
+        
+        .card-header { padding: 15px 20px; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; background: rgba(128,128,128,0.03);}
+        .card-os { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: var(--glass-border); color: var(--text-color); }
+        .card-date { font-size: 11px; color: var(--text-muted); font-weight: 600; display: flex; align-items: center; gap: 4px;}
+        
+        .card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; gap: 12px;}
+        .card-title { font-size: 16px; font-weight: 800; line-height: 1.3; }
+        .card-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        
+        .card-ratings { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-top: 15px; border-top: 1px dashed var(--glass-border);}
+        .rating-pill { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 600; background: rgba(128,128,128,0.06); padding: 6px 10px; border-radius: 6px; border: 1px solid var(--glass-border);}
+        .rating-val { color: var(--accent); font-weight: 800;}
+
+        .card-footer { padding: 15px 20px; border-top: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.1); backdrop-filter: blur(10px);}
+        .btn-pdf { padding: 6px 12px; border-radius: 8px; background: rgba(0, 122, 255, 0.15); color: var(--accent); font-size: 12px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(0, 122, 255, 0.2); transition: 0.2s;}
+        .btn-pdf:hover { background: var(--accent-gradient); color: white; border-color: transparent;}
+        
+        .card-actions { display: flex; gap: 8px; }
+        .action-btn { background: transparent; border: 1px solid var(--glass-border); border-radius: 8px; width: 30px; height: 30px; display: flex; justify-content: center; align-items: center; cursor: pointer; color: var(--text-muted); transition: 0.2s;}
+        .action-btn:hover { background: rgba(128,128,128,0.1); color: var(--text-color); }
+        .action-btn.delete:hover { background: rgba(255, 59, 48, 0.15); color: #ff3b30; border-color: rgba(255, 59, 48, 0.3);}
+
+        /* MODALES */
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index: 1000; display: flex; justify-content: center; align-items: center; padding: 15px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .modal.show { opacity: 1; pointer-events: auto; }
+        
+        .modal-content { background: var(--modal-bg); border-radius: 20px; padding: 30px; width: 100%; max-width: 500px; position: relative; border: 1px solid var(--glass-border); box-shadow: 0 25px 50px rgba(0,0,0,0.4); transform: scale(0.9) translateY(20px); transition: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); max-height: 90vh; overflow-y: auto; scrollbar-width: none;}
+        .modal.show .modal-content { transform: scale(1) translateY(0); }
+        
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-header h3 { margin: 0; font-size: 18px; }
+        .btn-close { background: transparent; color: var(--text-muted); border: none; cursor: pointer; padding: 5px; display: flex; justify-content: center; align-items: center; transition: 0.2s;}
+        .btn-close:hover { color: var(--text-color); }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; opacity: 0.8; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;}
+        .form-row { display: flex; gap: 15px; }
+        .form-row > div { flex: 1; }
+
+        /* Upload File Styling */
+        .file-upload-wrapper { position: relative; width: 100%; height: 80px; border: 2px dashed var(--glass-border); border-radius: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; margin-bottom: 15px; background: rgba(128, 128, 128, 0.05); cursor: pointer; transition: 0.2s;}
+        .file-upload-wrapper:hover { border-color: var(--accent); background: rgba(0, 122, 255, 0.05); }
+        .file-upload-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+        .file-upload-text { font-size: 12px; font-weight: 600; color: var(--text-color); opacity: 0.8; margin-top: 6px;}
+
+        @media (max-width: 768px) {
+            .toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
+            .search-box { min-width: 100%; }
+            .form-row { flex-direction: column; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BIBLIOTHÈQUE D'ICÔNES SVG -->
+    <svg style="display:none;">
+        <symbol id="icon-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></symbol>
+        <symbol id="icon-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></symbol>
+        <symbol id="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></symbol>
+        <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></symbol>
+        <symbol id="icon-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></symbol>
+        <symbol id="icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></symbol>
+        <symbol id="icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></symbol>
+        <symbol id="icon-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></symbol>
+        <symbol id="icon-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></symbol>
+        <symbol id="icon-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></symbol>
+        <symbol id="icon-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></symbol>
+        <symbol id="icon-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></symbol>
+        <!-- OS Icons -->
+        <symbol id="icon-windows" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8"></rect><rect x="13" y="3" width="8" height="8"></rect><rect x="3" y="13" width="8" height="8"></rect><rect x="13" y="13" width="8" height="8"></rect></symbol>
+        <symbol id="icon-linux" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10H12V2z"></path><path d="M12 12L2.1 14.8"></path></symbol>
+        <symbol id="icon-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></symbol>
+    </svg>
+
+    <nav>
+        <a href="/demos/cloudos/v1/" class="btn-back">
+            <svg width="16" height="16"><use href="#icon-back"></use></svg> Bureau
+        </a>
+        <div class="nav-title">
+            <svg width="18" height="18"><use href="#icon-server"></use></svg> Services & Infrastructure
+        </div>
+        <div style="width: 80px;"></div> <!-- Spacer -->
+    </nav>
+
+    <div class="container">
+        <div class="toolbar">
+            <button class="btn btn-primary" onclick="openAddModal()">
+                <svg width="16" height="16"><use href="#icon-plus"></use></svg> Ajouter un Service
+            </button>
+            <div style="flex:1;"></div>
+            
+            <div class="search-box">
+                <div class="search-icon"><svg width="16" height="16"><use href="#icon-search"></use></svg></div>
+                <input type="text" id="search-input" placeholder="Rechercher un composant..." onkeyup="applyFilters()">
+            </div>
+            
+            <select id="filter-cat" onchange="applyFilters()">
+                <option value="all">Toutes les catégories</option>
+            </select>
+        </div>
+
+        <div id="docs-container"></div>
+    </div>
+
+    <!-- MODALE : AJOUT / MODIFICATION -->
+    <div id="add-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="add-modal-title">Nouveau Service</h3>
+                <button class="btn-close" onclick="closeModal('add-modal')"><svg width="20" height="20"><use href="#icon-x"></use></svg></button>
+            </div>
+            
+            <div class="form-group">
+                <label>Nom du service</label>
+                <input type="text" id="add-title" placeholder="Ex: Active Directory, Pi-Hole, Nginx..." required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Catégorie / OS</label>
+                    <select id="add-cat-select" onchange="checkNewCat()">
+                        <option value="Windows">Windows</option>
+                        <option value="Debian">Debian</option>
+                        <option value="Kali Linux">Kali Linux</option>
+                        <option value="Docker">Docker</option>
+                        <option value="Nginx">Nginx</option>
+                        <option value="Tailscale">Tailscale</option>
+                        <option value="Réseau">Réseau</option>
+                        <option value="NEW">Nouvelle catégorie...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date de création</label>
+                    <input type="date" id="add-date" required>
+                </div>
+            </div>
+            
+            <div class="form-group" id="new-cat-container" style="display:none;">
+                <label>Nom de la nouvelle catégorie</label>
+                <input type="text" id="add-cat-new" placeholder="Ex: Ubuntu, Proxmox...">
+            </div>
+
+            <div class="form-group">
+                <label>Description des tâches</label>
+                <textarea id="add-desc" placeholder="Rôle de ce composant sur le serveur..." rows="3"></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Note de mise en place (0-5)</label>
+                    <input type="number" id="add-setup" min="0" max="5" step="0.5" placeholder="Difficulté / Qualité d'install">
+                </div>
+                <div class="form-group">
+                    <label>Note d'efficacité (0-5)</label>
+                    <input type="number" id="add-eff" min="0" max="5" step="0.5" placeholder="Stabilité / Perf">
+                </div>
+            </div>
+
+            <!-- Zone d'upload -->
+            <div class="form-group">
+                <label>Fichier de documentation (PDF)</label>
+                <div class="file-upload-wrapper" id="upload-wrapper">
+                    <input type="file" id="add-file" class="file-upload-input" accept=".pdf" onchange="updateFileName()">
+                    <svg width="24" height="24" style="color:var(--accent);"><use href="#icon-file"></use></svg>
+                    <div class="file-upload-text" id="upload-text">Sélectionner un PDF</div>
+                </div>
+                <input type="text" id="add-url" placeholder="Ou coller un lien de doc externe (http://...)" style="font-size: 12px; margin-top: 5px;">
+            </div>
+
+            <button class="btn btn-primary" style="width:100%; margin-top: 10px;" onclick="saveDoc()">Enregistrer le service</button>
+        </div>
+    </div>
+
+    <script>
+        const rawData = [{"id": 1, "title": "Nginx", "category": "Debian", "description": "Reverse proxy et certificats HTTPS.", "url": "", "note_setup": 8, "note_efficiency": 9.5, "date": "2026-10-26"}, {"id": 2, "title": "Tailscale", "category": "Debian", "description": "VPN maillé pour l\u0027accès à distance.", "url": "", "note_setup": 9.5, "note_efficiency": 9, "date": "2026-10-29"}, {"id": 3, "title": "Ollama", "category": "Debian", "description": "Modèles d\u0027IA exécutés sur le serveur.", "url": "", "note_setup": 7, "note_efficiency": 8, "date": "2026-11-13"}, {"id": 4, "title": "Contrôleur de domaine", "category": "Windows Server", "description": "Annuaire et stratégies de groupe du labo.", "url": "", "note_setup": 6, "note_efficiency": 8.5, "date": "2026-11-04"}, {"id": 5, "title": "Suricata", "category": "Linux", "description": "Détection d\u0027intrusion sur le réseau.", "url": "", "note_setup": 5.5, "note_efficiency": 8, "date": "2026-11-21"}];
+        
+        let myDocs = Array.isArray(rawData) && rawData.length > 0 ? rawData : [];
+
+        let currentEditingId = null;
+
+        function getOsIcon(category) {
+            const cat = category.toLowerCase();
+            if(cat.includes('windows')) return '<svg width="20" height="20"><use href="#icon-windows"></use></svg>';
+            if(cat.includes('debian') || cat.includes('linux') || cat.includes('kali') || cat.includes('ubuntu')) return '<svg width="20" height="20"><use href="#icon-linux"></use></svg>';
+            return '<svg width="20" height="20"><use href="#icon-server"></use></svg>';
+        }
+
+        function updateCategoryDropdown() {
+            const categories = [...new Set(myDocs.map(d => d.category))].sort();
+            const filterCat = document.getElementById('filter-cat');
+            const currentFilter = filterCat.value;
+            filterCat.innerHTML = '<option value="all">Toutes les catégories</option>';
+            categories.forEach(cat => { filterCat.innerHTML += `<option value="${cat}">${cat}</option>`; });
+            if(categories.includes(currentFilter)) filterCat.value = currentFilter;
+
+            const addCatSelect = document.getElementById('add-cat-select');
+            const currentAddVal = addCatSelect.value;
+            
+            const baseCats = ['Windows', 'Debian', 'Kali Linux', 'Docker', 'Nginx', 'Tailscale', 'Réseau'];
+            const newCats = categories.filter(c => !baseCats.includes(c));
+            
+            addCatSelect.innerHTML = '';
+            baseCats.forEach(cat => { addCatSelect.innerHTML += `<option value="${cat}">${cat}</option>`; });
+            newCats.forEach(cat => { addCatSelect.innerHTML += `<option value="${cat}">${cat}</option>`; });
+            addCatSelect.innerHTML += `<option value="NEW">Nouvelle catégorie...</option>`;
+            
+            if ([...baseCats, ...newCats].includes(currentAddVal)) addCatSelect.value = currentAddVal;
+        }
+
+        function checkNewCat() {
+            const val = document.getElementById('add-cat-select').value;
+            document.getElementById('new-cat-container').style.display = val === 'NEW' ? 'block' : 'none';
+        }
+
+        function updateFileName() {
+            const fileInput = document.getElementById('add-file');
+            const uploadText = document.getElementById('upload-text');
+            if(fileInput.files.length > 0) {
+                uploadText.innerText = fileInput.files[0].name;
+            } else {
+                uploadText.innerText = "Sélectionner un PDF";
+            }
+        }
+
+        function applyFilters() { renderDocs(); }
+
+        function renderDocs() {
+            updateCategoryDropdown();
+            const fCat = document.getElementById('filter-cat').value;
+            const sText = document.getElementById('search-input').value.toLowerCase();
+            
+            let filtered = myDocs.filter(d => {
+                const matchCat = fCat === 'all' || d.category === fCat;
+                const matchText = d.title.toLowerCase().includes(sText) || (d.description && d.description.toLowerCase().includes(sText));
+                return matchCat && matchText;
+            });
+
+            const grouped = {};
+            filtered.forEach(d => {
+                if(!grouped[d.category]) grouped[d.category] = [];
+                grouped[d.category].push(d);
+            });
+
+            const container = document.getElementById('docs-container');
+            container.innerHTML = '';
+
+            if(Object.keys(grouped).length === 0) {
+                container.innerHTML = '<div style="text-align:center; color:var(--text-muted); margin-top:50px; font-size:14px;">Aucun composant d\'infrastructure trouvé.</div>';
+                return;
+            }
+
+            for (const [cat, docs] of Object.entries(grouped).sort()) {
+                container.innerHTML += `<div class="category-title"><svg width="20" height="20" style="color:var(--accent);"><use href="#icon-folder"></use></svg> ${cat}</div>`;
+                
+                const grid = document.createElement('div');
+                grid.className = 'doc-grid';
+                
+                docs.forEach((d, idx) => {
+                    const delay = (idx * 0.05) + "s";
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.style.animationDelay = delay;
+                    
+                    let urlAction = (d.url && d.url !== '#') 
+                        ? `<a href="${d.url}" target="_blank" class="btn-pdf"><svg width="14" height="14"><use href="#icon-file"></use></svg> Lire la documentation</a>` 
+                        : `<span style="font-size:11px; color:var(--text-muted); font-style:italic;">Pas de fichier joint</span>`;
+
+                    let descHtml = d.description ? d.description : '<i>Aucune description renseignée.</i>';
+                    
+                    let setupVal = d.note_setup ? parseFloat(d.note_setup).toFixed(1) : '-';
+                    let effVal = d.note_efficiency ? parseFloat(d.note_efficiency).toFixed(1) : '-';
+                    let dateStr = d.date ? new Date(d.date).toLocaleDateString('fr-FR') : '-';
+
+                    card.innerHTML = `
+                        <div class="card-header">
+                            <div class="card-os">${getOsIcon(d.category)}</div>
+                            <div class="card-date"><svg width="12" height="12"><use href="#icon-calendar"></use></svg> ${dateStr}</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-title">${d.title}</div>
+                            <div class="card-desc">${descHtml}</div>
+                            
+                            <div class="card-ratings">
+                                <div class="rating-pill">
+                                    <span style="display:flex; align-items:center; gap:6px;"><svg width="12" height="12"><use href="#icon-settings"></use></svg> Mise en place</span>
+                                    <span class="rating-val">${setupVal} / 5</span>
+                                </div>
+                                <div class="rating-pill">
+                                    <span style="display:flex; align-items:center; gap:6px; color:#ffaa00;"><svg width="12" height="12"><use href="#icon-zap"></use></svg> Efficacité</span>
+                                    <span class="rating-val">${effVal} / 5</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card-footer">
+                            ${urlAction}
+                            <div class="card-actions">
+                                <button class="action-btn" onclick="editDoc(${d.id})" title="Modifier"><svg width="14" height="14"><use href="#icon-edit"></use></svg></button>
+                                <button class="action-btn delete" onclick="deleteDoc(${d.id})" title="Supprimer"><svg width="14" height="14"><use href="#icon-trash"></use></svg></button>
+                            </div>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+                
+                container.appendChild(grid);
+            }
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('show'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+        function openAddModal() {
+            currentEditingId = null;
+            document.getElementById('add-modal-title').innerText = "Nouveau Service";
+            document.getElementById('add-title').value = "";
+            document.getElementById('add-desc').value = "";
+            document.getElementById('add-setup').value = "";
+            document.getElementById('add-eff').value = "";
+            document.getElementById('add-date').value = new Date().toISOString().split('T')[0];
+            
+            document.getElementById('add-cat-select').selectedIndex = 0;
+            checkNewCat();
+            document.getElementById('add-cat-new').value = "";
+            
+            document.getElementById('add-file').value = "";
+            document.getElementById('upload-text').innerText = "Sélectionner un PDF";
+            document.getElementById('add-url').value = "";
+            
+            openModal('add-modal');
+        }
+
+        function editDoc(id) {
+            const d = myDocs.find(x => x.id === id);
+            if(!d) return;
+            currentEditingId = d.id;
+            
+            document.getElementById('add-modal-title').innerText = "Modifier le Service";
+            document.getElementById('add-title').value = d.title;
+            document.getElementById('add-desc').value = d.description || "";
+            document.getElementById('add-setup').value = d.note_setup || "";
+            document.getElementById('add-eff').value = d.note_efficiency || "";
+            document.getElementById('add-date').value = d.date || "";
+            document.getElementById('add-url').value = d.url !== '#' ? d.url : "";
+            
+            document.getElementById('add-file').value = "";
+            document.getElementById('upload-text').innerText = "Remplacer le fichier (Optionnel)";
+            
+            const catSelect = document.getElementById('add-cat-select');
+            catSelect.value = d.category;
+            if(catSelect.selectedIndex === -1) {
+                catSelect.value = 'NEW';
+                document.getElementById('add-cat-new').value = d.category;
+            } else {
+                document.getElementById('add-cat-new').value = "";
+            }
+            checkNewCat();
+            
+            openModal('add-modal');
+        }
+
+        async function saveDoc() {
+            const title = document.getElementById('add-title').value.trim();
+            if(!title) return alert("Le nom du service est obligatoire.");
+
+            let cat = document.getElementById('add-cat-select').value;
+            if (cat === 'NEW') {
+                cat = document.getElementById('add-cat-new').value.trim();
+                if (!cat) return alert("Veuillez saisir un nom pour la catégorie.");
+                cat = cat.charAt(0).toUpperCase() + cat.slice(1);
+            }
+
+            let finalUrl = document.getElementById('add-url').value.trim() || "#";
+            const fileInput = document.getElementById('add-file');
+            
+            if(fileInput.files.length > 0) {
+                finalUrl = "/demos/cloudos/v1/static/uploads/" + fileInput.files[0].name;
+            }
+
+            const data = {
+                id: currentEditingId || Math.floor(Date.now() / 1000),
+                title: title,
+                category: cat,
+                description: document.getElementById('add-desc').value.trim(),
+                note_setup: document.getElementById('add-setup').value,
+                note_efficiency: document.getElementById('add-eff').value,
+                date: document.getElementById('add-date').value,
+                url: finalUrl,
+                type: "PDF"
+            };
+
+            // Sauvegarde dans l'état local
+            if(currentEditingId) {
+                myDocs = myDocs.filter(x => x.id !== currentEditingId);
+            }
+            myDocs.push(data);
+            
+            // Requete serveur (API à implémenter si ce n'est pas fait)
+            try {
+                await fetch('/api/services/save', { 
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+            } catch(e) {
+                console.log("Sauvegarde locale uniquement (API non joignable).");
+            }
+
+            closeModal('add-modal');
+            renderDocs();
+        }
+
+        async function deleteDoc(id) {
+            if(!confirm("Supprimer ce service du catalogue ?")) return;
+            
+            myDocs = myDocs.filter(x => x.id !== id);
+            
+            try {
+                await fetch(`/api/services/delete/${id}`, { method: 'POST' });
+            } catch(e) {}
+
+            renderDocs();
+        }
+
+        // Init
+        updateCategoryDropdown();
+        renderDocs();
+    </script>
+</body>
+</html>

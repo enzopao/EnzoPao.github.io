@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<script src="/demos/cloudos/moteur.js" data-version="v1" data-maintenant="1796319720000"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#05060D">
+    <title>Drive - CloudOS</title>
+    <style>
+        /* =========================================================
+           THÈME iOS — LIQUID GLASS
+           ========================================================= */
+        :root {
+            --bg: #05060D;
+            --card: rgba(255, 255, 255, 0.07);
+            --element: rgba(255, 255, 255, 0.07);
+            --border: rgba(255, 255, 255, 0.14);
+            --text-main: #F5F7FB;
+            --text-muted: rgba(235, 240, 255, 0.62);
+            --accent: #0A84FF;
+            --accent-soft: #6CB6FF;
+            --accent-glow: rgba(10, 132, 255, 0.38);
+            --danger: #FF453A;
+            --warning: #FF9F0A;
+            --success: #30D158;
+            --sidebar-width: 270px;
+
+            /* Matière « verre liquide » */
+            --glass-blur: blur(28px) saturate(185%);
+            --glass-blur-soft: blur(18px) saturate(160%);
+            --glass-edge:
+                inset 0 1px 0 rgba(255, 255, 255, 0.38),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+                inset 1px 0 0 rgba(255, 255, 255, 0.14),
+                inset -1px 0 0 rgba(255, 255, 255, 0.05);
+            --glass-shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+
+            /* Courbes de mouvement */
+            --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --smooth: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", system-ui, Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0; padding: 0; height: 100vh; display: flex; overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Lumière ambiante : c'est elle que le verre vient réfracter */
+        body::before {
+            content: ""; position: fixed; inset: -25%; z-index: -1; pointer-events: none;
+            background:
+                radial-gradient(40% 35% at 20% 25%, rgba(10, 132, 255, 0.55), transparent 70%),
+                radial-gradient(35% 30% at 82% 18%, rgba(191, 90, 242, 0.38), transparent 70%),
+                radial-gradient(40% 35% at 72% 86%, rgba(0, 229, 255, 0.30), transparent 70%),
+                radial-gradient(30% 30% at 14% 86%, rgba(255, 55, 95, 0.22), transparent 70%);
+            animation: ambient 28s ease-in-out infinite alternate;
+        }
+        @keyframes ambient {
+            0%   { transform: translate3d(0, 0, 0) scale(1); }
+            50%  { transform: translate3d(3%, -2%, 0) scale(1.08) rotate(2deg); }
+            100% { transform: translate3d(-3%, 3%, 0) scale(1.04) rotate(-2deg); }
+        }
+
+        /* Loader global */
+        #page-loader { position: fixed; inset: 0; background: var(--bg); z-index: 9999; display: flex; justify-content: center; align-items: center; transition: opacity 0.4s ease; }
+        .spinner { width: 40px; height: 40px; border: 3px solid rgba(255,255,255,0.12); border-top-color: var(--accent-soft); border-radius: 50%; animation: spin 0.9s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* =========================================================
+           ÉCRANS PIN / MOT DE PASSE
+           (le flou est sur un pseudo-élément pour que .pin-box
+            puisse lui aussi flouter ce qu'il y a derrière)
+           ========================================================= */
+        #pin-view, #password-view { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 3000; }
+        #pin-view::before, #password-view::before {
+            content: ""; position: absolute; inset: 0; z-index: -1;
+            background: rgba(5, 6, 13, 0.55);
+            backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%);
+        }
+        .pin-box {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 36px;
+            padding: 40px 30px; text-align: center; max-width: 380px; width: 90%;
+            box-shadow: var(--glass-edge), 0 30px 70px rgba(0, 0, 0, 0.5);
+            animation: popIn 0.7s var(--spring) backwards;
+        }
+        .pin-box h2 { font-weight: 700; letter-spacing: -0.4px; }
+        .pin-box svg { animation: floaty 4s ease-in-out infinite; }
+        @keyframes floaty { 50% { transform: translateY(-5px); } }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.88) translateY(24px); } }
+
+        .pin-inputs { display: flex; gap: 10px; justify-content: center; margin: 25px 0; }
+        .pin-inputs input {
+            width: 56px; height: 66px; font-size: 24px; font-weight: 700; text-align: center;
+            background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 18px; color: var(--text-main); outline: none; -webkit-appearance: none;
+            box-shadow: var(--glass-edge);
+            transition: transform 0.45s var(--spring), border-color 0.25s, box-shadow 0.25s, background 0.25s;
+        }
+        .pin-inputs input:focus {
+            border-color: var(--accent); background: rgba(255, 255, 255, 0.13);
+            transform: translateY(-3px) scale(1.08);
+            box-shadow: var(--glass-edge), 0 0 0 4px rgba(10, 132, 255, 0.28), 0 10px 24px rgba(10, 132, 255, 0.25);
+        }
+
+        .shake { animation: shake 0.5s var(--smooth); }
+        @keyframes shake {
+            10%, 90% { transform: translateX(-2px); }
+            20%, 80% { transform: translateX(4px); }
+            30%, 50%, 70% { transform: translateX(-8px); }
+            40%, 60% { transform: translateX(8px); }
+        }
+
+        /* APP LAYOUT */
+        #app-view { display: none; width: 100%; height: 100%; flex-direction: row; }
+
+        /* =========================================================
+           SIDEBAR — panneau de verre flottant
+           ========================================================= */
+        .sidebar {
+            width: var(--sidebar-width); margin: 14px 0 14px 14px; border-radius: 34px;
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: var(--glass-edge), var(--glass-shadow);
+            display: flex; flex-direction: column; padding: 24px 16px 18px; z-index: 100;
+        }
+        .brand { font-size: 21px; font-weight: 700; letter-spacing: -0.4px; margin: 4px 0 34px 8px; display: flex; align-items: center; gap: 12px; color: var(--text-main); }
+        .brand svg { color: var(--accent-soft); filter: drop-shadow(0 0 10px var(--accent-glow)); transition: transform 0.6s var(--spring); }
+        .brand:hover svg { transform: scale(1.15) rotate(-8deg); }
+
+        .nav-menu { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .nav-item {
+            position: relative; overflow: hidden; isolation: isolate;
+            padding: 13px 16px; border-radius: 20px; cursor: pointer;
+            display: flex; align-items: center; gap: 14px;
+            font-weight: 600; font-size: 14.5px; color: var(--text-muted);
+            border: 1px solid transparent; user-select: none;
+            transition: transform 0.5s var(--spring), background 0.3s, color 0.3s, box-shadow 0.3s, border-color 0.3s;
+        }
+        .nav-item svg { transition: transform 0.5s var(--spring); }
+        .nav-item:hover { background: rgba(255, 255, 255, 0.09); color: var(--text-main); transform: translateX(4px); }
+        .nav-item:hover svg { transform: scale(1.18) rotate(-5deg); }
+        .nav-item:active { transform: scale(0.95); transition-duration: 0.12s; }
+        .nav-item.active {
+            background: linear-gradient(180deg, rgba(10, 132, 255, 0.34), rgba(10, 132, 255, 0.18));
+            color: #fff; border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: var(--glass-edge), 0 6px 20px rgba(10, 132, 255, 0.28);
+        }
+        .nav-item.active svg { animation: iconPop 0.65s var(--spring); }
+        @keyframes iconPop { 0% { transform: scale(0.5) rotate(-18deg); } 100% { transform: scale(1) rotate(0); } }
+
+        .storage-widget {
+            background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px; padding: 18px; margin-bottom: 14px; box-shadow: var(--glass-edge);
+        }
+        .storage-title { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 10px; }
+        .storage-bar-bg { width: 100%; height: 8px; background: rgba(0, 0, 0, 0.35); border-radius: 10px; overflow: hidden; margin-bottom: 10px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.4); }
+        .storage-bar-fill { height: 100%; background: linear-gradient(90deg, #0A84FF, #64D2FF); transition: width 0.9s var(--smooth); border-radius: 10px; box-shadow: 0 0 12px rgba(10, 132, 255, 0.7); }
+        .storage-text { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-main); }
+
+        /* MAIN CONTENT */
+        .main-content { flex: 1; display: flex; flex-direction: column; height: 100%; position: relative; overflow: hidden; }
+
+        .header { padding: 26px 34px 18px; display: flex; justify-content: space-between; align-items: center; }
+        .breadcrumb { font-size: 30px; font-weight: 700; display: flex; align-items: center; gap: 8px; letter-spacing: -0.8px; }
+
+        /* =========================================================
+           BOUTONS — verre + ressort + reflet qui suit le doigt
+           ========================================================= */
+        .btn {
+            position: relative; overflow: hidden; isolation: isolate;
+            padding: 12px 22px; border-radius: 999px;
+            font-family: inherit; font-size: 14px; font-weight: 600; letter-spacing: -0.1px;
+            cursor: pointer; border: 1px solid transparent;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+            user-select: none; -webkit-user-select: none;
+            transition: transform 0.5s var(--spring), background 0.3s, box-shadow 0.35s, border-color 0.3s, color 0.3s;
+        }
+        .btn svg { transition: transform 0.5s var(--spring); }
+        .btn:hover { transform: translateY(-2px) scale(1.04); }
+        .btn:hover svg { transform: scale(1.15); }
+        .btn:active { transform: scale(0.93); transition-duration: 0.1s; }
+        .btn:focus-visible, .action-btn:focus-visible, .btn-close:focus-visible { outline: 2px solid rgba(108, 182, 255, 0.9); outline-offset: 3px; }
+
+        .btn-primary {
+            background: linear-gradient(180deg, rgba(76, 168, 255, 0.98), rgba(10, 132, 255, 0.92));
+            color: #fff; border-color: rgba(255, 255, 255, 0.28);
+            box-shadow: 0 8px 24px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+        }
+        .btn-primary:hover { box-shadow: 0 14px 34px rgba(10, 132, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -1px 0 rgba(0, 0, 0, 0.12); }
+
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.09); color: var(--text-main);
+            backdrop-filter: var(--glass-blur-soft); -webkit-backdrop-filter: var(--glass-blur-soft);
+            border-color: rgba(255, 255, 255, 0.18);
+            box-shadow: var(--glass-edge), 0 4px 14px rgba(0, 0, 0, 0.2);
+        }
+        .btn-outline:hover { background: rgba(255, 255, 255, 0.17); border-color: rgba(255, 255, 255, 0.34); box-shadow: var(--glass-edge), 0 10px 26px rgba(0, 0, 0, 0.3); }
+
+        /* Reflet spéculaire qui suit le pointeur (variables --mx / --my posées en JS) */
+        .btn::after, .action-btn::after, .nav-item::after, .file-item::after, .suggestion-item::after {
+            content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+            background: radial-gradient(130px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.3), transparent 65%);
+            transition: opacity 0.3s ease;
+        }
+        .btn:hover::after, .action-btn:hover::after, .nav-item:hover::after, .file-item:hover::after, .suggestion-item:hover::after { opacity: 1; }
+
+        /* Onde au clic (créée en JS) */
+        .ripple {
+            position: absolute; border-radius: 50%; pointer-events: none; z-index: 0;
+            background: rgba(255, 255, 255, 0.4); transform: scale(0);
+            animation: ripple 0.7s var(--smooth) forwards;
+        }
+        @keyframes ripple { to { transform: scale(1); opacity: 0; } }
+
+        .content-area { flex: 1; overflow-y: auto; padding: 8px 34px 30px; }
+        .content-area::-webkit-scrollbar { width: 8px; }
+        .content-area::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 10px; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.55s var(--smooth); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: none; } }
+
+        /* ACCUEIL */
+        .welcome-hero {
+            position: relative; overflow: hidden;
+            background: linear-gradient(135deg, rgba(10, 132, 255, 0.30), rgba(191, 90, 242, 0.16));
+            backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid rgba(255, 255, 255, 0.18); padding: 36px; border-radius: 34px; margin-bottom: 30px;
+            box-shadow: var(--glass-edge), var(--glass-shadow);
+        }
+        .welcome-hero::before {
+            content: ""; position: absolute; width: 260px; height: 260px; right: -60px; top: -90px; border-radius: 50%; pointer-events: none;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.28), transparent 65%);
+            animation: floaty 6s ease-in-out infinite;
+        }
+        .welcome-hero h1 { margin: 0 0 10px 0; font-size: 30px; font-weight: 700; letter-spacing: -0.8px; color: #fff; }
+        .welcome-hero p { margin: 0; font-size: 15px; color: rgba(255, 255, 255, 0.82); font-weight: 500; }
+        .quick-actions { display: flex; gap: 12px; margin-top: 26px; position: relative; }
+
+        /* LISTE DE FICHIERS */
+        .toolbar { display: flex; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; }
+        .search-bar {
+            display: flex; align-items: center; background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: var(--glass-blur-soft); -webkit-backdrop-filter: var(--glass-blur-soft);
+            border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; padding: 8px 18px;
+            flex: 1; max-width: 350px; box-shadow: var(--glass-edge);
+            transition: transform 0.5s var(--spring), border-color 0.25s, box-shadow 0.25s, background 0.25s;
+        }
+        .search-bar:focus-within { border-color: var(--accent); background: rgba(255, 255, 255, 0.13); transform: scale(1.03); box-shadow: var(--glass-edge), 0 0 0 4px rgba(10, 132, 255, 0.25); }
+        .search-bar input { border: none; background: transparent; color: var(--text-main); outline: none; padding: 5px; margin-left: 8px; width: 100%; font-size: 14px; font-family: inherit; }
+        .search-bar input::placeholder { color: var(--text-muted); }
+
+        .file-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+        .file-item {
+            position: relative; display: flex; align-items: center; justify-content: space-between; gap: 15px;
+            background: rgba(255, 255, 255, 0.07); padding: 14px 16px; border-radius: 24px;
+            backdrop-filter: var(--glass-blur-soft); -webkit-backdrop-filter: var(--glass-blur-soft);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--glass-edge), 0 6px 18px rgba(0, 0, 0, 0.18);
+            transition: transform 0.5s var(--spring), background 0.3s, box-shadow 0.3s, border-color 0.3s;
+            animation: itemIn 0.6s var(--spring) backwards;
+        }
+        .file-item:hover { background: rgba(255, 255, 255, 0.12); transform: translateY(-3px) scale(1.012); border-color: rgba(255, 255, 255, 0.22); box-shadow: var(--glass-edge), 0 16px 34px rgba(0, 0, 0, 0.32); }
+        .file-item:active { transform: scale(0.985); transition-duration: 0.12s; }
+        @keyframes itemIn { from { opacity: 0; transform: translateY(18px) scale(0.94); } }
+        .file-item:nth-child(1) { animation-delay: 0.02s; } .file-item:nth-child(2) { animation-delay: 0.06s; }
+        .file-item:nth-child(3) { animation-delay: 0.10s; } .file-item:nth-child(4) { animation-delay: 0.14s; }
+        .file-item:nth-child(5) { animation-delay: 0.18s; } .file-item:nth-child(6) { animation-delay: 0.22s; }
+        .file-item:nth-child(7) { animation-delay: 0.26s; } .file-item:nth-child(8) { animation-delay: 0.30s; }
+        .file-item:nth-child(n+9) { animation-delay: 0.34s; }
+
+        .file-info { display: flex; align-items: center; gap: 14px; cursor: pointer; flex: 1; overflow: hidden; }
+        .file-icon {
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent-soft);
+            width: 44px; height: 44px; border-radius: 14px;
+            background: linear-gradient(145deg, rgba(10, 132, 255, 0.34), rgba(10, 132, 255, 0.10));
+            box-shadow: var(--glass-edge); transition: transform 0.55s var(--spring);
+        }
+        .file-item:hover .file-icon { transform: scale(1.1) rotate(-4deg); }
+        .file-name { font-weight: 600; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; color: var(--text-main); }
+        .file-size { color: var(--text-muted); font-size: 12px; margin-top: 3px; font-weight: 500; }
+        .file-actions { display: flex; gap: 6px; flex-shrink: 0; position: relative; z-index: 1; }
+
+        .action-btn {
+            position: relative; overflow: hidden; isolation: isolate;
+            background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); color: var(--text-muted);
+            border-radius: 50%; width: 36px; height: 36px; padding: 0;
+            display: flex; justify-content: center; align-items: center; cursor: pointer;
+            box-shadow: var(--glass-edge);
+            transition: transform 0.5s var(--spring), background 0.25s, color 0.25s, border-color 0.25s, box-shadow 0.3s;
+        }
+        .action-btn svg { transition: transform 0.5s var(--spring); }
+        .action-btn:hover { background: rgba(255, 255, 255, 0.24); color: #fff; border-color: rgba(255, 255, 255, 0.4); transform: translateY(-2px) scale(1.18); box-shadow: var(--glass-edge), 0 8px 18px rgba(0, 0, 0, 0.3); }
+        .action-btn:hover svg { transform: scale(1.1); }
+        .action-btn:active { transform: scale(0.84); transition-duration: 0.1s; }
+        .action-btn.delete:hover { background: rgba(255, 69, 58, 0.22); color: #FF6961; border-color: rgba(255, 69, 58, 0.55); }
+        .action-btn.delete:hover svg { animation: wiggle 0.5s var(--smooth); }
+        @keyframes wiggle { 20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(5deg); } }
+
+        /* OVERLAY DRAG & DROP */
+        #drop-zone {
+            position: absolute; inset: 14px; background: rgba(10, 132, 255, 0.18);
+            backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%);
+            border: 2px dashed var(--accent-soft); border-radius: 34px; z-index: 1000;
+            display: none; flex-direction: column; justify-content: center; align-items: center;
+            color: #fff; font-size: 18px; font-weight: 600; pointer-events: none;
+            animation: dropPulse 1.4s ease-in-out infinite;
+        }
+        #drop-zone svg { animation: floaty 1.6s ease-in-out infinite; }
+        @keyframes dropPulse { 50% { background: rgba(10, 132, 255, 0.28); transform: scale(0.992); } }
+
+        /* =========================================================
+           MODALES — feuille de verre qui jaillit en ressort
+           ========================================================= */
+        .modal { position: fixed; inset: 0; display: flex; justify-content: center; align-items: center; z-index: 2000; visibility: hidden; pointer-events: none; padding: 20px; transition: visibility 0s linear 0.4s; }
+        .modal::before {
+            content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0;
+            background: rgba(0, 0, 0, 0.38);
+            backdrop-filter: blur(14px) saturate(130%); -webkit-backdrop-filter: blur(14px) saturate(130%);
+            transition: opacity 0.4s var(--smooth);
+        }
+        .modal.show { visibility: visible; pointer-events: auto; transition-delay: 0s; }
+        .modal.show::before { opacity: 1; }
+        .modal-content {
+            background: rgba(38, 42, 62, 0.50);
+            backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 36px; padding: 30px; width: 100%; max-width: 420px;
+            box-shadow: var(--glass-edge), 0 30px 80px rgba(0, 0, 0, 0.5);
+            transform: scale(0.86) translateY(24px); opacity: 0; position: relative;
+            transition: transform 0.65s var(--spring), opacity 0.3s ease;
+        }
+        .modal.show .modal-content { transform: none; opacity: 1; }
+        .modal-content h2 { letter-spacing: -0.4px; }
+
+        .btn-close {
+            position: absolute; top: 16px; right: 16px; overflow: hidden; isolation: isolate;
+            width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center;
+            background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.14); color: var(--text-muted);
+            cursor: pointer; border-radius: 50%; box-shadow: var(--glass-edge);
+            transition: transform 0.5s var(--spring), background 0.25s, color 0.25s;
+        }
+        .btn-close svg { transition: transform 0.5s var(--spring); }
+        .btn-close:hover { background: rgba(255, 255, 255, 0.22); color: #fff; transform: scale(1.12); }
+        .btn-close:hover svg { transform: rotate(90deg); }
+        .btn-close:active { transform: scale(0.85); transition-duration: 0.1s; }
+
+        .input-group { margin-bottom: 18px; position: relative; }
+        .input-group label { display: block; font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 8px; letter-spacing: 0.2px; }
+        .input-group input {
+            width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: white;
+            padding: 14px 18px; border-radius: 18px; font-size: 16px; outline: none; box-sizing: border-box; font-family: inherit;
+            box-shadow: var(--glass-edge);
+            transition: border-color 0.25s, background 0.25s, box-shadow 0.25s, transform 0.45s var(--spring);
+        }
+        .input-group input:focus { border-color: var(--accent); background: rgba(255, 255, 255, 0.13); box-shadow: var(--glass-edge), 0 0 0 4px rgba(10, 132, 255, 0.25); }
+
+        /* AUTOCOMPLÉTION PARTAGE */
+        .suggestions-dropdown {
+            background: rgba(44, 48, 70, 0.96); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 22px;
+            position: absolute; width: 100%; top: 100%; left: 0; margin-top: 8px;
+            max-height: 200px; overflow-y: auto; z-index: 100;
+            box-shadow: var(--glass-edge), 0 18px 40px rgba(0, 0, 0, 0.55);
+            display: none; padding: 6px;
+        }
+        .suggestions-dropdown[style*="block"] { animation: dropdown 0.45s var(--spring); transform-origin: top center; }
+        @keyframes dropdown { from { opacity: 0; transform: scale(0.94) translateY(-8px); } }
+        .suggestions-dropdown::-webkit-scrollbar { width: 6px; }
+        .suggestions-dropdown::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 10px; }
+        .suggestion-item {
+            position: relative; overflow: hidden; isolation: isolate;
+            display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px;
+            cursor: pointer; font-size: 14px; font-weight: 600;
+            transition: transform 0.45s var(--spring), background 0.25s, color 0.25s;
+        }
+        .suggestion-item:hover { background: rgba(255, 255, 255, 0.12); color: var(--accent-soft); transform: translateX(4px); }
+        .suggestion-item:active { transform: scale(0.96); transition-duration: 0.1s; }
+        .sugg-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(145deg, rgba(10, 132, 255, 0.5), rgba(10, 132, 255, 0.2)); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; text-transform: uppercase; box-shadow: var(--glass-edge); }
+
+        /* =========================================================
+           RESPONSIVE — barre d'onglets flottante façon iOS 26
+           ========================================================= */
+        @media (max-width: 768px) {
+            #app-view { flex-direction: column; }
+
+            .sidebar {
+                position: fixed; top: auto; left: 12px; right: 12px; width: auto; height: 72px; margin: 0;
+                bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+                flex-direction: row; align-items: center; justify-content: space-around;
+                padding: 8px; border-radius: 36px; z-index: 1000;
+                background: rgba(38, 42, 62, 0.48);
+            }
+            .brand, .storage-widget, .btn-bureau { display: none; }
+
+            .nav-menu { flex-direction: row; width: 100%; justify-content: space-between; gap: 4px; }
+            .nav-item { flex-direction: column; gap: 4px; padding: 8px 4px; font-size: 10.5px; flex: 1; text-align: center; justify-content: center; border-radius: 28px; }
+            .nav-item:hover { transform: none; }
+            .nav-item svg { width: 22px; height: 22px; }
+
+            .main-content { height: 100%; }
+            .header { padding: 22px 22px 12px; }
+            .breadcrumb { font-size: 26px; }
+            .content-area { padding: 8px 20px 120px; }
+
+            .toolbar { flex-direction: column; align-items: stretch; gap: 12px; }
+            .search-bar { max-width: none; }
+
+            .welcome-hero { padding: 26px; border-radius: 30px; }
+            .quick-actions { flex-direction: column; }
+            .file-list { grid-template-columns: 1fr; }
+
+            .modal { align-items: flex-end; padding: 10px; }
+            .modal-content { transform: translateY(110%); opacity: 1; max-height: 85vh; border-radius: 36px 36px 28px 28px; padding: 26px 20px; }
+            .modal.show .modal-content { transform: translateY(0); }
+        }
+
+        /* Accessibilité : on coupe les animations si l'utilisateur le demande */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="page-loader"><div class="spinner"></div></div>
+
+    <!-- ICÔNES -->
+    <svg style="display:none;">
+        <symbol id="icon-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></symbol>
+        <symbol id="icon-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></symbol>
+        <symbol id="icon-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></symbol>
+        <symbol id="icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></symbol>
+        <symbol id="icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></symbol>
+        <symbol id="icon-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></symbol>
+        <symbol id="icon-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></symbol>
+        <symbol id="icon-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></symbol>
+        <symbol id="icon-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></symbol>
+        <symbol id="icon-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></symbol>
+        <symbol id="icon-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></symbol>
+        <symbol id="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></symbol>
+        <symbol id="icon-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></symbol>
+        <symbol id="icon-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></symbol>
+    </svg>
+
+    <!-- ÉCRANS SÉCURITÉ -->
+    <div id="pin-view" style="display:none;">
+        <a href="/demos/cloudos/v1/" class="btn btn-outline" style="position:absolute; top:20px; left:20px;">
+            <svg width="16" height="16"><use href="#icon-back"></use></svg> Quitter
+        </a>
+        <div class="pin-box">
+            <div style="margin-bottom: 15px; color: var(--accent);">
+                <svg width="48" height="48"><use href="#icon-lock"></use></svg>
+            </div>
+            <h2 style="margin:0 0 10px 0;">Drive Sécurisé</h2>
+            <p style="color:var(--text-muted); font-size:13px; margin-top:0;">Saisissez votre code PIN à 4 chiffres.</p>
+            <div class="pin-inputs" id="pin-container">
+                <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" oninput="moveToNext(this, 0)" onkeydown="checkBackspace(event, 0)">
+                <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" oninput="moveToNext(this, 1)" onkeydown="checkBackspace(event, 1)">
+                <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" oninput="moveToNext(this, 2)" onkeydown="checkBackspace(event, 2)">
+                <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" oninput="submitPin()">
+            </div>
+            <div id="pin-error" style="color:var(--danger); font-size:13px; min-height:20px; font-weight: 700;"></div>
+        </div>
+    </div>
+
+    <div id="password-view" style="display:none;">
+        <div class="pin-box">
+            <div style="margin-bottom: 15px; color: var(--danger);">
+                <svg width="48" height="48"><use href="#icon-lock"></use></svg>
+            </div>
+            <h2 style="margin:0 0 10px 0;">Coffre-fort</h2>
+            <p style="color:var(--text-muted); font-size:13px; margin-top:0;">Espace haute sécurité. Saisissez votre mot de passe.</p>
+            <div class="input-group" style="text-align: left; margin: 25px 0;">
+                <input type="password" id="secret-pwd" placeholder="Mot de passe du compte...">
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button class="btn btn-outline" style="flex:1;" onclick="cancelSecretAccess()">Annuler</button>
+                <button class="btn btn-primary" style="flex:1;" onclick="unlockSecret()">Déverrouiller</button>
+            </div>
+            <div id="secret-error" style="color:var(--danger); font-size:13px; margin-top:15px; min-height:20px; font-weight:700;"></div>
+        </div>
+    </div>
+
+    <!-- APPLICATION PRINCIPALE -->
+    <div id="app-view" style="display:flex;">
+        
+        <aside class="sidebar">
+            <div class="brand">
+                <svg width="28" height="28"><use href="#icon-cloud"></use></svg> Drive
+            </div>
+            
+            <nav class="nav-menu">
+                <div class="nav-item active" id="btn-tab-accueil" onclick="switchTab('accueil')">
+                    <svg width="20" height="20"><use href="#icon-home"></use></svg> Accueil
+                </div>
+                <div class="nav-item" id="btn-tab-drive" onclick="switchTab('drive')">
+                    <svg width="20" height="20"><use href="#icon-folder"></use></svg> Mon Drive
+                </div>
+                <div class="nav-item" id="btn-tab-shared" onclick="switchTab('shared')">
+                    <svg width="20" height="20"><use href="#icon-users"></use></svg> Partagés
+                </div>
+                <div class="nav-item" id="btn-tab-secret" onclick="requireSecretAccess()">
+                    <svg width="20" height="20" style="color:var(--danger);"><use href="#icon-lock"></use></svg>
+                    <span style="color:var(--danger);">Coffre-fort</span>
+                </div>
+            </nav>
+
+            <div class="storage-widget">
+                <div class="storage-title">Stockage Utilisé</div>
+                <div class="storage-bar-bg">
+                    <div id="quota-bar" class="storage-bar-fill" style="width: 0%;"></div>
+                </div>
+                <div class="storage-text" id="quota-text">Calcul...</div>
+            </div>
+            
+            <a href="/demos/cloudos/v1/" class="btn btn-outline btn-bureau" style="justify-content: center; margin-top: auto;">Quitter vers Bureau</a>
+        </aside>
+
+        <main class="main-content">
+            <header class="header">
+                <div class="breadcrumb" id="header-title">Accueil</div>
+                <div style="display: flex; gap: 10px;">
+                    <button id="lock-btn" class="btn btn-outline" onclick="lockAction()" style="color: var(--danger); border-color: rgba(255, 59, 48, 0.3);">
+                        <svg width="14" height="14" style="margin-right: 6px;"><use href="#icon-lock"></use></svg>Verrouiller
+                    </button>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <div id="drop-zone">
+                    <svg width="48" height="48" style="margin-bottom: 10px;"><use href="#icon-download"></use></svg>
+                    Lâchez pour importer ici
+                </div>
+
+                <div id="tab-accueil" class="tab-content active">
+                    <div class="welcome-hero">
+                        <h1>Bonjour, <span style="text-transform: capitalize;">alex</span></h1>
+                        <p>Bienvenue dans votre espace de stockage chiffré et privé.</p>
+                        <div class="quick-actions">
+                            <button class="btn btn-primary" onclick="switchTab('drive'); setTimeout(()=>document.getElementById('file-input-drive').click(), 100);">Importer un fichier</button>
+                            <button class="btn btn-outline" onclick="switchTab('drive'); setTimeout(createFolder, 100);">Nouveau dossier</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-drive" class="tab-content">
+                    <div class="toolbar">
+                        <div style="display: flex; gap: 10px; flex: 1;">
+                            <button class="btn btn-primary" onclick="document.getElementById('file-input-drive').click()">Importer</button>
+                            <input type="file" id="file-input-drive" onchange="uploadFile(event)" style="display: none;">
+                            <button class="btn btn-outline" onclick="createFolder()">Dossier</button>
+                        </div>
+                        
+                        <div class="search-bar">
+                            <svg width="16" height="16" style="opacity:0.5;"><use href="#icon-search"></use></svg>
+                            <input type="text" id="search-drive" placeholder="Rechercher..." oninput="filterDrive('search-drive', 'drive-list')">
+                        </div>
+                    </div>
+                    <div class="file-list" id="drive-list"></div>
+                </div>
+
+                <div id="tab-shared" class="tab-content">
+                    <div class="toolbar">
+                        <div style="background: rgba(255,255,255,0.05); padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 10px; flex: 1; border: 1px solid var(--border);">
+                            <svg width="16" height="16"><use href="#icon-users"></use></svg> Fichiers envoyés par vos proches.
+                        </div>
+                    </div>
+                    <div class="file-list" id="shared-list"></div>
+                </div>
+
+                <div id="tab-secret" class="tab-content">
+                    <div class="toolbar">
+                        <div style="display: flex; gap: 10px; flex: 1;">
+                            <button class="btn btn-primary" style="background: var(--danger);" onclick="document.getElementById('file-input-secret').click()">Importer en sécurité</button>
+                            <input type="file" id="file-input-secret" onchange="uploadFile(event)" style="display: none;">
+                            <button class="btn btn-outline" onclick="createFolder()">Nouveau Dossier</button>
+                        </div>
+                        <div class="search-bar">
+                            <svg width="16" height="16" style="opacity:0.5;"><use href="#icon-search"></use></svg>
+                            <input type="text" id="search-secret" placeholder="Rechercher..." oninput="filterDrive('search-secret', 'secret-list')">
+                        </div>
+                    </div>
+                    <div class="file-list" id="secret-list"></div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODALE INPUT (REMPLACE PROMPT NATIVE) -->
+    <div class="modal" id="promptModal">
+        <div class="modal-content" style="max-width: 400px;">
+            <h2 id="promptTitle" style="margin-top:0; font-size: 20px; font-weight:800; margin-bottom: 5px;">Titre</h2>
+            <p id="promptDesc" style="color: var(--text-muted); font-size: 13px; margin-bottom: 20px; line-height: 1.5;"></p>
+            <div class="input-group" style="margin-bottom: 20px;">
+                <input type="text" id="promptInput" autocomplete="off" onkeypress="if(event.key === 'Enter') closePrompt(true)">
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button class="btn btn-outline" style="flex:1;" onclick="closePrompt(false)">Annuler</button>
+                <button class="btn btn-primary" style="flex:1;" id="promptConfirmBtn" onclick="closePrompt(true)">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE CONFIRMATION (REMPLACE CONFIRM NATIVE) -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <div style="color: var(--danger); margin-bottom: 15px;">
+                <svg width="48" height="48"><use href="#icon-alert"></use></svg>
+            </div>
+            <h2 style="margin-top:0; font-size: 20px; font-weight:800; margin-bottom: 10px;">Attention</h2>
+            <p id="confirmMsg" style="color: var(--text-muted); font-size: 14px; margin-bottom: 25px; line-height: 1.5;"></p>
+            <div style="display:flex; gap:10px;">
+                <button class="btn btn-outline" style="flex:1;" onclick="closeConfirm(false)">Annuler</button>
+                <button class="btn btn-primary" style="flex:1; background: var(--danger);" onclick="closeConfirm(true)">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE DE PARTAGE INTELLIGENT -->
+    <div class="modal" id="shareModal">
+        <div class="modal-content">
+            <button class="btn-close" onclick="closeShareModal()"><svg width="24" height="24"><use href="#icon-x"></use></svg></button>
+            <h2 style="margin-top:0; font-size: 22px; font-weight:800; margin-bottom: 5px;" id="shareModalTitle">Partager</h2>
+            <p id="shareModalDesc" style="color: var(--text-muted); font-size: 13px; margin-bottom: 25px; line-height: 1.5;"></p>
+
+            <div class="input-group">
+                <label>Destinataire</label>
+                <div style="position: relative;">
+                    <span style="position: absolute; left: 16px; top: 14px; color: var(--text-muted); font-weight: 800;">@</span>
+                    <input type="text" id="share-target-user" placeholder="nom_utilisateur" style="padding-left: 35px;" autocomplete="off">
+                </div>
+                
+                <!-- BOITE D'AUTOCOMPLÉTION -->
+                <div id="user-suggestions" class="suggestions-dropdown"></div>
+            </div>
+
+            <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="confirmShare()" id="shareConfirmBtn">Envoyer</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DONNÉES INJECTÉES PAR FLASK ---
+        const systemUsers = ["camille", "lea", "lucas"];
+        const currentUser = "alex";
+
+        let currentPath = "";
+        let currentTab = "accueil";
+        let secretUnlocked = false; 
+
+        // ==========================================
+        // SYSTÈME DE MODALES SUR-MESURE (REMPLACE PROMPT/CONFIRM NATIVE)
+        // ==========================================
+        let promptResolve = null;
+        function customPrompt(title, desc, placeholder, defaultValue = "", btnText = "Confirmer") {
+            return new Promise(resolve => {
+                document.getElementById('promptTitle').innerText = title;
+                document.getElementById('promptDesc').innerText = desc;
+                document.getElementById('promptDesc').style.display = desc ? 'block' : 'none';
+                
+                const input = document.getElementById('promptInput');
+                input.placeholder = placeholder;
+                input.value = defaultValue;
+                
+                document.getElementById('promptConfirmBtn').innerText = btnText;
+                document.getElementById('promptModal').classList.add('show');
+                
+                setTimeout(() => input.focus(), 100);
+                promptResolve = resolve;
+            });
+        }
+
+        function closePrompt(isSubmit) {
+            document.getElementById('promptModal').classList.remove('show');
+            if(promptResolve) {
+                promptResolve(isSubmit ? document.getElementById('promptInput').value.trim() : null);
+                promptResolve = null;
+            }
+        }
+
+        let confirmResolve = null;
+        function customConfirm(message) {
+            return new Promise(resolve => {
+                document.getElementById('confirmMsg').innerText = message;
+                document.getElementById('confirmModal').classList.add('show');
+                confirmResolve = resolve;
+            });
+        }
+
+        function closeConfirm(isConfirmed) {
+            document.getElementById('confirmModal').classList.remove('show');
+            if(confirmResolve) {
+                confirmResolve(isConfirmed);
+                confirmResolve = null;
+            }
+        }
+
+        // --- GESTION DE LA MODALE DE PARTAGE (AUTOCOMPLÉTION & DOSSIERS) ---
+        let shareTargetPath = "";
+        let isSharingDir = false;
+
+        function openShareModal(path, isDir) {
+            shareTargetPath = path;
+            isSharingDir = isDir;
+            
+            document.getElementById('share-target-user').value = '';
+            document.getElementById('user-suggestions').style.display = 'none';
+            
+            const title = document.getElementById('shareModalTitle');
+            const desc = document.getElementById('shareModalDesc');
+            const btn = document.getElementById('shareConfirmBtn');
+
+            if(isDir) {
+                title.innerText = "Partager un dossier";
+                desc.innerHTML = `<span style="color: var(--warning); font-weight: 800;">⚠️ Attention</span><br>Vous êtes sur le point de partager l'intégralité de ce dossier. Tous les fichiers et sous-dossiers qu'il contient seront copiés chez le destinataire.`;
+                btn.innerText = "Envoyer le dossier";
+            } else {
+                title.innerText = "Partager un fichier";
+                desc.innerHTML = `Envoyez ce fichier directement dans le Drive d'un autre utilisateur.`;
+                btn.innerText = "Envoyer le fichier";
+            }
+
+            document.getElementById('shareModal').classList.add('show');
+            setTimeout(() => document.getElementById('share-target-user').focus(), 100);
+        }
+
+        function closeShareModal() {
+            document.getElementById('shareModal').classList.remove('show');
+        }
+
+        document.getElementById('share-target-user').addEventListener('input', function() {
+            const val = this.value.replace('@', '').toLowerCase();
+            const suggestionsBox = document.getElementById('user-suggestions');
+
+            if (!val) {
+                suggestionsBox.style.display = 'none';
+                return;
+            }
+
+            const filtered = systemUsers.filter(u =>
+                u !== 'admin' &&
+                u !== 'test' &&
+                u !== currentUser &&
+                u.toLowerCase().includes(val)
+            );
+
+            if (filtered.length > 0) {
+                suggestionsBox.innerHTML = filtered.map(u =>
+                    `<div class="suggestion-item" onclick="selectShareUser('${u}')">
+                        <div class="sugg-avatar">${u.charAt(0).toUpperCase()}</div>
+                        <span>@${u}</span>
+                    </div>`
+                ).join('');
+                suggestionsBox.style.display = 'block';
+            } else {
+                suggestionsBox.innerHTML = `<div style="padding: 15px; color: var(--text-muted); font-size: 13px; text-align: center; font-weight: 600;">Aucun utilisateur trouvé</div>`;
+                suggestionsBox.style.display = 'block';
+            }
+        });
+
+        function selectShareUser(username) {
+            document.getElementById('share-target-user').value = username;
+            document.getElementById('user-suggestions').style.display = 'none';
+        }
+
+        async function confirmShare() {
+            let targetUser = document.getElementById('share-target-user').value.replace('@', '').trim();
+            if (!targetUser) return alert("Veuillez sélectionner ou taper un utilisateur.");
+
+            try {
+                const res = await fetch('/api/cloud/share', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({filepath: shareTargetPath, target_user: targetUser})
+                });
+                const data = await res.json();
+                
+                if (data.erreur) {
+                    alert("Erreur : " + data.erreur);
+                } else {
+                    alert(isSharingDir ? "Dossier envoyé avec succès !" : "Fichier envoyé avec succès !");
+                    closeShareModal();
+                }
+            } catch (e) {
+                alert("Erreur de connexion au serveur.");
+            }
+        }
+
+
+        // --- INITIALISATION ---
+        window.addEventListener('load', () => {
+            document.getElementById('page-loader').style.opacity = '0';
+            setTimeout(() => document.getElementById('page-loader').style.display = 'none', 400);
+            if("True" === "True") { loadDirectory("", true); }
+        });
+
+        document.getElementById('secret-pwd').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') unlockSecret();
+        });
+
+        // --- ONGLETS ---
+        function switchTab(tabName) {
+            currentTab = tabName;
+            
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById(`btn-tab-${tabName}`).classList.add('active');
+            
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+
+            if(document.getElementById('search-drive')) document.getElementById('search-drive').value = "";
+            if(document.getElementById('search-secret')) document.getElementById('search-secret').value = "";
+            
+            document.getElementById('lock-btn').innerHTML = (tabName === 'secret') ? `<svg width="14" height="14" style="margin-right: 6px;"><use href="#icon-lock"></use></svg>Verrouiller le Coffre` : `<svg width="14" height="14" style="margin-right: 6px;"><use href="#icon-lock"></use></svg>Verrouiller Drive`;
+
+            if (tabName === 'accueil') { document.getElementById('header-title').innerHTML = "Accueil"; loadDirectory("", true); } 
+            else if (tabName === 'drive') { loadDirectory(""); } 
+            else if (tabName === 'shared') { loadDirectory("Partagés avec moi"); }
+            else if (tabName === 'secret') { loadDirectory(".Coffre-fort"); }
+        }
+
+        function requireSecretAccess() {
+            if (secretUnlocked) switchTab('secret');
+            else {
+                document.getElementById('password-view').style.display = 'flex';
+                document.getElementById('secret-pwd').value = '';
+                document.getElementById('secret-error').innerText = '';
+                document.getElementById('secret-pwd').focus();
+            }
+        }
+
+        function cancelSecretAccess() { document.getElementById('password-view').style.display = 'none'; }
+
+        async function unlockSecret() {
+            const pwd = document.getElementById('secret-pwd').value;
+            if(!pwd) return;
+            try {
+                const res = await fetch('/api/cloud/verify_password', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pwd })
+                });
+                const data = await res.json();
+                if(data.statut === "succes") {
+                    secretUnlocked = true;
+                    document.getElementById('password-view').style.display = 'none';
+                    switchTab('secret');
+                } else { document.getElementById('secret-error').innerText = "Mot de passe incorrect."; shake(document.querySelector('#password-view .pin-box')); }
+            } catch (e) { document.getElementById('secret-error').innerText = "Erreur réseau."; }
+        }
+
+        async function lockAction() {
+            if (currentTab === 'secret') { secretUnlocked = false; switchTab('accueil'); } 
+            else { await fetch('/api/cloud/lock', { method: 'POST' }); window.location.reload(); }
+        }
+
+        // --- FILTRES ---
+        function filterDrive(inputId, listId) {
+            const query = document.getElementById(inputId).value.toLowerCase();
+            const items = document.querySelectorAll(`#${listId} .file-item`);
+            items.forEach(item => {
+                if(item.classList.contains('parent-folder-btn')) return;
+                const rawName = item.getAttribute('data-rawname');
+                if(rawName && rawName.toLowerCase().includes(query)) item.style.display = 'flex';
+                else item.style.display = 'none';
+            });
+        }
+
+        // --- DRAG & DROP ---
+        let dragCounter = 0;
+        const dropZone = document.getElementById('drop-zone');
+
+        window.addEventListener('dragenter', (e) => {
+            e.preventDefault();
+            if(document.getElementById('app-view').style.display === 'flex' && currentTab !== 'accueil' && currentTab !== 'shared') {
+                dragCounter++; dropZone.style.display = 'flex';
+            }
+        });
+        window.addEventListener('dragleave', (e) => { e.preventDefault(); dragCounter--; if (dragCounter === 0) dropZone.style.display = 'none'; });
+        window.addEventListener('dragover', (e) => e.preventDefault());
+        window.addEventListener('drop', (e) => {
+            e.preventDefault(); dragCounter = 0; dropZone.style.display = 'none';
+            if((currentTab === 'drive' || currentTab === 'secret') && e.dataTransfer.files.length > 0) processFileUpload(e.dataTransfer.files[0]);
+        });
+
+        // --- GESTION DU PIN INITIAL ---
+        const inputs = document.querySelectorAll('#pin-container input');
+        function moveToNext(input, index) { if (input.value.length === 1 && index < 3) inputs[index + 1].focus(); }
+        function checkBackspace(e, index) { if (e.key === 'Backspace' && inputs[index].value === '' && index > 0) inputs[index - 1].focus(); }
+        async function submitPin() {
+            let pin = ""; inputs.forEach(i => pin += i.value);
+            if(pin.length === 4) {
+                const res = await fetch('/api/cloud/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({pin: pin}) });
+                if(res.ok) {
+                    document.getElementById('pin-view').style.display = 'none';
+                    document.getElementById('app-view').style.display = 'flex';
+                    switchTab('accueil');
+                } else {
+                    document.getElementById('pin-error').innerText = "Code incorrect."; shake(document.getElementById('pin-container'));
+                    inputs.forEach(i => i.value = ''); inputs[0].focus();
+                }
+            }
+        }
+
+        // --- FONCTIONS FICHIERS ---
+        function formatSize(bytes) {
+            if (bytes === 0) return '0 o';
+            const k = 1024; const sizes = ['o', 'Ko', 'Mo', 'Go', 'To'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        async function loadDirectory(path = "", silent = false) {
+            currentPath = path;
+            
+            if (currentTab === 'drive') {
+                document.getElementById('header-title').innerHTML = `Mon Drive <span style="color:var(--text-muted); font-size:14px; margin-left:8px; font-weight:600;">/ ${path}</span>`;
+            } else if (currentTab === 'shared') {
+                document.getElementById('header-title').innerHTML = `Partagés`;
+            } else if (currentTab === 'secret') {
+                let displayPath = path.replace('.Coffre-fort', '');
+                if (displayPath.startsWith('/')) displayPath = displayPath.substring(1);
+                document.getElementById('header-title').innerHTML = `Coffre-fort <span style="color:var(--text-muted); font-size:14px; margin-left:8px; font-weight:600;">/ ${displayPath}</span>`;
+            }
+            
+            const res = await fetch('/api/cloud/list', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({path: currentPath}) });
+            const data = await res.json();
+            if(data.erreur) { alert(data.erreur); return; }
+
+            const percent = (data.used_bytes / data.max_bytes) * 100;
+            const textDisplay = `${formatSize(data.used_bytes)} / ${formatSize(data.max_bytes)}`;
+            const bgDisplay = percent > 90 ? 'var(--danger)' : 'linear-gradient(90deg, #0A84FF, #00E5FF)';
+            const widthDisplay = Math.min(percent, 100) + '%';
+
+            document.getElementById('quota-text').innerText = textDisplay;
+            document.getElementById('quota-bar').style.width = widthDisplay;
+            document.getElementById('quota-bar').style.background = bgDisplay;
+
+            if (silent) return;
+
+            let itemsToDisplay = data.items;
+            
+            // Masquer les dossiers systèmes racines
+            const isSystemFolder = (currentTab === 'drive' && currentPath === "");
+            if (isSystemFolder) {
+                itemsToDisplay = itemsToDisplay.filter(item => item.name !== "Partagés avec moi" && item.name !== ".Coffre-fort");
+            }
+
+            let listId = 'drive-list';
+            if (currentTab === 'shared') listId = 'shared-list';
+            if (currentTab === 'secret') listId = 'secret-list';
+            
+            const list = document.getElementById(listId);
+            list.innerHTML = "";
+            
+            const isRootOfTab = (currentTab === 'drive' && currentPath === "") || 
+                                (currentTab === 'shared' && currentPath === "Partagés avec moi") ||
+                                (currentTab === 'secret' && currentPath === ".Coffre-fort");
+
+            if(!isRootOfTab && currentPath !== "") {
+                const upPath = currentPath.split('/').slice(0, -1).join('/');
+                list.innerHTML += `
+                    <div class="file-item parent-folder-btn" onclick="loadDirectory('${upPath}')" style="cursor:pointer; background: rgba(255,255,255,0.05); justify-content: flex-start;">
+                        <div class="file-icon" style="background:transparent; color:var(--text-muted);"><svg width="24" height="24"><use href="#icon-back"></use></svg></div>
+                        <span class="file-name" style="color:var(--text-muted);">Dossier parent...</span>
+                    </div>`;
+            }
+
+            if(itemsToDisplay.length === 0) list.innerHTML += `<div style="text-align:center; padding: 30px; color:var(--text-muted); grid-column: 1/-1;">Dossier vide.</div>`;
+
+            itemsToDisplay.forEach(item => {
+                const iconHref = item.is_dir ? '#icon-folder' : '#icon-file';
+                const actionClick = item.is_dir ? `onclick="loadDirectory('${currentPath ? currentPath+'/' : ''}${item.name}')"` : '';
+                const fullItemPath = currentPath ? currentPath + '/' + item.name : item.name;
+                
+                let displayName = item.name;
+                let badgeHTML = "";
+
+                if (currentTab === 'shared' && !item.is_dir && item.name.startsWith("De_")) {
+                    const parts = item.name.split('_');
+                    if (parts.length >= 3) {
+                        const senderName = parts[1];
+                        displayName = parts.slice(2).join('_');
+                        badgeHTML = `<span style="font-size: 10px; background: rgba(10, 132, 255, 0.2); color: var(--accent); padding: 3px 8px; border-radius: 8px; margin-left: 8px; font-weight: 800; white-space: nowrap;">De @${senderName}</span>`;
+                    }
+                }
+                
+                // Maintien de l'interdiction de partager les dossiers système racines
+                const isItemSystemFolder = (item.name === "Partagés avec moi" || item.name === ".Coffre-fort");
+                
+                const deleteBtn = `<button class="action-btn delete" title="Supprimer" onclick="deleteItem('${fullItemPath}')"><svg width="18" height="18"><use href="#icon-trash"></use></svg></button>`;
+                const renameBtn = `<button class="action-btn" title="Renommer" onclick="renameItem('${fullItemPath}', '${item.name}')"><svg width="16" height="16"><use href="#icon-edit"></use></svg></button>`;
+                // Ajout de l'argument item.is_dir pour la fenêtre de partage
+                const shareBtn = (!isItemSystemFolder && currentTab !== 'secret') ? `<button class="action-btn" title="Partager" onclick="openShareModal('${fullItemPath}', ${item.is_dir})"><svg width="16" height="16"><use href="#icon-share"></use></svg></button>` : "";
+                const dlBtn = !item.is_dir ? `<button class="action-btn" title="Télécharger" onclick="downloadItem('${fullItemPath}', '${item.name}')"><svg width="16" height="16"><use href="#icon-download"></use></svg></button>` : "";
+
+                list.innerHTML += `
+                    <div class="file-item" data-rawname="${item.name}">
+                        <div class="file-info" ${actionClick}>
+                            <div class="file-icon"><svg width="24" height="24"><use href="${iconHref}"></use></svg></div>
+                            <div style="overflow: hidden; width: 100%;">
+                                <div class="file-name" style="display:flex; align-items:center;">${displayName} ${badgeHTML}</div>
+                                <div class="file-size">${item.is_dir ? 'Dossier' : formatSize(item.size)}</div>
+                            </div>
+                        </div>
+                        <div class="file-actions">${renameBtn} ${shareBtn} ${dlBtn} ${deleteBtn}</div>
+                    </div>`;
+            });
+        }
+
+        async function createFolder() {
+            const name = await customPrompt("Nouveau dossier", "Où souhaitez-vous ranger vos fichiers ?", "Nom du dossier...", "", "Créer");
+            if(!name) return;
+            await fetch('/api/cloud/create_folder', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({path: currentPath, name: name}) });
+            loadDirectory(currentPath);
+        }
+
+        async function processFileUpload(file) {
+            if(!file) return;
+            const loader = document.getElementById('page-loader');
+            loader.style.display = 'flex'; loader.style.opacity = '1';
+            const formData = new FormData(); formData.append('file', file); formData.append('path', currentPath);
+            try {
+                const res = await fetch('/api/cloud/upload', { method: 'POST', body: formData });
+                if (!res.ok) throw new Error("Erreur serveur (Taille trop grande ou déconnexion).");
+                const data = await res.json();
+                document.getElementById('file-input-drive').value = ""; document.getElementById('file-input-secret').value = ""; 
+                if (data.erreur) alert("Erreur : " + data.erreur);
+                else loadDirectory(currentPath);
+            } catch (error) { alert("Échec de l'envoi : " + error.message); } 
+            finally { loader.style.opacity = '0'; setTimeout(() => loader.style.display = 'none', 400); }
+        }
+
+        function uploadFile(event) { if(event.target.files.length > 0) processFileUpload(event.target.files[0]); }
+
+        async function renameItem(path, oldName) {
+            if ((currentPath === "" || currentPath === ".Coffre-fort") && (oldName === "Partagés avec moi" || oldName === ".Coffre-fort")) {
+                alert("Impossible de renommer ce dossier système.");
+                return;
+            }
+            const newName = await customPrompt("Renommer l'élément", "", "Nouveau nom...", oldName, "Renommer");
+            if (!newName || newName === oldName) return;
+            const res = await fetch('/api/cloud/rename', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({filepath: path, new_name: newName}) });
+            const data = await res.json();
+            if(data.erreur) alert("Erreur : " + data.erreur); else loadDirectory(currentPath);
+        }
+
+        async function deleteItem(path) {
+            if(await customConfirm("Voulez-vous vraiment supprimer cet élément ? Cette action est définitive.")) {
+                await fetch('/api/cloud/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({filepath: path}) });
+                loadDirectory(currentPath);
+            }
+        }
+
+        async function downloadItem(path, filename) {
+            const res = await fetch('/api/cloud/download', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({filepath: path}) });
+            if(res.ok) {
+                const blob = await res.blob(); const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a'); a.href = url; a.download = filename;
+                document.body.appendChild(a); a.click(); a.remove();
+            } else alert("Erreur de téléchargement.");
+        }
+    
+        // ==========================================
+        // LIQUID GLASS : ANIMATIONS DES BOUTONS
+        // (délégation d'événements : fonctionne aussi sur les boutons créés dynamiquement)
+        // ==========================================
+        (function () {
+            const FX = '.btn, .action-btn, .nav-item, .btn-close, .suggestion-item, .file-item';
+            const RIPPLE = '.btn, .action-btn, .nav-item, .btn-close, .suggestion-item';
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+            // Le reflet de lumière suit le pointeur
+            document.addEventListener('pointermove', (e) => {
+                const el = e.target.closest && e.target.closest(FX);
+                if (!el) return;
+                const r = el.getBoundingClientRect();
+                el.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+                el.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+            }, { passive: true });
+
+            // Onde de lumière au point de contact
+            document.addEventListener('pointerdown', (e) => {
+                if (reduceMotion.matches) return;
+                const el = e.target.closest && e.target.closest(RIPPLE);
+                if (!el) return;
+                const r = el.getBoundingClientRect();
+                const d = Math.max(r.width, r.height) * 2.2;
+                const wave = document.createElement('span');
+                wave.className = 'ripple';
+                wave.style.width = wave.style.height = d + 'px';
+                wave.style.left = (e.clientX - r.left - d / 2) + 'px';
+                wave.style.top = (e.clientY - r.top - d / 2) + 'px';
+                el.appendChild(wave);
+                wave.addEventListener('animationend', () => wave.remove());
+            });
+        })();
+
+        // Secousse (erreur de PIN / mot de passe)
+        function shake(el) {
+            if (!el) return;
+            el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+        }
+    </script>
+</body>
+</html>

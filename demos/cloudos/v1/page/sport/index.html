@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<script src="/demos/cloudos/moteur.js" data-version="v1" data-maintenant="1796319720000"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sport & Évolution</title>
+    <script src="/demos/cloudos/commun/vendor/chart.umd.min.js"></script>
+    <style>
+        :root { --sport-green: #38ef7d; --sport-blue: #11998e; --bg-color: #0b0c10; --text-light: #ffffff; --text-muted: #a0a0b0; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--bg-color); color: var(--text-light); margin: 0; padding: 0; min-height: 100vh; overflow-x: hidden; position: relative; }
+
+        .orb { position: fixed; border-radius: 50%; filter: blur(90px); z-index: -1; animation: float 15s infinite alternate ease-in-out; opacity: 0.35; }
+        .orb-1 { width: 50vw; height: 50vw; background: var(--sport-green); top: -10%; left: -20%; }
+        .orb-2 { width: 40vw; height: 40vw; background: var(--sport-blue); bottom: -20%; right: -10%; animation-direction: alternate-reverse; }
+        @keyframes float { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(40px, -40px) scale(1.1); } }
+
+        .glass-panel { background: rgba(20, 20, 25, 0.5); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5); padding: 20px;}
+        .container { max-width: 1000px; margin: 20px auto; padding: 15px; position: relative;}
+
+        .view { display: none; animation: fadeIn 0.4s ease; }
+        .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        h1, h2, h3 { font-weight: 600; margin-top: 0; }
+        h1 { text-align: center; font-size: clamp(2em, 5vw, 3.5em); margin-bottom: 20px; letter-spacing: 1px;}
+        h1 span { background: -webkit-linear-gradient(45deg, var(--sport-green), var(--sport-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .btn { background: linear-gradient(45deg, var(--sport-blue), var(--sport-green)); color: #000; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: bold; transition: 0.3s; display: inline-block; text-decoration: none; text-align: center;}
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(56, 239, 125, 0.4); color: #000; }
+        .btn-outline { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); color: white;}
+        .btn-outline:hover { background: rgba(255,255,255,0.15); border-color: white; transform: none; box-shadow: none; color: white;}
+        
+        /* Correction Mobile pour le bouton du haut */
+        .top-left-btn { position: absolute; top: 20px; left: 20px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.2); color: white; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: bold; transition: 0.3s; z-index: 100; text-decoration: none; font-size: 13px;}
+        .top-left-btn:hover { background: rgba(255, 255, 255, 0.15); border-color: white; transform: translateY(-2px);}
+        
+        @media (max-width: 600px) {
+            .top-left-btn { top: 15px; left: 15px; font-size: 11px; padding: 6px 10px; }
+            h1 { margin-top: 50px; font-size: 1.8em;} /* Plus d'espace pour éviter la collision avec le bouton Retour Portail */
+        }
+
+        .home-menu { display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; margin-top: 30px; margin-bottom: 30px; }
+        .home-card { padding: 25px 15px; text-align: center; cursor: pointer; transition: 0.3s ease; flex: 1; min-width: 150px; border-top: 2px solid transparent; }
+        .home-card:hover { transform: translateY(-5px); border-top-color: var(--sport-green); background: rgba(56, 239, 125, 0.05);}
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 6px; color: #ccc; font-size: 0.85em; font-weight: bold;}
+        input, select, textarea { width: 100%; padding: 12px; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.15); color: white; border-radius: 8px; font-family: inherit; font-size: 14px; transition: 0.3s; box-sizing: border-box;}
+        input:focus, select:focus { outline: none; border-color: var(--sport-green); background: rgba(0,0,0,0.6);}
+
+        /* Timeline / Sessions */
+        .timeline { position: relative; padding-left: 30px; margin-top: 20px; }
+        .timeline::before { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,0.1); }
+        .session-card { position: relative; background: rgba(20, 20, 25, 0.6); border: 1px solid rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; margin-bottom: 20px; }
+        .session-card::before { content: '⏱'; position: absolute; left: -34px; top: 15px; width: 24px; height: 24px; background: var(--bg-color); border: 2px solid var(--sport-green); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 10px; z-index: 2;}
+        .session-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; margin-bottom: 10px;}
+        .session-sport { font-weight: bold; color: var(--sport-green); font-size: 1.1em;}
+        .session-date { font-size: 0.8em; color: #aaa;}
+        .exo-list { margin: 0; padding-left: 15px; font-size: 0.85em; color: #ddd;}
+        .exo-list li { margin-bottom: 5px; }
+
+        /* Exos Builder */
+        .exo-row { display: flex; gap: 8px; align-items: center; background: rgba(0,0,0,0.3); padding: 8px; border-radius: 8px; margin-bottom: 8px; flex-wrap: wrap;}
+        .exo-row input { padding: 8px; font-size: 12px;}
+        .exo-name { flex: 2; min-width: 120px;}
+        .exo-num { flex: 1; min-width: 60px;}
+        .exo-del { background: rgba(255,77,77,0.2); color: #ff4d4d; border: 1px solid #ff4d4d; cursor: pointer; padding: 8px; border-radius: 6px;}
+
+        /* Progression Objectifs */
+        .goal-card { background: rgba(0,0,0,0.4); padding: 15px; border-radius: 12px; margin-bottom: 15px; border-left: 4px solid var(--sport-blue); }
+        .goal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;}
+        .progress-container { width: 100%; background: rgba(255,255,255,0.1); border-radius: 10px; height: 10px; overflow: hidden; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, var(--sport-blue), var(--sport-green)); transition: width 0.5s ease; }
+
+        #page-loader { position: fixed; inset: 0; background: rgba(11, 12, 16, 0.95); z-index: 9999; display: flex; justify-content: center; align-items: center; transition: opacity 0.4s ease; }
+        .spinner { width: 50px; height: 50px; border: 4px solid rgba(255,255,255,0.1); border-top-color: var(--sport-green); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="page-loader"><div class="spinner"></div></div>
+    <div class="orb orb-1"></div><div class="orb orb-2"></div>
+
+    <a href="/demos/cloudos/v1/" class="top-left-btn">⬅ Retour Portail</a>
+
+    <div class="container">
+        <h1>🏆 Sport & <span>Évolution</span></h1>
+
+        <div id="view-dashboard" class="view active">
+            
+            <div class="home-menu">
+                <div class="glass-panel home-card" onclick="switchView('view-session-add')">
+                    <h2 style="margin:0; font-size: 24px;">➕</h2>
+                    <p style="margin: 10px 0 0 0; font-weight: bold;">Nouvelle Séance</p>
+                </div>
+                <div class="glass-panel home-card" onclick="switchView('view-timeline'); renderTimeline();">
+                    <h2 style="margin:0; font-size: 24px;">📅</h2>
+                    <p style="margin: 10px 0 0 0; font-weight: bold;">Historique</p>
+                </div>
+                <div class="glass-panel home-card" onclick="switchView('view-goals'); renderGoals();">
+                    <h2 style="margin:0; font-size: 24px;">🎯</h2>
+                    <p style="margin: 10px 0 0 0; font-weight: bold;">Mes Objectifs</p>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                <div class="glass-panel" style="text-align: center;">
+                    <h3 style="color: var(--sport-green);">⚖️ Suivi du Poids</h3>
+                    <h2 id="dash-current-weight" style="font-size: 2.5em; margin: 10px 0;">-- kg</h2>
+                    <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
+                        <input type="number" id="quick-weight" placeholder="Ex: 75.5" step="0.1" style="width: 100px; text-align: center;">
+                        <button class="btn" onclick="saveWeight()">Enregistrer</button>
+                    </div>
+                </div>
+
+                <div class="glass-panel">
+                    <canvas id="weightChart" style="width: 100%; height: 200px;"></canvas>
+                </div>
+            </div>
+            
+            <div class="glass-panel" style="margin-top: 20px;">
+                <h3 style="color: var(--sport-blue);">🔥 Dernières séances</h3>
+                <div id="dash-recent-sessions">
+                    </div>
+            </div>
+        </div>
+
+        <div id="view-session-add" class="view">
+            <button class="btn btn-outline" onclick="switchView('view-dashboard')" style="margin-bottom: 20px;">← Retour Menu</button>
+            <div class="glass-panel" style="max-width: 600px; margin: 0 auto;">
+                <h2 style="color: var(--sport-green); text-align: center;">Enregistrer une séance</h2>
+                
+                <form id="sessionForm">
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <div class="form-group" style="flex: 1; min-width: 130px;">
+                            <label>Date</label>
+                            <input type="date" id="sess-date" required>
+                        </div>
+                        <div class="form-group" style="flex: 1; min-width: 130px;">
+                            <label>Durée (min)</label>
+                            <input type="number" id="sess-duration" placeholder="Ex: 60" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sport Pratiqué</label>
+                        <select id="sess-sport" required>
+                            <optgroup label="Musculation & Force">
+                                <option value="Musculation">Musculation</option>
+                                <option value="Haltérophilie">Haltérophilie</option>
+                                <option value="Powerlifting">Powerlifting</option>
+                                <option value="Crossfit">Crossfit</option>
+                                <option value="Street Workout">Street Workout</option>
+                            </optgroup>
+                            <optgroup label="Cardio & Endurance">
+                                <option value="Course à pied">Course à pied (Running)</option>
+                                <option value="Vélo / Cyclisme">Vélo / Cyclisme</option>
+                                <option value="Natation">Natation</option>
+                                <option value="Rameur">Rameur</option>
+                                <option value="Corde à sauter">Corde à sauter</option>
+                            </optgroup>
+                            <optgroup label="Sports de Combat">
+                                <option value="Boxe Anglaise">Boxe Anglaise</option>
+                                <option value="Boxe Thaï / Kickboxing">Boxe Thaï / Kickboxing</option>
+                                <option value="MMA">MMA</option>
+                                <option value="Judo / JJB">Judo / JJB</option>
+                                <option value="Lutte">Lutte</option>
+                            </optgroup>
+                            <optgroup label="Sports Collectifs">
+                                <option value="Football">Football</option>
+                                <option value="Basketball">Basketball</option>
+                                <option value="Rugby">Rugby</option>
+                                <option value="Handball">Handball</option>
+                                <option value="Volleyball">Volleyball</option>
+                            </optgroup>
+                            <optgroup label="Sports de Raquette">
+                                <option value="Tennis">Tennis</option>
+                                <option value="Badminton">Badminton</option>
+                                <option value="Tennis de Table">Tennis de Table</option>
+                                <option value="Padel / Squash">Padel / Squash</option>
+                            </optgroup>
+                            <optgroup label="Bien-être & Autre">
+                                <option value="Yoga / Pilates">Yoga / Pilates</option>
+                                <option value="Escalade">Escalade</option>
+                                <option value="Randonnée">Randonnée</option>
+                                <option value="Autre">Autre Sport</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Commentaire général (Optionnel)</label>
+                        <textarea id="sess-notes" rows="2" placeholder="Ex: Bonne sensation, petite douleur à l'épaule..."></textarea>
+                    </div>
+
+                    <div class="form-group" style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px;">
+                        <label style="color: var(--sport-blue);">Détail des Exercices</label>
+                        <p style="font-size: 11px; color:#aaa; margin-top: 0;">Tracez vos performances spécifiques (Optionnel).</p>
+                        <div id="exo-container"></div>
+                        <button type="button" class="btn btn-outline" style="font-size: 12px; padding: 6px 12px; margin-top: 5px;" onclick="addExoRow()">+ Ajouter un exercice</button>
+                    </div>
+
+                    <button type="submit" class="btn" style="width: 100%; padding: 15px; font-size: 15px;">💾 Valider la Séance</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="view-timeline" class="view">
+            <button class="btn btn-outline" onclick="switchView('view-dashboard')" style="margin-bottom: 20px;">← Retour</button>
+            <h2 style="color: var(--sport-green);">📅 Mon Historique</h2>
+            <div class="timeline" id="timeline-container">
+                </div>
+        </div>
+
+        <div id="view-goals" class="view">
+            <button class="btn btn-outline" onclick="switchView('view-dashboard')" style="margin-bottom: 20px;">← Retour</button>
+            
+            <div class="glass-panel" style="margin-bottom: 20px;">
+                <h3 style="color: var(--sport-blue); margin-top: 0;">➕ Définir un nouvel objectif</h3>
+                <form id="goalForm" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
+                    <div style="flex: 2; min-width: 150px;">
+                        <label>Nom (Ex: Développé couché, Course 10km...)</label>
+                        <input type="text" id="goal-name" required>
+                    </div>
+                    <div style="flex: 1; min-width: 80px;">
+                        <label>Actuel</label>
+                        <input type="number" id="goal-current" step="0.1" required>
+                    </div>
+                    <div style="flex: 1; min-width: 80px;">
+                        <label>Cible</label>
+                        <input type="number" id="goal-target" step="0.1" required>
+                    </div>
+                    <div style="flex: 1; min-width: 80px;">
+                        <label>Unité</label>
+                        <input type="text" id="goal-unit" placeholder="kg, km, min..." required>
+                    </div>
+                    <div style="flex: 1; min-width: 100px;">
+                        <button type="submit" class="btn" style="width:100%; padding: 12px;">Ajouter</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="goals-container">
+                </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.getElementById('sess-date').valueAsDate = new Date();
+
+        const currentUser = "alex";
+        const serverSportDB = {"alex": {"weightHistory": [{"date": "10/09/2026", "weight": 78.7}, {"date": "16/09/2026", "weight": 78.4}, {"date": "22/09/2026", "weight": 78.2}, {"date": "28/09/2026", "weight": 77.9}, {"date": "04/10/2026", "weight": 77.9}, {"date": "10/10/2026", "weight": 77.4}, {"date": "16/10/2026", "weight": 77.3}, {"date": "22/10/2026", "weight": 77.0}, {"date": "28/10/2026", "weight": 77.0}, {"date": "03/11/2026", "weight": 76.7}, {"date": "09/11/2026", "weight": 76.6}, {"date": "15/11/2026", "weight": 76.1}, {"date": "21/11/2026", "weight": 76.0}, {"date": "27/11/2026", "weight": 75.9}, {"date": "03/12/2026", "weight": 75.4}], "sessions": [{"id": 5084, "date": "2026-09-10", "duration": "56", "sport": "Marche", "notes": "Un peu fatigué", "exercises": []}, {"id": 5079, "date": "2026-09-15", "duration": "60", "sport": "Musculation", "notes": "", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5075, "date": "2026-09-19", "duration": "68", "sport": "Vélo", "notes": "Un peu fatigué", "exercises": []}, {"id": 5073, "date": "2026-09-21", "duration": "65", "sport": "Vélo", "notes": "Bonnes sensations", "exercises": []}, {"id": 5070, "date": "2026-09-24", "duration": "45", "sport": "Natation", "notes": "", "exercises": []}, {"id": 5066, "date": "2026-09-28", "duration": "67", "sport": "Musculation", "notes": "Nouveau record", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5064, "date": "2026-09-30", "duration": "69", "sport": "Vélo", "notes": "", "exercises": []}, {"id": 5062, "date": "2026-10-02", "duration": "58", "sport": "Marche", "notes": "Nouveau record", "exercises": []}, {"id": 5061, "date": "2026-10-03", "duration": "57", "sport": "Musculation", "notes": "", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5058, "date": "2026-10-06", "duration": "51", "sport": "Musculation", "notes": "Nouveau record", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5057, "date": "2026-10-07", "duration": "50", "sport": "Musculation", "notes": "", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5056, "date": "2026-10-08", "duration": "69", "sport": "Vélo", "notes": "Nouveau record", "exercises": []}, {"id": 5055, "date": "2026-10-09", "duration": "55", "sport": "Musculation", "notes": "", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5054, "date": "2026-10-10", "duration": "53", "sport": "Natation", "notes": "", "exercises": []}, {"id": 5049, "date": "2026-10-15", "duration": "59", "sport": "Marche", "notes": "Nouveau record", "exercises": []}, {"id": 5048, "date": "2026-10-16", "duration": "61", "sport": "Marche", "notes": "Un peu fatigué", "exercises": []}, {"id": 5046, "date": "2026-10-18", "duration": "49", "sport": "Natation", "notes": "Un peu fatigué", "exercises": []}, {"id": 5042, "date": "2026-10-22", "duration": "40", "sport": "Course à pied", "notes": "Nouveau record", "exercises": []}, {"id": 5041, "date": "2026-10-23", "duration": "55", "sport": "Musculation", "notes": "Nouveau record", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5038, "date": "2026-10-26", "duration": "68", "sport": "Marche", "notes": "Bonnes sensations", "exercises": []}, {"id": 5035, "date": "2026-10-29", "duration": "50", "sport": "Course à pied", "notes": "Nouveau record", "exercises": []}, {"id": 5033, "date": "2026-10-31", "duration": "44", "sport": "Natation", "notes": "Un peu fatigué", "exercises": []}, {"id": 5032, "date": "2026-11-01", "duration": "49", "sport": "Natation", "notes": "Un peu fatigué", "exercises": []}, {"id": 5030, "date": "2026-11-03", "duration": "83", "sport": "Vélo", "notes": "Bonnes sensations", "exercises": []}, {"id": 5029, "date": "2026-11-04", "duration": "68", "sport": "Musculation", "notes": "Un peu fatigué", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5028, "date": "2026-11-05", "duration": "32", "sport": "Course à pied", "notes": "Un peu fatigué", "exercises": []}, {"id": 5027, "date": "2026-11-06", "duration": "66", "sport": "Vélo", "notes": "Nouveau record", "exercises": []}, {"id": 5026, "date": "2026-11-07", "duration": "69", "sport": "Marche", "notes": "Bonnes sensations", "exercises": []}, {"id": 5024, "date": "2026-11-09", "duration": "60", "sport": "Natation", "notes": "", "exercises": []}, {"id": 5021, "date": "2026-11-12", "duration": "68", "sport": "Marche", "notes": "", "exercises": []}, {"id": 5020, "date": "2026-11-13", "duration": "44", "sport": "Natation", "notes": "", "exercises": []}, {"id": 5019, "date": "2026-11-14", "duration": "63", "sport": "Marche", "notes": "", "exercises": []}, {"id": 5010, "date": "2026-11-23", "duration": "62", "sport": "Vélo", "notes": "", "exercises": []}, {"id": 5009, "date": "2026-11-24", "duration": "72", "sport": "Vélo", "notes": "Bonnes sensations", "exercises": []}, {"id": 5008, "date": "2026-11-25", "duration": "65", "sport": "Musculation", "notes": "Un peu fatigué", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5007, "date": "2026-11-26", "duration": "32", "sport": "Course à pied", "notes": "Nouveau record", "exercises": []}, {"id": 5006, "date": "2026-11-27", "duration": "51", "sport": "Natation", "notes": "Bonnes sensations", "exercises": []}, {"id": 5005, "date": "2026-11-28", "duration": "85", "sport": "Vélo", "notes": "Bonnes sensations", "exercises": []}, {"id": 5002, "date": "2026-12-01", "duration": "34", "sport": "Course à pied", "notes": "", "exercises": []}, {"id": 5000, "date": "2026-12-03", "duration": "38", "sport": "Course à pied", "notes": "Un peu fatigué", "exercises": []}], "goals": [{"id": 1, "name": "Courir 10 km", "current": 8.2, "start": 4, "target": 10, "unit": "km"}, {"id": 2, "name": "Développé couché", "current": 65, "start": 50, "target": 75, "unit": "kg"}]}, "camille": {"weightHistory": [{"date": "10/09/2026", "weight": 60.2}, {"date": "16/09/2026", "weight": 60.2}, {"date": "22/09/2026", "weight": 60.2}, {"date": "28/09/2026", "weight": 60.2}, {"date": "04/10/2026", "weight": 60.3}, {"date": "10/10/2026", "weight": 60.5}, {"date": "16/10/2026", "weight": 60.3}, {"date": "22/10/2026", "weight": 60.6}, {"date": "28/10/2026", "weight": 60.6}, {"date": "03/11/2026", "weight": 60.6}, {"date": "09/11/2026", "weight": 60.3}, {"date": "15/11/2026", "weight": 60.5}, {"date": "21/11/2026", "weight": 60.4}, {"date": "27/11/2026", "weight": 60.2}, {"date": "03/12/2026", "weight": 60.3}], "sessions": [{"id": 5083, "date": "2026-09-11", "duration": "75", "sport": "Marche", "notes": "Bonnes sensations", "exercises": []}, {"id": 5082, "date": "2026-09-12", "duration": "79", "sport": "Vélo", "notes": "Bonnes sensations", "exercises": []}, {"id": 5080, "date": "2026-09-14", "duration": "59", "sport": "Natation", "notes": "Un peu fatigué", "exercises": []}, {"id": 5077, "date": "2026-09-17", "duration": "38", "sport": "Natation", "notes": "Bonnes sensations", "exercises": []}, {"id": 5076, "date": "2026-09-18", "duration": "48", "sport": "Musculation", "notes": "Bonnes sensations", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5071, "date": "2026-09-23", "duration": "56", "sport": "Musculation", "notes": "Bonnes sensations", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5069, "date": "2026-09-25", "duration": "70", "sport": "Vélo", "notes": "", "exercises": []}, {"id": 5062, "date": "2026-10-02", "duration": "48", "sport": "Natation", "notes": "Nouveau record", "exercises": []}, {"id": 5061, "date": "2026-10-03", "duration": "53", "sport": "Course à pied", "notes": "Un peu fatigué", "exercises": []}, {"id": 5060, "date": "2026-10-04", "duration": "57", "sport": "Marche", "notes": "Nouveau record", "exercises": []}, {"id": 5059, "date": "2026-10-05", "duration": "32", "sport": "Course à pied", "notes": "Bonnes sensations", "exercises": []}, {"id": 5052, "date": "2026-10-12", "duration": "81", "sport": "Vélo", "notes": "Un peu fatigué", "exercises": []}, {"id": 5051, "date": "2026-10-13", "duration": "32", "sport": "Course à pied", "notes": "Un peu fatigué", "exercises": []}, {"id": 5046, "date": "2026-10-18", "duration": "73", "sport": "Marche", "notes": "Un peu fatigué", "exercises": []}, {"id": 5045, "date": "2026-10-19", "duration": "37", "sport": "Course à pied", "notes": "Bonnes sensations", "exercises": []}, {"id": 5042, "date": "2026-10-22", "duration": "68", "sport": "Musculation", "notes": "Un peu fatigué", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5034, "date": "2026-10-30", "duration": "30", "sport": "Course à pied", "notes": "", "exercises": []}, {"id": 5030, "date": "2026-11-03", "duration": "84", "sport": "Vélo", "notes": "Un peu fatigué", "exercises": []}, {"id": 5029, "date": "2026-11-04", "duration": "61", "sport": "Marche", "notes": "Un peu fatigué", "exercises": []}, {"id": 5028, "date": "2026-11-05", "duration": "49", "sport": "Musculation", "notes": "Un peu fatigué", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5027, "date": "2026-11-06", "duration": "39", "sport": "Natation", "notes": "Bonnes sensations", "exercises": []}, {"id": 5023, "date": "2026-11-10", "duration": "67", "sport": "Vélo", "notes": "", "exercises": []}, {"id": 5020, "date": "2026-11-13", "duration": "51", "sport": "Musculation", "notes": "", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5018, "date": "2026-11-15", "duration": "70", "sport": "Marche", "notes": "Bonnes sensations", "exercises": []}, {"id": 5015, "date": "2026-11-18", "duration": "32", "sport": "Course à pied", "notes": "Bonnes sensations", "exercises": []}, {"id": 5008, "date": "2026-11-25", "duration": "82", "sport": "Vélo", "notes": "", "exercises": []}, {"id": 5001, "date": "2026-12-02", "duration": "60", "sport": "Musculation", "notes": "Nouveau record", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}], "goals": [{"id": 1, "name": "Courir 10 km", "current": 8.2, "start": 4, "target": 10, "unit": "km"}, {"id": 2, "name": "Développé couché", "current": 65, "start": 50, "target": 75, "unit": "kg"}]}, "lea": {"weightHistory": [{"date": "10/09/2026", "weight": 58.1}, {"date": "16/09/2026", "weight": 58.3}, {"date": "22/09/2026", "weight": 58.3}, {"date": "28/09/2026", "weight": 58.5}, {"date": "04/10/2026", "weight": 58.8}, {"date": "10/10/2026", "weight": 58.8}, {"date": "16/10/2026", "weight": 59.1}, {"date": "22/10/2026", "weight": 58.9}, {"date": "28/10/2026", "weight": 59.3}, {"date": "03/11/2026", "weight": 59.4}, {"date": "09/11/2026", "weight": 59.6}, {"date": "15/11/2026", "weight": 59.6}, {"date": "21/11/2026", "weight": 59.9}, {"date": "27/11/2026", "weight": 59.8}, {"date": "03/12/2026", "weight": 59.7}], "sessions": [{"id": 5080, "date": "2026-09-14", "duration": "84", "sport": "Vélo", "notes": "", "exercises": []}, {"id": 5079, "date": "2026-09-15", "duration": "44", "sport": "Course à pied", "notes": "Bonnes sensations", "exercises": []}, {"id": 5078, "date": "2026-09-16", "duration": "74", "sport": "Marche", "notes": "Bonnes sensations", "exercises": []}, {"id": 5073, "date": "2026-09-21", "duration": "62", "sport": "Musculation", "notes": "", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5056, "date": "2026-10-08", "duration": "68", "sport": "Marche", "notes": "", "exercises": []}, {"id": 5054, "date": "2026-10-10", "duration": "78", "sport": "Vélo", "notes": "Un peu fatigué", "exercises": []}, {"id": 5053, "date": "2026-10-11", "duration": "69", "sport": "Musculation", "notes": "Nouveau record", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5049, "date": "2026-10-15", "duration": "63", "sport": "Musculation", "notes": "Un peu fatigué", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5047, "date": "2026-10-17", "duration": "58", "sport": "Natation", "notes": "Bonnes sensations", "exercises": []}, {"id": 5041, "date": "2026-10-23", "duration": "84", "sport": "Vélo", "notes": "", "exercises": []}, {"id": 5039, "date": "2026-10-25", "duration": "45", "sport": "Course à pied", "notes": "", "exercises": []}, {"id": 5038, "date": "2026-10-26", "duration": "51", "sport": "Musculation", "notes": "Un peu fatigué", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5032, "date": "2026-11-01", "duration": "56", "sport": "Marche", "notes": "Bonnes sensations", "exercises": []}, {"id": 5031, "date": "2026-11-02", "duration": "64", "sport": "Marche", "notes": "Nouveau record", "exercises": []}, {"id": 5030, "date": "2026-11-03", "duration": "47", "sport": "Musculation", "notes": "", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5024, "date": "2026-11-09", "duration": "48", "sport": "Natation", "notes": "", "exercises": []}, {"id": 5023, "date": "2026-11-10", "duration": "31", "sport": "Course à pied", "notes": "Un peu fatigué", "exercises": []}, {"id": 5019, "date": "2026-11-14", "duration": "33", "sport": "Course à pied", "notes": "Nouveau record", "exercises": []}, {"id": 5018, "date": "2026-11-15", "duration": "73", "sport": "Marche", "notes": "", "exercises": []}, {"id": 5017, "date": "2026-11-16", "duration": "42", "sport": "Course à pied", "notes": "Un peu fatigué", "exercises": []}, {"id": 5016, "date": "2026-11-17", "duration": "48", "sport": "Musculation", "notes": "", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5014, "date": "2026-11-19", "duration": "62", "sport": "Marche", "notes": "Nouveau record", "exercises": []}, {"id": 5009, "date": "2026-11-24", "duration": "59", "sport": "Marche", "notes": "Un peu fatigué", "exercises": []}, {"id": 5007, "date": "2026-11-26", "duration": "75", "sport": "Marche", "notes": "", "exercises": []}], "goals": [{"id": 1, "name": "Courir 10 km", "current": 8.2, "start": 4, "target": 10, "unit": "km"}, {"id": 2, "name": "Développé couché", "current": 65, "start": 50, "target": 75, "unit": "kg"}]}, "lucas": {"weightHistory": [{"date": "10/09/2026", "weight": 77.8}, {"date": "16/09/2026", "weight": 77.8}, {"date": "22/09/2026", "weight": 77.9}, {"date": "28/09/2026", "weight": 77.8}, {"date": "04/10/2026", "weight": 78.2}, {"date": "10/10/2026", "weight": 78.1}, {"date": "16/10/2026", "weight": 78.2}, {"date": "22/10/2026", "weight": 78.2}, {"date": "28/10/2026", "weight": 78.0}, {"date": "03/11/2026", "weight": 77.8}, {"date": "09/11/2026", "weight": 77.9}, {"date": "15/11/2026", "weight": 78.0}, {"date": "21/11/2026", "weight": 78.1}, {"date": "27/11/2026", "weight": 78.0}, {"date": "03/12/2026", "weight": 78.0}], "sessions": [{"id": 5084, "date": "2026-09-10", "duration": "58", "sport": "Natation", "notes": "Un peu fatigué", "exercises": []}, {"id": 5083, "date": "2026-09-11", "duration": "69", "sport": "Vélo", "notes": "Bonnes sensations", "exercises": []}, {"id": 5079, "date": "2026-09-15", "duration": "67", "sport": "Marche", "notes": "Nouveau record", "exercises": []}, {"id": 5068, "date": "2026-09-26", "duration": "68", "sport": "Musculation", "notes": "Bonnes sensations", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5067, "date": "2026-09-27", "duration": "53", "sport": "Marche", "notes": "Nouveau record", "exercises": []}, {"id": 5060, "date": "2026-10-04", "duration": "69", "sport": "Vélo", "notes": "Nouveau record", "exercises": []}, {"id": 5056, "date": "2026-10-08", "duration": "74", "sport": "Vélo", "notes": "Un peu fatigué", "exercises": []}, {"id": 5051, "date": "2026-10-13", "duration": "39", "sport": "Course à pied", "notes": "Un peu fatigué", "exercises": []}, {"id": 5049, "date": "2026-10-15", "duration": "58", "sport": "Musculation", "notes": "Bonnes sensations", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5044, "date": "2026-10-20", "duration": "47", "sport": "Natation", "notes": "", "exercises": []}, {"id": 5041, "date": "2026-10-23", "duration": "82", "sport": "Vélo", "notes": "", "exercises": []}, {"id": 5039, "date": "2026-10-25", "duration": "63", "sport": "Musculation", "notes": "", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5032, "date": "2026-11-01", "duration": "49", "sport": "Natation", "notes": "", "exercises": []}, {"id": 5027, "date": "2026-11-06", "duration": "53", "sport": "Musculation", "notes": "Bonnes sensations", "exercises": [{"name": "Développé couché", "sets": "4", "reps": "8", "weight": "62 kg"}, {"name": "Tractions", "sets": "4", "reps": "8", "weight": "-"}, {"name": "Squat", "sets": "4", "reps": "6", "weight": "80 kg"}]}, {"id": 5024, "date": "2026-11-09", "duration": "47", "sport": "Course à pied", "notes": "", "exercises": []}, {"id": 5022, "date": "2026-11-11", "duration": "38", "sport": "Course à pied", "notes": "Un peu fatigué", "exercises": []}, {"id": 5011, "date": "2026-11-22", "duration": "70", "sport": "Marche", "notes": "", "exercises": []}, {"id": 5008, "date": "2026-11-25", "duration": "35", "sport": "Course à pied", "notes": "Bonnes sensations", "exercises": []}, {"id": 5004, "date": "2026-11-29", "duration": "50", "sport": "Natation", "notes": "", "exercises": []}], "goals": [{"id": 1, "name": "Courir 10 km", "current": 8.2, "start": 4, "target": 10, "unit": "km"}, {"id": 2, "name": "Développé couché", "current": 65, "start": 50, "target": 75, "unit": "kg"}]}};
+        
+        let myData = serverSportDB[currentUser] || {
+            weightHistory: [], 
+            sessions: [],      
+            goals: []          
+        };
+
+        let weightChartInstance = null;
+
+        window.addEventListener('load', () => {
+            document.getElementById('page-loader').style.opacity = '0';
+            setTimeout(() => document.getElementById('page-loader').style.display = 'none', 400);
+            updateDashboard();
+        });
+
+        function switchView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        async function syncWithServer() {
+            if(currentUser === 'invite') return;
+            await fetch('/api/sport/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(myData)
+            });
+        }
+
+        async function saveWeight() {
+            const val = parseFloat(document.getElementById('quick-weight').value);
+            if(!val || isNaN(val)) return;
+            
+            const today = new Date().toLocaleDateString('fr-FR');
+            const existingIndex = myData.weightHistory.findIndex(w => w.date === today);
+            if(existingIndex >= 0) {
+                myData.weightHistory[existingIndex].weight = val;
+            } else {
+                myData.weightHistory.push({date: today, weight: val});
+            }
+            
+            document.getElementById('quick-weight').value = '';
+            updateDashboard();
+            await syncWithServer();
+        }
+
+        function updateDashboard() {
+            if (myData.weightHistory.length > 0) {
+                const lastW = myData.weightHistory[myData.weightHistory.length - 1];
+                document.getElementById('dash-current-weight').innerText = lastW.weight + " kg";
+            }
+
+            const ctx = document.getElementById('weightChart').getContext('2d');
+            const labels = myData.weightHistory.map(w => w.date.substring(0,5)); 
+            const dataPts = myData.weightHistory.map(w => w.weight);
+
+            if (weightChartInstance) weightChartInstance.destroy();
+            
+            weightChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Évolution du Poids (kg)',
+                        data: dataPts,
+                        borderColor: '#38ef7d',
+                        backgroundColor: 'rgba(56, 239, 125, 0.2)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#11998e'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { ticks: { color: '#ccc' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                        x: { ticks: { color: '#ccc' }, grid: { display: false } }
+                    }
+                }
+            });
+
+            const recentContainer = document.getElementById('dash-recent-sessions');
+            recentContainer.innerHTML = '';
+            
+            let sortedSessions = [...myData.sessions].sort((a,b) => new Date(b.date) - new Date(a.date));
+            const recents = sortedSessions.slice(0, 3);
+            
+            if(recents.length === 0) {
+                recentContainer.innerHTML = "<p style='color:#aaa; font-size:13px; text-align:center;'>Aucune séance enregistrée.</p>";
+            } else {
+                recents.forEach(s => {
+                    const d = new Date(s.date).toLocaleDateString('fr-FR');
+                    recentContainer.innerHTML += `
+                        <div style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px; margin-bottom: 8px; border-left: 3px solid var(--sport-blue);">
+                            <div style="display:flex; justify-content: space-between;">
+                                <strong style="font-size:14px;">${s.sport}</strong>
+                                <span style="font-size:12px; color:#aaa;">${d}</span>
+                            </div>
+                            <div style="font-size:12px; color:#ccc; margin-top:4px;">⏱ ${s.duration} min | ${s.exercises.length} exos</div>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        function addExoRow() {
+            const container = document.getElementById('exo-container');
+            const div = document.createElement('div');
+            div.className = 'exo-row';
+            div.innerHTML = `
+                <input type="text" class="exo-name" placeholder="Nom (Ex: Squat)" required>
+                <input type="number" class="exo-sets" placeholder="Séries" class="exo-num" required>
+                <input type="number" class="exo-reps" placeholder="Reps" class="exo-num" required>
+                <input type="text" class="exo-weight" placeholder="Poids/Temps" class="exo-num">
+                <button type="button" class="exo-del" onclick="this.parentElement.remove()">X</button>
+            `;
+            container.appendChild(div);
+        }
+
+        document.getElementById('sessionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const exos = [];
+            document.querySelectorAll('.exo-row').forEach(row => {
+                exos.push({
+                    name: row.querySelector('.exo-name').value,
+                    sets: row.querySelector('.exo-sets').value,
+                    reps: row.querySelector('.exo-reps').value,
+                    weight: row.querySelector('.exo-weight').value || '-'
+                });
+            });
+
+            const newSession = {
+                id: Date.now(),
+                date: document.getElementById('sess-date').value,
+                duration: document.getElementById('sess-duration').value,
+                sport: document.getElementById('sess-sport').value,
+                notes: document.getElementById('sess-notes').value,
+                exercises: exos
+            };
+
+            myData.sessions.push(newSession);
+            
+            document.getElementById('sessionForm').reset();
+            document.getElementById('sess-date').valueAsDate = new Date();
+            document.getElementById('exo-container').innerHTML = '';
+            
+            updateDashboard();
+            await syncWithServer();
+            switchView('view-dashboard');
+            alert("Séance enregistrée avec succès !");
+        });
+
+        function renderTimeline() {
+            const container = document.getElementById('timeline-container');
+            container.innerHTML = '';
+            
+            let sortedSessions = [...myData.sessions].sort((a,b) => new Date(b.date) - new Date(a.date));
+            
+            if(sortedSessions.length === 0) {
+                container.innerHTML = "<p style='color:#aaa;'>Votre historique est vide pour le moment.</p>";
+                return;
+            }
+
+            sortedSessions.forEach(s => {
+                const d = new Date(s.date).toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
+                
+                let exosHtml = '';
+                if(s.exercises.length > 0) {
+                    exosHtml = '<ul class="exo-list">';
+                    s.exercises.forEach(e => {
+                        exosHtml += `<li><strong>${e.name}</strong> : ${e.sets} x ${e.reps} (${e.weight})</li>`;
+                    });
+                    exosHtml += '</ul>';
+                }
+
+                let notesHtml = s.notes ? `<p style="font-size: 0.85em; color: #a0a0b0; font-style: italic; margin-top: 10px;">"${s.notes}"</p>` : '';
+
+                container.innerHTML += `
+                    <div class="session-card">
+                        <div class="session-header">
+                            <span class="session-sport">${s.sport} <span style="color:#aaa; font-size:0.8em; font-weight:normal;">(${s.duration} min)</span></span>
+                            <span class="session-date">${d}</span>
+                        </div>
+                        ${exosHtml}
+                        ${notesHtml}
+                        <div style="text-align: right; margin-top: 10px;">
+                            <button class="btn-outline" style="font-size: 10px; padding: 4px 8px; border-radius: 4px; border: 1px dashed #ff4d4d; color:#ff4d4d;" onclick="deleteSession(${s.id})">Supprimer</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        async function deleteSession(id) {
+            if(confirm("Supprimer cette séance de l'historique ?")) {
+                myData.sessions = myData.sessions.filter(s => s.id !== id);
+                renderTimeline();
+                updateDashboard();
+                await syncWithServer();
+            }
+        }
+
+        document.getElementById('goalForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newGoal = {
+                id: Date.now(),
+                name: document.getElementById('goal-name').value,
+                current: parseFloat(document.getElementById('goal-current').value),
+                target: parseFloat(document.getElementById('goal-target').value),
+                unit: document.getElementById('goal-unit').value
+            };
+            myData.goals.push(newGoal);
+            document.getElementById('goalForm').reset();
+            renderGoals();
+            updateDashboard();
+            await syncWithServer();
+        });
+
+        function renderGoals() {
+            const container = document.getElementById('goals-container');
+            container.innerHTML = '';
+            
+            if(myData.goals.length === 0) {
+                container.innerHTML = "<p style='color:#aaa; text-align:center;'>Aucun objectif défini.</p>";
+                return;
+            }
+
+            myData.goals.forEach(g => {
+                let percent = 0;
+                if(g.target > 0) {
+                    if (g.current >= g.target && g.target > 0) {
+                         percent = 100;
+                    } else {
+                         percent = Math.max(0, (g.current / g.target) * 100);
+                    }
+                }
+                if (percent > 100) percent = 100;
+
+                container.innerHTML += `
+                    <div class="goal-card">
+                        <div class="goal-header">
+                            <strong>${g.name}</strong>
+                            <span style="font-size: 12px; color: var(--sport-green);">${Math.round(percent)}%</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 11px; color: #aaa; margin-bottom: 5px;">
+                            <span>Actuel : ${g.current} ${g.unit}</span>
+                            <span>Cible : ${g.target} ${g.unit}</span>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: ${percent}%;"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-top: 15px; align-items: center;">
+                            <div style="display: flex; gap: 5px; align-items: center;">
+                                <input type="number" id="update-goal-${g.id}" step="0.1" placeholder="Nouv. valeur" style="width: 100px; padding: 6px; font-size: 11px;">
+                                <button class="btn" style="padding: 6px 10px; font-size: 11px;" onclick="updateGoal(${g.id})">MAJ</button>
+                            </div>
+                            <button class="btn-outline" style="border:none; color:#ff4d4d; font-size:11px;" onclick="deleteGoal(${g.id})">Suppr.</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        async function updateGoal(id) {
+            const val = parseFloat(document.getElementById(`update-goal-${id}`).value);
+            if(!isNaN(val)) {
+                const g = myData.goals.find(x => x.id === id);
+                if(g) g.current = val;
+                renderGoals();
+                updateDashboard();
+                await syncWithServer();
+            }
+        }
+
+        async function deleteGoal(id) {
+            if(confirm("Supprimer cet objectif ?")) {
+                myData.goals = myData.goals.filter(g => g.id !== id);
+                renderGoals();
+                updateDashboard();
+                await syncWithServer();
+            }
+        }
+    </script>
+</body>
+</html>

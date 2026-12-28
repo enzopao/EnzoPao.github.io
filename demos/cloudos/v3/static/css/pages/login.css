@@ -1,0 +1,57 @@
+/* Page de connexion — écran partagé */
+.login { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
+
+.login-hero {
+  position: relative; overflow: hidden; color: #fff;
+  background:
+    radial-gradient(700px 420px at 0% 0%, rgba(124, 150, 255, 0.55), transparent 60%),
+    radial-gradient(600px 500px at 100% 100%, rgba(139, 92, 246, 0.55), transparent 60%),
+    linear-gradient(160deg, #1B2250 0%, #121634 55%, #0C0E20 100%);
+}
+.login-hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.35;
+  background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 30% 40%, #000 20%, transparent 75%);
+}
+.hero-inner { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; padding: 44px 56px; max-width: 640px; }
+.hero-brand { display: flex; align-items: center; gap: 12px; font-weight: 650; font-size: 17px; letter-spacing: -0.02em; }
+.hero-copy { margin: auto 0; padding: 40px 0; }
+.hero-copy h2 { color: #fff; font-size: 38px; line-height: 1.12; letter-spacing: -0.035em; font-weight: 650; max-width: 480px; }
+.hero-copy > p { margin-top: 16px; color: rgba(255,255,255,0.72); font-size: 15.5px; line-height: 1.6; max-width: 460px; }
+.hero-features { list-style: none; padding: 0; margin: 36px 0 0; display: flex; flex-direction: column; gap: 18px; }
+.hero-features li { display: flex; gap: 14px; align-items: flex-start; color: rgba(255,255,255,0.7); font-size: 14px; line-height: 1.5; }
+.hero-features li > span {
+  width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0;
+  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14); color: #fff;
+}
+.hero-features strong { display: block; color: #fff; font-weight: 600; margin-bottom: 1px; }
+.hero-foot { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.55); font-size: 13px; }
+
+.login-panel { display: grid; place-items: center; padding: 40px 24px; background: var(--bg); }
+.login-box { width: 100%; max-width: 380px; display: flex; flex-direction: column; min-height: 520px; }
+.login-box h1 { font-size: 26px; }
+.login-mobile-brand { display: none; align-items: center; gap: 10px; font-weight: 650; font-size: 16px; margin-bottom: 32px; }
+.login-foot { margin-top: auto; padding-top: 40px; display: flex; align-items: center; justify-content: space-between; color: var(--text-3); font-size: 12.5px; }
+#fast-login .avatar { margin: 0 auto; }
+#standard-login, #fast-login { animation: fadeUp 360ms var(--ease); }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } }
+
+.login.is-success .login-box { animation: successOut 700ms var(--ease) forwards; }
+@keyframes successOut { 40% { transform: scale(0.99); } to { opacity: 0; transform: translateY(-8px) scale(0.98); } }
+
+@media (max-width: 960px) {
+  .login { grid-template-columns: minmax(0, 1fr); }
+  .login-hero { display: none; }
+  .login-mobile-brand { display: flex; }
+  .login-panel { background:
+      radial-gradient(700px 400px at 0% 0%, rgba(99, 132, 255, 0.14), transparent 60%),
+      var(--bg); }
+}
+
+/* Seconde étape : double authentification */
+.twofa-badge { width: 64px; height: 64px; border-radius: 20px; display: inline-grid; place-items: center; color: #fff;
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #7c3aed)); box-shadow: 0 14px 34px -12px color-mix(in srgb, var(--accent) 70%, transparent); }
+.twofa-badge .icon { width: 30px; height: 30px; }
+#twofa-step { animation: fade-up .35s var(--ease) both; }
+.twofa-links { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }

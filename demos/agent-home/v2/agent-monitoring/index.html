@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="fr" data-agent="monitoring" data-port="5001">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<script src="/demos/agent-home/moteur.js" data-version="v2"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Monitoring réseau</title>
+<link rel="stylesheet" href="/demos/agent-home/polices/polices.css">
+<script>try{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
+<style>
+:root{--bg:#E4EBEF;--surface:#F8FAFB;--ink:#14213D;--muted:#566A80;--line:#CBD6DD;--route:#1F7A8C;--park:#D9962B;--late:#8E2447;--ok:#2E7D5B;--warn:#B8741A;--on:#fff;--hero:#13203A;--wait:#CBD6DD;--c-local:#1F7A8C;--c-ts:#7C5CD6;--c-nb:#D9962B}
+:root[data-theme="dark"]{--bg:#0B1422;--surface:#132036;--ink:#E6EDF3;--muted:#9AAABB;--line:#263954;--route:#4DB6C9;--park:#E8B04F;--late:#E0708F;--ok:#5BC49A;--warn:#E8B04F;--on:#0B1422;--hero:#0F1A2E;--wait:#2B3D55;--c-local:#4DB6C9;--c-ts:#A78BFA;--c-nb:#E8B04F}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
+html.theming *{transition:background-color .35s,color .35s,border-color .35s!important}
+main{max-width:1120px;margin:0 auto;padding:22px 20px 56px}
+h1,h2,.big{font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+a{color:var(--route)}
+.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.muted{color:var(--muted)}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em}
+.num{font-variant-numeric:tabular-nums}
+
+/* En-tête */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:40px;height:40px;border-radius:13px;background:var(--route);color:#fff;display:grid;place-items:center;box-shadow:0 8px 18px -8px var(--route);flex:none}
+.logo .ic{width:21px;height:21px}
+h1{font-size:1.2rem;font-weight:700;line-height:1.1}
+h1 small{display:block;font:500 .8rem "Instrument Sans",sans-serif;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cta{height:42px;display:inline-flex;align-items:center;gap:7px;padding:0 14px;border:0;border-radius:13px;background:var(--route);color:#fff;font:600 .88rem "Instrument Sans",sans-serif;cursor:pointer;box-shadow:0 8px 18px -8px var(--route);transition:transform .2s,filter .2s;text-decoration:none}
+.cta:hover{filter:brightness(1.06);transform:translateY(-1px)}.cta:active{transform:scale(.95)}
+.cta:disabled{opacity:.65;cursor:wait;transform:none}
+.cta.loading .ic,.icon.loading .ic{animation:spin .8s linear infinite}
+.icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--ink);cursor:pointer;padding:0;transition:transform .2s,border-color .2s;text-decoration:none}
+.icon:hover{border-color:var(--route)}.icon:active{transform:scale(.93)}
+.icon .ic{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.icon.gear:hover .ic{transform:rotate(90deg)}.icon.theme:hover .ic{transform:rotate(25deg) scale(1.1)}
+.conn{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:500;color:var(--muted);padding:0 12px;height:42px;border:1px solid var(--line);border-radius:13px;background:var(--surface);white-space:nowrap}
+.conn i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:ping 2.4s infinite;flex:none}
+.conn.bad i{background:var(--late);animation:none}
+.conn.wait i{background:var(--warn);animation:none}
+@media(max-width:700px){.conn span,.cta span{display:none}.conn{padding:0 15px}.cta{width:42px;padding:0;justify-content:center}}
+
+/* Onglets de navigation */
+.nav{display:flex;gap:6px;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:20px;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:0;color:var(--muted);padding:10px 14px;border-radius:12px;font:600 .9rem "Instrument Sans",sans-serif;cursor:pointer;white-space:nowrap;transition:background-color .3s,color .3s}
+.nav button:hover{color:var(--ink)}
+.nav button.active{background:var(--ink);color:var(--bg)}
+.nav .count{font-size:.75rem;padding:1px 7px;border-radius:999px;background:var(--late);color:#fff}
+
+/* Bandeau d'erreur */
+.err{display:none;background:var(--late);color:var(--on);padding:12px 16px;border-radius:14px;margin-bottom:16px;animation:drop .4s cubic-bezier(.2,.9,.3,1.2)}
+.err.show{display:flex;gap:10px;align-items:center}
+
+/* Hero */
+.hero{background:var(--hero);color:#EAF1F5;border-radius:28px;padding:clamp(20px,4vw,34px);margin-bottom:20px;box-shadow:0 34px 60px -36px rgba(8,16,34,.7);border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden}
+.hero-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:12px}
+.sub{display:flex;gap:8px;align-items:center;margin:0;color:#9DB0C3;font-size:.95rem;flex-wrap:wrap}
+.sub .ic{color:#4DB6C9}
+.row-big{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 28px;margin-bottom:22px}
+.big{font-size:clamp(4.2rem,16vw,8.6rem);font-weight:800;line-height:.9;letter-spacing:-.045em;font-variant-numeric:tabular-nums;font-variation-settings:"wdth" 88,"opsz" 96}
+.big small{font-size:.38em;letter-spacing:-.02em;color:#9DB0C3;font-weight:700;margin-left:.08em}
+.big.ok{color:#5BC49A}.big.warn{color:#E8B04F}.big.bad{color:#F6A3BA}
+.big-side{display:grid;gap:10px;padding-bottom:6px}
+.big-label{color:#9DB0C3;font-size:1.02rem;font-weight:500;line-height:1.35}
+.when{display:inline-flex;align-items:center;gap:9px;padding:9px 15px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-weight:600;font-size:1rem;width:max-content;max-width:100%}
+.when .ic{color:#4DB6C9}
+.when.ok{background:rgba(91,196,154,.16);border-color:rgba(91,196,154,.4);color:#5BC49A}
+.when.warn{background:rgba(232,176,79,.16);border-color:rgba(232,176,79,.45);color:#E8B04F}
+.when.bad{background:rgba(246,163,186,.14);border-color:rgba(246,163,186,.4);color:#F6A3BA}
+.when.ok .ic,.when.warn .ic,.when.bad .ic{color:inherit}
+.hero.boot .big{animation:breathe 1.6s ease-in-out infinite}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);min-width:0;transition:background-color .2s}
+button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer}
+button.stat:hover{background:rgba(255,255,255,.1)}
+.stat-l{display:flex;align-items:center;gap:7px;color:#9DB0C3;font-size:.8rem;font-weight:600}
+.stat-l .ic{width:1.05em;height:1.05em;color:#4DB6C9}
+.stat-v{font:800 1.55rem/1.15 "Bricolage Grotesque",sans-serif;margin-top:6px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat-d{color:#9DB0C3;font-size:.78rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat.ok .stat-v{color:#5BC49A}.stat.warn .stat-v{color:#E8B04F}.stat.bad .stat-v{color:#F6A3BA}
+.gauge{height:6px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:9px;overflow:hidden}
+.gauge i{display:block;height:100%;width:0;border-radius:inherit;background:#4DB6C9;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.gauge.warn i{background:#E8B04F}.gauge.bad i{background:#F6A3BA}
+.bar{display:flex;gap:3px;height:58px;padding:4px;border-radius:18px;background:rgba(255,255,255,.07);position:relative;overflow:hidden}
+.seg{height:100%;border-radius:14px;overflow:hidden;min-width:0;flex:0 1 auto;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1);border:0;padding:0;cursor:pointer;font:inherit}
+.seg .in{display:flex;align-items:center;gap:8px;height:100%;padding:0 14px;font-size:.88rem;font-weight:600;white-space:nowrap}
+.seg:hover{filter:brightness(1.1)}
+.bar-msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#9DB0C3;font-size:.9rem}
+.bar.empty .bar-msg{display:flex}
+
+/* Cartes */
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}
+.grid.even{grid-template-columns:1fr 1fr}
+.grid+.grid,.grid+.card,.card+.grid,.card+.card{margin-top:20px}
+.stack{display:grid;gap:20px;align-content:start;min-width:0}.stack>.card,.grid>.card,.grid>.stack{margin-top:0}
+@media(max-width:820px){.grid,.grid.even{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;min-width:0}
+.full{grid-column:1/-1}
+h2{font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:9px;margin-bottom:16px}
+h2 .ic{color:var(--route)}
+h2 .count{font:600 .78rem "Instrument Sans",sans-serif;color:var(--muted);background:var(--bg);border:1px solid var(--line);padding:2px 9px;border-radius:999px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.card-head h2{margin:0}
+.tile{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;color:var(--c,var(--route));background:color-mix(in srgb,var(--c,var(--route)) 15%,transparent)}
+.tile.sm{width:36px;height:36px;border-radius:12px}
+.tile.ok{--c:var(--ok)}.tile.warn{--c:var(--warn)}.tile.bad{--c:var(--late)}.tile.off{--c:var(--muted)}
+.dot{display:inline-block;flex:none;width:9px;height:9px;border-radius:50%;background:var(--wait);border:1px solid var(--muted)}
+.dot.on,.dot.ok{background:var(--ok);border-color:var(--ok)}
+.dot.on{animation:ping 2.4s infinite;color:var(--ok)}
+.dot.warn{background:var(--warn);border-color:var(--warn)}.dot.bad{background:var(--late);border-color:var(--late)}
+
+/* Listes */
+.rows{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.row{display:flex;align-items:flex-start;gap:14px;padding:13px 14px;border-radius:16px;background:var(--bg);border:1px solid var(--line);min-width:0;animation:viewin .3s both}
+.row-body{flex:1;min-width:0}
+.row-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.row-sub{color:var(--muted);font-size:.85rem;margin-top:3px;overflow-wrap:anywhere}
+.row-meta{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;color:var(--muted);font-size:.8rem;margin-top:6px}
+.row-meta .ic{width:1em;height:1em}
+.row-meta span{display:inline-flex;align-items:center;gap:5px}
+.row-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none;font-size:.8rem;color:var(--muted);text-align:right}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.row.lvl-bad{border-left:4px solid var(--late)}.row.lvl-warn{border-left:4px solid var(--warn)}.row.lvl-ok{border-left:4px solid var(--ok)}.row.lvl-info{border-left:4px solid var(--route)}
+.empty{display:grid;justify-items:center;gap:8px;padding:26px 12px;color:var(--muted);text-align:center;font-size:.92rem}
+.empty .ic{width:30px;height:30px;color:var(--ok)}
+.timeline{margin:0;padding:0 0 0 18px;list-style:none;font-size:.88rem;color:var(--muted);display:grid;gap:2px;border-left:2px solid var(--line)}
+.timeline li{position:relative;display:flex;gap:12px;padding:6px 10px;border-radius:10px;overflow-wrap:anywhere}
+.timeline li::before{content:"";position:absolute;left:-24px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--route)}
+.timeline li.ok::before{border-color:var(--ok)}.timeline li.warn::before{border-color:var(--warn)}.timeline li.bad::before{border-color:var(--late)}
+.timeline b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;flex:none}
+.timeline .new{animation:flash 2.4s ease-out}
+
+/* Badges, pastilles, puces */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:.76rem;font-weight:700;white-space:nowrap;background:var(--wait);color:var(--ink);line-height:1.3}
+.badge.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.badge.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.badge.bad{background:color-mix(in srgb,var(--late) 16%,transparent);color:var(--late)}
+.badge.info{background:color-mix(in srgb,var(--route) 16%,transparent);color:var(--route)}
+.badge.off{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.badge.solid.ok{background:var(--ok);color:#fff}.badge.solid.bad{background:var(--late);color:#fff}.badge.solid.warn{background:var(--warn);color:#fff}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:8px;font:600 .75rem "Instrument Sans",sans-serif;background:var(--surface);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.exposed{border-color:color-mix(in srgb,var(--late) 45%,var(--line));color:var(--late)}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.chip-group{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:11px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 .82rem "Instrument Sans",sans-serif;cursor:pointer;transition:border-color .2s,background-color .2s,color .2s;white-space:nowrap}
+.chip .ic{width:1em;height:1em}
+.chip:hover{border-color:var(--route)}
+.chip.selected{border-color:var(--route);background:color-mix(in srgb,var(--route) 16%,var(--bg));color:var(--route)}
+.chip.selected.bad{border-color:var(--late);background:color-mix(in srgb,var(--late) 14%,var(--bg));color:var(--late)}
+.chip.selected.warn{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 15%,var(--bg));color:var(--warn)}
+.chip.selected.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg));color:var(--ok)}
+.chip .n{font-size:.72rem;opacity:.75}
+
+/* Barre de filtres */
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+.search{position:relative;flex:1;min-width:200px}
+.search .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);width:1.05em;height:1.05em;pointer-events:none}
+.search input{margin:0!important;padding-left:36px!important}
+
+/* Boutons */
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border:1px solid transparent;border-radius:13px;background:var(--ink);color:var(--bg);font:600 .92rem "Instrument Sans",sans-serif;cursor:pointer;transition:transform .2s,box-shadow .2s,background-color .3s;text-decoration:none;white-space:nowrap}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 18px -10px var(--ink)}.btn:active{transform:scale(.96)}
+.btn.route{background:var(--route);color:#fff}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.alt:hover{border-color:var(--route);box-shadow:none}
+.btn.ok{background:var(--ok);color:#fff}.btn.bad{background:var(--late);color:#fff}.btn.warn{background:var(--warn);color:#fff}
+.btn.ghost-bad{background:transparent;color:var(--late);border-color:color-mix(in srgb,var(--late) 40%,var(--line))}
+.btn.ghost-bad:hover{background:color-mix(in srgb,var(--late) 10%,transparent);box-shadow:none}
+.btn.sm{padding:7px 11px;font-size:.82rem;border-radius:11px}
+.btn.xs{padding:5px 9px;font-size:.78rem;border-radius:9px;gap:5px}
+.btn.xs .ic,.btn.sm .ic{width:1.05em;height:1.05em}
+.btn:disabled{opacity:.6;cursor:wait;transform:none;box-shadow:none}
+.btn.loading .ic{animation:spin .8s linear infinite}
+.btn.block{width:100%}
+:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+.mini-link{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--route);font:600 .8rem "Instrument Sans",sans-serif;cursor:pointer;padding:4px 8px;border-radius:8px;transition:background-color .2s;text-decoration:none}
+.mini-link:hover{background:color-mix(in srgb,var(--route) 12%,transparent)}
+.mini-link.bad{color:var(--late)}.mini-link.bad:hover{background:color-mix(in srgb,var(--late) 12%,transparent)}
+.mini-link .ic{width:.95em;height:.95em}
+.mini-link:disabled{opacity:.6;cursor:wait}
+
+/* Tableaux */
+.table-wrap{overflow-x:auto;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{text-align:left;font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px dashed var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.actions-cell{text-align:right;white-space:nowrap}
+
+/* Modales */
+.modal-overlay{display:flex;position:fixed;inset:0;background:rgba(6,12,24,.62);z-index:999;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.modal-overlay.open{opacity:1;visibility:visible;transition:opacity .25s}
+.modal{background:var(--surface);padding:24px;border-radius:24px;width:100%;max-width:540px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);border:1px solid var(--line);max-height:90vh;overflow-y:auto;transform:translateY(22px) scale(.96);transition:transform .4s cubic-bezier(.2,.9,.3,1.15)}
+.modal.wide{max-width:760px}.modal.xl{max-width:980px}
+.modal-overlay.open .modal{transform:none}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);margin-bottom:16px;padding-bottom:14px}
+.mhead h2{margin:0}
+.mfoot{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.tabs{display:flex;gap:6px;padding:5px;background:var(--bg);border-radius:15px;margin-bottom:6px}
+.tab-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:0;color:var(--muted);padding:10px 8px;border-radius:11px;font:600 .88rem "Instrument Sans",sans-serif;cursor:pointer;transition:background-color .3s,color .3s}
+.tab-btn.active{background:var(--ink);color:var(--bg)}
+.view{animation:viewin .35s cubic-bezier(.2,.8,.2,1)}
+h3{margin:20px 0 8px;font-size:.95rem;padding-top:14px;border-top:1px solid var(--line);display:flex;align-items:center;gap:8px}
+h3.first{margin-top:14px;border:0;padding:0}
+h3 .ic{color:var(--route);width:1.1em;height:1.1em}
+
+/* Formulaires */
+label{display:block;font-size:.85rem;font-weight:600;color:var(--muted);margin-top:14px}
+.field{position:relative}
+.field>.ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);width:1.1em;height:1.1em;transition:color .2s;margin-top:2.5px;pointer-events:none}
+.field:focus-within>.ic{color:var(--route)}
+input[type="text"],input[type="password"],input[type="number"],input[type="email"],input[type="search"],input[type="url"]{width:100%;height:44px;padding:10px 12px;margin-top:5px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;transition:border-color .2s,box-shadow .2s}
+.field input{padding-left:38px}
+input:focus,textarea:focus{outline:none;border-color:var(--route);box-shadow:0 0 0 3px color-mix(in srgb,var(--route) 25%,transparent)}
+input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
+textarea{display:block;width:100%;min-height:90px;padding:10px 12px;margin-top:5px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical;transition:border-color .2s,box-shadow .2s}
+textarea.code{font:500 .82rem/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;min-height:340px;white-space:pre;tab-size:2}
+.hint{font-size:.78rem;color:var(--muted);margin-top:5px;line-height:1.45}
+.hint code,.row-sub code{background:var(--bg);border:1px solid var(--line);padding:0 5px;border-radius:6px;font-size:.92em}
+.select-box{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 12px;margin-top:5px;border:1px solid var(--line);border-radius:12px;background:var(--bg);transition:border-color .2s,box-shadow .2s}
+.select-box:focus-within{border-color:var(--route);box-shadow:0 0 0 3px color-mix(in srgb,var(--route) 25%,transparent)}
+.select-box .ic{color:var(--muted);width:1.1em;height:1.1em;flex:none}
+.select-box select{flex:1;min-width:0;height:100%;margin:0;padding:0 22px 0 0;border:0;background-color:transparent;color:var(--ink);font:inherit;-webkit-appearance:none;appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23566A80' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 2px center;background-size:15px}
+:root[data-theme="dark"] .select-box select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239AAABB' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E")}
+.select-box select:focus{outline:none}
+.select-box.inline{width:auto;margin:0;height:42px}
+.two-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.two-cols>*,.three-cols>*{min-width:0}
+@media(max-width:560px){.two-cols,.three-cols{grid-template-columns:1fr}}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.switch-row:last-child{border-bottom:0}
+.switch-row .t{font-weight:600;font-size:.93rem}.switch-row .d{color:var(--muted);font-size:.8rem;margin-top:2px}
+.switch{position:relative;width:46px;height:28px;flex:none}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch span{position:absolute;inset:0;border-radius:99px;background:var(--wait);border:1px solid var(--line);cursor:pointer;transition:background-color .25s}
+.switch span::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.switch input:checked+span{background:var(--route);border-color:var(--route)}
+.switch input:checked+span::after{transform:translateX(18px)}
+.switch input:focus-visible+span{outline:3px solid var(--route);outline-offset:2px}
+.check{display:flex;align-items:center;gap:9px;margin-top:14px;font-weight:600;font-size:.88rem;color:var(--ink);cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--route)}
+.inline-err{margin-top:12px;padding:10px 12px;border-radius:11px;background:color-mix(in srgb,var(--late) 15%,transparent);color:var(--late);font-size:.86rem;font-weight:600}
+.inline-ok{margin-top:12px;padding:10px 12px;border-radius:11px;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);font-size:.86rem;font-weight:600}
+
+/* Notifications */
+.toasts{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1200;display:grid;gap:8px;width:min(92vw,460px);pointer-events:none}
+.toast{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:.9rem;font-weight:500;line-height:1.4;box-shadow:0 18px 40px -18px rgba(0,0,0,.6);animation:toastin .35s cubic-bezier(.2,.9,.3,1.2);pointer-events:auto;transition:opacity .3s,transform .3s}
+.toast .ic{margin-top:1px}
+.toast.ok{background:var(--ok);color:var(--on)}.toast.bad{background:var(--late);color:var(--on)}
+.toast.out{opacity:0;transform:translateY(8px)}
+.foot{margin-top:26px;text-align:center;color:var(--muted);font-size:.8rem}
+
+@keyframes toastin{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@keyframes breathe{50%{opacity:.55}}
+@keyframes ping{70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes drop{from{transform:translateY(-12px);opacity:0}}
+@keyframes viewin{from{transform:translateY(8px);opacity:0}}
+@keyframes flash{from{background:color-mix(in srgb,var(--route) 22%,transparent)}}
+@keyframes roll{from{transform:translateY(40%);opacity:0;filter:blur(6px)}to{transform:none;opacity:1;filter:none}}
+.roll{display:inline-block;animation:roll .7s cubic-bezier(.2,.8,.2,1) both}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---- Monitoring ---- */
+.big-txt{color:#9DB0C3;font-size:.9rem;line-height:1.4}
+.big-txt:empty{display:none}
+.stat-v small{font-size:.58em;font-weight:700;color:#9DB0C3;margin-left:.2em;letter-spacing:0}
+.netlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.net{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:9px;background:var(--surface);border:1px solid var(--line);font-size:.78rem;font-weight:600;color:var(--muted);white-space:nowrap}
+.net b{color:var(--ink);font-weight:600}
+.net .dot{width:7px;height:7px}
+.net.off{opacity:.62}
+.dot.maint{background:var(--route);border-color:var(--route)}
+.dot.off{background:transparent;border-style:dashed}
+.tile.maint{--c:var(--route)}
+.row.lvl-maint{border-left:4px solid var(--route)}.row.lvl-off{border-left:4px solid var(--line)}
+.stable .row{animation:none}
+.timeline li.info::before{border-color:var(--route)}.timeline li.off::before{border-color:var(--muted)}
+.grp{display:flex;align-items:center;gap:8px;margin:18px 2px 9px;font:700 .74rem "Instrument Sans",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.grp:first-child{margin-top:0}
+.grp .ic{width:1.1em;height:1.1em;color:var(--route)}
+.grp .n{margin-left:auto;font-weight:600;letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
+
+/* Question « arrêt volontaire ? » (serveurs) */
+.questions{display:grid;gap:12px;margin-bottom:20px}
+.questions:empty{display:none}
+.questions>.card{margin-top:0}
+.q{display:flex;align-items:center;gap:14px 16px;flex-wrap:wrap;border-color:color-mix(in srgb,var(--late) 45%,var(--line));background:color-mix(in srgb,var(--late) 7%,var(--surface));animation:drop .4s cubic-bezier(.2,.9,.3,1.2)}
+.q.warn{border-color:color-mix(in srgb,var(--warn) 50%,var(--line));background:color-mix(in srgb,var(--warn) 8%,var(--surface))}
+.q.off{border-color:var(--line);background:var(--surface)}
+.q .row-body{flex:1 1 300px;min-width:0}
+.q-ask{display:flex;align-items:center;gap:7px;margin-top:8px;font-weight:600;font-size:.92rem}
+.q-ask .ic{color:var(--warn)}
+.q-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:560px){.q-actions{width:100%}.q-actions .btn{flex:1 1 100%}.q-actions .mini-link{margin:0 auto}}
+.qbox{margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--late) 40%,var(--line));background:color-mix(in srgb,var(--late) 7%,var(--bg))}
+.qbox.warn{border-color:color-mix(in srgb,var(--warn) 45%,var(--line));background:color-mix(in srgb,var(--warn) 8%,var(--bg))}
+.qbox.maint,.qbox.off{border-color:color-mix(in srgb,var(--route) 35%,var(--line));background:color-mix(in srgb,var(--route) 6%,var(--bg))}
+.qbox .q-ask{margin:0}
+.qbox.maint .q-ask .ic{color:var(--route)}.qbox.off .q-ask .ic{color:var(--muted)}
+.qbox .choix{margin:0 8px 0 0}
+.qbox p{margin:6px 0 10px;font-size:.86rem;color:var(--muted)}
+.qbox p:last-child{margin-bottom:0}
+.mq-q{margin:4px 0 0;font-size:.95rem}
+.choix{display:inline-flex;align-items:center;gap:4px;margin-top:9px;padding:3px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+.choix>span{padding:0 6px 0 5px;color:var(--muted);font-weight:600;font-size:.8rem}
+.choix button{border:0;background:transparent;color:var(--ink);font:600 .8rem "Instrument Sans",sans-serif;padding:5px 11px;border-radius:8px;cursor:pointer;transition:background-color .2s,color .2s}
+.choix button:hover{background:var(--bg)}
+.choix button.on.ok{background:var(--ok);color:#fff}.choix button.on.bad{background:var(--late);color:#fff}
+.choix button:disabled{opacity:.6;cursor:wait}
+
+/* Appareils & DNS */
+.cell-app{display:flex;align-items:center;gap:10px;min-width:150px}
+.cell-app .st{font-size:.78rem;color:var(--muted);font-weight:500}
+.select-box.sm{height:36px;padding:0 10px;margin:0;border-radius:10px;min-width:178px}
+.select-box.sm select{font-size:.86rem}
+.switch.sm{width:40px;height:24px}
+.switch.sm span::after{width:16px;height:16px}
+.switch.sm input:checked+span::after{transform:translateX(16px)}
+.devinee{font-size:.74rem;color:var(--warn);font-weight:600;margin-top:4px;white-space:nowrap}
+.dns-form{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end;margin-top:6px}
+@media(max-width:760px){.dns-form{grid-template-columns:1fr}}
+
+.detail.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:6px 32px;align-items:start}
+@media(max-width:760px){.detail.split{grid-template-columns:1fr}}
+.d-col{min-width:0}
+.d-col>.mini-list:first-child{margin-top:4px}
+.detail .actions{margin-top:16px}
+.hint.rappel{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--warn) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--warn) 30%,var(--line));color:var(--ink);font-size:.82rem}
+.hint.rappel .ic{width:1.05em;height:1.05em;color:var(--warn)}
+.hint.rappel .mini-link{margin-left:auto}
+.mini-link.seul{padding:7px}.mini-link.seul .ic{width:1.05em;height:1.05em}
+td .tags .net{margin:0}
+#devinees .qbox{margin:0 0 16px}
+.devinee .mini-link{padding:1px 6px;font-size:.74rem}
+.schema-info{font-size:.8rem}
+@keyframes pulse{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.75);opacity:0}}
+.detail dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 12px;font-size:.9rem}
+.detail dt{color:var(--muted)}.detail dd{margin:0;overflow-wrap:anywhere}
+.d-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.d-head h2{margin:0}
+.d-etat{margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.85rem}
+.min0{min-width:0}
+.mini-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px;font-size:.86rem}
+.mini-list li{display:flex;align-items:center;gap:8px;min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:.8rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:16px;height:4px;border-radius:2px;display:inline-block}
+.ip{font-variant-numeric:tabular-nums}
+td .net{margin:0}
+.badge .ic{width:1.05em;height:1.05em}
+.devinee{display:flex;align-items:center;gap:4px}.devinee .ic{width:1em;height:1em}
+.mini-list .ic{width:1.05em;height:1.05em}
+/* Schéma : Internet → ce serveur → une branche par réseau, avec les appareils branchés dessus */
+.plan{--trait:color-mix(in srgb,var(--muted) 45%,var(--line));position:relative}
+.pl-row{position:relative;display:flex;align-items:flex-start;gap:14px}
+.pl-ic{position:relative;z-index:1;width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;border-radius:50%;border:2px solid var(--route);background:var(--surface);color:var(--route);cursor:pointer;transition:transform .2s}
+.pl-ic:hover{transform:scale(1.06)}
+.pl-ic .ic{width:21px;height:21px}
+.pl-ic.hub{border-radius:14px;border:0;background:var(--route);color:#fff;box-shadow:0 8px 18px -8px var(--route)}
+.pl-txt{flex:1;min-width:0;padding-top:2px}
+.pl-txt>b{display:block;font:700 1rem/1.3 "Bricolage Grotesque",sans-serif;overflow-wrap:anywhere}
+.pl-txt>span{display:block;color:var(--muted);font-size:.84rem}
+.pl-inet::after{content:"";position:absolute;left:21px;top:44px;bottom:0;border-left:2px solid var(--route)}
+.pl-hub{margin-top:18px;padding-bottom:14px}
+.pl-hub.seul{padding-bottom:0}
+.pl-hub::before{content:"";position:absolute;left:21px;top:-18px;height:18px;border-left:2px solid var(--route)}
+.pl-hub::after{content:"";position:absolute;left:21px;top:44px;bottom:0;border-left:2px solid var(--trait)}
+.pl-hub.seul::after{display:none}
+.pl-hub+.empty{margin-top:10px}
+.pl-info{display:flex;align-items:flex-start;gap:6px;margin:6px 0 0;font-size:.84rem;color:var(--ink)}
+.pl-info .ic{width:1.05em;height:1.05em;margin-top:2px;color:var(--late)}
+.pl-dns{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.dns-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:600 .76rem "Instrument Sans",sans-serif;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.dns-chip:hover{border-color:var(--route)}
+.dns-chip>span:last-child{color:var(--muted);font-weight:500}
+.dns-chip .dot{width:7px;height:7px}
+.dns-chip.sel{border-color:var(--route);box-shadow:0 0 0 3px color-mix(in srgb,var(--route) 25%,transparent)}
+.txt-bad{color:var(--late)}
+/* Les réseaux côte à côte, reliés à ce serveur par une fourche */
+.zones{--g:18px;position:relative;display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:18px var(--g);padding-top:26px}
+.zones::before{content:"";position:absolute;left:21px;top:0;height:26px;width:calc((var(--n,1) - 1) * ((100% - (var(--n,1) - 1) * var(--g)) / var(--n,1) + var(--g)) + 2px);border-top:2px solid var(--trait);border-right:2px solid var(--trait);border-top-right-radius:14px}
+.zones.solo::before{display:none}
+.zone{position:relative;min-width:0}
+.zone::before{content:"";position:absolute;left:21px;top:-26px;height:26px;border-left:2px solid var(--trait)}
+.zones:not(.solo) .zone:last-child::before{display:none}
+.z-tete{position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;min-height:44px;padding:0;border:0;border-radius:14px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.z-tete::after{content:"";position:absolute;left:21px;top:44px;bottom:-10px;border-left:2px solid var(--trait)}
+.z-ic{position:relative;z-index:1;width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;border:2px solid var(--route);background:var(--surface);color:var(--route);transition:transform .2s,box-shadow .2s}
+.z-ic .ic{width:20px;height:20px}
+.z-tete:hover .z-ic{transform:scale(1.06)}
+.z-tete.sel .z-ic{box-shadow:0 0 0 4px color-mix(in srgb,var(--route) 25%,transparent)}
+.z-txt{min-width:0;padding-top:1px}
+.z-txt>b{display:block;font:700 1rem/1.3 "Bricolage Grotesque",sans-serif}
+.z-txt>span{display:block;font-size:.8rem;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.z-txt>span.z-alerte{color:var(--warn);font-weight:600}
+.z-n{font-weight:600}.z-n.ok{color:var(--ok)}.z-n.warn{color:var(--warn)}.z-n.bad{color:var(--late)}
+/* Appareils branchés sur un réseau */
+.z-liste{list-style:none;margin:10px 0 0 21px;padding:0}
+.z-liste li{position:relative;padding:3px 0 3px 16px}
+.z-liste li::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--trait)}
+.z-liste li::after{content:"";position:absolute;left:0;top:25px;width:16px;border-top:2px solid var(--trait)}
+.z-liste li:last-child::before{bottom:auto;height:27px;width:16px;border-bottom:2px solid var(--trait);border-bottom-left-radius:10px}
+.z-liste li:last-child::after{display:none}
+.mb{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);grid-template-areas:"ic nom" "ic st";column-gap:10px;align-content:center;align-items:center;width:100%;height:46px;padding:5px 10px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background-color .2s,border-color .2s,box-shadow .2s}
+.mb:hover{background:var(--bg);border-color:var(--line)}
+.m-ic{grid-area:ic;position:relative;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--ok);background:var(--surface);color:var(--ink)}
+.m-ic .ic{width:16px;height:16px}
+.m-nom{grid-area:nom;align-self:end;font-weight:600;font-size:.9rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-st{grid-area:st;align-self:start;font-size:.76rem;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb.warn{background:color-mix(in srgb,var(--warn) 8%,transparent)}
+.mb.warn .m-ic{border-color:var(--warn);color:var(--warn)}.mb.warn .m-st{color:var(--warn);font-weight:600}
+.mb.bad{background:color-mix(in srgb,var(--late) 8%,transparent)}
+.mb.bad .m-ic{border-color:var(--late);color:var(--late)}.mb.bad .m-st{color:var(--late);font-weight:600}
+.mb.bad .m-ic::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--late);animation:pulse 2.2s ease-out infinite}
+.mb.maint .m-ic{border-color:var(--route);color:var(--route)}.mb.maint .m-st{color:var(--route);font-weight:600}
+.mb.off .m-ic{border:2px dashed var(--muted);color:var(--muted)}
+.mb.lie{border-color:color-mix(in srgb,var(--route) 55%,var(--line));background:color-mix(in srgb,var(--route) 10%,transparent)}
+.mb.sel{border-color:var(--route);box-shadow:0 0 0 3px color-mix(in srgb,var(--route) 25%,transparent)}
+.m-q{position:absolute;top:-6px;right:-7px;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--surface);background:var(--warn);color:#fff;font:800 .64rem/1 "Instrument Sans",sans-serif}
+.m-q.maint{background:var(--route)}.m-q .ic{width:9px;height:9px;stroke-width:3}
+.d-liste{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.plan.enter .mb,.plan.enter .z-ic{animation:viewin .35s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*22ms)}
+/* Écran étroit : les réseaux l'un sous l'autre, sur le tronc du serveur */
+@media(max-width:860px){
+  .zones{display:block;margin-left:21px;padding-top:0}
+  .zones::before{display:none}
+  .zone{padding:16px 0 0 24px}
+  .zone::before,.zones:not(.solo) .zone:last-child::before{display:block;left:0;top:0;bottom:0;height:auto}
+  .zone::after{content:"";position:absolute;left:0;top:37px;width:24px;border-top:2px solid var(--trait)}
+  .zone:last-child::before,.zones:not(.solo) .zone:last-child::before{bottom:auto;height:39px;width:24px;border-bottom:2px solid var(--trait);border-bottom-left-radius:12px}
+  .zone:last-child::after{display:none}
+}
+.legend .ic{width:1.1em;height:1.1em;color:var(--muted)}
+.legend i.pt{width:11px;height:11px;border-radius:50%;border:2px solid var(--ok);background:var(--surface)}
+.legend i.pt.warn{border-color:var(--warn)}.legend i.pt.bad{border-color:var(--late);background:var(--late)}.legend i.pt.maint{border-color:var(--route)}.legend i.pt.off{border:2px dashed var(--muted)}
+.legend b.pt-q{width:16px;height:16px;display:grid;place-items:center;border-radius:50%;background:var(--warn);color:#fff;font:800 .62rem "Instrument Sans",sans-serif}
+.mhead .d-head{margin:0}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4.5M12 8h.01"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a14.5 14.5 0 0 1 3.8 9.5 14.5 14.5 0 0 1-3.8 9.5 14.5 14.5 0 0 1-3.8-9.5A14.5 14.5 0 0 1 12 2.5z"/></symbol>
+<symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+<symbol id="i-network" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="6" rx="1.5"/><rect x="2.5" y="15.5" width="6" height="6" rx="1.5"/><rect x="15.5" y="15.5" width="6" height="6" rx="1.5"/><path d="M5.5 15.5V12h13v3.5M12 12V8.5"/></symbol>
+<symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M19 9h3M19 15h3M2 9h3M2 15h3"/></symbol>
+<symbol id="i-ram" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="2"/><path d="M6.5 10.5v3M10 10.5v3M14 10.5v3M17.5 10.5v3M6 17v2.5M18 17v2.5"/></symbol>
+<symbol id="i-disk" viewBox="0 0 24 24"><path d="M22 12H2M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1zM6 16h.01M10 16h.01"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-thermo" viewBox="0 0 24 24"><path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/></symbol>
+<symbol id="i-updown" viewBox="0 0 24 24"><path d="M7 19V5M3 9l4-4 4 4M17 5v14M13 15l4 4 4-4"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 8 9 6 9-6"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="m4 13 2-7h12l2 7v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 13h4l1 3h6l1-3h4"/></symbol>
+<symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 5l3 3M14 8l2 2"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-power" viewBox="0 0 24 24"><path d="M18.4 6.6a9 9 0 1 1-12.8 0M12 2v10"/></symbol>
+<symbol id="i-siren" viewBox="0 0 24 24"><path d="M6.5 18v-5a5.5 5.5 0 0 1 11 0v5"/><path d="M4 18h16v3H4zM12 2.5v2M20.5 8l-1.6 1M3.5 8l1.6 1"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+<symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/></symbol>
+<symbol id="i-news" viewBox="0 0 24 24"><path d="M4 21h15a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2M17 14h-7M14 18h-4M10 7h7v3h-7z"/></symbol>
+<symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+<symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5M9 8V2M15 8V2M18 8v4a6 6 0 0 1-12 0V8z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15h-.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></symbol>
+<symbol id="i-router" viewBox="0 0 24 24"><rect x="2.5" y="13" width="19" height="7.5" rx="2"/><path d="M6.5 16.75h.01M10 16.75h.01M12 13V9.5M8.6 7a4.8 4.8 0 0 1 6.8 0M6.2 4.6a8.2 8.2 0 0 1 11.6 0"/></symbol>
+<symbol id="i-desktop" viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 16.5V21"/></symbol>
+<symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="11" rx="1.5"/><path d="M2 19.5h20"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+<symbol id="i-tablet" viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+<symbol id="i-iot" viewBox="0 0 24 24"><path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.6V16h6v-.1c0-.6.3-1.2.8-1.6A6.5 6.5 0 0 0 12 2.5z"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M21 7.5 12 2.5 3 7.5v9l9 5 9-5z"/><path d="m3 7.5 9 5 9-5M12 12.5v9"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.4 9.3a2.7 2.7 0 1 1 3.8 2.5c-.7.3-1.2 1-1.2 1.8v.4M12 17.2h.01"/></symbol>
+</svg>
+
+<main>
+  <header class="top">
+    <div class="brand">
+      <div class="logo"><svg class="ic"><use href="#i-network"/></svg></div>
+      <h1>Monitoring réseau<small id="hostTxt">Connexion à l'agent…</small></h1>
+    </div>
+    <div class="tools">
+      <div class="conn wait" id="conn"><i></i><span>Connexion…</span></div>
+      <button class="cta" id="bScan" type="button" title="Relancer un scan complet (ports compris)"><svg class="ic"><use href="#i-refresh"/></svg><span>Scanner</span></button>
+      <button class="icon theme" id="bTheme" type="button" aria-label="Changer de thème"><svg class="ic"><use id="themeUse" href="#i-moon"/></svg></button>
+      <button class="icon gear" id="bSettings" type="button" aria-label="Paramètres"><svg class="ic"><use href="#i-gear"/></svg></button>
+    </div>
+  </header>
+  <div class="err" id="err" role="alert"><svg class="ic"><use href="#i-alert"/></svg><span></span></div>
+
+  <nav class="nav" id="nav">
+    <button class="active" data-vue="apercu" type="button"><svg class="ic"><use href="#i-activity"/></svg>Vue d'ensemble</button>
+    <button data-vue="schema" type="button"><svg class="ic"><use href="#i-network"/></svg>Schéma</button>
+    <button data-vue="alertes" type="button"><svg class="ic"><use href="#i-siren"/></svg>Alertes<span class="count" id="navQuestions" title="Questions en attente" hidden></span></button>
+    <button data-vue="appareils" type="button"><svg class="ic"><use href="#i-list"/></svg>Appareils &amp; DNS</button>
+  </nav>
+
+  <!-- Vue d'ensemble -->
+  <section id="v-apercu" class="view">
+    <div class="questions" id="questions"></div>
+    <div class="hero boot" id="hero">
+      <div class="hero-top">
+        <p class="sub"><svg class="ic"><use href="#i-pulse"/></svg><span id="scanTxt">Premier scan en cours…</span></p>
+        <span class="when" id="etatPill"><svg class="ic"><use href="#i-activity"/></svg><span>Analyse…</span></span>
+      </div>
+      <div class="row-big">
+        <div class="big" id="bigNum">–</div>
+        <div class="big-side"><div class="big-label" id="bigLabel">serveurs joignables</div><div class="big-txt" id="bigTxt"></div></div>
+      </div>
+      <div class="stats" id="heroStats"></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-head"><h2><svg class="ic"><use href="#i-server"/></svg>Appareils <span class="count" id="nbMachines">0</span></h2>
+          <button class="mini-link" type="button" data-goto="appareils"><svg class="ic"><use href="#i-edit"/></svg>Gérer</button></div>
+        <div id="listeMachines"></div>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <div class="card-head"><h2><svg class="ic"><use href="#i-siren"/></svg>Alertes <span class="count" id="nbAlertes">0</span></h2>
+            <button class="mini-link" type="button" data-goto="alertes"><svg class="ic"><use href="#i-history"/></svg>Historique</button></div>
+          <ul class="rows" id="alertesRecentes"></ul>
+        </div>
+        <div class="card">
+          <h2><svg class="ic"><use href="#i-globe"/></svg>Serveurs DNS <span class="count" id="nbDns">0</span></h2>
+          <ul class="rows" id="listeDns"></ul>
+        </div>
+        <div class="card">
+          <h2><svg class="ic"><use href="#i-history"/></svg>Derniers changements</h2>
+          <ul class="timeline" id="evenements"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Schéma -->
+  <section id="v-schema" class="view" hidden>
+    <div class="card">
+      <div class="card-head"><h2><svg class="ic"><use href="#i-network"/></svg>Schéma du réseau</h2><span class="muted schema-info" id="schemaInfo"></span></div>
+      <div class="plan" id="plan"></div>
+      <div class="legend">
+        <span><i class="pt"></i>En ligne</span>
+        <span><i class="pt warn"></i>À surveiller</span>
+        <span><i class="pt bad"></i>Injoignable : alerte</span>
+        <span><i class="pt maint"></i>Arrêt volontaire</span>
+        <span><i class="pt off"></i>Absent, sans alerte</span>
+        <span><b class="pt-q">?</b>Question « arrêt volontaire ? » en attente</span>
+        <span><svg class="ic"><use href="#i-globe"/></svg>Serveur DNS</span>
+      </div>
+      <p class="hint">Chaque réseau a sa branche, avec les appareils qui y sont branchés. Un appareil présent sur plusieurs réseaux apparaît sur chacun, avec son état sur ce réseau. Touche un réseau ou un appareil pour voir son détail.</p>
+    </div>
+  </section>
+
+  <!-- Alertes -->
+  <section id="v-alertes" class="view" hidden>
+    <div class="questions" id="questions2"></div>
+    <div class="card">
+      <div class="card-head"><h2><svg class="ic"><use href="#i-siren"/></svg>Historique des alertes <span class="count" id="nbHisto">0</span></h2></div>
+      <div class="filters"><div class="chip-group" id="filtresAlertes"></div></div>
+      <ul class="rows" id="listeAlertes"></ul>
+      <p class="hint" id="aideAlertes"></p>
+    </div>
+  </section>
+
+  <!-- Appareils & DNS -->
+  <section id="v-appareils" class="view" hidden>
+    <div class="card">
+      <div class="card-head">
+        <h2><svg class="ic"><use href="#i-server"/></svg>Appareils surveillés</h2>
+        <button class="btn route sm" id="bAjoutMachine" type="button"><svg class="ic"><use href="#i-plus"/></svg>Ajouter un appareil</button>
+      </div>
+      <div id="devinees"></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Appareil</th><th>Catégorie</th><th title="Alerte quand l'appareil ne répond plus">Alerte</th><th>Adresses</th><th>Ports ouverts</th><th></th></tr></thead>
+        <tbody id="tableMachines"></tbody>
+      </table></div>
+      <p class="hint">Serveurs et équipements réseau : alerte quand ils ne répondent plus, sur un réseau ou sur tous (pour un serveur, l'agent demande aussi si l'arrêt était volontaire). Téléphones, portables, tablettes, ordinateurs fixes et objets connectés : pas d'alerte par défaut, un appareil absent d'un réseau est normal. L'interrupteur « Alerte » change ce réglage appareil par appareil.</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2><svg class="ic"><use href="#i-globe"/></svg>Serveurs DNS</h2></div>
+      <ul class="rows" id="gestionDns"></ul>
+      <form id="formDns" class="dns-form" autocomplete="off">
+        <div><label for="dnsNom">Nom</label><input type="text" id="dnsNom" maxlength="48" placeholder="DNS Tailscale" required></div>
+        <div><label for="dnsIp">Adresse IP</label><input type="text" id="dnsIp" maxlength="64" placeholder="100.100.100.100" required></div>
+        <div><label for="dnsReseau">Réseau</label><div class="select-box"><svg class="ic"><use href="#i-network"/></svg><select id="dnsReseau">
+          <option value="">Automatique</option><option value="local">Local</option><option value="tailscale">Tailscale</option><option value="netbird">NetBird</option><option value="internet">Internet</option></select></div></div>
+        <button class="btn route" type="submit" style="height:44px"><svg class="ic"><use href="#i-plus"/></svg>Ajouter</button>
+      </form>
+      <p class="hint">Le réseau place le serveur DNS sur la bonne ligne du schéma. « Automatique » le déduit du nom ou de l'adresse.</p>
+    </div>
+  </section>
+  <p class="foot" id="foot"></p>
+</main>
+
+<!-- Modale détail (schéma) -->
+<div class="modal-overlay" id="mDetail">
+  <div class="modal" id="mdBox" role="dialog" aria-modal="true" aria-label="Détail" style="max-width:660px">
+    <div class="mhead"><div id="mdTete" class="min0"></div>
+      <button class="icon" type="button" data-close aria-label="Fermer" autofocus><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="detail split" id="mdCorps"></div>
+  </div>
+</div>
+
+<!-- Modale appareil -->
+<div class="modal-overlay" id="mMachine">
+  <form class="modal" id="formMachine" role="dialog" aria-modal="true" aria-labelledby="mMachineTitre" autocomplete="off">
+    <div class="mhead"><h2 id="mMachineTitre"><svg class="ic"><use href="#i-server"/></svg>Ajouter un appareil</h2>
+      <button class="icon" type="button" data-close aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <label for="fHost">Nom de l'appareil</label>
+    <div class="field"><svg class="ic"><use id="fHostIc" href="#i-server"/></svg><input type="text" id="fHost" maxlength="64" placeholder="pve-01" required></div>
+    <label for="fCat">Catégorie</label>
+    <div class="select-box"><svg class="ic"><use id="fCatIc" href="#i-server"/></svg><select id="fCat"></select></div>
+    <p class="hint" id="fCatAide"></p>
+    <div class="switch-row"><div><div class="t">Alerte s'il ne répond plus</div><div class="d" id="fAlerteAide"></div></div>
+      <label class="switch"><input type="checkbox" id="fAlerte"><span></span></label></div>
+    <label for="fLocal">Adresse locale</label>
+    <div class="field"><svg class="ic"><use href="#i-home"/></svg><input type="text" id="fLocal" maxlength="253" placeholder="192.168.10.10"></div>
+    <div class="two-cols">
+      <div><label for="fTs">Adresse Tailscale</label><div class="field"><svg class="ic"><use href="#i-lock"/></svg><input type="text" id="fTs" maxlength="253" placeholder="100.x.y.z"></div></div>
+      <div><label for="fNb">Adresse NetBird</label><div class="field"><svg class="ic"><use href="#i-lock"/></svg><input type="text" id="fNb" maxlength="253" placeholder="100.x.y.z"></div></div>
+    </div>
+    <p class="hint">Au moins une adresse (IP ou nom d'hôte). Les ports de l'adresse locale sont testés toutes les 5 minutes.</p>
+    <div class="inline-err" id="machineErr" hidden></div>
+    <div class="mfoot"><button class="btn alt" type="button" data-close>Annuler</button><button class="btn route" type="submit" id="bSaveMachine"><svg class="ic"><use href="#i-check"/></svg>Enregistrer</button></div>
+  </form>
+</div>
+
+<!-- Modale question « arrêt volontaire ? » (serveurs) -->
+<div class="modal-overlay" id="mQuestion">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mqTitre" style="max-width:600px">
+    <div class="mhead"><h2 id="mqTitre"><svg class="ic"><use href="#i-siren"/></svg>Serveur injoignable</h2>
+      <button class="icon" type="button" data-close aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="d-head"><div class="tile bad" id="mqTile"><svg class="ic"><use href="#i-server"/></svg></div>
+      <div class="min0"><div class="row-title" id="mqNom"></div><div class="row-sub" id="mqTexte"></div></div></div>
+    <p class="mq-q" id="mqQ"><b>L'alerte est lancée.</b> Cet arrêt est-il volontaire : redémarrage, maintenance, mise à jour ?</p>
+    <label for="mqNote">Précision (facultatif)</label>
+    <input type="text" id="mqNote" maxlength="200" placeholder="Mise à jour du noyau, coupure de courant…">
+    <div class="mfoot">
+      <button class="btn alt" type="button" data-close autofocus>Plus tard</button>
+      <button class="btn bad" type="button" id="mqNon"><svg class="ic"><use href="#i-x"/></svg>Non, c'est une panne</button>
+      <button class="btn ok" type="button" id="mqOui"><svg class="ic"><use href="#i-check"/></svg>Oui, c'est volontaire</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale paramètres -->
+<div class="modal-overlay" id="mSettings">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mSettingsTitre">
+    <div class="mhead"><h2 id="mSettingsTitre"><svg class="ic"><use href="#i-gear"/></svg>Paramètres</h2>
+      <button class="icon" type="button" data-close aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <h3 class="first"><svg class="ic"><use href="#i-refresh"/></svg>Actualisation</h3>
+    <div class="switch-row"><div><div class="t">Actualisation automatique</div><div class="d">Recharge l'état pendant que la page est visible.</div></div>
+      <label class="switch"><input type="checkbox" id="sAuto"><span></span></label></div>
+    <label for="sInterval">Intervalle (secondes)</label>
+    <input type="number" id="sInterval" min="10" max="3600" step="5">
+    <h3><svg class="ic"><use href="#i-siren"/></svg>Alertes</h3>
+    <div class="switch-row"><div><div class="t">Poser la question dans une fenêtre</div><div class="d">Quand un serveur ne répond plus, une fenêtre demande si l'arrêt est volontaire (une fois par alerte). Sinon, la question reste affichée en haut de la page.</div></div>
+      <label class="switch"><input type="checkbox" id="sPopup"><span></span></label></div>
+    <h3><svg class="ic"><use href="#i-network"/></svg>Schéma</h3>
+    <div class="switch-row"><div><div class="t">Afficher les serveurs DNS</div></div><label class="switch"><input type="checkbox" id="sDns"><span></span></label></div>
+    <div class="switch-row"><div><div class="t">Afficher les adresses IP</div><div class="d">Sous le nom de chaque appareil en ligne, à la place de « En ligne ».</div></div><label class="switch"><input type="checkbox" id="sLabels"><span></span></label></div>
+    <div class="switch-row"><div><div class="t">Réseau local</div></div><label class="switch"><input type="checkbox" id="nLocal"><span></span></label></div>
+    <div class="switch-row"><div><div class="t">Tailscale</div></div><label class="switch"><input type="checkbox" id="nTs"><span></span></label></div>
+    <div class="switch-row"><div><div class="t">NetBird</div></div><label class="switch"><input type="checkbox" id="nNb"><span></span></label></div>
+    <h3><svg class="ic"><use href="#i-download"/></svg>Données</h3>
+    <div class="actions">
+      <button class="btn alt sm" type="button" id="bExport"><svg class="ic"><use href="#i-download"/></svg>Exporter l'état (JSON)</button>
+      <button class="btn ghost-bad sm" type="button" id="bPurge"><svg class="ic"><use href="#i-trash"/></svg>Effacer l'historique des alertes</button>
+      <button class="btn ghost-bad sm" type="button" id="bReset"><svg class="ic"><use href="#i-undo"/></svg>Réglages par défaut</button>
+    </div>
+    <div class="mfoot"><button class="btn route" type="button" id="bSaveSettings"><svg class="ic"><use href="#i-check"/></svg>Enregistrer</button></div>
+  </div>
+</div>
+
+<script>
+/* ---- Kit commun des agents : API, thème, notifications, modales, formats ---- */
+const $ = (id) => document.getElementById(id);
+const AGENT = document.documentElement.dataset.agent;
+const AGENT_PORT = document.documentElement.dataset.port;
+// Sur le port de l'agent : /api ; derrière nginx : /api-<agent>/ (ou api/ relatif à la page), sinon /api
+const API_CANDIDATS = location.port === AGENT_PORT ? ["/api"] : [...new Set([`/api-${AGENT}`, new URL("api", location.href).pathname, "/api"])];
+let API_BASE = API_CANDIDATS[API_CANDIDATS.length - 1];
+const apiPret = (async () => {
+  for (const base of API_CANDIDATS) {
+    try {
+      const r = await fetch(base + "/health", { cache: "no-store" });
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.agent === AGENT) { API_BASE = base; return base; }
+      }
+    } catch (e) { /* candidat suivant */ }
+  }
+  return API_BASE;
+})();
+
+async function api(path, opts = {}) {
+  await apiPret;
+  const o = Object.assign({ cache: "no-store" }, opts);
+  if (o.json !== undefined) {
+    o.body = JSON.stringify(o.json);
+    o.headers = Object.assign({ "Content-Type": "application/json" }, o.headers || {});
+    delete o.json;
+  }
+  let r;
+  try { r = await fetch(API_BASE + path, o); }
+  catch (e) { const err = new Error("Agent injoignable (réseau ou service arrêté)."); err.status = 0; throw err; }
+  const type = r.headers.get("content-type") || "";
+  let data = null;
+  if (type.includes("json")) { try { data = await r.json(); } catch (e) { data = null; } }
+  else { data = await r.text(); }
+  if (r.status === 401 && data && typeof data === "object" && data.connexion) allerConnexion(data.page);
+  if (!r.ok) {
+    const err = new Error((data && typeof data === "object" && (data.error || data.message)) || `Erreur ${r.status}`);
+    err.status = r.status; err.data = data;
+    throw err;
+  }
+  return data;
+}
+const lienApi = (path) => API_BASE + path;
+function allerConnexion(page) {
+  // session absente ou expirée : page de connexion, puis retour ici
+  if (allerConnexion.fait) return;
+  allerConnexion.fait = true;
+  const p = page || "/connexion/";
+  location.href = p + (p.includes("?") ? "&" : "?") + "suite=" + encodeURIComponent(location.href);
+}
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function linkify(s) {
+  return esc(s).replace(/https?:\/\/[^\s<>"]+/g, (u) => {
+    const m = u.match(/(&#39;|&quot;|[.,;:!?)\]])+$/);
+    const fin = m ? m[0] : "", url = fin ? u.slice(0, -fin.length) : u;
+    const court = url.replace(/^https?:\/\/(www\.)?/, "");
+    return `<a href="${url}" target="_blank" rel="noopener noreferrer">${court.length > 48 ? court.slice(0, 45) + "…" : court}</a>${fin}`;
+  });
+}
+// Lien externe sûr : http(s) uniquement (les flux RSS ou les données peuvent contenir « javascript: »)
+const lienSur = (u) => (typeof u === "string" && /^https?:\/\/[^\s"'<>]+$/i.test(u.trim()) ? u.trim() : null);
+const ico = (nom, cls = "") => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${nom}"/></svg>`;
+const pluriel = (n, mot, motPluriel) => `${n} ${n > 1 ? (motPluriel || mot + "s") : mot}`;
+
+/* Dates */
+function lireDate(v) {
+  if (!v) return null;
+  if (v instanceof Date) return v;
+  const d = new Date(typeof v === "string" && /^\d{4}-\d\d-\d\d \d/.test(v) ? v.replace(" ", "T") : v);
+  return isNaN(d) ? null : d;
+}
+function rel(v) {
+  const d = lireDate(v);
+  if (!d) return "—";
+  const s = Math.round((Date.now() - d) / 1000), a = Math.abs(s);
+  if (a < 45) return "à l'instant";
+  let t;
+  if (a < 3600) t = `${Math.round(a / 60)} min`;
+  else if (a < 86400) t = `${Math.round(a / 3600)} h`;
+  else if (a < 86400 * 30) t = `${Math.round(a / 86400)} j`;
+  else return "le " + d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+  return s < 0 ? `dans ${t}` : `il y a ${t}`;
+}
+// « depuis 5 min », « depuis un instant », « depuis le 3 déc. 2026 »
+function depuis(v) {
+  const r = rel(v);
+  if (r === "—") return "";
+  if (r.startsWith("il y a ")) return "depuis " + r.slice(7);
+  return r === "à l'instant" || r.startsWith("dans ") ? "depuis un instant" : "depuis " + r;
+}
+function hm(v) { const d = lireDate(v); return d ? d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "—"; }
+function quand(v) {
+  const d = lireDate(v);
+  if (!d) return "—";
+  const auj = new Date(), hier = new Date(Date.now() - 864e5);
+  const jour = d.toDateString() === auj.toDateString() ? "Aujourd'hui" : d.toDateString() === hier.toDateString() ? "Hier"
+    : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: d.getFullYear() === auj.getFullYear() ? undefined : "numeric" });
+  return `${jour} · ${hm(d)}`;
+}
+function duree(sec) {
+  if (sec == null) return "—";
+  const j = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
+  return j ? `${j} j ${h} h` : h ? `${h} h ${String(m).padStart(2, "0")}` : `${m} min`;
+}
+
+/* Notifications */
+function toast(msg, type = "", ms = 3800) {
+  let box = $("toasts");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "toasts"; box.className = "toasts";
+    box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite");
+    document.body.appendChild(box);
+  }
+  const el = document.createElement("div");
+  el.className = "toast " + type;
+  el.innerHTML = ico(type === "bad" ? "alert" : type === "ok" ? "check" : "info") + "<span></span>";
+  el.querySelector("span").textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 320); }, ms);
+}
+
+/* Thème (même clé que agent-opti) */
+function appliquerTheme(t, anim) {
+  const html = document.documentElement;
+  if (anim) { html.classList.add("theming"); setTimeout(() => html.classList.remove("theming"), 420); }
+  html.dataset.theme = t;
+  const u = $("themeUse");
+  if (u) u.setAttribute("href", t === "dark" ? "#i-sun" : "#i-moon");
+  document.dispatchEvent(new CustomEvent("theme", { detail: t }));
+}
+function basculerTheme() {
+  const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem("theme", t); } catch (e) {}
+  appliquerTheme(t, true);
+}
+
+/* Modales */
+let _pressionSurFond = null;
+const niveauModale = (o) => +o.style.zIndex || 999;
+function ouvrir(id) {
+  const m = $(id);
+  if (!m) return;
+  // La dernière fenêtre ouverte passe devant les autres, quel que soit son rang dans la page
+  m.style.zIndex = Math.max(999, ...[...document.querySelectorAll(".modal-overlay.open")].filter((o) => o !== m).map(niveauModale)) + 1;
+  m.classList.add("open");
+  document.body.classList.add("lock");
+  const f = m.querySelector("[autofocus]") || m.querySelector("input:not([type=checkbox]):not([type=hidden]), select, textarea");
+  if (f) setTimeout(() => f.focus({ preventScroll: true }), 80);
+}
+function fermer(id) {
+  const m = $(id);
+  if (!m || !m.classList.contains("open")) return;
+  m.classList.remove("open");
+  if (!document.querySelector(".modal-overlay.open")) document.body.classList.remove("lock");
+  m.dispatchEvent(new Event("fermee"));
+}
+document.addEventListener("mousedown", (e) => { _pressionSurFond = e.target; });
+document.addEventListener("click", (e) => {
+  const t = e.target;
+  if (t.classList && t.classList.contains("modal-overlay") && _pressionSurFond === t) fermer(t.id);
+  const b = t.closest && t.closest("[data-close]");
+  if (b) fermer(b.closest(".modal-overlay").id);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  const ouverts = [...document.querySelectorAll(".modal-overlay.open")];
+  if (ouverts.length) fermer(ouverts.reduce((a, o) => (niveauModale(o) >= niveauModale(a) ? o : a)).id);   // celle du dessus
+});
+
+/* Confirmation / saisie dans le style de l'interface (remplace confirm/prompt) */
+function confirmer(titre, texte = "", { ok = "Confirmer", danger = false, saisie = null, valeur = "", placeholder = "" } = {}) {
+  return new Promise((resolve) => {
+    let m = $("kitConfirm");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "kitConfirm"; m.className = "modal-overlay";
+      m.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="kcTitre" style="max-width:440px">
+        <div class="mhead"><h2 id="kcTitre"></h2></div><p id="kcTexte" class="muted" style="margin:0"></p>
+        <div id="kcSaisieBox"><label for="kcSaisie" id="kcSaisieLabel"></label><input type="text" id="kcSaisie" maxlength="500"></div>
+        <div class="mfoot"><button class="btn alt" id="kcNon" type="button">Annuler</button><button class="btn" id="kcOui" type="button"></button></div></div>`;
+      document.body.appendChild(m);
+    }
+    $("kcTitre").textContent = titre;
+    $("kcTexte").textContent = texte;
+    $("kcTexte").hidden = !texte;
+    $("kcSaisieBox").hidden = saisie == null;
+    $("kcSaisieLabel").textContent = saisie || "";
+    $("kcSaisie").value = valeur;
+    $("kcSaisie").placeholder = placeholder;
+    const oui = $("kcOui");
+    oui.textContent = ok;
+    oui.className = "btn " + (danger ? "bad" : "route");
+    let reponse = null;
+    const fin = () => { m.removeEventListener("fermee", fin); resolve(reponse); };
+    m.addEventListener("fermee", fin);
+    oui.onclick = () => { reponse = saisie == null ? true : $("kcSaisie").value.trim(); fermer("kitConfirm"); };
+    $("kcNon").onclick = () => { reponse = saisie == null ? false : null; fermer("kitConfirm"); };
+    $("kcSaisie").onkeydown = (e) => { if (e.key === "Enter") oui.click(); };
+    ouvrir("kitConfirm");
+    if (saisie == null) setTimeout(() => oui.focus(), 80);
+  });
+}
+
+/* Pastille de connexion */
+function etatConnexion(ok, texte) {
+  const c = $("conn");
+  if (!c) return;
+  c.classList.toggle("bad", ok === false);
+  c.classList.toggle("wait", ok === null);
+  c.querySelector("span").textContent = texte;
+  const bandeau = $("err");
+  if (bandeau) {
+    bandeau.classList.toggle("show", ok === false);
+    if (ok === false) bandeau.querySelector("span").textContent = texte;
+  }
+}
+
+/* Bouton occupé pendant une action asynchrone */
+async function occupe(btn, fn) {
+  if (!btn) return fn();
+  if (btn.disabled) return;
+  btn.disabled = true; btn.classList.add("loading");
+  try { return await fn(); }
+  finally { btn.disabled = false; btn.classList.remove("loading"); }
+}
+
+/* Rafraîchissement périodique, suspendu quand l'onglet est caché, relancé à son retour */
+function boucle(fn, delai) {
+  let t = null;
+  const prochain = () => { clearTimeout(t); t = setTimeout(tick, typeof delai === "function" ? delai() : delai); };
+  const tick = async () => {
+    if (!document.hidden) { try { await fn(); } catch (e) { /* affiché par fn */ } }
+    prochain();
+  };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+  prochain();
+  return { relancer: prochain };
+}
+
+/* Remplace le contenu seulement s'il a changé : les animations d'entrée ne se rejouent pas à chaque actualisation */
+function majHtml(el, html) {
+  if (typeof el === "string") el = $(el);
+  if (!el || el._html === html) return false;
+  el._html = html;
+  el.innerHTML = html;
+  return true;
+}
+
+/* Copie dans le presse-papiers (repli pour les pages servies en http simple) */
+async function copier(texte) {
+  try { await navigator.clipboard.writeText(texte); return true; }
+  catch (e) {
+    const t = Object.assign(document.createElement("textarea"), { value: texte });
+    t.setAttribute("readonly", "");
+    t.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(t);
+    t.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+    t.remove();
+    return ok;
+  }
+}
+
+/* Valeur animée (compteur) */
+function animer(el, valeur) {
+  if (!el) return;
+  const texte = String(valeur);
+  if (el.dataset.v === texte) return;
+  el.dataset.v = texte;
+  el.innerHTML = `<span class="roll">${esc(texte)}</span>`;
+}
+
+appliquerTheme(document.documentElement.dataset.theme || "light");
+
+</script>
+<script>
+/* ---- Page : monitoring réseau (catégories, alertes, « arrêt volontaire ? », schéma) ---- */
+const DEFAUTS = { auto: true, interval: 30, showAllDns: true, labels: true, popup: true, nets: { local: true, ts: true, nb: true } };
+function chargerReglages() {
+  try {
+    const s = JSON.parse(localStorage.getItem("agentMonitoring") || "{}");
+    return { ...DEFAUTS, ...s, nets: { ...DEFAUTS.nets, ...(s.nets || {}) } };
+  } catch (e) { return JSON.parse(JSON.stringify(DEFAUTS)); }
+}
+let R = chargerReglages();
+let data = null, historique = null, nomsPorts = {}, vue = "apercu", machinesBrutes = null, dnsBruts = [], enEdition = null;
+let detailSel = null, filtreAlertes = "toutes", questionOuverte = null, premierRendu = true, signatureCats = "";
+let catTouchee = false, alerteTouchee = false;
+
+const NETS = [
+  { id: "local", k: "local", label: "Local", court: "LAN", c: "var(--c-local)", champ: "ip_local" },
+  { id: "ts", k: "tailscale", label: "Tailscale", court: "TS", c: "var(--c-ts)", champ: "ip_tailscale" },
+  { id: "nb", k: "netbird", label: "NetBird", court: "NB", c: "var(--c-nb)", champ: "ip_netbird" },
+];
+const NET_PAR_CLE = Object.fromEntries(NETS.map((n) => [n.k, n]));
+const LIB_RESEAU = { local: "Local", tailscale: "Tailscale", netbird: "NetBird", internet: "Internet" };
+// Catégories : remplacées par celles de l'agent (data.categories) dès le premier chargement
+let CATS = [
+  { key: "serveur", label: "Serveur", pluriel: "Serveurs", icone: "server", alerte: true, nomade: false, aide: "serveur, machine virtuelle, NAS…" },
+  { key: "reseau", label: "Équipement réseau", pluriel: "Équipements réseau", icone: "router", alerte: true, nomade: false, aide: "box, routeur, switch, borne Wi-Fi…" },
+  { key: "ordinateur", label: "Ordinateur fixe", pluriel: "Ordinateurs fixes", icone: "desktop", alerte: false, nomade: false, aide: "souvent éteint la nuit" },
+  { key: "portable", label: "Ordinateur portable", pluriel: "Ordinateurs portables", icone: "laptop", alerte: false, nomade: true, aide: "change de réseau, se met en veille" },
+  { key: "telephone", label: "Téléphone", pluriel: "Téléphones", icone: "phone", alerte: false, nomade: true, aide: "change de réseau, se met en veille" },
+  { key: "tablette", label: "Tablette", pluriel: "Tablettes", icone: "tablet", alerte: false, nomade: true, aide: "change de réseau, se met en veille" },
+  { key: "objet", label: "Objet connecté", pluriel: "Objets connectés", icone: "iot", alerte: false, nomade: false, aide: "caméra, imprimante, prise, domotique…" },
+  { key: "autre", label: "Autre", pluriel: "Autres", icone: "box", alerte: false, nomade: false, aide: "" },
+];
+// Libellés courts pour les groupes étroits du schéma
+const COURT = { serveur: ["Serveur", "Serveurs"], reseau: ["Réseau", "Réseau"], ordinateur: ["PC fixe", "PC fixes"], portable: ["Portable", "Portables"],
+  telephone: ["Téléphone", "Téléphones"], tablette: ["Tablette", "Tablettes"], objet: ["Objet", "Objets"], autre: ["Autre", "Autres"] };
+// Catégorie proposée d'après le nom saisi (mêmes indices que l'agent)
+const INDICES = [
+  ["telephone", /iphone|android|pixel|galaxy|phone|t[ée]l[ée]phone|oneplus|xiaomi|redmi|fairphone/i],
+  ["tablette", /ipad|tablet/i],
+  ["portable", /macbook|laptop|portable|notebook|thinkpad|zenbook|chromebook/i],
+  ["reseau", /routeur|router|livebox|freebox|bbox|\bbox\b|switch|unifi|mikrotik|openwrt|pfsense|opnsense/i],
+  ["objet", /imprimante|printer|cam[ée]ra|chromecast|sonos|enceinte|shelly|sonoff|tasmota|esp32|esp8266|\btv\b|t[ée]l[ée]vision/i],
+  ["ordinateur", /imac|desktop|\bpc\b|ordinateur|workstation/i],
+];
+
+const cat = (k) => CATS.find((c) => c.key === k) || CATS[0];
+const ordreCat = (k) => { const i = CATS.findIndex((c) => c.key === k); return i < 0 ? 99 : i; };
+const trier = (ms) => [...ms].sort((a, b) => ordreCat(a.categorie) - ordreCat(b.categorie)
+  || String(a.hostname).localeCompare(String(b.hostname), "fr", { numeric: true }));
+function grouper(ms) {
+  const out = [];
+  trier(ms).forEach((m) => {
+    const g = out[out.length - 1];
+    if (g && g.cle === m.categorie) g.liste.push(m); else out.push({ cle: m.categorie, c: cat(m.categorie), liste: [m] });
+  });
+  return out;
+}
+const devinerCategorie = (nom) => { const t = INDICES.find(([, re]) => re.test(nom || "")); return t ? t[0] : "serveur"; };
+const BADGE = { ok: "ok", warn: "warn", bad: "bad", maint: "info", off: "off" };
+const NIV = (s) => s === "En ligne" ? "ok" : s === "Dégradé" || s === "Partiel" || s === "Instable" ? "warn" : s === "Hors ligne" ? "bad" : "off";
+const nombre = (v) => v == null ? "—" : String(v).replace(".", ",");
+const nomPort = (p) => nomsPorts[p] ? `${p} · ${nomsPorts[p]}` : String(p);
+const dureeCourte = (s) => s == null ? "—" : s < 60 ? "moins d'une minute" : duree(s);
+const reseauxDe = (m) => NETS.map((n) => ({ ...n, d: m[n.k] })).filter((n) => n.d && n.d.ip);
+const etatDe = (id) => data && (data.machines || []).find((x) => x.id === id);
+const trafic = () => (data && data.server && data.server.traffic) || {};
+
+// Niveau d'un appareil sur un réseau : un téléphone absent d'un réseau n'est pas une panne
+function niveauReseau(m, d) {
+  if (!d || !d.ip) return "off";
+  if (d.status === "En ligne") return "ok";
+  if (d.status === "Instable") return "warn";
+  return !m.alerte ? "off" : m.level === "maint" ? "maint" : "bad";
+}
+function stationTitre(n, d) {
+  return `${n.label} · ${d.ip} · ${d.status}${d.latency_ms != null ? ` · ${nombre(d.latency_ms)} ms` : ""}${d.loss ? ` · ${d.loss} % de paquets perdus` : ""}`;
+}
+// Débits en bits par seconde (comme l'agent)
+function debitParts(bps) {
+  if (bps == null) return null;
+  const u = ["b/s", "kb/s", "Mb/s", "Gb/s"];
+  let i = 0, v = bps;
+  while (v >= 1000 && i < u.length - 1) { v /= 1000; i++; }
+  return [i === 0 || v >= 100 ? String(Math.round(v)) : v.toFixed(1).replace(".", ","), u[i]];
+}
+const debit = (bps) => { const p = debitParts(bps); return p ? p.join(" ") : "—"; };
+const debitHtml = (bps) => { const p = debitParts(bps); return p ? `${p[0]}<small>${p[1]}</small>` : "—"; };
+function libelleSurveilles(cles, n) {
+  const s = n > 1 ? "s" : "", k = [...cles].sort().join(",");
+  if (k === "serveur") return `serveur${s} joignable${s}`;
+  if (k === "reseau") return `équipement${s} réseau joignable${s}`;
+  if (k === "reseau,serveur") return "serveurs et équipements réseau joignables";
+  return `appareil${s} critique${s} joignable${s}`;
+}
+
+/* ---------- questions « arrêt volontaire ? » déjà proposées dans une fenêtre ---------- */
+const CLE_VUES = "agentMonitoringQuestionsVues";
+let questionsVues = (() => { try { const v = JSON.parse(localStorage.getItem(CLE_VUES) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
+const cleQuestion = (a) => `${a.id}:${a.niveau}`;
+function marquerVue(cle) {
+  if (questionsVues.includes(cle)) return;
+  questionsVues = [cle, ...questionsVues].slice(0, 200);
+  try { localStorage.setItem(CLE_VUES, JSON.stringify(questionsVues)); } catch (e) {}
+}
+
+/* ---------- chargement ---------- */
+async function charger(force) {
+  try {
+    data = force ? await api("/scan", { method: "POST" }) : await api("/status");
+    if (Array.isArray(data.categories) && data.categories.length) {
+      const sig = JSON.stringify(data.categories);
+      if (sig !== signatureCats) { signatureCats = sig; CATS = data.categories; remplirCategories(); }
+    }
+    etatConnexion(true, data.scanning ? "Scan en cours" : "Connecté");
+    rendre();
+  } catch (e) {
+    etatConnexion(false, e.message);
+    throw e;
+  }
+}
+function majScanTxt() {
+  $("scanTxt").textContent = data && data.scanned_at ? `Dernier scan ${rel(data.scanned_at)} · ${data.scan_ms} ms${data.scanning ? " · scan en cours…" : ""}` : "Premier scan en cours…";
+}
+function rendre() {
+  if (!data) return;
+  $("hero").classList.remove("boot");
+  const srv = data.server || data.system || {};
+  $("hostTxt").textContent = `${srv.hostname || "serveur"} · scan toutes les ${data.interval || 30} s`;
+  const n = (data.pending || []).length;
+  $("navQuestions").hidden = !n;
+  $("navQuestions").textContent = n;
+  rendreQuestions();
+  if (vue === "apercu") rendreApercu();
+  else if (vue === "schema") rendreSchema();
+  else if (vue === "alertes") rendreHistorique();
+  else if (vue === "appareils") rendreGestion();
+  rendreDetail();
+  $("foot").textContent = data.scanned_at ? `Dernier scan : ${quand(data.scanned_at).toLowerCase()} · ${data.scan_ms} ms · alerte après ${pluriel(data.alert_scans || 2, "scan")} en échec` : "";
+  if (premierRendu) { premierRendu = false; setTimeout(() => document.body.classList.add("stable"), 900); }
+  proposerQuestion();
+}
+
+/* ---------- questions ---------- */
+function texteQuestion(a) {
+  if (a.etat !== "active") return "Cette coupure était-elle volontaire ?";
+  return a.niveau === "bad" ? "Cet arrêt est-il volontaire ?" : "Cette coupure est-elle volontaire ?";
+}
+function carteQuestion(a) {
+  const c = cat(a.categorie), active = a.etat === "active";
+  const niv = !active ? "off" : a.niveau === "bad" ? "bad" : "warn";
+  const quandTxt = active ? `depuis ${hm(a.debut)} (${dureeCourte(a.duration_s)})` : `${quand(a.debut).toLowerCase()}, pendant ${dureeCourte(a.duration_s)}`;
+  return `<div class="card q ${niv === "bad" ? "" : niv}">
+    <div class="tile ${niv}">${ico(c.icone)}</div>
+    <div class="row-body">
+      <div class="row-title">${esc(a.hostname)} <span class="badge ${active ? "solid " + niv : "ok"}">${active ? (niv === "bad" ? "Injoignable" : "Joignable en partie") : "Rétabli"}</span></div>
+      <div class="row-sub">${esc(a.resume)} · ${esc(quandTxt)}${a.note ? ` · ${esc(a.note)}` : ""}</div>
+      <div class="q-ask">${ico("help")}${active ? "Alerte lancée. " : ""}${texteQuestion(a)}</div>
+    </div>
+    <div class="q-actions">
+      <button class="btn bad sm" type="button" data-rep="non" data-aid="${a.id}">${ico("x")}Non, c'est une panne</button>
+      <button class="btn ok sm" type="button" data-rep="oui" data-aid="${a.id}">${ico("check")}Oui, volontaire</button>
+      <button class="mini-link" type="button" data-rep="plus" data-aid="${a.id}">${ico("edit")}Préciser</button>
+    </div></div>`;
+}
+function rendreQuestions() {
+  const html = (data.pending || []).map(carteQuestion).join("");
+  majHtml("questions", html);
+  majHtml("questions2", html);
+}
+function trouverAlerte(aid) {
+  const listes = [data && data.pending, data && data.alerts, historique && historique.alerts];
+  for (const l of listes) { const a = (l || []).find((x) => x.id === aid); if (a) return a; }
+  for (const m of (data && data.machines) || []) {
+    if (m.question && m.question.id === aid) return m.question;
+    if (m.alert && m.alert.id === aid) return m.alert;
+  }
+  return null;
+}
+async function repondre(aid, volontaire, note, bouton) {
+  return occupe(bouton, async () => {
+    try {
+      const r = await api(`/alertes/${aid}/confirmation`, { method: "POST", json: { volontaire, note: note || "" } });
+      toast(r.message || "Réponse enregistrée.", "ok", 5200);
+      if (questionOuverte === aid) fermer("mQuestion");
+      await charger().catch(() => {});
+      if (vue === "alertes") await chargerHistorique();
+    } catch (e) {
+      toast(e.message, "bad");
+      if (e.status === 404 || e.status === 400) charger().catch(() => {});
+    }
+  });
+}
+function ouvrirQuestion(a) {
+  const c = cat(a.categorie), active = a.etat === "active", niv = !active ? "off" : a.niveau === "bad" ? "bad" : "warn";
+  questionOuverte = a.id;
+  $("mqTitre").innerHTML = ico("siren") + (!active ? "Coupure terminée" : niv === "bad" ? "Serveur injoignable" : "Serveur joignable en partie");
+  $("mqTile").className = "tile " + niv;
+  $("mqTile").innerHTML = ico(c.icone);
+  $("mqNom").textContent = a.hostname;
+  $("mqTexte").textContent = `${a.resume} · ${active ? "depuis " + hm(a.debut) : quand(a.debut).toLowerCase()}${a.note && !a.confirmation ? " · " + a.note : ""}`;
+  $("mqQ").innerHTML = !active ? "<b>Le serveur répond de nouveau.</b> Cette coupure était-elle volontaire ?"
+    : niv === "bad" ? "<b>L'alerte est lancée.</b> Cet arrêt est-il volontaire : redémarrage, maintenance, mise à jour ?"
+    : "<b>L'alerte est lancée.</b> Cette coupure est-elle volontaire : VPN arrêté, maintenance du réseau ?";
+  $("mqNote").value = a.confirmation && a.note ? a.note : "";
+  ouvrir("mQuestion");
+}
+// Une fenêtre par alerte (et par aggravation) : ensuite la question reste affichée en haut de la page
+function proposerQuestion() {
+  if (!R.popup || !data || document.hidden || document.querySelector(".modal-overlay.open")) return;
+  const nouvelles = (data.pending || []).filter((x) => x.etat === "active" && !questionsVues.includes(cleQuestion(x)));
+  if (!nouvelles.length) return;
+  nouvelles.forEach((x) => marquerVue(cleQuestion(x)));    // les autres restent affichées en haut de la page
+  ouvrirQuestion(nouvelles[0]);
+}
+$("mqOui").addEventListener("click", () => { if (questionOuverte) repondre(questionOuverte, true, $("mqNote").value.trim(), $("mqOui")); });
+$("mqNon").addEventListener("click", () => { if (questionOuverte) repondre(questionOuverte, false, $("mqNote").value.trim(), $("mqNon")); });
+$("mQuestion").addEventListener("fermee", () => { questionOuverte = null; });
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-rep]");
+  if (!b) return;
+  const aid = Number(b.dataset.aid);
+  if (b.dataset.rep === "plus") { const a = trouverAlerte(aid); if (a) ouvrirQuestion(a); return; }
+  repondre(aid, b.dataset.rep === "oui", "", b);
+});
+
+/* ---------- alertes : badges et lignes ---------- */
+function niveauAlerte(a) {
+  if (a.etat === "active") return a.confirmation === "volontaire" ? "maint" : a.niveau === "bad" ? "bad" : "warn";
+  return a.pending ? "warn" : "off";
+}
+function badgeAlerte(a) {
+  if (a.etat === "active") return a.confirmation === "volontaire" ? `<span class="badge info">${ico("pause")}En cours</span>`
+    : `<span class="badge solid ${a.niveau === "bad" ? "bad" : "warn"}">En cours</span>`;
+  return a.fin_raison === "de nouveau joignable" ? `<span class="badge ok">Rétabli</span>` : `<span class="badge off">Close</span>`;
+}
+function badgeConfirmation(a) {
+  if (!a.question) return "";
+  return { volontaire: `<span class="badge info">Volontaire</span>`, involontaire: `<span class="badge bad">Panne</span>`,
+    sans_reponse: `<span class="badge off">Sans réponse</span>` }[a.confirmation] || `<span class="badge warn">${ico("help")}À confirmer</span>`;
+}
+function choixConfirmation(a) {
+  const v = a.confirmation;
+  return `<div class="choix" role="group" aria-label="Arrêt volontaire ?"><span>Volontaire ?</span>
+    <button type="button" class="${v === "volontaire" ? "on ok" : ""}" data-rep="oui" data-aid="${a.id}" aria-pressed="${v === "volontaire"}">Oui</button>
+    <button type="button" class="${v === "involontaire" ? "on bad" : ""}" data-rep="non" data-aid="${a.id}" aria-pressed="${v === "involontaire"}">Non</button></div>`;
+}
+function ligneAlerte(a, choix) {
+  const c = cat(a.categorie), lvl = niveauAlerte(a);
+  const dureeTxt = a.etat === "active" ? `depuis ${dureeCourte(a.duration_s)}` : `pendant ${dureeCourte(a.duration_s)}`;
+  return `<li class="row lvl-${lvl}">
+    <div class="tile sm ${lvl}">${ico(c.icone)}</div>
+    <div class="row-body">
+      <div class="row-title">${esc(a.hostname)} ${badgeAlerte(a)} ${badgeConfirmation(a)}</div>
+      <div class="row-sub">${esc(a.resume)}${a.note ? ` · ${esc(a.note)}` : ""}</div>
+      <div class="row-meta"><span>${ico("clock")}${esc(quand(a.debut))}</span><span>${ico("history")}${esc(dureeTxt)}</span>${a.etat !== "active" && a.fin_raison ? `<span>${esc(a.fin_raison)}</span>` : ""}${a.categorie_label ? `<span>${esc(a.categorie_label)}</span>` : ""}</div>
+      ${choix && a.question ? choixConfirmation(a) : ""}
+    </div></li>`;
+}
+
+/* ---------- vue d'ensemble ---------- */
+function pastilleReseau(m, n) {
+  const d = n.d, niv = niveauReseau(m, d);
+  return `<span class="net${niv === "off" ? " off" : ""}" title="${esc(stationTitre(n, d))}"><span class="dot ${niv}"></span>${n.label} <b class="ip">${esc(d.ip)}</b>${d.latency_ms != null ? ` · ${nombre(d.latency_ms)} ms` : ""}${d.loss && d.loss < 100 ? ` · ${d.loss} % perdus` : ""}</span>`;
+}
+function metaMachine(m) {
+  const a = m.alert, out = [];
+  if (a && a.etat === "active") {
+    out.push(`<span>${ico("siren")}Alerte ${esc(depuis(a.debut))}</span>`);
+    if (a.confirmation === "volontaire") out.push(`<span>${ico("pause")}Arrêt volontaire${a.note ? " : " + esc(a.note) : ""}</span>`);
+    else if (a.confirmation === "involontaire") out.push(`<span>${ico("alert")}Panne confirmée${a.note ? " : " + esc(a.note) : ""}</span>`);
+  } else if (m.level === "warn" && m.etat === "hors_ligne") {
+    out.push(`<span>${ico("clock")}Ne répond pas, vérification en cours</span>`);
+  } else if (!m.online && m.since && m.etat !== "na") {
+    out.push(`<span>${ico("clock")}${m.alerte ? "Injoignable" : "Absent"} ${esc(depuis(m.since))}</span>`);
+  }
+  return out.length ? `<div class="row-meta">${out.join("")}</div>` : "";
+}
+function tagsMachine(m) {
+  const c = cat(m.categorie), t = [];
+  if (m.question) t.push(`<span class="badge warn">${ico("help")}À confirmer</span>`);
+  if (m.alerte !== c.alerte) t.push(`<span class="tag">${m.alerte ? "alerte activée" : "sans alerte"}</span>`);
+  return t.join(" ");
+}
+function ligneMachine(m) {
+  const c = cat(m.categorie), lvl = m.level || "off", nets = reseauxDe(m), ports = (m.local && m.local.ports) || [];
+  return `<li class="row lvl-${lvl}">
+    <div class="tile sm ${lvl}">${ico(c.icone)}</div>
+    <div class="row-body">
+      <div class="row-title">${esc(m.hostname)} <span class="badge ${BADGE[lvl]}">${esc(m.state || "—")}</span> ${tagsMachine(m)}</div>
+      <div class="netlist">${nets.map((n) => pastilleReseau(m, n)).join("")}</div>
+      ${ports.length ? `<div class="tags" style="margin-top:8px">${ports.map((p) => `<span class="tag">${esc(nomPort(p))}</span>`).join("")}</div>` : ""}
+      ${metaMachine(m)}
+    </div></li>`;
+}
+function rendreApercu() {
+  const ms = trier(data.machines || []), dns = data.dns || [];
+  const surv = ms.filter((m) => m.alerte), autres = ms.filter((m) => !m.alerte), base = surv.length ? surv : ms;
+  const up = base.filter((m) => m.online).length;
+  const avec = (l) => surv.filter((m) => m.level === l);
+  const bad = avec("bad"), warn = avec("warn"), maint = avec("maint");
+  const dnsKo = dns.filter((d) => d.status !== "En ligne");
+  const niveau = bad.length ? "bad" : warn.length || dnsKo.length ? "warn" : "ok";
+
+  const big = base.length ? `${up}<small>/${base.length}</small>` : "0";
+  if ($("bigNum").dataset.v !== big) { $("bigNum").dataset.v = big; $("bigNum").innerHTML = `<span class="roll">${big}</span>`; }
+  $("bigNum").className = "big " + (base.length ? niveau : "");
+  $("bigLabel").textContent = !ms.length ? "aucun appareil surveillé"
+    : surv.length ? libelleSurveilles(new Set(surv.map((m) => m.categorie)), surv.length)
+    : ms.length > 1 ? "appareils connectés" : "appareil connecté";
+  const txt = [];
+  if (maint.length) txt.push(`${maint.length === 1 ? maint[0].hostname : pluriel(maint.length, "serveur")} en arrêt volontaire`);
+  if (surv.length && autres.length) {
+    const on = autres.filter((m) => m.online).length;
+    txt.push(`+ ${pluriel(autres.length, "appareil")} sans alerte, ${on} connecté${on > 1 ? "s" : ""}`);
+  }
+  $("bigTxt").textContent = txt.join(" · ");
+
+  const nom = (l, mot) => l.length === 1 ? l[0].hostname : pluriel(l.length, l.every((m) => m.categorie === "serveur") ? "serveur" : mot);
+  const verif = warn.filter((m) => m.etat === "hors_ligne"), partiels = warn.filter((m) => m.etat !== "hors_ligne");
+  const [cls, texte, icone] = bad.length ? ["bad", `${nom(bad, "appareil")} hors ligne`, "alert"]
+    : partiels.length ? ["warn", partiels.length === 1 ? `${partiels[0].hostname} : ${partiels[0].etat === "partiel" ? "joignable en partie" : "pertes de paquets"}` : `${partiels.length} appareils dégradés`, "alert"]
+    : verif.length ? ["warn", `${nom(verif, "appareil")} ne répond pas, vérification`, "clock"]
+    : dnsKo.length ? ["warn", `${pluriel(dnsKo.length, "DNS", "DNS")} en défaut`, "alert"]
+    : maint.length ? ["", `${nom(maint, "serveur")} en arrêt volontaire`, "pause"]
+    : ["ok", ms.length ? "Tout est opérationnel" : "Aucun appareil", "check"];
+  const pill = $("etatPill");
+  pill.className = "when " + cls;
+  pill.innerHTML = ico(icone) + `<span>${esc(texte)}</span>`;
+  majScanTxt();
+
+  // Tuiles : une par catégorie présente, DNS, trafic du serveur (les ressources sont suivies par agent-supervision)
+  const tuiles = [];
+  CATS.forEach((c) => {
+    const g = ms.filter((m) => m.categorie === c.key && m.alerte);
+    if (!g.length) return;
+    const on = g.filter((m) => m.online).length, nb = (l) => g.filter((m) => m.level === l).length;
+    const lvl = nb("bad") ? "bad" : nb("warn") ? "warn" : "ok";
+    const d = nb("bad") ? `${nb("bad")} hors ligne` : nb("warn") ? `${nb("warn")} à surveiller` : nb("maint") ? `${nb("maint")} en arrêt volontaire`
+      : g.length > 1 ? "tous joignables" : "joignable";
+    tuiles.push(`<button class="stat ${lvl}" type="button" data-grp="${esc(c.key)}" title="Voir dans la liste"><div class="stat-l">${ico(c.icone)}${esc(g.length > 1 ? c.pluriel : c.label)}</div>
+      <div class="stat-v">${on}<small>/${g.length}</small></div><div class="stat-d">${esc(d)}</div></button>`);
+  });
+  if (autres.length) {      // téléphones, portables… : une seule tuile, sans alerte
+    const on = autres.filter((m) => m.online).length, cles = [...new Set(autres.map((m) => m.categorie))];
+    const noms = cles.map((k) => cat(k).label.toLowerCase()).join(", ");
+    const courts = cles.map((k) => (COURT[k] || [cat(k).label, cat(k).pluriel])[autres.filter((m) => m.categorie === k).length > 1 ? 1 : 0].toLowerCase()).join(", ");
+    tuiles.push(`<button class="stat" type="button" data-grp="${esc(autres[0].categorie)}" title="${esc(`Sans alerte : ${noms}`)}"><div class="stat-l">${ico(surv.length ? "list" : cat(cles[0]).icone)}${surv.length ? "Autres appareils" : "Appareils"}</div>
+      <div class="stat-v">${on}<small>/${autres.length}</small></div><div class="stat-d">${esc(courts)}</div></button>`);
+  }
+  if (dns.length) {
+    tuiles.push(`<button class="stat ${dnsKo.length ? "warn" : "ok"}" type="button" data-goto="schema"><div class="stat-l">${ico("globe")}Serveurs DNS</div>
+      <div class="stat-v">${dns.length - dnsKo.length}<small>/${dns.length}</small></div><div class="stat-d">${dnsKo.length ? `${dnsKo.length} en défaut` : "répondent"}</div></button>`);
+  }
+  const srv = data.server || {}, tr = trafic();
+  const parReseau = NETS.filter((n) => tr[n.k]).map((n) => `${n.label} : ↓ ${debit(tr[n.k].rx_bps)} ↑ ${debit(tr[n.k].tx_bps)}`);
+  const vpn = NETS.filter((n) => n.k !== "local" && tr[n.k]).map((n) => `${n.label} ↓ ${debit(tr[n.k].rx_bps)}`);
+  tuiles.push(`<button class="stat" type="button" data-goto="schema" title="${esc(parReseau.join("\n") || "Mesure en cours")}"><div class="stat-l">${ico("updown")}Trafic du serveur</div>
+    <div class="stat-v">↓ ${debitHtml(srv.rx_bps)}</div><div class="stat-d">↑ ${esc(debit(srv.tx_bps))}${vpn.length ? " · " + esc(vpn.join(" · ")) : ""}</div></button>`);
+  majHtml("heroStats", tuiles.join(""));
+
+  $("nbMachines").textContent = ms.length;
+  const devinees = ms.filter((m) => m.categorie_auto).length;
+  majHtml("listeMachines", (devinees ? `<p class="hint rappel">${ico("help")}<span>${pluriel(devinees, "catégorie devinée", "catégories devinées")} d'après le nom des appareils.</span><button class="mini-link" type="button" data-goto="appareils">Vérifier</button></p>` : "")
+    + (ms.length ? grouper(ms).map((g) => {
+    const on = g.liste.filter((m) => m.online).length;
+    return `<div class="grp" id="grp-${esc(g.cle)}">${ico(g.c.icone)}${esc(g.liste.length > 1 ? g.c.pluriel : g.c.label)}<span class="n">${on}/${g.liste.length} ${g.c.alerte ? "joignable" : "connecté"}${on > 1 ? "s" : ""}</span></div>
+      <ul class="rows">${g.liste.map(ligneMachine).join("")}</ul>`;
+  }).join("") : `<div class="empty">${ico("server")}Aucun appareil surveillé.<button class="btn route sm" type="button" data-ajout>${ico("plus")}Ajouter un appareil</button></div>`));
+
+  const alertes = data.alerts || [], actives = alertes.filter((a) => a.etat === "active");
+  const recentes = [...actives, ...alertes.filter((a) => a.etat !== "active")].slice(0, Math.max(5, actives.length));
+  $("nbAlertes").textContent = actives.length;
+  majHtml("alertesRecentes", recentes.length ? recentes.map((a) => ligneAlerte(a, false)).join("")
+    : `<li class="empty">${ico("check")}Aucune alerte.<span class="hint">Serveurs et équipements réseau : alerte après ${pluriel(data.alert_scans || 2, "scan")} sans réponse.</span></li>`);
+
+  $("nbDns").textContent = dns.length;
+  majHtml("listeDns", dns.length ? dns.map((d) => `<li class="row lvl-${NIV(d.status)}"><div class="row-body">
+      <div class="row-title">${esc(d.name || d.ip)} <span class="badge ${NIV(d.status)}">${esc(d.status)}</span></div>
+      <div class="row-sub"><span class="ip">${esc(d.ip)}</span> · ${esc(LIB_RESEAU[d.reseau] || "Internet")}${d.latency_ms != null ? ` · ${nombre(d.latency_ms)} ms` : ""}${d.status === "Dégradé" ? " · la machine répond mais pas le service DNS" : ""}</div>
+    </div></li>`).join("") : `<li class="empty">${ico("globe")}Aucun serveur DNS surveillé.</li>`);
+
+  const ev = data.events || [];
+  majHtml("evenements", ev.length ? ev.slice(0, 12).map((e) => `<li class="${esc(e.level || NIV(e.status))}"><b>${hm(e.time)}</b><span>${esc(e.title)} — ${esc(e.status)}</span></li>`).join("")
+    : `<li class="empty" style="border:0">Aucun changement depuis le démarrage de l'agent.</li>`);
+}
+
+/* ---------- schéma : Internet → ce serveur → une branche par réseau, avec ses appareils ---------- */
+const ICONE_RESEAU = { local: "home", tailscale: "lock", netbird: "lock" };
+const NOM_RESEAU = { local: "Réseau local", tailscale: "Tailscale", netbird: "NetBird" };
+const aTraiter = (m) => m.level === "bad" || m.level === "warn" || !!m.question;
+const dnsKo = (d) => d.status !== "En ligne";
+const surReseau = (m, k) => !!(m[k] && m[k].ip);
+const libEtat = (m) => (m.state === "Partiel" ? "Joignable en partie" : m.state || "—");
+let origineDetail = null;     // élément du schéma qui a ouvert la fenêtre de détail : le focus y revient
+let survol = null;            // appareil survolé : ses branchements sur les autres réseaux sont mis en évidence
+
+const texteTrafic = (t) => (t && t.rx_bps != null ? `↓ ${debit(t.rx_bps)} · ↑ ${debit(t.tx_bps)}` : "");
+const texteInternet = () => texteTrafic(data.server || {}) || "trafic : mesure en cours";
+// Ce serveur n'a pas d'interface pour ce VPN (le trafic est pourtant mesuré sur ses autres réseaux)
+const sansInterface = (k) => k !== "local" && !trafic()[k] && Object.keys(trafic()).length > 0;
+
+// État global d'un appareil, tous réseaux confondus
+function etatCourt(m) {
+  const lvl = m.level || "off", nets = reseauxDe(m);
+  if (lvl === "ok") {
+    if (R.labels && nets.length) return `En ligne · ${nets[0].d.ip}`;
+    const l = nets.map((n) => n.d.latency_ms).filter((v) => v != null);
+    return l.length ? `En ligne · ${nombre(Math.min(...l))} ms` : "En ligne";
+  }
+  if (m.state === "Ne répond pas") return "Ne répond pas, vérification…";
+  const d = !m.online || lvl === "maint" ? depuis(m.since) : "";
+  return d ? `${libEtat(m)} ${d}` : libEtat(m);
+}
+// État d'un appareil sur un réseau : un téléphone absent d'un réseau n'est pas une panne,
+// et tant que l'alerte n'est pas lancée (vérification en cours) l'état reste « à surveiller »
+function niveauSur(m, d) {
+  const n = niveauReseau(m, d);
+  return n === "bad" && !m.alert ? "warn" : n;
+}
+function texteSur(m, d, niv) {
+  if (d.status === "En ligne") {
+    const lat = d.latency_ms != null ? `${nombre(d.latency_ms)} ms` : "";
+    return [R.labels ? d.ip : "En ligne", lat].filter(Boolean).join(" · ");
+  }
+  if (d.status === "Instable") return `Instable${d.loss ? ` · ${d.loss} % perdus` : ""}`;
+  if (niv === "warn" && m.state === "Ne répond pas") return "Ne répond pas, vérification…";
+  const mot = niv === "maint" ? m.state : niv === "off" && m.nomade ? "Absent" : "Hors ligne";
+  return `${mot} ${depuis(d.since)}`.trim();
+}
+// Ce qui ne va pas, en quelques mots : « NetBird hors ligne », « hors ligne depuis 3 min »
+function resumeSoucis(m) {
+  if (m.level === "ok") return "de nouveau joignable";
+  const ko = reseauxDe(m).filter((n) => n.d.status !== "En ligne");
+  if ((m.state === "Partiel" || m.state === "Instable") && ko.length) return ko.map((n) => `${n.label} ${String(n.d.status).toLowerCase()}`).join(", ");
+  return etatCourt(m).toLowerCase();
+}
+// Plage commune des adresses d'un réseau : « 192.168.10.x »
+function plage(ips) {
+  const v4 = ips.filter((ip) => /^\d{1,3}(\.\d{1,3}){3}$/.test(ip)).map((ip) => ip.split("."));
+  let n = 0;
+  while (v4.length && n < 3 && v4.every((o) => o[n] === v4[0][n])) n++;
+  return n ? [...v4[0].slice(0, n), ...Array(4 - n).fill("x")].join(".") : "";
+}
+function etatZone(k, membres, dl) {
+  const niv = membres.map((m) => niveauSur(m, m[k])).concat(dl.map((d) => NIV(d.status)));
+  const up = membres.filter((m) => m[k].status !== "Hors ligne").length;
+  return { up, niv: niv.includes("bad") ? "bad" : niv.includes("warn") ? "warn" : up === membres.length && !dl.some(dnsKo) ? "ok" : "" };
+}
+// Garde le focus clavier sur le même élément quand le contenu est régénéré
+const CLES_FOCUS = ["id", "net", "dns", "zone", "inet", "rep", "aid", "modif"];
+function selecteurDe(el) {
+  const p = CLES_FOCUS.filter((k) => el.dataset && el.dataset[k] != null).map((k) => `[data-${k}="${CSS.escape(el.dataset[k])}"]`);
+  return p.length ? p.join("") : null;
+}
+function garderFocus(box, fn) {
+  const a = document.activeElement, cle = a && a !== box && box.contains(a) ? selecteurDe(a) : null;
+  fn();
+  if (cle && !box.contains(document.activeElement)) { const n = box.querySelector(cle); if (n) n.focus({ preventScroll: true }); }
+}
+
+function noeudAppareil(m, k, i) {
+  const c = cat(m.categorie), d = m[k], niv = niveauSur(m, d), txt = texteSur(m, d, niv);
+  const sel = detailSel && detailSel.t === "m" && detailSel.id === m.id;
+  const autres = NETS.filter((n) => n.k !== k && surReseau(m, n.k)).map((n) => NOM_RESEAU[n.k]);
+  const marque = m.question ? `<span class="m-q" title="Question en attente : arrêt volontaire ?">?</span>`
+    : m.level === "maint" ? `<span class="m-q maint" title="${esc(libEtat(m))}">${ico("pause")}</span>` : "";
+  const aria = `${m.hostname}, ${c.label.toLowerCase()}, sur ${NOM_RESEAU[k]} : ${txt}${autres.length ? `. Aussi sur ${autres.join(" et ")}` : ""}${m.question ? ". Question en attente" : ""}`;
+  return `<li><button class="mb ${niv}${sel ? " sel" : ""}" type="button" data-id="${m.id}" data-net="${k}" style="--i:${i}" title="${esc(stationTitre(NET_PAR_CLE[k], d))}" aria-label="${esc(aria)}">`
+    + `<span class="m-ic">${ico(c.icone)}${marque}</span><span class="m-nom">${esc(m.hostname)}</span><span class="m-st">${esc(txt)}</span></button></li>`;
+}
+function noeudDns(d, i, puce) {
+  const lvl = NIV(d.status), sel = detailSel && detailSel.t === "dns" && detailSel.ip === d.ip;
+  const lat = d.latency_ms != null ? `${nombre(d.latency_ms)} ms` : "";
+  const txt = d.status === "En ligne" ? [R.labels ? d.ip : "En ligne", lat].filter(Boolean).join(" · ") : `${d.status} ${depuis(d.since)}`.trim();
+  const aria = `Serveur DNS ${d.name || d.ip} : ${txt}`;
+  if (puce) return `<button class="dns-chip${sel ? " sel" : ""}" type="button" data-dns="${esc(d.ip)}" aria-label="${esc(aria)}"><span class="dot ${lvl}"></span>${esc(d.name || d.ip)}<span>${esc(txt)}</span></button>`;
+  return `<li><button class="mb ${lvl}${sel ? " sel" : ""}" type="button" data-dns="${esc(d.ip)}" style="--i:${i}" aria-label="${esc(aria)}">`
+    + `<span class="m-ic">${ico("globe")}</span><span class="m-nom">${esc(d.name || d.ip)}</span><span class="m-st">${esc(txt)}</span></button></li>`;
+}
+function zoneReseau(n, ms, dns, compteur) {
+  const k = n.k, membres = ms.filter((m) => surReseau(m, k)), dl = dns.filter((d) => d.reseau === k);
+  const { up, niv } = etatZone(k, membres, dl), t = trafic()[k], p = plage(membres.map((m) => m[k].ip));
+  const sel = detailSel && detailSel.t === "net" && detailSel.k === k;
+  const compte = membres.length ? `${up}/${membres.length} joignable${membres.length > 1 ? "s" : ""}` : pluriel(dl.length, "serveur DNS", "serveurs DNS");
+  const ligne2 = t ? texteTrafic(t) : sansInterface(k) ? `pas d'interface ${n.label} sur ce serveur` : "";
+  const tete = `<button class="z-tete${sel ? " sel" : ""}" type="button" data-zone="${k}" style="--i:${compteur.i++}" aria-label="${esc(`${NOM_RESEAU[k]} : ${compte}. Voir le détail du réseau`)}">`
+    + `<span class="z-ic">${ico(ICONE_RESEAU[k])}</span><span class="z-txt"><b>${NOM_RESEAU[k]}</b>`
+    + `<span>${p ? `<span class="ip">${esc(p)}</span> · ` : ""}<b class="z-n ${niv}">${esc(compte)}</b></span>`
+    + `${ligne2 ? `<span${t ? "" : ` class="z-alerte"`}>${esc(ligne2)}</span>` : ""}</span></button>`;
+  const items = membres.map((m) => noeudAppareil(m, k, compteur.i++)).concat(dl.map((d) => noeudDns(d, compteur.i++))).join("");
+  return `<div class="zone">${tete}<ul class="z-liste">${items}</ul></div>`;
+}
+function rendreSchema() {
+  const box = $("plan");
+  if (!data || !box) return;
+  const ms = trier(data.machines || []), dns = R.showAllDns ? data.dns || [] : [];
+  const nets = NETS.filter((n) => R.nets[n.id] && (ms.some((m) => surReseau(m, n.k)) || dns.some((d) => d.reseau === n.k)));
+  const dnsInternet = dns.filter((d) => !NET_PAR_CLE[d.reseau]);
+  const srv = data.server || {}, compteur = { i: 0 };
+  const soucis = ms.filter(aTraiter).map((m) => `${m.hostname} (${resumeSoucis(m)}${m.question ? ", question en attente" : ""})`)
+    .concat(dns.filter(dnsKo).map((d) => `${d.name || d.ip} (${String(d.status).toLowerCase()})`));
+  const zones = nets.map((n) => zoneReseau(n, ms, dns, compteur)).join("");
+  const vide = !ms.length && !dns.length
+    ? `<div class="empty">${ico("server")}Aucun appareil surveillé.<button class="btn route sm" type="button" data-ajout>${ico("plus")}Ajouter un appareil</button></div>`
+    : !zones ? `<div class="empty">${ico("network")}Aucun réseau affiché : active-les dans les paramètres.</div>` : "";
+  const html = `<div class="pl-row pl-inet"><button class="pl-ic" type="button" data-inet="internet" aria-label="Internet : trafic de ce serveur">${ico("globe")}</button>
+      <div class="pl-txt"><b>Internet</b>${dnsInternet.length ? `<div class="pl-dns">${dnsInternet.map((d) => noeudDns(d, 0, true)).join("")}</div>` : `<span>Accès Internet de ce serveur</span>`}</div></div>
+    <div class="pl-row pl-hub${zones ? "" : " seul"}"><button class="pl-ic hub" type="button" data-inet="serveur" aria-label="Ce serveur : trafic par réseau">${ico("radar")}</button>
+      <div class="pl-txt"><b>${esc(srv.hostname || "Ce serveur")}</b><span>Ce serveur · ${esc(texteInternet())}</span>${soucis.length ? `<p class="pl-info">${ico("alert")}<span>À traiter : ${esc(soucis.join(", "))}.</span></p>` : ""}</div></div>
+    ${zones ? `<div class="zones${nets.length === 1 ? " solo" : ""}" style="--n:${nets.length}">${zones}</div>` : vide}`;
+  garderFocus(box, () => majHtml(box, html));
+  if (survol != null) marquerSurvol(survol, true);
+  majHtml("schemaInfo", `${pluriel(ms.length, "appareil")} · ${pluriel(nets.length, "réseau", "réseaux")}${soucis.length ? ` · <b class="txt-bad">${soucis.length} à traiter</b>` : ""}`);
+}
+// Survol d'un appareil : ses autres branchements s'éclairent (même appareil sur plusieurs réseaux)
+function marquerSurvol(id, force) {
+  if (!force && survol === id) return;
+  survol = id;
+  const box = $("plan");
+  box.querySelectorAll(".mb.lie").forEach((b) => b.classList.remove("lie"));
+  if (id == null) return;
+  const l = box.querySelectorAll(`.mb[data-id="${id}"]`);
+  if (l.length > 1) l.forEach((b) => b.classList.add("lie"));
+}
+const survolDe = (e) => { const b = e.target.closest && e.target.closest(".mb[data-id]"); return b ? Number(b.dataset.id) : null; };
+$("plan").addEventListener("mouseover", (e) => marquerSurvol(survolDe(e)));
+$("plan").addEventListener("mouseleave", () => marquerSurvol(null));
+$("plan").addEventListener("focusin", (e) => marquerSurvol(survolDe(e)));
+$("plan").addEventListener("focusout", (e) => { if (!$("plan").contains(e.relatedTarget)) marquerSurvol(null); });
+$("plan").addEventListener("click", (e) => {
+  const t = e.target.closest("[data-id],[data-dns],[data-zone],[data-inet]");
+  if (!t) return;
+  origineDetail = selecteurDe(t);
+  detailSel = t.dataset.id ? { t: "m", id: Number(t.dataset.id) } : t.dataset.dns ? { t: "dns", ip: t.dataset.dns }
+    : t.dataset.zone ? { t: "net", k: t.dataset.zone } : { t: "inet" };
+  rendreSchema();
+  ouvrirDetail();
+});
+
+/* Fenêtre de détail (appareil, réseau, serveur DNS, ce serveur) */
+function enTete(icone, niv, titre, sous) {
+  return `<div class="d-head"><div class="tile ${niv}">${ico(icone)}</div><div class="min0"><h2>${esc(titre)}</h2><div class="row-sub">${esc(sous)}</div></div></div>`;
+}
+function boxQuestion(m) {
+  const q = m.question, a = m.alert;
+  if (q) {
+    const active = q.etat === "active";
+    return `<div class="qbox ${!active ? "off" : q.niveau === "bad" ? "" : "warn"}"><div class="q-ask">${ico("help")}${texteQuestion(q)}</div>
+      <p>${esc(q.resume)} · ${esc(active ? "depuis " + hm(q.debut) : quand(q.debut).toLowerCase())}.${active ? " L'alerte est lancée." : ""}</p>${choixConfirmation(q)}
+      <button class="mini-link" type="button" data-rep="plus" data-aid="${q.id}">${ico("edit")}Préciser</button></div>`;
+  }
+  if (a && a.confirmation === "volontaire") return `<div class="qbox maint"><div class="q-ask">${ico("pause")}Arrêt volontaire confirmé</div><p>${esc(a.resume)}${a.note ? " · " + esc(a.note) : ""}</p>${choixConfirmation(a)}</div>`;
+  if (a && a.confirmation === "involontaire") return `<div class="qbox"><div class="q-ask">${ico("alert")}Panne confirmée</div><p>${esc(a.resume)} · depuis ${hm(a.debut)}${a.note ? " · " + esc(a.note) : ""}</p>${choixConfirmation(a)}</div>`;
+  if (a) return `<div class="qbox ${a.niveau === "bad" ? "" : "warn"}"><div class="q-ask">${ico("siren")}Alerte en cours</div><p>${esc(a.resume)} · depuis ${hm(a.debut)}</p></div>`;
+  return "";
+}
+function detailMachine(m) {
+  const c = cat(m.categorie), lvl = m.level || "off", ports = (m.local && m.local.ports) || [];
+  const ligne = (n) => {
+    const d = n.d, niv = niveauSur(m, d);
+    return `<dt>${n.label}</dt><dd><span class="ip">${esc(d.ip)}</span> <span class="badge ${BADGE[niv]}">${esc(d.status)}</span>${d.latency_ms != null ? ` <span class="muted">${nombre(d.latency_ms)} ms</span>` : ""}${d.loss && d.loss < 100 ? ` <span class="muted">· ${d.loss} % perdus</span>` : ""}${d.status !== "En ligne" && d.since ? `<div class="hint">${esc(depuis(d.since))}</div>` : ""}</dd>`;
+  };
+  return {
+    titre: m.hostname,
+    tete: enTete(c.icone, lvl, m.hostname, `${c.label} · ${m.alerte ? "alerte s'il ne répond plus" : "sans alerte"}`),
+    corps: `<div class="d-col"><p class="d-etat"><span class="badge ${BADGE[lvl]}">${esc(libEtat(m))}</span><span class="muted">${esc(depuis(m.since))}</span></p>
+      ${boxQuestion(m)}
+      <div class="actions"><button class="btn alt sm" type="button" data-modif="${m.id}">${ico("edit")}Modifier</button></div></div>
+      <div class="d-col"><dl>${reseauxDe(m).map(ligne).join("") || `<dt>Adresse</dt><dd class="muted">—</dd>`}
+      <dt>Ports</dt><dd>${ports.length ? `<div class="tags">${ports.map((p) => `<span class="tag">${esc(nomPort(p))}</span>`).join("")}</div>` : m.local && m.local.ip ? "Aucun port ouvert détecté" : "—"}</dd></dl></div>`,
+  };
+}
+function detailReseau(k) {
+  const n = NET_PAR_CLE[k], ms = trier((data.machines || []).filter((m) => surReseau(m, k))), dl = (data.dns || []).filter((d) => d.reseau === k);
+  const { up, niv } = etatZone(k, ms, dl), t = trafic()[k], p = plage(ms.map((m) => m[k].ip));
+  const ligne = (m) => {
+    const d = m[k], nv = niveauSur(m, d), c = cat(m.categorie);
+    return `<li><button class="mb ${nv}" type="button" data-id="${m.id}" aria-label="${esc(`${m.hostname} : ${texteSur(m, d, nv)}. Voir l'appareil`)}"><span class="m-ic">${ico(c.icone)}</span><span class="m-nom">${esc(m.hostname)}</span><span class="m-st">${esc(texteSur(m, d, nv))}</span></button></li>`;
+  };
+  const interfaces = t && (t.interfaces || []).length ? `<div class="hint">Interface${t.interfaces.length > 1 ? "s" : ""} : ${esc(t.interfaces.join(", "))}</div>` : "";
+  return {
+    titre: NOM_RESEAU[k],
+    tete: enTete(ICONE_RESEAU[k], niv, NOM_RESEAU[k], k === "local" ? "Réseau de la maison" : "Réseau privé virtuel (VPN) : tunnel chiffré entre les appareils"),
+    corps: `<div class="d-col"><dl><dt>Appareils</dt><dd>${up}/${ms.length} joignable${ms.length > 1 ? "s" : ""}</dd>
+        ${p ? `<dt>Adresses</dt><dd class="ip">${esc(p)}</dd>` : ""}
+        <dt>Trafic</dt><dd>${t ? esc(texteTrafic(t)) + interfaces : `<span class="muted">${sansInterface(k) ? "Aucune interface sur ce serveur" : "Mesure en cours"}</span>`}</dd>
+        <dt>DNS</dt><dd>${dl.length ? dl.map((d) => `<div>${esc(d.name || d.ip)} <span class="badge ${NIV(d.status)}">${esc(d.status)}</span></div>`).join("") : "—"}</dd></dl>
+        ${sansInterface(k) ? `<p class="hint">Aucune interface ${n.label} n'est détectée sur ce serveur : il risque de ne pas joindre les adresses ${n.label} de ces appareils.</p>` : ""}</div>
+      <div class="d-col"><ul class="d-liste">${ms.map(ligne).join("") || `<li class="muted">Aucun appareil sur ce réseau.</li>`}</ul></div>`,
+  };
+}
+function detailDns(d) {
+  const lvl = NIV(d.status);
+  return {
+    titre: `Serveur DNS ${d.name || d.ip}`,
+    tete: enTete("globe", lvl, d.name || d.ip, `Serveur DNS · ${LIB_RESEAU[d.reseau] || "Internet"}`),
+    corps: `<div class="d-col"><p class="d-etat"><span class="badge ${lvl}">${esc(d.status)}</span><span class="muted">${esc(depuis(d.since))}</span></p>
+      ${d.status === "Dégradé" ? `<p class="hint">La machine répond au ping mais pas aux requêtes DNS.</p>` : ""}</div>
+      <div class="d-col"><dl><dt>Adresse</dt><dd class="ip">${esc(d.ip)}</dd><dt>Réponse</dt><dd>${d.latency_ms != null ? nombre(d.latency_ms) + " ms" : "—"}</dd></dl></div>`,
+  };
+}
+function detailInternet() {
+  const srv = data.server || {}, tr = trafic(), ms = data.machines || [], dns = data.dns || [];
+  const up = ms.filter((m) => m.online).length, dnsOk = dns.filter((d) => !dnsKo(d)).length;
+  const parReseau = NETS.filter((n) => tr[n.k]).map((n) => `<dt>${n.label}</dt><dd>↓ ${debit(tr[n.k].rx_bps)} · ↑ ${debit(tr[n.k].tx_bps)}${(tr[n.k].interfaces || []).length ? `<div class="hint">${esc(tr[n.k].interfaces.join(", "))}</div>` : ""}</dd>`).join("");
+  return {
+    titre: srv.hostname || "Ce serveur",
+    tete: enTete("radar", "", srv.hostname || "Ce serveur", "Ce serveur · relié à Internet"),
+    corps: `<div class="d-col"><dl><dt>Appareils</dt><dd>${up}/${ms.length} joignable${ms.length > 1 ? "s" : ""}</dd>
+      <dt>DNS</dt><dd>${dns.length ? `${dnsOk}/${dns.length} ${dnsOk > 1 ? "répondent" : "répond"}` : "—"}</dd>
+      <dt>Scan</dt><dd>toutes les ${data.interval || 30} s${data.scan_ms != null ? ` · ${data.scan_ms} ms` : ""}</dd></dl></div>
+      <div class="d-col"><dl><dt>Trafic</dt><dd>${srv.rx_bps != null ? `↓ ${debit(srv.rx_bps)} · ↑ ${debit(srv.tx_bps)}` : `<span class="muted">Mesure en cours</span>`}</dd>${parReseau}</dl>
+      <p class="hint">Débits en bits par seconde, mesurés sur les interfaces de ce serveur (Docker, ponts et tunnels virtuels exclus). Le trafic des VPN passe aussi, chiffré, par l'interface locale.</p></div>`,
+  };
+}
+function contenuDetail() {
+  if (!detailSel || !data) return null;
+  if (detailSel.t === "m") { const m = etatDe(detailSel.id); return m ? detailMachine(m) : null; }
+  if (detailSel.t === "dns") { const d = (data.dns || []).find((x) => x.ip === detailSel.ip); return d ? detailDns(d) : null; }
+  if (detailSel.t === "net") return NET_PAR_CLE[detailSel.k] ? detailReseau(detailSel.k) : null;
+  return detailInternet();
+}
+function remplirDetail(c) {
+  majHtml("mdTete", c.tete);
+  garderFocus($("mdCorps"), () => majHtml("mdCorps", c.corps));
+  $("mdBox").setAttribute("aria-label", c.titre);
+}
+function ouvrirDetail() {
+  const c = contenuDetail();
+  if (!c) return;
+  remplirDetail(c);
+  ouvrir("mDetail");
+}
+// Le détail ouvert suit les actualisations ; il se ferme si l'appareil a été supprimé
+function rendreDetail() {
+  if (!$("mDetail").classList.contains("open")) return;
+  const c = contenuDetail();
+  if (c) remplirDetail(c); else fermer("mDetail");
+}
+// Dans le détail d'un réseau, toucher un appareil affiche le sien
+$("mdCorps").addEventListener("click", (e) => {
+  const b = e.target.closest(".d-liste [data-id]");
+  if (!b) return;
+  detailSel = { t: "m", id: Number(b.dataset.id) };
+  $("mdBox").scrollTop = 0;
+  ouvrirDetail();
+  if (vue === "schema") rendreSchema();
+});
+$("mDetail").addEventListener("fermee", () => {
+  const o = origineDetail;
+  detailSel = null;
+  origineDetail = null;
+  if (vue !== "schema") return;
+  rendreSchema();
+  const el = o && $("plan").querySelector(o);
+  if (el && !document.querySelector(".modal-overlay.open")) el.focus({ preventScroll: true });
+});
+
+/* ---------- onglet Alertes ---------- */
+const FILTRES = [
+  ["toutes", "Toutes", () => true, ""],
+  ["en_cours", "En cours", (a) => a.etat === "active", "bad"],
+  ["a_confirmer", "À confirmer", (a) => a.pending, "warn"],
+  ["volontaires", "Volontaires", (a) => a.confirmation === "volontaire", ""],
+  ["pannes", "Pannes", (a) => a.confirmation === "involontaire", "bad"],
+];
+async function chargerHistorique() {
+  try { historique = await api("/alertes?limit=350"); rendreHistorique(); }
+  catch (e) { toast(e.message, "bad"); }
+}
+function rendreHistorique() {
+  const liste = (historique && historique.alerts) || (data && data.alerts) || [];
+  majHtml("filtresAlertes", FILTRES.map(([k, l, f, c]) => `<button class="chip${filtreAlertes === k ? " selected " + c : ""}" type="button" data-filtre="${k}">${l} <span class="n">${liste.filter(f).length}</span></button>`).join(""));
+  const vis = liste.filter((FILTRES.find((x) => x[0] === filtreAlertes) || FILTRES[0])[2]);
+  $("nbHisto").textContent = vis.length;
+  majHtml("listeAlertes", vis.length ? vis.map((a) => ligneAlerte(a, true)).join("")
+    : `<li class="empty">${ico("check")}${filtreAlertes === "toutes" ? "Aucune alerte pour l'instant." : "Aucune alerte dans ce filtre."}</li>`);
+  const n = (data && data.alert_scans) || 2, s = (data && data.interval) || 30;
+  $("aideAlertes").textContent = `Une alerte s'ouvre quand un appareil avec alerte (serveurs et équipements réseau par défaut) ne répond plus pendant ${pluriel(n, "scan")} d'affilée, soit environ ${n * s} s. Pour un serveur, l'agent demande en plus si l'arrêt est volontaire : l'alerte est lancée dans tous les cas, la réponse sert à distinguer maintenance et panne. Une question restée sans réponse est classée « sans réponse » 7 jours après le retour du serveur.`;
+}
+$("filtresAlertes").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-filtre]");
+  if (b) { filtreAlertes = b.dataset.filtre; rendreHistorique(); }
+});
+
+/* ---------- onglet Appareils & DNS ---------- */
+async function chargerGestion() {
+  try {
+    [machinesBrutes, dnsBruts] = await Promise.all([api("/machines"), api("/dns")]);
+    rendreGestion(true);
+  } catch (e) { toast(e.message, "bad"); }
+}
+function brute(id) {
+  const b = (machinesBrutes || []).find((x) => x.id === id);
+  if (b) return b;
+  const m = etatDe(id);
+  return m && { id: m.id, hostname: m.hostname, ip_local: (m.local || {}).ip || "", ip_tailscale: (m.tailscale || {}).ip || "",
+    ip_netbird: (m.netbird || {}).ip || "", categorie: m.categorie, alerte: m.alerte };
+}
+// Adresses d'un appareil : une puce par réseau renseigné
+function adresses(m) {
+  const st = etatDe(m.id);
+  const puces = NETS.filter((n) => m[n.champ]).map((n) => {
+    const d = st && st[n.k] && st[n.k].ip ? st[n.k] : null;
+    return `<span class="net"${d ? ` title="${esc(stationTitre(n, d))}"` : ""}><span class="dot ${st ? niveauReseau(st, d) : "off"}"></span>${n.label} <b class="ip">${esc(m[n.champ])}</b>${d && d.latency_ms != null ? ` · ${nombre(d.latency_ms)} ms` : ""}</span>`;
+  });
+  return puces.length ? `<div class="tags">${puces.join("")}</div>` : `<span class="muted">—</span>`;
+}
+const optionsCategories = (sel) => CATS.map((c) => `<option value="${esc(c.key)}"${c.key === sel ? " selected" : ""}>${esc(c.label)}</option>`).join("");
+function rendreGestion(force) {
+  if (!machinesBrutes) return;
+  const t = $("tableMachines");
+  if (!force && t.contains(document.activeElement) && document.activeElement.tagName === "SELECT") return;
+  const liste = trier(machinesBrutes.map((m) => ({ ...m, categorie: CATS.some((c) => c.key === m.categorie) ? m.categorie : "serveur" })));
+  majHtml(t, liste.length ? liste.map((m) => {
+    const st = etatDe(m.id), c = cat(m.categorie), lvl = st ? st.level || "off" : "off";
+    const alerte = typeof m.alerte === "boolean" ? m.alerte : c.alerte, ports = (st && st.local && st.local.ports) || [];
+    return `<tr>
+      <td><div class="cell-app"><div class="tile sm ${lvl}">${ico(c.icone)}</div><div class="min0"><b>${esc(m.hostname)}</b><div class="st">${st ? esc(st.state) : "En attente du scan"}</div>${m.categorie_auto ? `<div class="devinee" title="Catégorie devinée d'après le nom : choisis la bonne, ou valide-la">${ico("help")}Devinée<button class="mini-link" type="button" data-valider="${m.id}">Valider</button></div>` : ""}</div></div></td>
+      <td><div class="select-box sm"><svg class="ic" aria-hidden="true"><use href="#i-${esc(c.icone)}"/></svg><select data-cat="${m.id}" aria-label="Catégorie de ${esc(m.hostname)}">${optionsCategories(m.categorie)}</select></div></td>
+      <td><label class="switch sm" title="${alerte ? "Alerte s'il ne répond plus" : "Sans alerte"}"><input type="checkbox" data-alerte="${m.id}"${alerte ? " checked" : ""} aria-label="Alerte pour ${esc(m.hostname)}"><span></span></label></td>
+      <td>${adresses(m)}</td>
+      <td>${ports.length ? `<div class="tags">${ports.map((p) => `<span class="tag">${esc(nomPort(p))}</span>`).join("")}</div>` : `<span class="muted">—</span>`}</td>
+      <td class="actions-cell"><button class="mini-link seul" type="button" data-edit="${m.id}" title="Modifier" aria-label="Modifier ${esc(m.hostname)}">${ico("edit")}</button><button class="mini-link bad seul" type="button" data-del="${m.id}" title="Supprimer" aria-label="Supprimer ${esc(m.hostname)}">${ico("trash")}</button></td></tr>`;
+  }).join("") : `<tr><td colspan="6"><div class="empty">${ico("server")}Aucun appareil. Ajoute ton premier appareil pour le surveiller.</div></td></tr>`);
+  const devinees = liste.filter((m) => m.categorie_auto);
+  majHtml("devinees", devinees.length ? `<div class="qbox warn"><div class="q-ask">${ico("help")}${pluriel(devinees.length, "catégorie devinée", "catégories devinées")} d'après le nom</div>
+    <p>Choisis la bonne catégorie dans le tableau, ou valide celles qui sont justes : ${esc(devinees.map((m) => `${m.hostname} (${cat(m.categorie).label.toLowerCase()})`).join(", "))}.</p>
+    <button class="btn route sm" type="button" id="bValiderTout">${ico("check")}Tout valider</button></div>` : "");
+  majHtml("gestionDns", dnsBruts.length ? dnsBruts.map((d) => {
+    const st = data && (data.dns || []).find((x) => x.ip === d.ip), lvl = st ? NIV(st.status) : "off";
+    return `<li class="row"><div class="tile sm ${lvl}">${ico("globe")}</div><div class="row-body"><div class="row-title">${esc(d.name || d.ip)} ${st ? `<span class="badge ${lvl}">${esc(st.status)}</span>` : ""}</div>
+      <div class="row-sub"><span class="ip">${esc(d.ip)}</span> · ${esc(LIB_RESEAU[d.reseau] || "Automatique")}</div></div>
+      <button class="mini-link bad" type="button" data-deldns="${esc(d.ip)}">${ico("trash")}Retirer</button></li>`;
+  }).join("") : `<li class="empty">${ico("globe")}Aucun serveur DNS.</li>`);
+}
+// Catégorie ou alerte changée directement dans le tableau
+$("tableMachines").addEventListener("change", async (e) => {
+  const sel = e.target.closest("[data-cat]"), sw = e.target.closest("[data-alerte]");
+  if (!sel && !sw) return;
+  const id = Number(sel ? sel.dataset.cat : sw.dataset.alerte), m = (machinesBrutes || []).find((x) => x.id === id);
+  if (!m) return;
+  const corps = { hostname: m.hostname, ip_local: m.ip_local || "", ip_tailscale: m.ip_tailscale || "", ip_netbird: m.ip_netbird || "" };
+  if (sel) corps.categorie = sel.value;                                  // alerte : celle de la nouvelle catégorie
+  else { corps.categorie = m.categorie || "serveur"; corps.alerte = sw.checked; }
+  e.target.disabled = true;
+  try {
+    await api(`/machines/${id}`, { method: "PUT", json: corps });
+    const c = cat(corps.categorie);
+    toast(sel ? `${m.hostname} : ${c.label.toLowerCase()}, ${c.alerte ? "alerte s'il ne répond plus" : "sans alerte"}.`
+      : `${m.hostname} : alerte ${sw.checked ? "activée" : "désactivée"}.`, "ok");
+    e.target.blur();
+    await chargerGestion();
+    setTimeout(() => charger().catch(() => {}), 1200);
+  } catch (err) { toast(err.message, "bad"); await chargerGestion(); }
+  finally { e.target.disabled = false; }
+});
+async function validerCategories(ids, bouton) {
+  await occupe(bouton, async () => {
+    let n = 0;
+    for (const id of ids) {
+      const m = (machinesBrutes || []).find((x) => x.id === id);
+      if (!m) continue;
+      try {
+        await api(`/machines/${id}`, { method: "PUT", json: { hostname: m.hostname, ip_local: m.ip_local || "", ip_tailscale: m.ip_tailscale || "",
+          ip_netbird: m.ip_netbird || "", categorie: m.categorie, alerte: typeof m.alerte === "boolean" ? m.alerte : cat(m.categorie).alerte } });
+        n++;
+      } catch (e) { toast(`${m.hostname} : ${e.message}`, "bad"); }
+    }
+    if (n) toast(n > 1 ? `${n} catégories validées.` : "Catégorie validée.", "ok");
+    await chargerGestion();
+    charger().catch(() => {});
+  });
+}
+$("v-appareils").addEventListener("click", (e) => {
+  const v = e.target.closest("[data-valider]");
+  if (v) return validerCategories([Number(v.dataset.valider)], v);
+  const tout = e.target.closest("#bValiderTout");
+  if (tout) validerCategories((machinesBrutes || []).filter((m) => m.categorie_auto).map((m) => m.id), tout);
+});
+$("tableMachines").addEventListener("focusout", () => setTimeout(() => { if (vue === "appareils") rendreGestion(); }, 60));
+$("tableMachines").addEventListener("click", async (e) => {
+  const ed = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]");
+  if (ed) ouvrirMachine(brute(Number(ed.dataset.edit)));
+  if (!del) return;
+  const m = brute(Number(del.dataset.del));
+  if (!(await confirmer("Supprimer l'appareil ?", `« ${m ? m.hostname : ""} » ne sera plus surveillé. Son alerte en cours éventuelle est close.`, { ok: "Supprimer", danger: true }))) return;
+  try {
+    await api(`/machines/${del.dataset.del}`, { method: "DELETE" });
+    toast("Appareil supprimé.", "ok");
+    await chargerGestion();
+    charger().catch(() => {});
+  } catch (err) { toast(err.message, "bad"); }
+});
+$("gestionDns").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-deldns]");
+  if (!b) return;
+  if (!(await confirmer("Retirer ce serveur DNS ?", b.dataset.deldns, { ok: "Retirer", danger: true }))) return;
+  try {
+    await api(`/dns/${encodeURIComponent(b.dataset.deldns)}`, { method: "DELETE" });
+    toast("Serveur DNS retiré.", "ok");
+    await chargerGestion();
+    charger().catch(() => {});
+  } catch (err) { toast(err.message, "bad"); }
+});
+$("formDns").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const b = e.submitter || $("formDns").querySelector("button[type=submit]");
+  await occupe(b, async () => {
+    try {
+      await api("/dns", { method: "POST", json: { name: $("dnsNom").value.trim(), ip: $("dnsIp").value.trim(), reseau: $("dnsReseau").value } });
+      $("dnsNom").value = ""; $("dnsIp").value = ""; $("dnsReseau").value = "";
+      toast("Serveur DNS ajouté.", "ok");
+      await chargerGestion();
+      setTimeout(() => charger().catch(() => {}), 1500);
+    } catch (err) { toast(err.message, "bad"); }
+  });
+});
+
+/* Modale appareil */
+function remplirCategories() {
+  const v = $("fCat").value || "serveur";
+  $("fCat").innerHTML = optionsCategories(v);
+}
+function majAideCategorie(appliquerDefaut) {
+  const c = cat($("fCat").value);
+  $("fCatIc").setAttribute("href", "#i-" + c.icone);
+  $("fHostIc").setAttribute("href", "#i-" + c.icone);
+  const aide = c.aide ? c.aide.charAt(0).toUpperCase() + c.aide.slice(1) + ". " : "";
+  $("fCatAide").textContent = aide + (c.alerte ? "Alerte par défaut s'il ne répond plus." : c.nomade ? "Sans alerte par défaut : absent d'un réseau, c'est normal." : "Sans alerte par défaut.");
+  if (appliquerDefaut && !alerteTouchee) $("fAlerte").checked = c.alerte;
+  majAideAlerte();
+}
+function majAideAlerte() {
+  const c = cat($("fCat").value), n = (data && data.alert_scans) || 2;
+  $("fAlerteAide").textContent = $("fAlerte").checked
+    ? `Après ${pluriel(n, "scan")} sans réponse${c.key === "serveur" ? ", avec la question « arrêt volontaire ? »" : ""}.`
+    : "Son absence s'affiche, sans alerte.";
+}
+function ouvrirMachine(m) {
+  enEdition = m ? m.id : null;
+  catTouchee = !!m;
+  alerteTouchee = false;
+  $("mMachineTitre").innerHTML = ico(m ? "edit" : "plus") + (m ? "Modifier l'appareil" : "Ajouter un appareil");
+  $("fHost").value = m ? m.hostname || "" : "";
+  $("fLocal").value = m ? m.ip_local || "" : "";
+  $("fTs").value = m ? m.ip_tailscale || "" : "";
+  $("fNb").value = m ? m.ip_netbird || "" : "";
+  remplirCategories();
+  $("fCat").value = m && CATS.some((c) => c.key === m.categorie) ? m.categorie : "serveur";
+  $("fAlerte").checked = m ? (typeof m.alerte === "boolean" ? m.alerte : cat(m.categorie).alerte) : cat($("fCat").value).alerte;
+  majAideCategorie(false);
+  $("machineErr").hidden = true;
+  ouvrir("mMachine");
+}
+$("fCat").addEventListener("change", () => { catTouchee = true; majAideCategorie(true); });
+$("fAlerte").addEventListener("change", () => { alerteTouchee = true; majAideAlerte(); });
+$("fHost").addEventListener("input", () => {
+  if (enEdition || catTouchee) return;
+  const k = devinerCategorie($("fHost").value);
+  if ($("fCat").value !== k) { $("fCat").value = k; majAideCategorie(true); }
+});
+$("formMachine").addEventListener("submit", (e) => {
+  e.preventDefault();
+  $("machineErr").hidden = true;
+  occupe($("bSaveMachine"), async () => {
+    const corps = { hostname: $("fHost").value.trim(), ip_local: $("fLocal").value.trim(), ip_tailscale: $("fTs").value.trim(),
+      ip_netbird: $("fNb").value.trim(), categorie: $("fCat").value, alerte: $("fAlerte").checked };
+    try {
+      await api(enEdition ? `/machines/${enEdition}` : "/machines", { method: enEdition ? "PUT" : "POST", json: corps });
+      fermer("mMachine");
+      toast(enEdition ? "Appareil modifié." : "Appareil ajouté : premier test en cours…", "ok");
+      await chargerGestion();
+      setTimeout(() => charger().catch(() => {}), 2500);
+    } catch (err) { $("machineErr").textContent = err.message; $("machineErr").hidden = false; }
+  });
+});
+
+/* ---------- navigation, réglages ---------- */
+const VUES = ["apercu", "schema", "alertes", "appareils"];
+const ANCIENNES_VUES = { topologie: "schema", machines: "appareils" };
+function changerVue(v) {
+  v = ANCIENNES_VUES[v] || v;
+  if (!VUES.includes(v)) v = "apercu";
+  vue = v;
+  document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("active", b.dataset.vue === v));
+  VUES.forEach((x) => { $("v-" + x).hidden = x !== v; });
+  if (v === "appareils") chargerGestion();
+  if (v === "alertes") chargerHistorique();
+  if (v === "schema") {
+    const p = $("plan");
+    p._html = null;
+    p.classList.add("enter");
+    setTimeout(() => p.classList.remove("enter"), 1600);
+  }
+  rendre();
+  try { history.replaceState(null, "", "#" + v); } catch (e) {}
+}
+$("nav").addEventListener("click", (e) => { const b = e.target.closest("button[data-vue]"); if (b) changerVue(b.dataset.vue); });
+document.addEventListener("click", (e) => {
+  const g = e.target.closest("[data-goto]");
+  if (g) { changerVue(g.dataset.goto); return; }
+  const grp = e.target.closest("[data-grp]");
+  if (grp) { const t = $("grp-" + grp.dataset.grp); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  if (e.target.closest("[data-ajout]")) { ouvrirMachine(null); return; }
+  const mod = e.target.closest("[data-modif]");
+  if (mod) { fermer("mDetail"); ouvrirMachine(brute(Number(mod.dataset.modif))); }
+});
+$("bAjoutMachine").addEventListener("click", () => ouvrirMachine(null));
+$("bTheme").addEventListener("click", basculerTheme);
+$("bScan").addEventListener("click", () => occupe($("bScan"), async () => {
+  try {
+    await charger(true);
+    toast("Scan terminé.", "ok");
+    if (vue === "alertes") await chargerHistorique();
+  } catch (e) { toast(e.message, "bad"); }
+}));
+function remplirReglages() {
+  $("sAuto").checked = R.auto; $("sInterval").value = R.interval; $("sPopup").checked = R.popup;
+  $("sDns").checked = R.showAllDns; $("sLabels").checked = R.labels;
+  $("nLocal").checked = R.nets.local; $("nTs").checked = R.nets.ts; $("nNb").checked = R.nets.nb;
+}
+$("bSettings").addEventListener("click", () => { remplirReglages(); ouvrir("mSettings"); });
+$("bSaveSettings").addEventListener("click", () => {
+  R = { auto: $("sAuto").checked, interval: Math.min(3600, Math.max(10, +$("sInterval").value || 30)), popup: $("sPopup").checked,
+        showAllDns: $("sDns").checked, labels: $("sLabels").checked, nets: { local: $("nLocal").checked, ts: $("nTs").checked, nb: $("nNb").checked } };
+  try { localStorage.setItem("agentMonitoring", JSON.stringify(R)); } catch (e) {}
+  fermer("mSettings");
+  toast("Paramètres enregistrés.", "ok");
+  minuterie.relancer();
+  rendre();
+});
+$("bReset").addEventListener("click", () => { R = JSON.parse(JSON.stringify(DEFAUTS)); remplirReglages(); });
+$("bPurge").addEventListener("click", async () => {
+  if (!(await confirmer("Effacer l'historique des alertes ?", "Les alertes terminées sont retirées. Les alertes en cours et les questions sans réponse sont gardées.", { ok: "Effacer", danger: true }))) return;
+  try {
+    const r = await api("/alertes", { method: "DELETE" });
+    toast(r.message || "Historique effacé.", "ok");
+    await charger().catch(() => {});
+    if (vue === "alertes") await chargerHistorique();
+  } catch (e) { toast(e.message, "bad"); }
+});
+$("bExport").addEventListener("click", () => {
+  if (!data) return toast("Aucune donnée à exporter.", "bad");
+  const contenu = { ...data, alerts: (historique && historique.alerts) || data.alerts };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(contenu, null, 2)], { type: "application/json" }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: `monitoring_${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json` });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+/* ---------- démarrage ---------- */
+remplirCategories();
+const minuterie = boucle(async () => {
+  if (!R.auto) return;
+  await charger().catch(() => {});
+  if (vue === "alertes") await chargerHistorique();
+}, () => R.interval * 1000);
+setInterval(() => { if (data && vue === "apercu") majScanTxt(); }, 15000);
+(async () => {
+  try { nomsPorts = await api("/ports"); } catch (e) {}
+  try { await charger(); } catch (e) { /* bandeau affiché */ }
+  const v = location.hash.slice(1);
+  if (v && v !== "apercu") changerVue(v);
+})();
+</script>
+</body>
+</html>

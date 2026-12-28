@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<script src="/demos/agent-home/moteur.js" data-version="v4"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Départ Agent IA</title>
+<script>try{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
+<style>
+:root{--bg:#E4EBEF;--surface:#F8FAFB;--ink:#14213D;--muted:#566A80;--line:#CBD6DD;--route:#1F7A8C;--park:#D9962B;--late:#8E2447;--ok:#2E7D5B;--warn:#B8741A;--on:#fff;--hero:#13203A;--wait:#CBD6DD}
+:root[data-theme="dark"]{--bg:#0B1422;--surface:#132036;--ink:#E6EDF3;--muted:#9AAABB;--line:#263954;--route:#4DB6C9;--park:#E8B04F;--late:#E0708F;--ok:#5BC49A;--warn:#E8B04F;--on:#0B1422;--hero:#0F1A2E;--wait:#2B3D55}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body.lock{overflow:hidden}
+html.theming *{transition:background-color .35s,color .35s,border-color .35s!important}
+main{max-width:980px;margin:0 auto;padding:22px 20px 56px}
+h1,h2,.big{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* En-tête */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:13px;background:var(--route);color:#fff;display:grid;place-items:center;box-shadow:0 8px 18px -8px var(--route)}
+.logo .ic{fill:currentColor;width:20px;height:20px;transform:rotate(-8deg)}
+h1{font-size:1.2rem;font-weight:700;line-height:1.1}
+h1 small{display:block;font:500 .8rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;color:var(--muted);margin-top:2px}
+.tools{display:flex;align-items:center;gap:8px}
+.add-ev-btn{height:42px;display:inline-flex;align-items:center;gap:7px;padding:0 14px;border:0;border-radius:13px;background:var(--route);color:#fff;font:600 .88rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;cursor:pointer;box-shadow:0 8px 18px -8px var(--route);transition:transform .2s,filter .2s}
+.add-ev-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}.add-ev-btn:active{transform:scale(.95)}
+.icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--ink);cursor:pointer;padding:0;transition:transform .2s,border-color .2s}
+.icon:hover{border-color:var(--route)}.icon:active{transform:scale(.93)}
+.icon .ic{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+#bSettings:hover .ic{transform:rotate(90deg)}#bTheme:hover .ic{transform:rotate(25deg) scale(1.1)}
+.conn{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:500;color:var(--muted);padding:0 12px;height:42px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+.conn i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:ping 2.4s infinite}
+.conn.bad i{background:var(--late);animation:none}
+@media(max-width:620px){.conn span,.add-ev-btn span{display:none}.conn{padding:0 15px}.add-ev-btn{width:42px;padding:0;justify-content:center}}
+
+.err{display:none;background:var(--late);color:var(--on);padding:12px 16px;border-radius:14px;margin-bottom:16px;animation:drop .4s cubic-bezier(.2,.9,.3,1.2)}
+.err div{display:flex;gap:10px;align-items:center}
+.alert-card{display:none;align-items:center;padding:14px 18px;border-radius:16px;margin-bottom:16px;border:1px solid var(--line);background:var(--surface);gap:14px}
+.alert-card .alert-info{flex:1}.alert-title{font-weight:600}.alert-desc{color:var(--muted);font-size:.9rem}
+.alert-card.normal{border-color:var(--warn);background:rgba(184,116,26,.09)}
+.alert-card.moyen{border-color:var(--park);background:rgba(217,150,43,.12)}
+.alert-card.grave{border-color:var(--late);background:rgba(142,36,71,.14)}
+
+/* Hero */
+.hero{background:var(--hero);color:#EAF1F5;border-radius:28px;padding:clamp(20px,4vw,34px);margin-bottom:20px;box-shadow:0 34px 60px -36px rgba(8,16,34,.7);border:1px solid rgba(255,255,255,.08)}
+.hero-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.sub{display:flex;gap:8px;align-items:center;margin:0;color:#9DB0C3;font-size:.95rem}
+.sub .ic{color:#4DB6C9}
+
+/* Barre rapide de sélection de mode */
+.mode-bar{display:flex;flex-wrap:wrap;gap:5px;padding:4px;border-radius:15px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.mode-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:0;border-radius:11px;background:transparent;color:#9DB0C3;font:600 .82rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;cursor:pointer;transition:background-color .2s,color .2s,transform .15s}
+.mode-btn:hover{color:#fff;background:rgba(255,255,255,.08)}
+.mode-btn:active{transform:scale(.95)}
+.mode-btn.active{background:#4DB6C9;color:#08202A;box-shadow:0 4px 12px -4px rgba(77,182,201,.7)}
+.mode-btn:disabled{opacity:.6;cursor:wait}
+.mode-btn .ic{width:1.05em;height:1.05em}
+@media(max-width:720px){.mode-bar{width:100%}.mode-btn{flex:1 1 auto;justify-content:center;padding:8px 8px}}
+
+.row-big{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin-bottom:22px}
+.big{font-size:clamp(4.6rem,19vw,9.5rem);font-weight:800;line-height:.9;letter-spacing:-.045em;font-variant-numeric:tabular-nums;font-variation-settings:"wdth" 88,"opsz" 96;display:flex}
+.big.txt-mode{font-size:clamp(3.2rem,12vw,6.2rem);letter-spacing:-.03em;color:#5BC49A}
+.dg{display:inline-block;white-space:pre}
+.dg.roll{animation:roll .8s cubic-bezier(.2,.8,.2,1) both}
+.hero.boot .big{animation:breathe 1.6s ease-in-out infinite}
+.hero.late .big{color:#F6A3BA}
+.when{display:inline-flex;align-items:center;gap:9px;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-weight:600;font-size:1.05rem}
+.when .ic{color:#4DB6C9}
+.when.ok{background:rgba(91,196,154,.16);border-color:rgba(91,196,154,.4);color:#5BC49A}
+.when.ok .ic{color:inherit}
+.when.late{background:rgba(246,163,186,.14);border-color:rgba(246,163,186,.4);color:#F6A3BA;animation:breathe 1.8s ease-in-out infinite}
+.when.late .ic{color:inherit}
+
+/* Badges des lignes à prendre dans le Hero */
+.hero-lines{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 20px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.hero-lines .lbl{font-size:.82rem;color:#9DB0C3;font-weight:600;margin-right:4px}
+.line-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:9px;font:700 .85rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;background:#4DB6C9;color:#08202A;letter-spacing:.01em}
+.line-pill.tram{background:#4DB6C9;color:#08202A}
+.line-pill.bus{background:#E8B04F;color:#2B1A00}
+.line-pill.rail{background:#A78BFA;color:#140B2E}
+.line-pill.car{background:rgba(255,255,255,.16);color:#EAF1F5}
+.line-pill.plane{background:#60A5FA;color:#081B33}
+.line-pill .ic{width:1em;height:1em}
+.line-sep{color:#6C8299;font-size:.85rem}
+
+.bar{display:flex;gap:3px;height:58px;padding:4px;border-radius:18px;background:rgba(255,255,255,.07);position:relative;overflow:hidden}
+.seg{height:100%;border-radius:14px;overflow:hidden;min-width:0;flex:0 1 auto;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.seg .in{display:flex;align-items:center;gap:8px;height:100%;padding:0 14px;font-size:.88rem;font-weight:600;white-space:nowrap}
+.seg.wait{background:rgba(255,255,255,.1);color:#B6C5D4}
+.seg.route{background:#4DB6C9;color:#08202A}
+.seg.park{background:#E8B04F;color:#2B1A00}
+.hero.late .seg.route{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.22) 0 10px,transparent 10px 20px);background-size:28px 28px;animation:road .9s linear infinite}
+.bar-msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#9DB0C3;font-size:.9rem}
+.bar.empty .bar-msg{display:flex}
+.marks{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:10px;margin-top:16px;font-size:.85rem;color:#9DB0C3}
+.mk{display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
+.mk .ic{width:1.1em;height:1.1em;color:#EAF1F5}
+@media(max-width:560px){.marks{grid-template-columns:1fr 1fr}}
+
+/* Cartes */
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px}
+.full{grid-column:1/-1}
+h2{font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:9px;margin-bottom:16px}
+h2 .ic{color:var(--route)}
+.ticket{display:grid;grid-template-columns:1fr auto;padding:0;position:relative}
+.t-main{padding:22px;min-width:0}
+.t-title{font:700 1.5rem/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",sans-serif;margin:0 0 12px;overflow-wrap:anywhere}
+.t-loc{display:flex;gap:8px;color:var(--muted);font-size:.92rem;margin:0}
+.t-loc .ic{margin-top:2px;color:var(--route)}
+.stub{border-left:2px dashed var(--line);padding:22px;display:grid;gap:14px;align-content:center;justify-items:center;position:relative;min-width:132px}
+.stub::before,.stub::after{content:"";position:absolute;left:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.stub::before{top:-11px;clip-path:inset(50% 0 0 0)}.stub::after{bottom:-11px;clip-path:inset(0 0 50% 0)}
+.t-time{display:flex;align-items:center;gap:6px;font:800 2rem/1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",sans-serif;font-variant-numeric:tabular-nums}
+.t-time .ic{color:var(--route);width:1.1rem;height:1.1rem}
+.t-sync{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.82rem}
+@media(max-width:480px){.ticket{grid-template-columns:1fr}.stub{border-left:0;border-top:2px dashed var(--line);grid-auto-flow:column;justify-content:space-between}.stub::before,.stub::after{display:none}}
+.facts{display:grid;gap:14px}
+.fact{display:flex;align-items:center;gap:14px}
+.tile{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;color:var(--c,var(--route));background:color-mix(in srgb,var(--c,var(--route)) 15%,transparent)}
+.tile.ok{--c:var(--ok)}.tile.warn{--c:var(--warn)}.tile.bad{--c:var(--late)}
+.fv{font-weight:600;line-height:1.25}.fl{color:var(--muted);font-size:.8rem}
+.status{list-style:none;margin:18px 0 0;padding:16px 0 0;border-top:1px solid var(--line);display:grid;gap:8px;font-size:.9rem}
+.status li{display:flex;gap:10px;align-items:center}
+.dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--wait);border:1px solid var(--muted)}
+.dot.on{background:var(--ok);border-color:var(--ok);animation:ping 2.4s infinite;color:var(--ok)}
+.dot.warn{background:var(--warn);border-color:var(--warn)}.dot.bad{background:var(--late);border-color:var(--late)}
+
+/* Feuille de route détaillée */
+.steps-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.step-item{display:flex;align-items:flex-start;gap:14px;padding:12px 14px;border-radius:15px;background:var(--bg);border:1px solid var(--line)}
+.step-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:10px;font-weight:700;font-size:.84rem;white-space:nowrap;flex:none;background:color-mix(in srgb,var(--route) 16%,transparent);color:var(--route)}
+.step-badge.tram{background:color-mix(in srgb,var(--route) 18%,transparent);color:var(--route)}
+.step-badge.bus{background:color-mix(in srgb,var(--park) 20%,transparent);color:var(--warn)}
+.step-badge.rail{background:rgba(139,92,246,.16);color:#8B5CF6}
+.step-badge.walk{background:var(--surface);color:var(--muted);border:1px solid var(--line)}
+.step-badge.car{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
+.step-badge.plane{background:rgba(96,165,250,.16);color:#3B82F6}
+.step-body{flex:1;min-width:0}
+.step-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-weight:600;font-size:.94rem}
+.step-sub{color:var(--muted);font-size:.84rem;margin-top:3px}
+.step-time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.84rem;font-weight:600}
+
+/* Boutons */
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border:1px solid transparent;border-radius:13px;background:var(--ink);color:var(--on-ink);font:600 .92rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;cursor:pointer;transition:transform .2s,box-shadow .2s,background-color .3s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 18px -10px var(--ink)}.btn:active{transform:scale(.96)}
+.btn.route{background:var(--route);color:#fff}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.alt:hover{border-color:var(--route);box-shadow:none}
+.btn.ok{background:var(--ok);color:#fff}.btn.bad{background:var(--late);color:#fff}.btn.warn{background:var(--warn);color:#fff}
+.btn.sm{padding:8px 12px;font-size:.85rem;opacity:.75}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.btn.loading .ic{animation:spin .8s linear infinite}
+:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+.log{margin:18px 0 0;padding:0 0 0 18px;list-style:none;font-size:.88rem;color:var(--muted);display:grid;gap:2px;border-left:2px solid var(--line)}
+.log li{position:relative;display:flex;gap:12px;padding:6px 10px;border-radius:10px}
+.log li::before{content:"";position:absolute;left:-24px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--route)}
+.log b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;flex:none}
+.log li.new{animation:flash 2.4s ease-out}
+.log .empty{border:0}.log .empty::before{display:none}
+
+/* Modales */
+.modal-overlay{display:flex;position:fixed;inset:0;background:rgba(6,12,24,.62);z-index:999;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.modal-overlay.open{opacity:1;visibility:visible;transition:opacity .25s}
+.modal{background:var(--surface);padding:24px;border-radius:24px;width:100%;max-width:520px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);border:1px solid var(--line);max-height:90vh;overflow-y:auto;transform:translateY(22px) scale(.96);transition:transform .4s cubic-bezier(.2,.9,.3,1.15)}
+.modal-overlay.open .modal{transform:none}
+.mhead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);margin-bottom:16px;padding-bottom:14px}
+.mhead h2{margin:0}
+.badge{padding:5px 10px;border-radius:999px;font-size:.8rem;font-weight:600;white-space:nowrap;background:var(--wait);color:var(--ink)}
+.badge.ok{background:var(--ok);color:#fff}.badge.ko{background:var(--late);color:#fff}.badge.warn{background:var(--warn);color:#fff}
+.hl{list-style:none;padding:0;margin:0 0 22px}
+.hl li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px dashed var(--line)}
+.hl li:last-child{border:0}.hl b{display:flex;align-items:center;gap:10px;font-weight:600}.hl .ic{color:var(--route)}
+.tabs{display:flex;gap:6px;padding:5px;background:var(--bg);border-radius:15px;margin-bottom:6px}
+.tab-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:0;color:var(--muted);padding:10px 8px;border-radius:11px;font:600 .88rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;cursor:pointer;transition:background-color .3s,color .3s}
+.tab-btn.active{background:var(--ink);color:var(--on-ink)}
+.view{animation:viewin .35s cubic-bezier(.2,.8,.2,1)}
+label{display:block;font-size:.85rem;font-weight:600;color:var(--muted);margin-top:14px}
+.label-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
+.label-row label{margin:0}
+.mini-link{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--route);font:600 .78rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;cursor:pointer;padding:3px 7px;border-radius:8px;transition:background-color .2s}
+.mini-link:hover{background:color-mix(in srgb,var(--route) 12%,transparent)}
+.mini-link:disabled{opacity:.6;cursor:wait}
+.mini-link.loading .ic{animation:spin .8s linear infinite}
+.mini-link .ic{width:.95em;height:.95em}
+
+.field{position:relative}
+.field .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);width:1.1em;height:1.1em;transition:color .2s;margin-top:2.5px;pointer-events:none}
+.field:focus-within .ic{color:var(--route)}
+textarea{display:block;width:100%;min-height:84px;padding:10px 12px;margin-top:5px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical;transition:border-color .2s,box-shadow .2s}
+textarea:focus{outline:none;border-color:var(--route);box-shadow:0 0 0 3px color-mix(in srgb,var(--route) 25%,transparent)}
+.hint{font-size:.78rem;color:var(--muted);margin-top:5px}
+input[type="text"],input[type="password"],input[type="number"],input[type="date"],input[type="time"]{width:100%;height:44px;padding:10px 12px 10px 38px;margin-top:5px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;transition:border-color .2s,box-shadow .2s}
+input:focus{outline:none;border-color:var(--route);box-shadow:0 0 0 3px color-mix(in srgb,var(--route) 25%,transparent)}
+
+/* Conteneur Select blindé contre le chevauchement Safari */
+.select-box{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 12px;margin-top:5px;border:1px solid var(--line);border-radius:12px;background:var(--bg);transition:border-color .2s,box-shadow .2s}
+.select-box:focus-within{border-color:var(--route);box-shadow:0 0 0 3px color-mix(in srgb,var(--route) 25%,transparent)}
+.select-box .ic{position:static;transform:none;margin:0;color:var(--muted);width:1.1em;height:1.1em;flex:none;transition:color .2s}
+.select-box:focus-within .ic{color:var(--route)}
+.select-box select{flex:1;min-width:0;width:auto;height:100%;margin:0;padding:0 22px 0 0;border:0;border-radius:0;background-color:transparent;color:var(--ink);font:inherit;box-shadow:none!important;-webkit-appearance:none;appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23566A80' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 2px center;background-size:15px}
+:root[data-theme="dark"] .select-box select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239AAABB' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E")}
+.select-box select:focus{outline:none}
+
+/* Bouton effacer champ voiture & fiche caractéristiques */
+.clear-input{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin-top:2.5px;width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
+.clear-input:hover{background:var(--surface);color:var(--ink)}
+.clear-input .ic{position:static;transform:none;margin:0;width:.95em;height:.95em;pointer-events:auto}
+.car-specs{margin-top:8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--route) 10%,var(--bg));border:1px solid color-mix(in srgb,var(--route) 35%,var(--line));font-size:.82rem;line-height:1.4;color:var(--ink);animation:viewin .25s}
+.car-specs-head{font-weight:700;color:var(--route);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.car-specs-grid{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px;color:var(--muted);font-variant-numeric:tabular-nums}
+.car-specs-grid b{color:var(--ink)}
+
+.two-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three-cols{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px}
+.two-cols>*,.three-cols>*{min-width:0}
+@media(max-width:520px){.two-cols,.three-cols{grid-template-columns:1fr}}
+.add input{padding-left:12px;margin:0}
+.custom-loc-row{display:flex;gap:10px;align-items:center;background:var(--bg);padding:8px 8px 8px 14px;border-radius:12px;margin-bottom:8px;border:1px solid var(--line);animation:viewin .3s}
+.custom-loc-row .k{font-weight:600;width:110px;flex:none}.custom-loc-row .a{flex:1;font-size:.85rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h3{margin:20px 0 8px;font-size:.95rem;padding-top:14px;border-top:1px solid var(--line)}h3.first{margin-top:14px;border:0;padding:0}
+
+/* Pop-up confirmation de présence */
+.pres-event{padding:14px 16px;border-radius:16px;background:var(--bg);border:1px solid var(--line);margin-bottom:16px}
+.pres-event-title{font:700 1.2rem/1.25 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",sans-serif;margin:0 0 6px}
+.pres-event-meta{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:.88rem}
+.pres-choices{display:grid;gap:10px}
+.pres-choices .btn{width:100%;padding:14px 16px;font-size:.98rem;justify-content:flex-start}
+.pres-subbox{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);animation:viewin .25s}
+.pres-result{padding:18px;border-radius:18px;background:color-mix(in srgb,var(--warn) 14%,var(--bg));border:1.5px solid var(--warn);text-align:center;margin-top:8px;animation:viewin .3s}
+.pres-eta{font:800 2.6rem/1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",sans-serif;color:var(--warn);margin:6px 0;font-variant-numeric:tabular-nums}
+.pres-eta-sub{font-size:.9rem;color:var(--ink);font-weight:600}
+.pres-eta-detail{font-size:.84rem;color:var(--muted);margin-top:4px}
+
+/* Sélecteur dynamique de calendriers iCloud */
+.cal-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.cal-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 .84rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;cursor:pointer;transition:all .2s;line-height:1.2}
+.cal-btn:hover{border-color:var(--cal-c,var(--route))}
+.cal-btn.selected{border-color:var(--cal-c,var(--route));background:color-mix(in srgb,var(--cal-c,var(--route)) 16%,var(--bg));color:var(--ink)}
+.cal-dot{width:12px;height:12px;border-radius:4px;background:var(--cal-c,var(--route));flex:none;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+.cal-btn.selected .cal-dot::after{content:"";width:6px;height:3.5px;border-left:1.8px solid #fff;border-bottom:1.8px solid #fff;transform:rotate(-45deg) translate(.5px,-.5px)}
+
+/* Sélecteurs boutons segmentés (importance & conduite) */
+.prio-group{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.style-group{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+@media(max-width:460px){.prio-group{grid-template-columns:1fr 1fr}.style-group{grid-template-columns:1fr}}
+.prio-btn,.style-btn{padding:10px 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 .84rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;cursor:pointer;text-align:center;transition:all .2s;line-height:1.25}
+.prio-btn:hover,.style-btn:hover{border-color:var(--route)}
+.prio-btn.selected[data-prio="faible"]{border-color:var(--muted);background:color-mix(in srgb,var(--muted) 15%,var(--bg))}
+.prio-btn.selected[data-prio="normale"]{border-color:var(--route);background:color-mix(in srgb,var(--route) 16%,var(--bg));color:var(--route)}
+.prio-btn.selected[data-prio="haute"]{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 18%,var(--bg));color:var(--warn)}
+.prio-btn.selected[data-prio="urgente"]{border-color:var(--late);background:color-mix(in srgb,var(--late) 18%,var(--bg));color:var(--late)}
+
+.style-btn small{display:block;font-weight:500;font-size:.75rem;color:var(--muted);margin-top:2px}
+.style-btn.selected[data-style="economique"]{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--bg));color:var(--ok)}
+.style-btn.selected[data-style="standard"]{border-color:var(--route);background:color-mix(in srgb,var(--route) 16%,var(--bg));color:var(--route)}
+.style-btn.selected[data-style="sportive"]{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 18%,var(--bg));color:var(--warn)}
+.style-btn.selected small{color:inherit;opacity:.85}
+
+.inline-err{margin-top:12px;padding:10px 12px;border-radius:11px;background:color-mix(in srgb,var(--late) 15%,transparent);color:var(--late);font-size:.86rem;font-weight:600}
+
+/* Cartes radio de mode dans l'onglet Trajet */
+.radio-list{display:grid;gap:10px;margin-top:8px}
+.radio-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:15px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;text-align:left;width:100%;color:var(--ink);font:inherit;transition:border-color .2s,background-color .2s}
+.radio-card:hover{border-color:var(--route)}
+.radio-card.selected{border-color:var(--route);background:color-mix(in srgb,var(--route) 10%,var(--bg))}
+.rc-ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;background:var(--surface);border:1px solid var(--line);color:var(--route)}
+.radio-card.selected .rc-ico{background:var(--route);color:#fff;border-color:var(--route)}
+.rc-txt{flex:1;min-width:0}
+.rc-title{font-weight:700;font-size:.93rem;line-height:1.2}
+.rc-desc{font-size:.8rem;color:var(--muted);margin-top:2px}
+.rc-check{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;flex:none;color:transparent}
+.radio-card.selected .rc-check{background:var(--route);border-color:var(--route);color:#fff}
+.rc-check .ic{width:.85em;height:.85em;stroke-width:3}
+
+/* Sélecteur de mode (nouvel événement) */
+.chip-group{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:11px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 .82rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;cursor:pointer;transition:border-color .2s,background-color .2s,color .2s}
+.chip .ic{width:1em;height:1em}
+.chip:hover{border-color:var(--route)}
+.chip.selected{border-color:var(--route);background:color-mix(in srgb,var(--route) 16%,var(--bg));color:var(--route)}
+
+/* Notifications */
+.toasts{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1200;display:grid;gap:8px;width:min(92vw,460px);pointer-events:none}
+.toast{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:14px;background:var(--ink);color:var(--on-ink);font-size:.9rem;font-weight:500;line-height:1.4;box-shadow:0 18px 40px -18px rgba(0,0,0,.6);animation:toastin .35s cubic-bezier(.2,.9,.3,1.2);pointer-events:auto;transition:opacity .3s,transform .3s}
+.toast .ic{margin-top:1px}
+.toast.ok{background:var(--ok);color:var(--on)}.toast.bad{background:var(--late);color:var(--on)}
+.toast.out{opacity:0;transform:translateY(8px)}
+@keyframes toastin{from{opacity:0;transform:translateY(14px) scale(.97)}}
+
+@keyframes roll{from{transform:translateY(55%);opacity:0;filter:blur(8px)}to{transform:none;opacity:1;filter:none}}
+@keyframes breathe{50%{opacity:.55}}
+@keyframes ping{70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes road{to{background-position:28px 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes drop{from{transform:translateY(-12px);opacity:0}}
+@keyframes viewin{from{transform:translateY(8px);opacity:0}}
+@keyframes flash{from{background:color-mix(in srgb,var(--route) 22%,transparent)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ==================== Liquid Glass (refonte du 21/12/2026) ====================
+   Verre dépoli discret : fond coloré flou, panneaux translucides avec reflet,
+   onglets dans un panneau à gauche (en bas sur téléphone). */
+:root{--page:#E8EDF3;--bg:rgba(255,255,255,.5);--surface:rgba(255,255,255,.6);--line:rgba(20,33,61,.1);--wait:rgba(20,33,61,.1);--on-ink:#F6F8FA;--solid:#F7F9FB;
+  --verre:blur(24px) saturate(180%);
+  --reflet:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.3);
+  --reflet-l:inset 0 1px 0 rgba(255,255,255,.55);
+  --ombre:0 1px 2px rgba(20,33,61,.05),0 18px 40px -22px rgba(20,33,61,.32);
+  --actif:rgba(255,255,255,.85);--barre:rgba(250,252,254,.8);
+  --actif-o:inset 0 1px 0 #fff,0 1px 2px rgba(20,33,61,.08),0 8px 18px -10px rgba(20,33,61,.35);
+  --side-w:252px}
+:root[data-theme="dark"]{--page:#060B15;--bg:rgba(255,255,255,.05);--surface:rgba(22,33,54,.55);--line:rgba(255,255,255,.09);--wait:rgba(255,255,255,.12);--on-ink:#0B1422;--solid:#111C2E;
+  --reflet:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.04);
+  --reflet-l:inset 0 1px 0 rgba(255,255,255,.05);
+  --ombre:0 1px 2px rgba(0,0,0,.35),0 22px 48px -24px rgba(0,0,0,.8);
+  --actif:rgba(255,255,255,.12);--barre:rgba(14,22,38,.82);
+  --actif-o:inset 0 1px 0 rgba(255,255,255,.14),0 8px 18px -10px rgba(0,0,0,.6)}
+/* Réglage « Réduire la transparence » de l'appareil : panneaux opaques */
+@media(prefers-reduced-transparency:reduce){
+  :root{--bg:#EEF2F5;--surface:#F8FAFB;--barre:#F8FAFB}
+  :root[data-theme="dark"]{--bg:#0E1828;--surface:#132036;--barre:#132036}}
+
+/* Fond : quelques halos de couleur que le verre laisse deviner */
+body{background:var(--page);letter-spacing:-.006em}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(42% 40% at 6% 4%,rgba(31,122,140,.34),transparent 70%),
+  radial-gradient(40% 46% at 96% 10%,rgba(124,92,214,.25),transparent 70%),
+  radial-gradient(48% 42% at 80% 98%,rgba(217,150,43,.21),transparent 70%),
+  radial-gradient(38% 38% at 10% 92%,rgba(46,125,91,.13),transparent 70%)}
+:root[data-theme="dark"] body::before{background:
+  radial-gradient(42% 40% at 6% 4%,rgba(77,182,201,.2),transparent 70%),
+  radial-gradient(40% 46% at 96% 10%,rgba(167,139,250,.17),transparent 70%),
+  radial-gradient(48% 42% at 80% 98%,rgba(232,176,79,.08),transparent 70%),
+  radial-gradient(38% 38% at 10% 92%,rgba(91,196,154,.08),transparent 70%)}
+main{max-width:1180px;padding:24px 24px 56px}
+.big{font-weight:700;letter-spacing:-.05em;font-variation-settings:normal}
+.stat-v,.ag-time{font-weight:700;letter-spacing:-.02em}
+h1,h2{letter-spacing:-.015em}
+
+/* Panneaux en verre */
+.card,.alert-card{border-radius:26px;box-shadow:var(--reflet),var(--ombre);-webkit-backdrop-filter:var(--verre);backdrop-filter:var(--verre)}
+.alert-card{border-radius:20px}
+.row,.mcard,.ag-ev,.compte{box-shadow:var(--reflet-l)}
+.row{border-radius:18px}.mcard,.ccard{border-radius:20px}
+.top{padding:10px 10px 10px 12px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--reflet),var(--ombre);-webkit-backdrop-filter:var(--verre);backdrop-filter:var(--verre)}
+.logo{border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -8px var(--route)}
+/* Éléments posés sur le contenu : fond plein pour rester lisibles */
+.timeline li::before,.log li::before,.tip{background:var(--solid)}
+.stub::before,.stub::after{background:var(--page)}
+.selbar.on{background:color-mix(in srgb,var(--route) 8%,var(--barre));-webkit-backdrop-filter:var(--verre);backdrop-filter:var(--verre)}
+
+/* Bandeau principal : verre sombre teinté, dans les deux thèmes */
+.hero{border-radius:30px;background:linear-gradient(150deg,rgba(14,26,48,.9),rgba(16,38,60,.85) 55%,rgba(30,28,66,.87));border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 30px 60px -34px rgba(8,16,34,.7);-webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%);isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:radial-gradient(55% 90% at 0% 0%,rgba(77,182,201,.22),transparent 65%),radial-gradient(50% 80% at 100% 100%,rgba(167,139,250,.18),transparent 65%)}
+.stat{border-radius:20px;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.11);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+button.stat:hover{background:rgba(255,255,255,.12)}
+.when,.hero-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+
+/* Boutons en capsule */
+.btn,.cta,.add-ev-btn,.chip,.mini-link{border-radius:999px}
+.btn.sm,.btn.xs{border-radius:999px}
+.btn.alt{background:var(--bg);border-color:var(--line);box-shadow:var(--reflet-l)}
+.cta,.add-ev-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 22px -12px var(--route)}
+.icon,.conn{border-radius:999px;background:var(--bg);border-color:var(--line);box-shadow:var(--reflet-l)}
+.qbtn{border-radius:999px;background:var(--bg);border-color:var(--line)}
+.seg-ctl,.tabs{border-radius:999px}.seg-ctl button,.tab-btn{border-radius:999px}
+.seg-ctl button.active,.tab-btn.active{box-shadow:var(--actif-o)}
+input[type="text"],input[type="password"],input[type="number"],input[type="email"],input[type="search"],input[type="url"],textarea,.select-box{border-radius:14px}
+.tile{border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+
+/* Fenêtres */
+.modal-overlay{background:rgba(6,12,24,.4);-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%)}
+.modal{border-radius:28px;background:color-mix(in srgb,var(--solid) 94%,transparent);box-shadow:var(--reflet),0 40px 80px -30px rgba(0,0,0,.55)}
+.toast{border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 18px 40px -18px rgba(0,0,0,.6)}
+
+/* ==================== Bleu plan (refonte du 24/12/2026) ====================
+   Même design que le tableau de bord : fond bleu stylo quadrillé, cartes pleines, jaune pour ce qui demande une action,
+   police arrondie, onglets dans une barre flottante en bas. Remplace le verre dépoli (Liquid Glass) ci-dessus. */
+:root{--champ:#2f3bb3;--champ2:#3d4bc9;--page:#2f3bb3;--bg:#eef0fb;--surface:#fff;--solid:#fff;--ink:#14183f;--muted:#5d6392;--line:#e3e6f5;--wait:#dfe2f2;--route:#2f3bb3;--on-ink:#fff;--soleil:#ffd23f;--barre:#fff;
+  --ombre:0 10px 30px rgba(8,12,64,.26);--reflet:0 0 0 transparent;--reflet-l:0 0 0 transparent;--actif:var(--champ);--actif-o:none;
+  --police:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",system-ui,sans-serif}
+:root[data-theme="dark"]{--champ:#0d1140;--champ2:#1b2277;--page:#0d1140;--bg:#232a6a;--surface:#171c52;--solid:#171c52;--ink:#eef0ff;--muted:#a6acd8;--line:#2a3175;--wait:#2a3175;--route:#8f9bff;--on-ink:#0d1140;--barre:#171c52;--ombre:0 10px 30px rgba(0,0,0,.45)}
+:root[data-theme="dark"] .btn.route{color:#0d1140}
+body{font-family:var(--police);letter-spacing:0;background:radial-gradient(ellipse 70% 80% at 38% 46%,var(--champ2) 0%,var(--champ) 62%) fixed var(--champ)}
+body::before,:root[data-theme="dark"] body::before{background:none;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:32px 32px}
+h1,h2,h1 small,h2 .count,.big,.stat-v,.btn,.cta,.mini-link,.nav button,.badge,.toast,.when,.hero-t,.hero-t small,.jour-l,.jour-s,.cal-j,.cal-n{font-family:var(--police)}
+.card,.alert-card{background:var(--surface);border:0;box-shadow:var(--ombre);-webkit-backdrop-filter:none;backdrop-filter:none}
+.row,.mcard,.ag-ev,.compte{box-shadow:none}
+.modal{background:var(--surface)}
+.hero{background:linear-gradient(150deg,#141a63,#1b2380 60%,#221c6e);border:1px solid rgba(255,255,255,.1);box-shadow:var(--ombre);-webkit-backdrop-filter:none;backdrop-filter:none;position:relative;overflow:hidden;isolation:isolate}
+:root[data-theme="dark"] .hero{background:linear-gradient(150deg,#141948,#1a2060 60%,#1d1850)}
+.hero::before{background:radial-gradient(55% 90% at 0% 0%,rgba(255,210,63,.1),transparent 65%),radial-gradient(50% 80% at 100% 100%,rgba(154,165,255,.16),transparent 65%)}
+.sub .ic,.when .ic,.stat-l .ic,.hero-btn .ic,.cal-j{color:#9aa5ff}
+.hero-ic{background:rgba(154,165,255,.16);color:#b9c1ff}
+.gauge i{background:#9aa5ff}
+.foot{color:rgba(255,255,255,.72)}
+
+/* Mise en page : en-tête en haut, onglets dans une barre flottante en bas (plus de panneau à gauche) */
+.side{display:contents}
+.top{position:relative;z-index:45;margin-bottom:22px;padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.top h1{color:#fff}.top h1 small{color:rgba(255,255,255,.75)}
+.logo{background:#fff;color:var(--champ);box-shadow:var(--ombre)}
+:root[data-theme="dark"] .logo{background:var(--soleil);color:#14183f}
+.top .icon,.top .conn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);color:#fff;box-shadow:none}
+.top .conn{color:rgba(255,255,255,.9)}
+.top .cta{background:#fff;color:var(--champ);box-shadow:0 8px 20px -10px rgba(0,0,0,.45)}
+:root[data-theme="dark"] .top .cta{background:var(--soleil);color:#14183f}
+main{max-width:1180px;padding:22px 24px calc(130px + env(safe-area-inset-bottom))}
+.side .nav{position:fixed;z-index:40;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-direction:row;gap:2px;margin:0;padding:7px;border:0;border-radius:24px;background:var(--surface);box-shadow:0 14px 40px rgba(6,10,60,.42);overflow-x:auto;max-width:calc(100vw - 24px);-webkit-backdrop-filter:none;backdrop-filter:none}
+.side .nav button{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:80px;padding:9px 8px 8px;border-radius:17px;color:var(--muted);font-size:.74rem;font-weight:600;background:none;box-shadow:none}
+.side .nav button:hover{color:var(--ink);background:var(--bg)}
+.side .nav button .ic{display:block;width:22px;height:22px;color:inherit}
+.side .nav button.active,.side .nav button.active:hover{background:var(--champ);color:#fff}
+:root[data-theme="dark"] .side .nav button.active{background:var(--soleil);color:#14183f}
+.side .nav .count,.side .nav .n{position:absolute;top:3px;left:calc(50% + 7px);margin:0;font-size:.64rem;line-height:1.45;padding:0 5px;min-width:18px;text-align:center;border:2px solid var(--surface)}
+.side .nav .n{background:#3b6cf6;color:#fff}
+.side .nav .nmode{position:absolute;top:4px;left:calc(50% + 8px);margin:0}
+.side .nav .count~.nmode,.side .nav .n~.nmode{display:none}
+@media(max-width:999.98px){
+  .toasts{bottom:calc(98px + env(safe-area-inset-bottom))}
+  main{padding:16px 14px calc(104px + env(safe-area-inset-bottom))}
+  .side .nav{left:10px;right:10px;transform:none;max-width:none;padding:6px;border-radius:26px}
+  .side .nav button{flex:1 0 auto;min-width:62px;padding:7px 6px 6px;font-size:.64rem}
+}
+
+body:not(:has(.side .nav)) main{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-set" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol>
+<symbol id="i-bus" viewBox="0 0 24 24"><path d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></symbol>
+<symbol id="i-tram" viewBox="0 0 24 24"><rect width="14" height="15" x="5" y="4" rx="2"/><path d="M5 11h14M12 4v7M9 2h6M12 2v2M8 19l-2 3M16 19l2 3M8.5 15h.01M15.5 15h.01"/></symbol>
+<symbol id="i-pr" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+<symbol id="i-bike" viewBox="0 0 24 24"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></symbol>
+<symbol id="i-train" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="3" rx="2"/><path d="M4 11h16M12 3v8M8 19l-2 3M18 22l-2-3M8.5 15h.01M16 15h.01"/></symbol>
+<symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol>
+<symbol id="i-walk" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><path d="m9 20 3-6 3 6M6 8l6 2 6-2M12 10v4"/></symbol>
+<symbol id="i-fuel" viewBox="0 0 24 24"><path d="M3 22h12M4 9h10M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2 2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></symbol>
+<symbol id="i-euro" viewBox="0 0 24 24"><path d="M4 10h12M4 14h9M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="i-sync" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5"/></symbol>
+<symbol id="i-act" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+<symbol id="i-aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10"/></symbol>
+<symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5zM6 12v5c3 3 9 3 12 0v-5"/></symbol>
+<symbol id="i-brief" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol>
+<symbol id="i-rain" viewBox="0 0 24 24"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2M16 14v6M8 14v6M12 16v6"/></symbol>
+<symbol id="i-snow" viewBox="0 0 24 24"><path d="M2 12h20M12 2v20M20 16l-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></symbol>
+<symbol id="i-fog" viewBox="0 0 24 24"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2M16 17H7M17 21H9"/></symbol>
+<symbol id="i-storm" viewBox="0 0 24 24"><path d="M6 16.3A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 .5 9M13 12l-3 5h4l-3 5"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+<symbol id="i-park" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></symbol>
+<symbol id="i-hour" viewBox="0 0 24 24"><path d="M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.41L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.41L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></symbol>
+<symbol id="i-nav" viewBox="0 0 24 24"><path d="M3 11 22 2l-9 19-2-8z"/></symbol>
+<symbol id="i-term" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6M12 19h8"/></symbol>
+<symbol id="i-cloudsync" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+<symbol id="i-boat" viewBox="0 0 24 24"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6M12 10v4M12 2v3"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+</defs></svg>
+
+<main>
+<header class="top">
+  <div class="brand">
+    <span class="logo"><svg class="ic"><use href="#i-nav"/></svg></span>
+    <h1>Agent IA<small>Trajet &amp; Agenda</small></h1>
+  </div>
+  <div class="tools">
+    <button class="add-ev-btn" id="bNewEvent" type="button" aria-label="Ajouter un événement" title="Ajouter un événement au calendrier"><svg class="ic"><use href="#i-plus"/></svg><span>Événement</span></button>
+    <span class="conn" id="conn"><i></i><span id="connT">Connexion…</span></span>
+    <button class="icon" id="bTheme" type="button" aria-label="Changer de thème"><svg class="ic"><use id="themeI" href="#i-moon"/></svg></button>
+    <button class="icon" id="bSettings" type="button" aria-label="Paramètres" title="Paramètres"><svg class="ic"><use href="#i-set"/></svg></button>
+  </div>
+</header>
+
+<div class="err" id="err"><div><svg class="ic"><use href="#i-alert"/></svg><span>L’agent ne répond pas. Vérifie que le service Python tourne.</span></div></div>
+
+<!-- Bandeau de suivi de retard actif -->
+<div id="retardBanner" class="alert-card normal">
+  <div><svg class="ic" style="width:1.6em;height:1.6em;color:var(--warn)"><use href="#i-clock"/></svg></div>
+  <div class="alert-info">
+    <div class="alert-title" id="retardBannerTitle">Retard en cours</div>
+    <div class="alert-desc" id="retardBannerDesc">-</div>
+  </div>
+  <span class="badge warn" id="retardBannerBadge">RETARD</span>
+</div>
+
+<section class="hero boot" id="hero">
+  <div class="hero-top">
+    <p class="sub"><svg class="ic"><use href="#i-pin"/></svg><span id="sub">Connexion à l’agent…</span></p>
+    <div class="mode-bar" id="modeBar" role="radiogroup" aria-label="Mode de transport">
+      <button type="button" class="mode-btn active" data-mode="voiture"><svg class="ic"><use href="#i-car"/></svg><span>Voiture</span></button>
+      <button type="button" class="mode-btn" data-mode="transit"><svg class="ic"><use href="#i-bus"/></svg><span>Transports</span></button>
+      <button type="button" class="mode-btn" data-mode="pr"><svg class="ic"><use href="#i-pr"/></svg><span>P+R</span></button>
+      <button type="button" class="mode-btn" data-mode="velo"><svg class="ic"><use href="#i-bike"/></svg><span>Vélo</span></button>
+      <button type="button" class="mode-btn" data-mode="train"><svg class="ic"><use href="#i-train"/></svg><span>Train</span></button>
+      <button type="button" class="mode-btn" data-mode="avion"><svg class="ic"><use href="#i-plane"/></svg><span>Avion</span></button>
+      <button type="button" class="mode-btn" data-mode="pied"><svg class="ic"><use href="#i-walk"/></svg><span>À pied</span></button>
+    </div>
+  </div>
+
+  <div class="row-big">
+    <div class="big" id="depart" role="img" aria-label="--:--">--:--</div>
+    <div class="when" id="when" hidden><svg class="ic"><use id="whenI" href="#i-clock"/></svg><span id="whenT"></span></div>
+  </div>
+
+  <div class="hero-lines" id="heroLines" hidden>
+    <span class="lbl">Lignes à prendre :</span>
+    <div id="heroLinesList" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"></div>
+  </div>
+
+  <div class="bar empty" id="bar" role="img" aria-label="Chronologie du trajet">
+    <div class="seg wait" id="sWait"><div class="in"><svg class="ic"><use href="#i-hour"/></svg><span id="sWaitT">Attente</span></div></div>
+    <div class="seg route" id="sRoute"><div class="in"><svg class="ic"><use id="sRouteI" href="#i-car"/></svg><span id="sRouteT"></span></div></div>
+    <div class="seg park" id="sPark"><div class="in"><svg class="ic"><use href="#i-park"/></svg><span id="sParkT">Marge</span></div></div>
+    <div class="bar-msg" id="barMsg">En attente de données</div>
+  </div>
+  <div class="marks">
+    <span class="mk"><svg class="ic"><use href="#i-clock"/></svg><span id="mNow"></span></span>
+    <span class="mk"><svg class="ic"><use id="mDepI" href="#i-car"/></svg><span id="mDep"></span></span>
+    <span class="mk"><svg class="ic"><use href="#i-park"/></svg><span id="mPark"></span></span>
+    <span class="mk"><svg class="ic"><use href="#i-flag"/></svg><span id="mCours"></span></span>
+  </div>
+</section>
+
+<div class="grid">
+  <section class="card ticket">
+    <div class="t-main">
+      <h2><svg class="ic"><use href="#i-cal"/></svg>Prochain déplacement</h2>
+      <p class="t-title" id="cTitre">-</p>
+      <p class="t-loc"><svg class="ic"><use href="#i-pin"/></svg><span id="cLieu">-</span></p>
+    </div>
+    <div class="stub">
+      <div class="t-time"><svg class="ic"><use href="#i-clock"/></svg><span id="cDebut">-</span><span class="sr">heure du rendez-vous</span></div>
+      <div class="t-sync"><svg class="ic"><use href="#i-sync"/></svg><span id="cSync">-</span><span class="sr">dernière synchro</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><svg class="ic"><use href="#i-route"/></svg>Conditions de trajet</h2>
+    <div class="facts">
+      <div class="fact"><span class="tile" id="tEtatTile"><svg class="ic"><use id="tEtatI" href="#i-car"/></svg></span><div><div class="fv" id="tEtat">-</div><div class="fl" id="tEtatLbl">Itinéraire</div></div></div>
+      <div class="fact" id="fConso" hidden><span class="tile"><svg class="ic"><use href="#i-fuel"/></svg></span><div><div class="fv" id="tConso">-</div><div class="fl" id="tConsoLbl">Consommation moyenne</div></div></div>
+      <div class="fact" id="fEco" hidden><span class="tile ok"><svg class="ic"><use href="#i-euro"/></svg></span><div><div class="fv" id="tEco">-</div><div class="fl" id="tEcoLbl">Coût économisé</div></div></div>
+      <div class="fact"><span class="tile"><svg class="ic"><use id="tMeteoI" href="#i-cloud"/></svg></span><div><div class="fv" id="tMeteo">-</div><div class="fl">Météo</div></div></div>
+      <div class="fact"><span class="tile"><svg class="ic"><use href="#i-clock"/></svg></span><div><div class="fv" id="tMesure">-</div><div class="fl">Mesuré à</div></div></div>
+    </div>
+    <ul class="status" id="status"></ul>
+  </section>
+
+  <section class="card full" id="cardSteps" hidden>
+    <h2><svg class="ic"><use href="#i-bus"/></svg>Feuille de route &amp; correspondances</h2>
+    <ul class="steps-list" id="stepsList"></ul>
+  </section>
+
+  <section class="card full">
+    <h2><svg class="ic"><use href="#i-term"/></svg>Journal de l’agent</h2>
+    <div class="actions">
+      <button id="bSante" type="button" class="btn route"><svg class="ic"><use href="#i-act"/></svg>Diagnostic</button>
+      <button id="bSync" type="button" class="btn alt"><svg class="ic"><use href="#i-sync"/></svg>Synchro Apple</button>
+      <button id="bSyncHP" type="button" class="btn alt"><svg class="ic"><use href="#i-dl"/></svg>Importer l'emploi du temps</button>
+      <button id="bVerif" type="button" class="btn alt"><svg class="ic"><use href="#i-aim"/></svg>Recalculer trajet</button>
+      <input type="file" id="fCsv" accept=".csv" style="display:none">
+      <button id="bCsv" type="button" class="btn alt sm"><svg class="ic"><use href="#i-file"/></svg>Secours (CSV)</button>
+    </div>
+    <ul class="log" id="log"></ul>
+  </section>
+</div>
+</main>
+
+<!-- POP-UP DE CONFIRMATION DE PRÉSENCE AU DÉBUT DE L'ÉVÉNEMENT -->
+<div id="modalPresence" class="modal-overlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Confirmation de présence">
+    <div class="mhead">
+      <h2><svg class="ic"><use href="#i-bell"/></svg>Es-tu sur place ?</h2>
+      <span class="badge warn" id="presBadgeHeure">--:--</span>
+    </div>
+
+    <div class="pres-event">
+      <div class="pres-event-title" id="presTitre">-</div>
+      <div class="pres-event-meta"><svg class="ic"><use href="#i-pin"/></svg><span id="presAdresse">-</span></div>
+    </div>
+
+    <div id="presStepMain" class="pres-choices">
+      <button type="button" class="btn ok" id="bPresOui"><svg class="ic"><use href="#i-ok"/></svg>Oui, je suis sur place</button>
+      <button type="button" class="btn bad" id="bPresNon"><svg class="ic"><use href="#i-x"/></svg>Non, pas possible</button>
+      <button type="button" class="btn warn" id="bPresRetard"><svg class="ic"><use href="#i-clock"/></svg>En retard</button>
+    </div>
+
+    <div id="presStepRetard" class="pres-subbox" hidden>
+      <div style="font-weight:700;margin-bottom:10px">Où es-tu actuellement ?</div>
+      <div class="two-cols">
+        <button type="button" class="btn alt" id="bRetardChezMoi" style="padding:14px"><svg class="ic"><use href="#i-home"/></svg>Chez moi</button>
+        <button type="button" class="btn alt" id="bRetardBusChoice" style="padding:14px"><svg class="ic"><use href="#i-bus"/></svg>Dans le bus</button>
+      </div>
+
+      <div id="presBusInputBox" style="margin-top:14px" hidden>
+        <label for="iPresBusHeure">Heure du bus :</label>
+        <div class="field"><svg class="ic"><use href="#i-bus"/></svg><input type="time" id="iPresBusHeure" required></div>
+        <button type="button" class="btn route" id="bValiderBus" style="width:100%;margin-top:12px"><svg class="ic"><use href="#i-clock"/></svg>Estimer mon heure d’arrivée</button>
+      </div>
+
+      <button type="button" class="btn alt sm" id="bRetardRetour" style="margin-top:14px">← Retour aux choix</button>
+    </div>
+
+    <div id="presStepResult" class="pres-subbox" hidden>
+      <div class="pres-result">
+        <div style="font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)">Heure d’arrivée estimée</div>
+        <div class="pres-eta" id="presEtaHeure">--:--</div>
+        <div class="pres-eta-sub" id="presEtaResume">-</div>
+        <div class="pres-eta-detail" id="presEtaDetail">-</div>
+      </div>
+      <button type="button" class="btn" id="bPresFermer" style="width:100%;margin-top:16px">Fermer</button>
+    </div>
+
+    <div id="presErr" class="inline-err" hidden></div>
+  </div>
+</div>
+
+<!-- MODAL NOUVEL ÉVÉNEMENT -->
+<div id="modalNewEvent" class="modal-overlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Nouvel événement">
+    <div class="mhead">
+      <h2><svg class="ic"><use href="#i-cal"/></svg>Nouvel événement</h2>
+      <button class="icon" type="button" data-close="modalNewEvent" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+
+    <form id="formNewEvent" novalidate>
+      <label for="iEvTitre">Quel est l’événement ? *</label>
+      <div class="field"><svg class="ic"><use href="#i-cal"/></svg><input type="text" id="iEvTitre" placeholder="Ex : Réunion projet, Rendez-vous médecin…" required autocomplete="off"></div>
+
+      <div class="label-row">
+        <label>Dans quel calendrier ? *</label>
+        <button type="button" class="mini-link" id="bRefreshCals" title="Synchroniser la liste des calendriers iCloud"><svg class="ic"><use href="#i-sync"/></svg><span>Actualiser</span></button>
+      </div>
+      <div class="cal-group" id="calGroup" role="radiogroup" aria-label="Calendrier iCloud"></div>
+
+      <label for="iEvLieu">Où ?</label>
+      <div class="field"><svg class="ic"><use href="#i-pin"/></svg><input type="text" id="iEvLieu" list="dlLocations" placeholder="Adresse complète ou lieu enregistré (École, Bureau…)" autocomplete="off"></div>
+      <datalist id="dlLocations"></datalist>
+
+      <label for="iEvAvecQui">Avec qui ?</label>
+      <div class="field"><svg class="ic"><use href="#i-users"/></svg><input type="text" id="iEvAvecQui" placeholder="Ex : Thomas, équipe infra, Mme Dupont…" autocomplete="off"></div>
+
+      <label>Quand ? *</label>
+      <div class="three-cols">
+        <div class="field"><svg class="ic"><use href="#i-cal"/></svg><input type="date" id="iEvDate" required aria-label="Date"></div>
+        <div class="field"><svg class="ic"><use href="#i-clock"/></svg><input type="time" id="iEvDebut" required aria-label="Heure de début"></div>
+        <div class="field"><svg class="ic"><use href="#i-clock"/></svg><input type="time" id="iEvFin" required aria-label="Heure de fin"></div>
+      </div>
+      <div class="hint" id="evLendemain" hidden>Se termine le lendemain.</div>
+
+      <label>L’importance ?</label>
+      <div class="prio-group" id="prioGroup" role="radiogroup" aria-label="Niveau d’importance">
+        <button type="button" class="prio-btn" data-prio="faible">Faible</button>
+        <button type="button" class="prio-btn selected" data-prio="normale">Normale</button>
+        <button type="button" class="prio-btn" data-prio="haute">Haute</button>
+        <button type="button" class="prio-btn" data-prio="urgente">Urgente</button>
+      </div>
+
+      <label>Comment y aller ?</label>
+      <div class="chip-group" id="evModeGroup" role="radiogroup" aria-label="Mode de trajet">
+        <button type="button" class="chip selected" data-mode="">Auto</button>
+        <button type="button" class="chip" data-mode="voiture"><svg class="ic"><use href="#i-car"/></svg>Voiture</button>
+        <button type="button" class="chip" data-mode="transit"><svg class="ic"><use href="#i-bus"/></svg>Transports</button>
+        <button type="button" class="chip" data-mode="pr"><svg class="ic"><use href="#i-pr"/></svg>P+R</button>
+        <button type="button" class="chip" data-mode="velo"><svg class="ic"><use href="#i-bike"/></svg>Vélo</button>
+        <button type="button" class="chip" data-mode="train"><svg class="ic"><use href="#i-train"/></svg>Train</button>
+        <button type="button" class="chip" data-mode="avion"><svg class="ic"><use href="#i-plane"/></svg>Avion</button>
+        <button type="button" class="chip" data-mode="pied"><svg class="ic"><use href="#i-walk"/></svg>À pied</button>
+      </div>
+
+      <label for="iEvNotes">Notes</label>
+      <textarea id="iEvNotes" rows="3" maxlength="2000" placeholder="Infos utiles, code d’accès, documents à prendre…"></textarea>
+
+      <div id="evErr" class="inline-err" hidden></div>
+
+      <button id="bCreateEvent" class="btn ok" type="submit" style="width:100%;margin-top:22px"><svg class="ic"><use href="#i-ok"/></svg>Ajouter au calendrier</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL DIAGNOSTIC -->
+<div id="modalSante" class="modal-overlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Diagnostic" style="max-width:420px">
+    <div class="mhead"><h2><svg class="ic"><use href="#i-act"/></svg>Diagnostic</h2><button class="icon" type="button" data-close="modalSante" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <ul class="hl">
+      <li><b><svg class="ic"><use href="#i-cloudsync"/></svg>Connexion iCloud</b><span id="hIcloud" class="badge wait">Attente</span></li>
+      <li><b><svg class="ic"><use href="#i-nav"/></svg>Moteur Itinéraire</b><span id="hWaze" class="badge wait">Attente</span></li>
+      <li><b><svg class="ic"><use href="#i-cal"/></svg>Événements</b><span id="hPlan" class="badge wait">Attente</span></li>
+    </ul>
+    <button id="bCloseSante" class="btn" type="button" style="width:100%" data-close="modalSante">Fermer</button>
+  </div>
+</div>
+
+<!-- MODAL PARAMÈTRES -->
+<div id="modalSettings" class="modal-overlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Paramètres">
+    <div class="mhead"><h2><svg class="ic"><use href="#i-set"/></svg>Paramètres</h2><button id="bCloseSettings" class="icon" type="button" data-close="modalSettings" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="tabs" role="tablist">
+      <button id="tAccounts" class="tab-btn active" type="button" role="tab" aria-selected="true"><svg class="ic"><use href="#i-key"/></svg>Comptes</button>
+      <button id="tLocations" class="tab-btn" type="button" role="tab" aria-selected="false"><svg class="ic"><use href="#i-pin"/></svg>Adresses</button>
+      <button id="tModes" class="tab-btn" type="button" role="tab" aria-selected="false"><svg class="ic"><use href="#i-route"/></svg>Trajet</button>
+    </div>
+
+    <div id="vAccounts" class="view">
+      <label for="iAppleUser">Email du compte Apple (iCloud)</label>
+      <div class="field"><svg class="ic"><use href="#i-user"/></svg><input type="text" id="iAppleUser" placeholder="ton.email@icloud.com" autocomplete="off"></div>
+      <label for="iApplePass">Mot de passe d’application Apple</label>
+      <div class="field"><svg class="ic"><use href="#i-key"/></svg><input type="password" id="iApplePass" placeholder="xxxx-xxxx-xxxx-xxxx" autocomplete="new-password"></div>
+      <div class="hint" id="applePassHint" hidden>Un mot de passe est enregistré : laisse le champ vide pour le conserver.</div>
+      <label for="iTomTom">Clé API TomTom (Géocodage, Trafic &amp; P+R)</label>
+      <div class="field"><svg class="ic"><use href="#i-nav"/></svg><input type="text" id="iTomTom" placeholder="Clé API TomTom" autocomplete="off"></div>
+      <label for="iHp">Lien ICS de l'emploi du temps</label>
+      <div class="field"><svg class="ic"><use href="#i-link"/></svg><input type="text" id="iHp" placeholder="https://..." autocomplete="off"></div>
+      <button id="bSaveAccounts" class="btn ok" type="button" style="width:100%;margin-top:22px"><svg class="ic"><use href="#i-ok"/></svg>Enregistrer les comptes</button>
+    </div>
+
+    <div id="vLocations" class="view" hidden>
+      <h3 class="first">Adresses de base</h3>
+      <label for="iLocHome">Domicile (point de départ)</label>
+      <div class="field"><svg class="ic"><use href="#i-home"/></svg><input type="text" id="iLocHome" placeholder="Numéro, Rue, Ville, France" autocomplete="off"></div>
+      <label for="iLocEcole">École</label>
+      <div class="field"><svg class="ic"><use href="#i-cap"/></svg><input type="text" id="iLocEcole" placeholder="Adresse de l'école" autocomplete="off"></div>
+      <label for="iLocTravail">Bureau</label>
+      <div class="field"><svg class="ic"><use href="#i-brief"/></svg><input type="text" id="iLocTravail" placeholder="Adresse du bureau" autocomplete="off"></div>
+      <h3>Adresses personnalisées</h3>
+      <div id="customLocsContainer"></div>
+      <div class="add" style="display:flex;gap:8px;margin-top:12px">
+        <input type="text" id="iNewKey" placeholder="Mot (ex : gare)" style="flex:1" aria-label="Mot-clé">
+        <input type="text" id="iNewAddr" placeholder="Adresse complète" style="flex:2" aria-label="Adresse">
+        <button id="bAddLoc" class="btn alt" type="button" aria-label="Ajouter" style="padding:10px 12px"><svg class="ic"><use href="#i-plus"/></svg></button>
+      </div>
+      <button id="bSaveLocations" class="btn ok" type="button" style="width:100%;margin-top:24px"><svg class="ic"><use href="#i-ok"/></svg>Enregistrer les adresses</button>
+    </div>
+
+    <div id="vModes" class="view" hidden>
+      <h3 class="first">Mode de déplacement</h3>
+      <div class="radio-list" id="modeRadioList">
+        <button type="button" class="radio-card" data-mode="voiture">
+          <span class="rc-ico"><svg class="ic"><use href="#i-car"/></svg></span>
+          <div class="rc-txt"><div class="rc-title">Voiture uniquement</div><div class="rc-desc">Trajet direct domicile → destination avec trafic temps réel</div></div>
+          <span class="rc-check"><svg class="ic"><use href="#i-ok"/></svg></span>
+        </button>
+        <button type="button" class="radio-card" data-mode="transit">
+          <span class="rc-ico"><svg class="ic"><use href="#i-bus"/></svg></span>
+          <div class="rc-txt"><div class="rc-title">Transports en commun</div><div class="rc-desc">Recherche automatique des lignes bus, tram ou métro</div></div>
+          <span class="rc-check"><svg class="ic"><use href="#i-ok"/></svg></span>
+        </button>
+        <button type="button" class="radio-card" data-mode="pr">
+          <span class="rc-ico"><svg class="ic"><use href="#i-pr"/></svg></span>
+          <div class="rc-txt"><div class="rc-title">Voiture + Transports en commun</div><div class="rc-desc">Voiture jusqu’à un Parc Relais (P+R) puis tram / bus</div></div>
+          <span class="rc-check"><svg class="ic"><use href="#i-ok"/></svg></span>
+        </button>
+        <button type="button" class="radio-card" data-mode="velo">
+          <span class="rc-ico"><svg class="ic"><use href="#i-bike"/></svg></span>
+          <div class="rc-txt"><div class="rc-title">Vélo</div><div class="rc-desc">Itinéraire cyclable direct via TomTom</div></div>
+          <span class="rc-check"><svg class="ic"><use href="#i-ok"/></svg></span>
+        </button>
+        <button type="button" class="radio-card" data-mode="train">
+          <span class="rc-ico"><svg class="ic"><use href="#i-train"/></svg></span>
+          <div class="rc-txt"><div class="rc-title">Train</div><div class="rc-desc">Liaison ferroviaire TER / TGV / Intercités avec horaires</div></div>
+          <span class="rc-check"><svg class="ic"><use href="#i-ok"/></svg></span>
+        </button>
+        <button type="button" class="radio-card" data-mode="avion">
+          <span class="rc-ico"><svg class="ic"><use href="#i-plane"/></svg></span>
+          <div class="rc-txt"><div class="rc-title">Avion</div><div class="rc-desc">Vol + correspondance aéroport</div></div>
+          <span class="rc-check"><svg class="ic"><use href="#i-ok"/></svg></span>
+        </button>
+        <button type="button" class="radio-card" data-mode="pied">
+          <span class="rc-ico"><svg class="ic"><use href="#i-walk"/></svg></span>
+          <div class="rc-txt"><div class="rc-title">À pied</div><div class="rc-desc">Trajet piéton direct</div></div>
+          <span class="rc-check"><svg class="ic"><use href="#i-ok"/></svg></span>
+        </button>
+      </div>
+
+      <label for="iMargeMode">Marge stationnement / correspondance (minutes)</label>
+      <div class="field"><svg class="ic"><use href="#i-clock"/></svg><input type="number" id="iMargeMode" min="0" max="240" value="10"></div>
+
+      <h3>Véhicule &amp; calcul d’économies</h3>
+      <label for="iCarModel">Modèle de voiture (optionnel)</label>
+      <div class="field">
+        <svg class="ic"><use href="#i-car"/></svg>
+        <input type="text" id="iCarModel" list="dlVehicules" placeholder="Ex : Renault Clio V, Peugeot 208 II, Tesla Model 3…" style="padding-right:36px" autocomplete="off">
+        <button type="button" class="clear-input" id="bClearCar" hidden aria-label="Effacer le modèle"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+      <datalist id="dlVehicules"></datalist>
+      <div id="carSpecsHint" class="car-specs" hidden></div>
+
+      <label>Style de conduite</label>
+      <div class="style-group" id="styleGroup" role="radiogroup" aria-label="Style de conduite">
+        <button type="button" class="style-btn" data-style="economique">Économique<small id="lblStyleEco">-13 % conso</small></button>
+        <button type="button" class="style-btn selected" data-style="standard">Standard<small id="lblStyleStd">Conso mixte</small></button>
+        <button type="button" class="style-btn" data-style="sportive">Sportive<small id="lblStyleSpt">+30 % conso</small></button>
+      </div>
+
+      <div class="two-cols">
+        <div>
+          <label for="sFuelType">Motorisation / Carburant</label>
+          <div class="select-box"><svg class="ic"><use href="#i-fuel"/></svg>
+            <select id="sFuelType">
+              <option value="essence">Essence (SP95 / E10)</option>
+              <option value="gazole">Gazole (Diesel)</option>
+              <option value="hybride">Hybride (Essence / Élec.)</option>
+              <option value="e85">Superéthanol (E85)</option>
+              <option value="electrique">Électrique (kWh)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="iConso100" id="lblConso100">Conso moyenne (L / 100 km)</label>
+          <div class="field"><svg class="ic"><use href="#i-fuel"/></svg><input type="number" id="iConso100" step="0.1" min="0.5" max="60" value="6.2"></div>
+        </div>
+      </div>
+
+      <div class="two-cols">
+        <div>
+          <label for="iFuelPrice" id="lblFuelPrice">Prix carburant (€ / L)</label>
+          <div class="field"><svg class="ic"><use href="#i-euro"/></svg><input type="number" id="iFuelPrice" step="0.01" min="0.05" max="10" value="1.75"></div>
+        </div>
+        <div>
+          <label for="iTcCost">Coût trajet transport (€, 0 si abo.)</label>
+          <div class="field"><svg class="ic"><use href="#i-bus"/></svg><input type="number" id="iTcCost" step="0.05" min="0" max="100" value="0"></div>
+        </div>
+      </div>
+
+      <label for="iTcTicketRef">Tarif ticket unitaire de comparaison (€)</label>
+      <div class="field"><svg class="ic"><use href="#i-euro"/></svg><input type="number" id="iTcTicketRef" step="0.05" min="0" max="100" value="1.90"></div>
+
+      <button id="bSaveModes" class="btn ok" type="button" style="width:100%;margin-top:22px"><svg class="ic"><use href="#i-ok"/></svg>Enregistrer le mode de trajet</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// ---------- Adresse de l'API ----------
+// Page servie par l'agent (port 5000) : /api. Derrière nginx : /api-opti si cette route existe, sinon /api.
+const API_CANDIDATS = location.port === "5000" ? ["/api"] : ["/api-opti", "/api"];
+let API_BASE = API_CANDIDATS[API_CANDIDATS.length - 1];
+const apiPret = (async () => {
+  if (API_CANDIDATS.length === 1) return API_BASE;
+  for (const base of API_CANDIDATS){
+    try {
+      const r = await fetch(base + "/health", { cache: "no-store" });
+      if (r.ok && (await r.json()).agent === "opti"){ API_BASE = base; break; }
+    } catch (e) {}
+  }
+  return API_BASE;
+})();
+function allerConnexion(page) {
+  // session absente ou expirée : page de connexion, puis retour ici
+  if (allerConnexion.fait) return;
+  allerConnexion.fait = true;
+  const p = page || "/connexion/";
+  location.href = p + (p.includes("?") ? "&" : "?") + "suite=" + encodeURIComponent(location.href);
+}
+async function api(path, opts){
+  await apiPret;
+  const r = await fetch(API_BASE + path, Object.assign({ cache: "no-store" }, opts || {}));
+  if (r.status === 401) { const j = await r.clone().json().catch(() => null); if (j && j.connexion) allerConnexion(j.page); }
+  return r;
+}
+const msgErreur = e => (e instanceof TypeError) ? "L’agent ne répond pas." : (e && e.message) || "Erreur inattendue.";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+
+function toast(msg, type, ms){
+  if (!msg) return;
+  const box = $("toasts"), el = document.createElement("div"), s = document.createElement("span");
+  el.className = "toast " + (type || "");
+  el.setAttribute("role", type === "bad" ? "alert" : "status");
+  el.innerHTML = `<svg class="ic"><use href="#i-${type === "bad" ? "alert" : type === "ok" ? "ok" : "bell"}"/></svg>`;
+  s.textContent = msg; el.append(s); box.append(el);
+  while (box.children.length > 3) box.firstElementChild.remove();
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 320); }, ms || 4500);
+}
+const TZ = "Europe/Paris";
+let D = null; let recuA = Date.now();
+let customLocations = {};
+let logsVus = null, statusKey = "", stepsKey = "", linesKey = "", calKey = "";
+let selectedEvMode = "";
+let evDureeMin = 60;
+let selectedModalMode = "voiture";
+let selectedImportance = "normale";
+let modalMarges = { voiture: 10, transit: 5, pr: 8, velo: 3, train: 20, avion: 90, pied: 0 };
+let activePresenceEventId = null;
+let notifiedPresenceEventId = null;
+
+// Calendriers iCloud dynamiques (avec repli sur la liste actuelle)
+const DEFAULT_CALENDARS = [
+  { name: "Personnel", color: "#32ADE6" },
+  { name: "Travail 💼", color: "#FF2D55" },
+  { name: "Cours", color: "#FF9500" },
+  { name: "Musculation 🏋️", color: "#34C759" },
+  { name: "Sorti", color: "#FFCC00" },
+  { name: "Anniversaire", color: "#A2845E" },
+  { name: "Rendez-vous", color: "#FF2D95" }
+];
+let icloudCalendars = (() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem("icloud_calendars") || "null");
+    if (Array.isArray(saved) && saved.length) return saved;
+  } catch (e) {}
+  return DEFAULT_CALENDARS;
+})();
+let selectedCalendar = (() => {
+  try { return localStorage.getItem("last_calendar") || icloudCalendars[0].name; } catch (e) { return "Personnel"; }
+})();
+
+// Données véhicules & conduite (compatible avec voitures.json)
+let vehiculesList = null;
+let vehiculesMap = new Map();
+let selectedDrivingStyle = "standard";
+let selectedVehicleConsos = null;
+let baseConso100 = 6.2;
+const STYLE_COEFFS = { economique: 0.87, standard: 1.00, sportive: 1.30 };
+const FUEL_PRICES_DEF = { essence: 1.75, gazole: 1.65, hybride: 1.75, e85: 0.85, electrique: 0.25 };
+
+const MODES_META = {
+  voiture: { icon: "car",   marge: "Se garer",  mark: "Garé",    cond: "Route" },
+  transit: { icon: "bus",   marge: "Corresp.",  mark: "Arrêt",   cond: "Réseau" },
+  pr:      { icon: "pr",    marge: "P+R",       mark: "Garé",    cond: "Voiture + TC" },
+  velo:    { icon: "bike",  marge: "Attacher",  mark: "Garé",    cond: "Piste" },
+  train:   { icon: "train", marge: "Gare",      mark: "En gare", cond: "Ligne" },
+  avion:   { icon: "plane", marge: "Aéroport",  mark: "Embarq.", cond: "Vol" },
+  pied:    { icon: "walk",  marge: "Marche",    mark: "Arrivée", cond: "Piéton" }
+};
+
+const hh = v => new Date(v).toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit", timeZone:TZ});
+const jour = v => new Date(v).toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long", timeZone:TZ});
+const dur = m => { m = Math.round(m); return m >= 60 ? Math.floor(m/60) + " h " + String(m%60).padStart(2,"0") : m + " min"; };
+const eur = v => Number(v || 0).toLocaleString("fr-FR", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " €";
+const num = (v, d = 2) => Number(v || 0).toLocaleString("fr-FR", {minimumFractionDigits: d, maximumFractionDigits: d});
+const txt = (id, v) => { $(id).textContent = v; };
+const ico = n => `<svg class="ic"><use href="#i-${n}"/></svg>`;
+const mk = (id, v) => { txt(id, v); $(id).parentElement.hidden = !v; };
+
+// Demande d'autorisation pour les notifications navigateur au premier clic
+document.addEventListener("click", () => {
+  if ("Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission().catch(() => {});
+  }
+}, { once: true });
+
+function envoyerNotifNavigateur(ev){
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  try {
+    const n = new Notification(`Début : ${ev.titre}`, {
+      body: `Es-tu sur place (${ev.adresse || "destination"}) ? Clique pour répondre.`,
+      tag: "presence-" + ev.id
+    });
+    n.onclick = () => { window.focus(); n.close(); };
+  } catch (e) {}
+}
+
+// ---------- Icônes dynamiques ----------
+const meteoIcon = m => { const s = (m||"").toLowerCase();
+  return /orage/.test(s) ? "storm" : /neige|verglas|gel/.test(s) ? "snow" : /pluie|averse|bruine|giboul/.test(s) ? "rain"
+    : /brouillard|brume/.test(s) ? "fog" : /soleil|dégag|clair|ensoleill/.test(s) ? "sun" : "cloud"; };
+const etatTon = e => { const s = (e||"").toLowerCase();
+  return /bouch|embouteill|accident|bloqu|ferm|satur/.test(s) ? "bad" : /dense|ralent|charg|mod[eé]r|perturb|estim/.test(s) ? "warn" : /fluide|normal|libre|d[eé]gag|tram|bus|ter|tgv|ligne|p\+r|sur place|direct/.test(s) ? "ok" : ""; };
+
+function legVisual(type){
+  const t = (type || "").toUpperCase();
+  if (["TRAM", "FUNICULAR", "CABLE_CAR", "AERIAL_LIFT", "AREAL_LIFT"].includes(t)) return { icon: "tram", cls: "tram" };
+  if (t === "BUS" || t === "COACH") return { icon: "bus", cls: "bus" };
+  if (t === "FERRY") return { icon: "boat", cls: "tram" };
+  if (["SUBWAY", "METRO", "TRAIN", "SUBURBAN", "LONG_DISTANCE"].includes(t) || t.includes("RAIL")) return { icon: "train", cls: "rail" };
+  if (t === "AIRPLANE" || t === "AVION") return { icon: "plane", cls: "plane" };
+  if (t === "CAR" || t === "VOITURE") return { icon: "car", cls: "car" };
+  if (t === "BIKE" || t === "BICYCLE" || t === "VELO") return { icon: "bike", cls: "walk" };
+  return { icon: "walk", cls: "walk" };
+}
+
+function applyModeIcons(modeKey){
+  const m = MODES_META[modeKey] || MODES_META.voiture;
+  $("sRouteI").setAttribute("href", "#i-" + m.icon);
+  $("mDepI").setAttribute("href", "#i-" + m.icon);
+  $("tEtatI").setAttribute("href", "#i-" + m.icon);
+  txt("sParkT", m.marge);
+  txt("tEtatLbl", m.cond);
+  document.querySelectorAll(".mode-btn").forEach(b => {
+    const active = b.dataset.mode === modeKey;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-checked", active);
+  });
+}
+
+// ---------- Heure géante / Statut ----------
+function setBig(str, isText){
+  const el = $("depart"), prev = el.dataset.v || "";
+  el.classList.toggle("txt-mode", !!isText);
+  if (prev === str) return;
+  el.dataset.v = str; el.setAttribute("aria-label", str); el.textContent = "";
+  [...str].forEach((ch, i) => {
+    const s = document.createElement("span"); s.className = "dg"; s.textContent = ch; s.setAttribute("aria-hidden", "true");
+    if (ch !== prev[i]) { s.classList.add("roll"); s.style.animationDelay = (i * 55) + "ms"; }
+    el.append(s);
+  });
+}
+function setWhen(t, late, isOk){
+  const w = $("when"); w.hidden = !t;
+  w.className = "when" + (late ? " late" : (isOk ? " ok" : ""));
+  $("whenI").setAttribute("href", late ? "#i-warn" : (isOk ? "#i-ok" : "#i-clock"));
+  txt("whenT", t || "");
+  $("hero").classList.toggle("late", !!late);
+}
+function setBar(a, g, m, msg, waitLabel){
+  const T = a + g + m, w = (id, v) => { $(id).hidden = v <= 0; $(id).style.width = T > 0 ? (v / T * 100) + "%" : "0%"; };
+  w("sWait", a); w("sRoute", g); w("sPark", m);
+  txt("sWaitT", waitLabel || "Attente");
+  txt("sRouteT", g ? "Trajet " + dur(g) : ""); txt("barMsg", msg || "");
+  $("bar").classList.toggle("empty", T <= 0);
+}
+
+async function appel(path, methode, payload){
+  const ecriture = !!methode && methode !== "GET";
+  try{
+    const opts = {method: methode || "GET"};
+    if (payload){
+      opts.headers = {"Content-Type": "application/json"};
+      opts.body = JSON.stringify(payload);
+    }
+    const r = await api(path, opts);
+    const data = await r.json().catch(() => null);
+    if (!r.ok || !data) throw new Error((data && data.error) || ("Erreur HTTP " + r.status));
+    D = data; recuA = Date.now();
+    $("err").style.display = "none"; setConn(true); render();
+    if (data.message) toast(data.message, data.ok === false ? "bad" : "ok", 6000);
+    return true;
+  }catch(e){
+    if (!ecriture || e instanceof TypeError){ $("err").style.display = "block"; setConn(false); }
+    if (ecriture) toast(msgErreur(e), "bad");
+    return false;
+  }
+}
+function setConn(ok){ $("conn").className = "conn" + (ok ? "" : " bad"); txt("connT", ok ? "Connecté" : "Hors ligne"); }
+
+function verifierPopUpPresence(){
+  const ev = D && D.cours_en_cours;
+  if (!ev){
+    if ($("modalPresence").classList.contains("open") && !$("presStepResult").hidden){
+      return;
+    }
+    if ($("modalPresence").classList.contains("open") && activePresenceEventId){
+      activePresenceEventId = null;
+      closeModal("modalPresence");
+    }
+    return;
+  }
+
+  if (notifiedPresenceEventId !== ev.id){
+    notifiedPresenceEventId = ev.id;
+    envoyerNotifNavigateur(ev);
+  }
+
+  if (activePresenceEventId !== ev.id){
+    activePresenceEventId = ev.id;
+    txt("presBadgeHeure", "Début " + hh(ev.debut));
+    txt("presTitre", ev.titre);
+    txt("presAdresse", ev.adresse || "Destination");
+    $("iPresBusHeure").value = ev.bus_defaut || hh(new Date());
+
+    $("presStepMain").hidden = false;
+    $("presStepRetard").hidden = true;
+    $("presBusInputBox").hidden = true;
+    $("presStepResult").hidden = true;
+    $("presErr").hidden = true;
+
+    if (!$("modalPresence").classList.contains("open")){
+      openModal("modalPresence");
+    }
+  }
+}
+
+function render(){
+  if (!D) return;
+  $("hero").classList.remove("boot");
+  const now = new Date(D.maintenant).getTime() + (Date.now() - recuA);
+  const c = D.cours, t = D.trajet;
+  const activeMode = (t && t.mode) || D.mode || "voiture";
+  const meta = MODES_META[activeMode] || MODES_META.voiture;
+  applyModeIcons(activeMode);
+
+  if (Array.isArray(D.calendriers) && D.calendriers.length){
+    // render() tourne chaque seconde : on ne reconstruit les boutons que si la liste a changé
+    const ck = JSON.stringify(D.calendriers);
+    if (ck !== calKey){ calKey = ck; mettreAJourListeCalendriers(D.calendriers); }
+  }
+
+  // Bandeau de retard actif
+  const ret = D.retard_actif;
+  if (ret){
+    $("retardBanner").style.display = "flex";
+    txt("retardBannerTitle", `En retard · ${ret.titre}`);
+    txt("retardBannerDesc", ret.resume || `Arrivée estimée à ${ret.arrivee_estimee}`);
+    txt("retardBannerBadge", ret.arrivee_estimee ? `Arrivée ~${ret.arrivee_estimee}` : "RETARD");
+  } else {
+    $("retardBanner").style.display = "none";
+  }
+
+  verifierPopUpPresence();
+
+  if (!c){
+    txt("sub", "Aucun RDV à venir nécessitant un déplacement.");
+    setBig("--:--", false); setWhen("", false, false); setBar(0, 0, 0, "Aucun trajet à planifier");
+    txt("cTitre", "-"); txt("cDebut", "-"); txt("cLieu", "-");
+    ["mNow","mDep","mPark","mCours"].forEach(i => mk(i, ""));
+    $("heroLines").hidden = true;
+    $("cardSteps").hidden = true;
+    $("fConso").hidden = true;
+    $("fEco").hidden = true;
+  } else {
+    const debut = new Date(c.debut).getTime();
+    const lieuCourt = c.adresse ? c.adresse.split(',')[0] : 'Destination';
+    const depuisTxt = (t && !t.sur_place && t.origine_label && t.origine_label !== "Domicile") ? ` (depuis ${t.origine_label})` : "";
+    txt("sub", lieuCourt + ", " + jour(c.debut) + depuisTxt);
+    txt("cTitre", c.titre); txt("cDebut", hh(debut)); txt("cLieu", c.adresse || "-");
+
+    if (t && t.sur_place){
+      const resteMin = Math.max(0, (debut - now) / 60000);
+      setBig("Sur place", true);
+      setWhen(resteMin > 0 ? "Déjà sur place · Reprise dans " + dur(resteMin) : "Déjà sur place · En cours", false, true);
+      setBar(Math.max(1, resteMin), 0, 0, "", "Sur place (" + dur(resteMin) + ")");
+      mk("mNow", "Maint. " + hh(now));
+      $("mDepI").setAttribute("href", "#i-pin");
+      mk("mDep", "Déjà sur place");
+      mk("mPark", "");
+      mk("mCours", "RDV " + hh(debut));
+
+      $("heroLines").hidden = true;
+      $("cardSteps").hidden = true;
+      $("fConso").hidden = true;
+      $("fEco").hidden = true;
+    } else if (t){
+      const depart = new Date(t.depart).getTime();
+      const arrivee = t.arrivee ? new Date(t.arrivee).getTime() : debut;
+      const avant = (depart - now) / 60000;
+      setBig(hh(depart), false);
+      if (t.is_retour){
+        setWhen(avant > 0 ? "Fin à " + hh(depart) + " · Départ dans " + dur(avant) : "Fin de journée · Départ conseillé maintenant", false, avant <= 0);
+      } else {
+        setWhen(avant > 0 ? "Départ dans " + dur(avant) : "À partir maintenant : " + dur(-avant) + " de retard", avant <= 0, false);
+      }
+      setBar(Math.max(0, avant), t.gps_min, t.marge_min);
+      mk("mNow", "Maint. " + hh(now));
+      mk("mDep", "Départ " + hh(depart));
+      mk("mPark", t.marge_min > 0 ? (t.mark_label || meta.mark) + " " + hh(debut - t.marge_min * 60000) : "");
+      mk("mCours", t.is_retour ? "Maison " + hh(arrivee) : "RDV " + hh(debut));
+
+      if (t.mode === "voiture" && t.carburant){
+        const isElec = (t.carburant.unite || "").toLowerCase().includes("kwh") || /électr/i.test(t.carburant.type || "");
+        const u100 = isElec ? "kWh/100 km" : "L/100 km";
+        const uQte = isElec ? "kWh" : "L";
+        const modeleSuffix = t.carburant.modele ? ` · ${t.carburant.modele}` : "";
+        $("fConso").hidden = false;
+        txt("tConso", `${num(t.carburant.conso_100, 1)} ${u100} · ${num(t.carburant.litres, 2)} ${uQte} (${eur(t.carburant.cout)})`);
+        txt("tConsoLbl", `Consommation moyenne (${t.carburant.type}${modeleSuffix})`);
+
+        $("fEco").hidden = false;
+        txt("tEco", eur(t.carburant.economie));
+        txt("tEcoLbl", `Coût économisé (vs ticket TC ${eur(t.carburant.ticket_ref)})`);
+      } else if (t.mode === "transit" && t.economie_tc){
+        $("fConso").hidden = true;
+        $("fEco").hidden = false;
+        txt("tEco", eur(t.economie_tc.economie));
+        txt("tEcoLbl", `Coût économisé (vs voiture ${eur(t.economie_tc.cout_voiture_ref)})`);
+      } else {
+        $("fConso").hidden = true;
+        $("fEco").hidden = true;
+      }
+
+      const lignes = t.lignes || [];
+      if (lignes.length > 0){
+        $("heroLines").hidden = false;
+        const lk = JSON.stringify(lignes);
+        if (lk !== linesKey){
+          linesKey = lk;
+          $("heroLinesList").innerHTML = lignes.map((lg, idx) => {
+            const v = legVisual(lg.type);
+            const sep = idx < lignes.length - 1 ? `<span class="line-sep">→</span>` : "";
+            return `<span class="line-pill ${v.cls}">${ico(v.icon)}<span>${esc(lg.label)}</span></span>${sep}`;
+          }).join("");
+        }
+      } else {
+        $("heroLines").hidden = true;
+      }
+
+      const etapes = t.etapes || [];
+      const skSteps = JSON.stringify(etapes);
+      if (etapes.length > 0){
+        $("cardSteps").hidden = false;
+        if (skSteps !== stepsKey){
+          stepsKey = skSteps;
+          $("stepsList").innerHTML = etapes.map(st => {
+            const v = legVisual(st.type);
+            const dirTxt = st.direction ? ` · dir. ${esc(st.direction)}` : "";
+            const horaires = (st.depart && st.arrivee) ? `${esc(st.depart)} → ${esc(st.arrivee)} (${dur(st.duree_min)})` : dur(st.duree_min);
+            return `<li class="step-item">
+              <span class="step-badge ${v.cls}">${ico(v.icon)}<span>${esc(st.ligne)}</span></span>
+              <div class="step-body">
+                <div class="step-head"><span>${esc(st.de)} → ${esc(st.a)}</span><span class="step-time">${horaires}</span></div>
+                <div class="step-sub">${esc(st.detail)}${dirTxt}</div>
+              </div>
+            </li>`;
+          }).join("");
+        }
+      } else {
+        $("cardSteps").hidden = true;
+      }
+    } else {
+      setBig(hh(debut), false); setWhen("Début dans " + dur((debut - now) / 60000), false, false); setBar(0, 0, 0, "Calcul du trajet en cours");
+      ["mNow","mDep","mPark","mCours"].forEach(i => mk(i, ""));
+      $("heroLines").hidden = true;
+      $("cardSteps").hidden = true;
+      $("fConso").hidden = true;
+      $("fEco").hidden = true;
+    }
+  }
+  txt("cSync", D.derniere_synchro ? hh(D.derniere_synchro) : "pas encore");
+  if (t && t.sur_place){
+    $("tEtatI").setAttribute("href", "#i-pin");
+    txt("tEtat", "📍 Déjà sur place (0 min)");
+    $("tEtatTile").className = "tile ok";
+  } else {
+    txt("tEtat", t ? t.etat + " (" + dur(t.gps_min) + ")" : "En attente");
+    $("tEtatTile").className = "tile " + (t ? etatTon(t.etat) : "");
+  }
+  txt("tMeteo", t ? t.meteo : "-"); $("tMeteoI").setAttribute("href", "#i-" + meteoIcon(t && t.meteo));
+  txt("tMesure", t ? hh(t.mesure_a) : "-");
+
+  const items = (t && t.sur_place) ? [
+    ["on", "Déjà sur place (aucun trajet requis)"],
+    ["on", "Alerte départ désactivée pour ce créneau"]
+  ] : [
+    c && D.surveillance_des && now < new Date(D.surveillance_des).getTime() ? ["", "Surveillance en veille (H-5h)"] : ["on", "Recherche d’itinéraire active"],
+    D.planifie ? ["on", "Envoyé vers iPhone"] : ["", "Événement envoyé à H-2h"]
+  ];
+  const sk = JSON.stringify(items);
+  if (sk !== statusKey){ statusKey = sk;
+    $("status").innerHTML = items.map(i => `<li><span class="dot ${i[0]}"></span><span>${i[1]}</span></li>`).join(""); }
+
+  const logs = (D.logs || []).slice(0, 10), ids = logs.map(l => l.t + "|" + l.msg);
+  if (!logsVus || ids.join("\n") !== [...logsVus].join("\n")){
+    $("log").innerHTML = "";
+    if (!logs.length){ const li = document.createElement("li"); li.className = "empty"; li.textContent = "Aucune activité pour le moment."; $("log").append(li); }
+    logs.forEach((l, i) => {
+      const li = document.createElement("li"), b = document.createElement("b"), s = document.createElement("span");
+      b.textContent = hh(l.t); s.textContent = l.msg; li.append(b, s);
+      if (logsVus && !logsVus.has(ids[i])) li.className = "new";
+      $("log").append(li);
+    });
+    logsVus = new Set(ids);
+  }
+
+  if (D.sante) {
+    const appB = (id, info) => { const el = $(id); el.textContent = info.msg; el.className = info.ok === true ? "badge ok" : info.ok === false ? "badge ko" : "badge wait"; };
+    appB("hIcloud", D.sante.icloud); appB("hWaze", D.sante.waze); appB("hPlan", D.sante.planning);
+  }
+}
+
+// ==========================================
+// GESTION DES RÉPONSES DU POP-UP DE PRÉSENCE
+// ==========================================
+async function envoyerConfirmationPresence(payload, btnSource){
+  const errBox = $("presErr");
+  errBox.hidden = true;
+  if (btnSource){
+    btnSource.disabled = true;
+    btnSource.classList.add("loading");
+  }
+  try {
+    const r = await api("/presence/confirm", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Object.assign({ event_id: activePresenceEventId }, payload))
+    });
+    const res = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(res.error || "Erreur de confirmation");
+
+    D = res.state;
+    recuA = Date.now();
+    activePresenceEventId = null;
+
+    if (payload.statut === "retard" && res.confirmation){
+      $("presStepMain").hidden = true;
+      $("presStepRetard").hidden = true;
+      $("presStepResult").hidden = false;
+      txt("presEtaHeure", res.confirmation.arrivee_estimee || "--:--");
+      txt("presEtaResume", res.confirmation.resume || "Retard enregistré");
+      txt("presEtaDetail", res.confirmation.detail || "");
+      render();
+    } else {
+      closeModal("modalPresence");
+      render();
+    }
+  } catch (e) {
+    errBox.textContent = msgErreur(e);
+    errBox.hidden = false;
+  } finally {
+    if (btnSource){
+      btnSource.disabled = false;
+      btnSource.classList.remove("loading");
+    }
+  }
+}
+
+$("bPresOui").addEventListener("click", e => envoyerConfirmationPresence({ statut: "oui" }, e.currentTarget));
+$("bPresNon").addEventListener("click", e => envoyerConfirmationPresence({ statut: "non" }, e.currentTarget));
+
+$("bPresRetard").addEventListener("click", () => {
+  $("presStepMain").hidden = true;
+  $("presStepRetard").hidden = false;
+  $("presBusInputBox").hidden = true;
+  $("presErr").hidden = true;
+});
+
+$("bRetardRetour").addEventListener("click", () => {
+  $("presStepRetard").hidden = true;
+  $("presStepMain").hidden = false;
+  $("presErr").hidden = true;
+});
+
+$("bRetardChezMoi").addEventListener("click", e => {
+  envoyerConfirmationPresence({ statut: "retard", retard_lieu: "chez_moi" }, e.currentTarget);
+});
+
+$("bRetardBusChoice").addEventListener("click", () => {
+  $("presBusInputBox").hidden = false;
+  $("iPresBusHeure").focus();
+});
+
+$("bValiderBus").addEventListener("click", e => {
+  const busHeure = $("iPresBusHeure").value;
+  if (!busHeure){
+    $("presErr").textContent = "Indique l’heure du bus.";
+    $("presErr").hidden = false;
+    return;
+  }
+  envoyerConfirmationPresence({ statut: "retard", retard_lieu: "dans_le_bus", bus_heure: busHeure }, e.currentTarget);
+});
+
+$("bPresFermer").addEventListener("click", () => closeModal("modalPresence"));
+
+// ---------- Changement instantané du mode de transport ----------
+document.querySelectorAll(".mode-btn").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const mode = btn.dataset.mode;
+    applyModeIcons(mode);
+    document.querySelectorAll(".mode-btn").forEach(b => b.disabled = true);
+    const ok = await appel("/mode", "POST", { mode });
+    if (!ok) applyModeIcons((D && D.trajet && D.trajet.mode) || (D && D.mode) || "voiture");
+    document.querySelectorAll(".mode-btn").forEach(b => b.disabled = false);
+  });
+});
+
+async function action(bouton, path, msgOk){
+  bouton.disabled = true; bouton.classList.add("loading");
+  const ok = await appel(path, "POST");
+  if (ok && msgOk && !(D && D.message)) toast(msgOk, "ok");
+  bouton.disabled = false; bouton.classList.remove("loading");
+}
+$("bSync").addEventListener("click", e => action(e.currentTarget, "/synchroniser", "Agenda Apple synchronisé."));
+$("bSyncHP").addEventListener("click", e => action(e.currentTarget, "/sync_hp"));
+$("bVerif").addEventListener("click", e => action(e.currentTarget, "/verifier", "Trajet recalculé."));
+
+$("bCsv").addEventListener("click", () => $("fCsv").click());
+$("fCsv").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const fd = new FormData();
+  fd.append("csv", file);
+  const btn = $("bCsv"), orig = btn.innerHTML;
+  btn.disabled = true; btn.classList.add("loading");
+  btn.innerHTML = ico("sync") + "Import en cours…";
+  try {
+    const r = await api("/upload_csv", { method: "POST", body: fd });
+    const res = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(res.error || ("Import impossible (HTTP " + r.status + ")"));
+    D = res; recuA = Date.now(); render();
+    toast(res.message || "Planning importé.", res.ok === false ? "bad" : "ok", 8000);
+  } catch (err) {
+    toast(msgErreur(err), "bad", 8000);
+  } finally {
+    btn.disabled = false; btn.classList.remove("loading"); btn.innerHTML = orig;
+    e.target.value = "";
+  }
+});
+
+// ---------- Thème ----------
+function setTheme(t, save){
+  document.documentElement.dataset.theme = t; $("themeI").setAttribute("href", t === "dark" ? "#i-sun" : "#i-moon");
+  $("bTheme").setAttribute("aria-label", t === "dark" ? "Passer au thème clair" : "Passer au thème sombre");
+  if (save) try{ localStorage.setItem("theme", t); }catch(e){}
+}
+setTheme(document.documentElement.dataset.theme, false);
+$("bTheme").addEventListener("click", () => {
+  const h = document.documentElement; h.classList.add("theming");
+  setTheme(h.dataset.theme === "dark" ? "light" : "dark", true); setTimeout(() => h.classList.remove("theming"), 400);
+});
+
+// ---------- Modales ----------
+let lastFocus = null;
+function openModal(id){
+  const m = $(id); lastFocus = document.activeElement; m.classList.add("open"); m.setAttribute("aria-hidden", "false"); document.body.classList.add("lock");
+  setTimeout(() => { const f = m.querySelector("input,.radio-card,.modal .btn"); if (f) f.focus(); }, 60);
+}
+function closeModal(id){
+  $(id).classList.remove("open"); $(id).setAttribute("aria-hidden", "true");
+  if (!document.querySelector(".modal-overlay.open")) document.body.classList.remove("lock");
+  if (lastFocus) lastFocus.focus();
+}
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closeModal(b.dataset.close)));
+document.querySelectorAll(".modal-overlay").forEach(o => o.addEventListener("mousedown", e => {
+  if (e.target === o && o.id !== "modalPresence") closeModal(o.id);
+}));
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape"){
+    const o = document.querySelector(".modal-overlay.open");
+    if (o && o.id !== "modalPresence") closeModal(o.id);
+  }
+});
+$("bSante").addEventListener("click", () => openModal("modalSante"));
+
+// ==========================================
+// SÉLECTEUR DYNAMIQUE DE CALENDRIERS ICLOUD
+// ==========================================
+function couleurParDefautCalendrier(nom){
+  const n = (nom || "").toLowerCase();
+  if (n.includes("personnel")) return "#32ADE6";
+  if (n.includes("travail")) return "#FF2D55";
+  if (n.includes("cours")) return "#FF9500";
+  if (n.includes("muscu")) return "#34C759";
+  if (n.includes("sorti")) return "#FFCC00";
+  if (n.includes("anniv")) return "#A2845E";
+  if (n.includes("rendez")) return "#FF2D95";
+  return "#4DB6C9";
+}
+
+function normaliserCalendriers(raw){
+  const arr = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.calendars) ? raw.calendars : []);
+  return arr.map(item => {
+    if (typeof item === "string"){
+      return { name: item.trim(), color: couleurParDefautCalendrier(item) };
+    }
+    if (!item || typeof item !== "object") return null;
+    const name = (item.name || item.nom || item.titre || "").trim();
+    if (!name || /rappels?\s*programm/i.test(name)) return null;
+    const color = (item.color || item.couleur || "").trim() || couleurParDefautCalendrier(name);
+    return { name, color, url: item.url || item.href || "" };
+  }).filter(Boolean);
+}
+
+function renderCalendarChoices(){
+  const box = $("calGroup");
+  box.innerHTML = "";
+  if (!icloudCalendars.length) icloudCalendars = DEFAULT_CALENDARS;
+
+  if (!icloudCalendars.some(c => c.name === selectedCalendar)){
+    selectedCalendar = icloudCalendars[0].name;
+  }
+
+  icloudCalendars.forEach(cal => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    const active = cal.name === selectedCalendar;
+    btn.className = "cal-btn" + (active ? " selected" : "");
+    btn.dataset.cal = cal.name;
+    btn.style.setProperty("--cal-c", cal.color || "#4DB6C9");
+    btn.setAttribute("role", "radio");
+    btn.setAttribute("aria-checked", active);
+
+    const dot = document.createElement("span");
+    dot.className = "cal-dot";
+    const label = document.createElement("span");
+    label.textContent = cal.name;
+
+    btn.append(dot, label);
+    btn.addEventListener("click", () => {
+      selectedCalendar = cal.name;
+      try { localStorage.setItem("last_calendar", selectedCalendar); } catch (e) {}
+      renderCalendarChoices();
+    });
+    box.appendChild(btn);
+  });
+}
+
+function mettreAJourListeCalendriers(raw){
+  const norm = normaliserCalendriers(raw);
+  if (!norm.length) return;
+  icloudCalendars = norm;
+  try { localStorage.setItem("icloud_calendars", JSON.stringify(icloudCalendars)); } catch (e) {}
+  renderCalendarChoices();
+}
+
+async function rafraichirCalendriersIcloud(forceRefresh){
+  const btn = $("bRefreshCals");
+  if (btn){
+    btn.disabled = true;
+    btn.classList.add("loading");
+  }
+  try {
+    const r = await api(forceRefresh ? "/calendars?refresh=1" : "/calendars");
+    if (r.ok){
+      const data = await r.json();
+      mettreAJourListeCalendriers(data);
+    }
+  } catch (e) {}
+  if (btn){
+    btn.disabled = false;
+    btn.classList.remove("loading");
+  }
+}
+
+$("bRefreshCals").addEventListener("click", () => rafraichirCalendriersIcloud(true));
+
+// ==========================================
+// AJOUT D'ÉVÉNEMENT DIRECT DANS LE CALENDRIER
+// ==========================================
+function setImportance(prio){
+  selectedImportance = prio;
+  document.querySelectorAll("#prioGroup .prio-btn").forEach(b => {
+    b.classList.toggle("selected", b.dataset.prio === prio);
+  });
+}
+document.querySelectorAll("#prioGroup .prio-btn").forEach(b => {
+  b.addEventListener("click", () => setImportance(b.dataset.prio));
+});
+
+function setEvMode(mode){
+  selectedEvMode = mode || "";
+  document.querySelectorAll("#evModeGroup .chip").forEach(b => {
+    const on = b.dataset.mode === selectedEvMode;
+    b.classList.toggle("selected", on);
+    b.setAttribute("aria-checked", on);
+  });
+}
+document.querySelectorAll("#evModeGroup .chip").forEach(b => b.addEventListener("click", () => setEvMode(b.dataset.mode)));
+
+const enMinutes = v => { const [h, m] = (v || "").split(":").map(Number); return Number.isFinite(h) ? h * 60 + (m || 0) : null; };
+function majLendemain(){
+  const d = enMinutes($("iEvDebut").value), f = enMinutes($("iEvFin").value);
+  $("evLendemain").hidden = !(d !== null && f !== null && f < d);
+}
+// Changer l'heure de début décale la fin en gardant la durée (comme Calendrier sur iPhone)
+$("iEvDebut").addEventListener("change", () => {
+  const d = enMinutes($("iEvDebut").value);
+  if (d === null) return;
+  const f = (d + evDureeMin) % 1440;
+  $("iEvFin").value = pad(Math.floor(f / 60)) + ":" + pad(f % 60);
+  majLendemain();
+});
+$("iEvFin").addEventListener("change", () => {
+  const d = enMinutes($("iEvDebut").value), f = enMinutes($("iEvFin").value);
+  if (d !== null && f !== null && f !== d) evDureeMin = f > d ? f - d : f + 1440 - d;
+  majLendemain();
+});
+
+$("bNewEvent").addEventListener("click", async () => {
+  $("evErr").hidden = true;
+  ["iEvTitre", "iEvLieu", "iEvAvecQui", "iEvNotes"].forEach(i => { $(i).value = ""; });
+  setImportance("normale");
+  setEvMode("");
+
+  renderCalendarChoices();
+  rafraichirCalendriersIcloud(false);
+
+  // Prochaine heure pleine : à 23 h 20, on propose demain 00:00 (avant : aujourd'hui 00:00, déjà passé)
+  const debut = new Date(); debut.setMinutes(0, 0, 0); debut.setHours(debut.getHours() + 1);
+  const fin = new Date(debut.getTime() + 3600000);
+  evDureeMin = 60;
+  $("iEvDate").value = `${debut.getFullYear()}-${pad(debut.getMonth() + 1)}-${pad(debut.getDate())}`;
+  $("iEvDebut").value = `${pad(debut.getHours())}:00`;
+  $("iEvFin").value = `${pad(fin.getHours())}:00`;
+  majLendemain();
+
+  try {
+    const locs = await (await api("/settings/locations")).json();
+    const dl = $("dlLocations");
+    dl.innerHTML = "";
+    const entries = [];
+    if (locs.fixes?.ecole) entries.push(["École", locs.fixes.ecole]);
+    if (locs.fixes?.travail) entries.push(["Bureau", locs.fixes.travail]);
+    if (locs.fixes?.home) entries.push(["Domicile", locs.fixes.home]);
+    Object.entries(locs.custom || {}).forEach(([k, v]) => { if (v) entries.push([k, v]); });
+    entries.forEach(([label, addr]) => {
+      const opt = document.createElement("option");
+      opt.value = addr;
+      opt.label = label;
+      dl.appendChild(opt);
+    });
+  } catch (e) {}
+
+  openModal("modalNewEvent");
+});
+
+$("formNewEvent").addEventListener("submit", async e => {
+  e.preventDefault();
+  const errBox = $("evErr");
+  errBox.hidden = true;
+
+  const calObj = icloudCalendars.find(c => c.name === selectedCalendar) || icloudCalendars[0];
+
+  const payload = {
+    titre: $("iEvTitre").value.trim(),
+    calendrier: calObj ? calObj.name : selectedCalendar,
+    calendrier_url: calObj?.url || "",
+    lieu: $("iEvLieu").value.trim(),
+    avec_qui: $("iEvAvecQui").value.trim(),
+    date: $("iEvDate").value,
+    heure_debut: $("iEvDebut").value,
+    heure_fin: $("iEvFin").value,
+    importance: selectedImportance,
+    mode_trajet: selectedEvMode,
+    description: $("iEvNotes").value.trim()
+  };
+
+  if (!payload.titre || !payload.date || !payload.heure_debut || !payload.heure_fin) {
+    errBox.textContent = "Renseigne au minimum le nom de l’événement, la date et les horaires.";
+    errBox.hidden = false;
+    return;
+  }
+
+  const btn = $("bCreateEvent");
+  const orig = btn.innerHTML;
+  btn.disabled = true;
+  btn.classList.add("loading");
+  btn.innerHTML = ico("sync") + "Ajout au calendrier…";
+
+  try {
+    const r = await api("/events/create", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const res = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      throw new Error(res.error || "Erreur lors de l’ajout au calendrier");
+    }
+    D = res;
+    recuA = Date.now();
+    render();
+    closeModal("modalNewEvent");
+    toast(res.message || "Événement ajouté au calendrier.", "ok", 6000);
+    // L'agent resynchronise en arrière-plan : on récupère le nouvel état un peu après
+    setTimeout(() => appel("/state"), 4000);
+    setTimeout(() => appel("/state"), 12000);
+  } catch (err) {
+    errBox.textContent = msgErreur(err);
+    errBox.hidden = false;
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove("loading");
+    btn.innerHTML = orig;
+  }
+});
+
+// ==========================================
+// VÉHICULES (voitures.json), CONDUITE & CONSO
+// ==========================================
+function normaliserMotorisation(raw){
+  const s = (raw || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  if (s.includes("electr")) return "electrique";
+  if (s.includes("e85") || s.includes("ethanol")) return "e85";
+  if (s.includes("hybrid")) return "hybride";
+  if (s.includes("diesel") || s.includes("gazole")) return "gazole";
+  return "essence";
+}
+
+function normaliserVehiculeItem(v){
+  if (!v || typeof v !== "object") return null;
+  let label = v.label || "";
+  if (!label){
+    const base = [v.marque, v.modele, v.version].filter(Boolean).join(" ").trim();
+    const periode = v.annee_debut ? ` (${v.annee_debut}–${v.annee_fin || "actuel"})` : "";
+    label = (base + periode).trim();
+  }
+  if (!label) return null;
+
+  const carburant = normaliserMotorisation(v.carburant || v.motorisation);
+  const unite = v.unite || (carburant === "electrique" ? "kWh/100km" : "L/100km");
+  const cObj = (v.consommation && typeof v.consommation === "object") ? v.consommation : null;
+  const stdVal = parseFloat(cObj?.classique ?? cObj?.standard ?? v.conso ?? v.consommation_homologuee_mixte) || 6.2;
+  const ecoVal = parseFloat(cObj?.economique) || +(stdVal * STYLE_COEFFS.economique).toFixed(1);
+  const sptVal = parseFloat(cObj?.sportive) || +(stdVal * STYLE_COEFFS.sportive).toFixed(1);
+
+  return {
+    label,
+    carburant,
+    unite,
+    segment: v.segment || "",
+    norme: v.norme_homologation || "",
+    homologuee: v.consommation_homologuee_mixte ?? null,
+    conso: stdVal,
+    consommation: {
+      economique: ecoVal,
+      standard: stdVal,
+      sportive: sptVal
+    }
+  };
+}
+
+function updateFuelUnitLabels(fuel){
+  const isElec = fuel === "electrique";
+  txt("lblConso100", isElec ? "Conso moyenne (kWh / 100 km)" : "Conso moyenne (L / 100 km)");
+  txt("lblFuelPrice", isElec ? "Prix électricité (€ / kWh)" : "Prix carburant (€ / L)");
+}
+
+function afficherFicheVehicule(v){
+  const box = $("carSpecsHint");
+  if (!v){
+    box.hidden = true;
+    box.innerHTML = "";
+    txt("lblStyleEco", "-13 % conso");
+    txt("lblStyleStd", "Conso mixte");
+    txt("lblStyleSpt", "+30 % conso");
+    return;
+  }
+  const u = v.unite || (v.carburant === "electrique" ? "kWh/100km" : "L/100km");
+  const metaParts = [v.segment, v.norme ? `Norme ${v.norme}` : "", v.homologuee ? `Homol. ${num(v.homologuee, 1)} ${u}` : ""].filter(Boolean);
+  txt("lblStyleEco", `${num(v.consommation.economique, 1)} ${u}`);
+  txt("lblStyleStd", `${num(v.consommation.standard, 1)} ${u}`);
+  txt("lblStyleSpt", `${num(v.consommation.sportive, 1)} ${u}`);
+
+  box.innerHTML = `
+    <div class="car-specs-head">
+      <span>${esc(v.label)}</span>
+      <span>${esc(metaParts.join(" · "))}</span>
+    </div>
+    <div class="car-specs-grid">
+      <span>Éco : <b>${num(v.consommation.economique, 1)} ${u}</b></span>
+      <span>Classique : <b>${num(v.consommation.standard, 1)} ${u}</b></span>
+      <span>Sportive : <b>${num(v.consommation.sportive, 1)} ${u}</b></span>
+    </div>
+  `;
+  box.hidden = false;
+}
+
+async function chargerVehicules(){
+  if (vehiculesList !== null) return;
+  try {
+    const r = await api("/vehicules", { cache: "default" });
+    if (!r.ok) throw new Error(r.status);
+    const raw = await r.json();
+    const arr = Array.isArray(raw) ? raw : (raw.vehicules || []);
+    vehiculesList = arr.map(normaliserVehiculeItem).filter(Boolean);
+    vehiculesMap.clear();
+    vehiculesList.forEach(v => {
+      vehiculesMap.set(v.label.toLowerCase(), v);
+    });
+    const currentVal = $("iCarModel").value.trim();
+    filtrerDatalistVehicules(currentVal);
+    if (currentVal){
+      const match = vehiculesMap.get(currentVal.toLowerCase());
+      if (match){
+        selectedVehicleConsos = match.consommation;
+        afficherFicheVehicule(match);
+      }
+    }
+  } catch (e) {
+    vehiculesList = [];
+  }
+}
+
+function filtrerDatalistVehicules(query){
+  const dl = $("dlVehicules");
+  dl.innerHTML = "";
+  if (!vehiculesList || !vehiculesList.length) return;
+  const q = (query || "").trim().toLowerCase();
+  const terms = q.split(/\s+/).filter(Boolean);
+  let count = 0;
+  for (const v of vehiculesList){
+    const hay = v.label.toLowerCase();
+    if (terms.length === 0 || terms.every(t => hay.includes(t))){
+      const opt = document.createElement("option");
+      opt.value = v.label;
+      dl.appendChild(opt);
+      if (++count >= 60) break;
+    }
+  }
+}
+
+function recalculerConsoDepuisBase(){
+  if (selectedVehicleConsos && selectedVehicleConsos[selectedDrivingStyle] != null){
+    $("iConso100").value = selectedVehicleConsos[selectedDrivingStyle];
+    return;
+  }
+  const coeff = STYLE_COEFFS[selectedDrivingStyle] || 1.0;
+  const val = Math.max(0.5, +(baseConso100 * coeff).toFixed(1));
+  $("iConso100").value = val;
+}
+
+function setDrivingStyle(style, recalc){
+  selectedDrivingStyle = STYLE_COEFFS[style] ? style : "standard";
+  document.querySelectorAll("#styleGroup .style-btn").forEach(b => {
+    const active = b.dataset.style === selectedDrivingStyle;
+    b.classList.toggle("selected", active);
+    b.setAttribute("aria-checked", active);
+  });
+  if (recalc) recalculerConsoDepuisBase();
+}
+
+document.querySelectorAll("#styleGroup .style-btn").forEach(b => {
+  b.addEventListener("click", () => setDrivingStyle(b.dataset.style, true));
+});
+
+$("iCarModel").addEventListener("input", e => {
+  const val = e.target.value;
+  $("bClearCar").hidden = !val;
+  filtrerDatalistVehicules(val);
+
+  const match = vehiculesMap.get(val.trim().toLowerCase());
+  if (match){
+    const prevFuel = $("sFuelType").value;
+    if (match.carburant && $("sFuelType").querySelector(`option[value="${match.carburant}"]`)){
+      $("sFuelType").value = match.carburant;
+      updateFuelUnitLabels(match.carburant);
+      if (prevFuel !== match.carburant || match.carburant === "electrique"){
+        $("iFuelPrice").value = FUEL_PRICES_DEF[match.carburant] ?? 1.75;
+      }
+    }
+    selectedVehicleConsos = match.consommation;
+    baseConso100 = match.consommation.standard;
+    recalculerConsoDepuisBase();
+    afficherFicheVehicule(match);
+  } else {
+    selectedVehicleConsos = null;
+    afficherFicheVehicule(null);
+  }
+});
+
+$("bClearCar").addEventListener("click", () => {
+  $("iCarModel").value = "";
+  $("bClearCar").hidden = true;
+  selectedVehicleConsos = null;
+  afficherFicheVehicule(null);
+  filtrerDatalistVehicules("");
+  $("iCarModel").focus();
+});
+
+$("iConso100").addEventListener("input", e => {
+  const typed = parseFloat(e.target.value);
+  if (typed > 0){
+    selectedVehicleConsos = null;
+    const coeff = STYLE_COEFFS[selectedDrivingStyle] || 1.0;
+    baseConso100 = +(typed / coeff).toFixed(2);
+  }
+});
+
+function selectModalMode(mode){
+  selectedModalMode = mode;
+  document.querySelectorAll("#modeRadioList .radio-card").forEach(card => {
+    card.classList.toggle("selected", card.dataset.mode === mode);
+  });
+  $("iMargeMode").value = modalMarges[mode] ?? 10;
+}
+document.querySelectorAll("#modeRadioList .radio-card").forEach(card => {
+  card.addEventListener("click", () => {
+    modalMarges[selectedModalMode] = Math.max(0, parseInt($("iMargeMode").value, 10) || 0);
+    selectModalMode(card.dataset.mode);
+  });
+});
+
+$("sFuelType").addEventListener("change", e => {
+  const fuel = e.target.value;
+  updateFuelUnitLabels(fuel);
+  $("iFuelPrice").value = FUEL_PRICES_DEF[fuel] ?? 1.75;
+  if (!$("iCarModel").value.trim()){
+    selectedVehicleConsos = null;
+    const defConso = fuel === "electrique" ? 16.0 : fuel === "gazole" ? 5.5 : fuel === "hybride" ? 4.9 : fuel === "e85" ? 7.4 : 6.2;
+    baseConso100 = defConso;
+    recalculerConsoDepuisBase();
+  }
+});
+
+// ==========================================
+// PARAMÈTRES
+// ==========================================
+function majChampMotDePasse(enregistre){
+  $("iApplePass").value = "";
+  $("iApplePass").placeholder = enregistre ? "•••• enregistré" : "xxxx-xxxx-xxxx-xxxx";
+  $("applePassHint").hidden = !enregistre;
+}
+
+$("bSettings").addEventListener("click", async () => {
+  const bouton = $("bSettings");
+  bouton.disabled = true;
+  try{
+    const pVehicules = chargerVehicules();
+    // Les 3 lectures partent en parallèle (avant : l'une après l'autre)
+    const [acc, locs, modesCfg] = await Promise.all(["/settings/accounts", "/settings/locations", "/settings/modes"].map(
+      p => api(p).then(r => { if (!r.ok) throw new Error("Erreur HTTP " + r.status); return r.json(); })
+    ));
+    // Le mot de passe Apple n'est plus jamais renvoyé au navigateur : champ vide = inchangé
+    $("iAppleUser").value = acc.apple_user || "";
+    majChampMotDePasse(!!acc.apple_pass_set);
+    $("iTomTom").value = acc.tomtom_key || ""; $("iHp").value = acc.hp_url || "";
+
+    $("iLocHome").value = locs.fixes.home || ""; $("iLocEcole").value = locs.fixes.ecole || ""; $("iLocTravail").value = locs.fixes.travail || "";
+    customLocations = locs.custom || {}; renderCustomLocs();
+
+    modalMarges = Object.assign({}, modalMarges, modesCfg.marges || {});
+    selectModalMode(modesCfg.active_mode || modesCfg.default_mode || "voiture");
+
+    const savedCar = modesCfg.car_model || "";
+    $("iCarModel").value = savedCar;
+    $("bClearCar").hidden = !savedCar;
+    filtrerDatalistVehicules(savedCar);
+
+    const savedFuel = modesCfg.fuel_type || "essence";
+    $("sFuelType").value = savedFuel;
+    updateFuelUnitLabels(savedFuel);
+
+    const savedStyle = modesCfg.driving_style || "standard";
+    const savedConso = parseFloat(modesCfg.conso_100) || 6.2;
+    baseConso100 = parseFloat(modesCfg.conso_base) || +(savedConso / (STYLE_COEFFS[savedStyle] || 1.0)).toFixed(2);
+
+    const match = savedCar ? vehiculesMap.get(savedCar.trim().toLowerCase()) : null;
+    if (match){
+      selectedVehicleConsos = match.consommation;
+      afficherFicheVehicule(match);
+    } else {
+      selectedVehicleConsos = null;
+      afficherFicheVehicule(null);
+    }
+
+    setDrivingStyle(savedStyle, false);
+
+    $("iConso100").value = savedConso;
+    $("iFuelPrice").value = modesCfg.fuel_price ?? (FUEL_PRICES_DEF[savedFuel] ?? 1.75);
+    $("iTcCost").value = modesCfg.tc_cost ?? 0;
+    $("iTcTicketRef").value = modesCfg.tc_ticket_ref ?? 1.90;
+
+    openModal("modalSettings");
+    // Le catalogue de véhicules arrive parfois après : on affiche la fiche dès qu'il est chargé
+    pVehicules.then(() => {
+      const m = vehiculesMap.get($("iCarModel").value.trim().toLowerCase());
+      if (m){ selectedVehicleConsos = m.consommation; afficherFicheVehicule(m); }
+    });
+  }catch(e){ toast("Impossible de charger les paramètres : " + msgErreur(e), "bad"); }
+  finally { bouton.disabled = false; }
+});
+
+function setTab(tab){
+  const tabs = { accounts: ["tAccounts", "vAccounts"], locations: ["tLocations", "vLocations"], modes: ["tModes", "vModes"] };
+  Object.entries(tabs).forEach(([k, [btnId, viewId]]) => {
+    const active = k === tab;
+    $(btnId).classList.toggle("active", active);
+    $(btnId).setAttribute("aria-selected", active);
+    $(viewId).hidden = !active;
+  });
+}
+$("tAccounts").addEventListener("click", () => setTab("accounts"));
+$("tLocations").addEventListener("click", () => setTab("locations"));
+$("tModes").addEventListener("click", () => setTab("modes"));
+
+async function enregistrer(btn, path, payload){
+  const orig = btn.innerHTML, set = (c, i, t) => { btn.className = "btn " + c; btn.innerHTML = ico(i) + t; };
+  btn.disabled = true; set("ok loading", "sync", "Sauvegarde…");
+  let ok = false;
+  try{
+    const r = await api(path, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
+    const res = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(res.error || ("Erreur HTTP " + r.status));
+    ok = true;
+    btn.classList.remove("loading"); set("ok", "ok", "Enregistré !");
+    setTimeout(() => appel("/state"), 2500);
+  }catch(e){ set("bad", "alert", "Échec de l’enregistrement"); toast(msgErreur(e), "bad"); }
+  setTimeout(() => { btn.className = "btn ok"; btn.innerHTML = orig; btn.disabled = false; }, 2000);
+  return ok;
+}
+$("bSaveAccounts").addEventListener("click", async e => {
+  const nouveauMdp = $("iApplePass").value.trim();
+  const ok = await enregistrer(e.currentTarget, "/settings/accounts", {
+    apple_user: $("iAppleUser").value.trim(), apple_pass: nouveauMdp,
+    tomtom_key: $("iTomTom").value.trim(), hp_url: $("iHp").value.trim()
+  });
+  if (ok && nouveauMdp) majChampMotDePasse(true);
+});
+
+function renderCustomLocs(){
+  const box = $("customLocsContainer"); box.innerHTML = "";
+  Object.entries(customLocations).forEach(([key, addr]) => {
+    const row = document.createElement("div"); row.className = "custom-loc-row";
+    const k = document.createElement("div"), a = document.createElement("div"), del = document.createElement("button");
+    k.className = "k"; k.textContent = key; a.className = "a"; a.textContent = addr; a.title = addr;
+    del.type = "button"; del.className = "btn alt"; del.style.cssText = "padding:6px 8px;color:var(--late);border-color:var(--late)";
+    del.setAttribute("aria-label", "Supprimer " + key); del.innerHTML = ico("x");
+    del.addEventListener("click", () => { delete customLocations[key]; renderCustomLocs(); });
+    row.append(k, a, del); box.append(row);
+  });
+}
+function ajouterLoc(){
+  const k = $("iNewKey").value.trim(), a = $("iNewAddr").value.trim();
+  if (k && a){ customLocations[k] = a; renderCustomLocs(); $("iNewKey").value = ""; $("iNewAddr").value = ""; $("iNewKey").focus(); }
+}
+$("bAddLoc").addEventListener("click", ajouterLoc);
+["iNewKey","iNewAddr"].forEach(i => $(i).addEventListener("keydown", e => { if (e.key === "Enter") ajouterLoc(); }));
+
+$("bSaveLocations").addEventListener("click", e => enregistrer(e.currentTarget, "/settings/locations", {
+  fixes: { home: $("iLocHome").value.trim(), ecole: $("iLocEcole").value.trim(), travail: $("iLocTravail").value.trim() },
+  custom: customLocations
+}));
+
+$("bSaveModes").addEventListener("click", e => {
+  modalMarges[selectedModalMode] = Math.max(0, parseInt($("iMargeMode").value, 10) || 0);
+  const consoFinal = Math.max(0.1, parseFloat($("iConso100").value) || 6.2);
+  const fuelType = $("sFuelType").value;
+  enregistrer(e.currentTarget, "/settings/modes", {
+    default_mode: selectedModalMode,
+    marges: modalMarges,
+    car_model: $("iCarModel").value.trim(),
+    driving_style: selectedDrivingStyle,
+    conso_base: baseConso100,
+    fuel_type: fuelType,
+    unite: fuelType === "electrique" ? "kWh/100km" : "L/100km",
+    conso_100: consoFinal,
+    fuel_price: Math.max(0.05, parseFloat($("iFuelPrice").value) || 1.75),
+    tc_cost: Math.max(0, parseFloat($("iTcCost").value) || 0),
+    tc_ticket_ref: Math.max(0, parseFloat($("iTcTicketRef").value) || 1.90)
+  });
+});
+
+appel("/state");
+// Onglet en arrière-plan : pas d'interrogation inutile, mise à jour immédiate au retour
+setInterval(() => { if (!document.hidden) appel("/state"); }, 10000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) appel("/state"); });
+setInterval(render, 1000);
+</script>
+</body>
+</html>

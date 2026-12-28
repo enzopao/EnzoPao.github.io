@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Versions consultables | Projets · Enzo Paolini Bouillé</title>
+    <meta name="description" content="Les versions successives d'agent-home et de CloudOS, consultables en ligne dans des démos interactives aux données fictives. Projets personnels d'Enzo Paolini Bouillé.">
+    <meta name="theme-color" content="#020617">
+    <link rel="icon" type="image/jpeg" href="/Image/photo-portrait.jpg">
+
+    <!-- Polices et icônes hébergées sur le site : aucune requête vers un service tiers -->
+    <link rel="stylesheet" href="/assets/fonts/fonts.css">
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="/projets/projet.css">
+    <link rel="stylesheet" href="/projets/versions.css">
+    <link rel="stylesheet" href="/assets/css/tailwind.css">
+</head>
+<body class="theme-fuchsia versions antialiased">
+    <h1 class="sr-only">Versions consultables d'agent-home et de CloudOS</h1>
+
+    <header class="v-head">
+        <div class="v-row">
+            <a id="v-retour" href="/projets/agent-home.html" class="v-retour" title="Retour à la présentation du projet">
+                <span class="v-logo accent-gradient"><i id="v-icone" class="fas fa-robot" aria-hidden="true"></i></span>
+                <span class="min-w-0"><span class="v-sous"><i class="fas fa-arrow-left text-[9px]" aria-hidden="true"></i> Présentation</span><span id="v-projet" class="v-projet">agent-home</span></span>
+            </a>
+            <nav id="v-onglets" class="v-onglets" aria-label="Versions du projet"></nav>
+            <div class="v-outils">
+                <span class="demo-pill !ml-0 hidden md:inline-block">Données fictives</span>
+                <div class="v-tailles" role="group" aria-label="Taille de l'aperçu">
+                    <button type="button" data-taille="ordi" aria-pressed="true" aria-label="Affichage ordinateur" title="Ordinateur"><i class="fas fa-display" aria-hidden="true"></i></button>
+                    <button type="button" data-taille="tel" aria-pressed="false" aria-label="Affichage téléphone" title="Téléphone"><i class="fas fa-mobile-screen-button" aria-hidden="true"></i></button>
+                </div>
+                <a id="v-seule" href="/demos/agent-home/v4/" target="_blank" rel="noopener" class="v-bouton" title="Ouvrir la démo seule, dans un nouvel onglet"><i class="fas fa-up-right-from-square" aria-hidden="true"></i><span class="sr-only">Ouvrir la démo seule, dans un nouvel onglet</span></a>
+            </div>
+        </div>
+        <div class="v-row v-row-2">
+            <p class="v-texte"><b id="v-nom"></b> <span id="v-date" class="v-date"></span> <span id="v-resume"></span></p>
+            <nav id="v-pages" class="v-pages" aria-label="Pages de la démo"></nav>
+        </div>
+    </header>
+
+    <main class="v-scene" data-taille="ordi">
+        <div class="v-cadre">
+            <div id="v-attente" class="v-attente" aria-hidden="true"><span></span></div>
+            <iframe id="v-demo" title="Démo interactive" allow="fullscreen"></iframe>
+        </div>
+        <noscript>
+            <div class="v-sans-js">
+                <p>Les démos ont besoin de JavaScript. Les présentations des projets restent lisibles sans : <a href="/projets/agent-home.html">agent-home</a> et <a href="/projets/cloudos.html">CloudOS</a>.</p>
+            </div>
+        </noscript>
+    </main>
+
+    <script src="/projets/versions.js"></script>
+</body>
+</html>

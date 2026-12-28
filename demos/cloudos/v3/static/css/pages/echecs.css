@@ -1,0 +1,95 @@
+/* Échecs */
+.mode { display: flex; flex-direction: column; }
+.mode .card-body { flex: 1; }
+.mode h3 { font-size: 17px; margin: 14px 0 4px; }
+.mode-icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; }
+.mode-icon .icon { width: 22px; height: 22px; }
+.mode-icon.violet { background: color-mix(in srgb, var(--tone-violet) 16%, transparent); color: var(--tone-violet); }
+.mode-icon.orange { background: color-mix(in srgb, var(--tone-orange) 16%, transparent); color: var(--tone-orange); }
+.mode-icon.green { background: color-mix(in srgb, var(--tone-green) 16%, transparent); color: var(--tone-green); }
+.seg-full { display: flex; width: 100%; }
+.seg-full button { flex: 1; }
+.perks { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; color: var(--text-2); }
+.perks li { display: flex; align-items: center; gap: 8px; }
+.perks .icon { width: 15px; height: 15px; color: var(--success); }
+
+.rooms { display: flex; flex-direction: column; gap: 8px; }
+.room { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border); }
+.room .grow { flex: 1; min-width: 0; }
+.room .title { font-weight: 600; font-size: 13.5px; }
+.room .sub { font-size: 12px; color: var(--text-3); }
+.room.turn { border-color: var(--accent-border); background: var(--accent-soft); }
+.wait { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius); background: var(--warning-soft); font-size: 13px; }
+.wait .grow { flex: 1; }
+.wait .spinner { width: 16px; height: 16px; border-top-color: var(--warning); }
+
+.record { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+.record div { padding: 14px 8px; border-radius: var(--radius); background: var(--surface-2); }
+.record strong { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+.record span { font-size: 12px; color: var(--text-3); }
+.record .w strong { color: var(--success); }
+.record .l strong { color: var(--danger); }
+
+/* Plateau */
+.game { display: grid; grid-template-columns: minmax(0, 620px) minmax(260px, 340px); gap: 24px; justify-content: center; align-items: start; }
+.board-col { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: max(320px, calc(100vh - 300px)); justify-self: center; }
+.player { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 4px; }
+.player .name { font-weight: 600; }
+.player .grow { flex: 1; min-width: 0; }
+.player .caps { font-size: 18px; line-height: 1; color: var(--text-3); letter-spacing: -2px; font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", "DejaVu Sans", serif; }
+.player .adv { font-size: 12px; font-weight: 600; color: var(--text-3); margin-left: 6px; letter-spacing: 0; }
+.player .turn-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--surface-3); }
+.player.active .turn-dot { background: var(--success); box-shadow: 0 0 0 4px var(--success-soft); }
+
+.board {
+  --light: #E8EDF4; --dark: #8A9BB8;
+  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); aspect-ratio: 1; width: 100%;
+  border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lg); user-select: none; touch-action: manipulation;
+}
+[data-theme="dark"] .board { --light: #C9D3E3; --dark: #5E7091; }
+.sq { position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; cursor: pointer; background: var(--light); }
+.sq.d { background: var(--dark); }
+.sq.last::before { content: ""; position: absolute; inset: 0; background: rgba(250, 204, 21, .38); }
+.sq.sel::before { content: ""; position: absolute; inset: 0; background: rgba(99, 102, 241, .45); }
+.sq.check::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, rgba(239, 68, 68, .95) 0%, rgba(239, 68, 68, .55) 45%, transparent 75%); }
+.sq.hint::after { content: ""; position: absolute; width: 28%; height: 28%; border-radius: 50%; background: rgba(15, 23, 42, .28); }
+.sq.hint.cap::after { width: 86%; height: 86%; background: transparent; border: 5px solid rgba(15, 23, 42, .28); }
+.sq .coord { position: absolute; font-size: 10.5px; font-weight: 700; opacity: .75; pointer-events: none; }
+.sq .coord.f { right: 4px; bottom: 2px; }
+.sq .coord.r { left: 4px; top: 2px; }
+.sq.d .coord { color: var(--light); }
+.sq:not(.d) .coord { color: var(--dark); }
+.pc {
+  position: relative; z-index: 1; font-size: clamp(26px, 5.2vw, 52px); line-height: 1; cursor: grab;
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", "DejaVu Sans", serif;
+  transition: transform .12s var(--ease);
+}
+.pc.w { color: #fff; text-shadow: 0 0 1px #111, 0 0 1px #111, 0 0 1px #111, 0 2px 3px rgba(0, 0, 0, .35); }
+.pc.b { color: #1b1f27; text-shadow: 0 0 1px rgba(255, 255, 255, .5), 0 2px 3px rgba(0, 0, 0, .3); }
+.sq:hover .pc.mine { transform: scale(1.06); }
+.board.locked .sq { cursor: default; }
+
+.side .status { padding: 14px; border-radius: var(--radius); background: var(--surface-2); font-weight: 600; display: flex; align-items: center; gap: 10px; }
+.side .status .icon { width: 18px; height: 18px; }
+.side .status.good { background: var(--success-soft); color: var(--success); }
+.side .status.bad { background: var(--danger-soft); color: var(--danger); }
+.side .status.think { color: var(--text-2); }
+.moves { list-style: none; margin: 8px 0 0; padding: 0; max-height: 320px; overflow: auto; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+.moves li { display: grid; grid-template-columns: 34px 1fr 1fr; padding: 5px 8px; border-radius: 6px; }
+.moves li:nth-child(odd) { background: var(--surface-2); }
+.moves li .n { color: var(--text-3); }
+.moves li span:not(.n) { font-weight: 500; }
+.moves .empty-moves { display: block; color: var(--text-3); background: none; padding: 8px 0; }
+.side .card-footer { justify-content: space-between; flex-wrap: wrap; }
+
+.promo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.promo button {
+  aspect-ratio: 1; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border); cursor: pointer;
+  font-size: 40px; font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", "DejaVu Sans", serif; color: var(--text);
+}
+.promo button:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+@media (max-width: 980px) {
+  .game { grid-template-columns: minmax(0, 620px); }
+  .moves { max-height: 180px; }
+}

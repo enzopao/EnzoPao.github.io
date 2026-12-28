@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<script src="/demos/cloudos/moteur.js" data-version="v1" data-maintenant="1796319720000"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Paris Sportifs - CloudOS</title>
+    <style>
+        :root { 
+            --bg: #09090E; 
+            --card: #121622; 
+            --element: #1A2133;
+            --element-hover: #232C43;
+            --border: #1E273B; 
+            --text-main: #F8FAFC; 
+            --text-muted: #94A3B8;
+            --accent: #00E5FF;
+            --accent-glow: rgba(0, 229, 255, 0.15);
+            --success: #30D158;
+            --danger: #FF3B30;
+            --warning: #FF9F0A;
+        }
+
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text-main); margin: 0; padding: 0; padding-bottom: 80px; min-height: 100vh; }
+
+        /* HEADER */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+        .brand { font-weight: 900; font-size: 18px; display: flex; align-items: center; gap: 10px; color: var(--text-main); }
+        .balance-badge { background: var(--element); border: 1px solid var(--border); padding: 8px 14px; border-radius: 20px; font-weight: 800; font-size: 14px; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+
+        .btn-sync { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 8px 12px; border-radius: 10px; cursor: pointer; font-size: 12px; font-weight: 700; transition: 0.2s; display: flex; align-items: center; gap: 6px; }
+        .btn-sync:hover { background: var(--element); color: var(--text-main); border-color: var(--accent); }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 20px 15px; }
+
+        /* VUES MAIN */
+        .view-section { display: none; animation: fadeIn 0.3s ease forwards; }
+        .view-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* SPORTS TABS & SUB-TABS */
+        .sports-nav { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 15px; scrollbar-width: none; }
+        .sports-nav::-webkit-scrollbar { display: none; }
+        .sport-chip { background: var(--card); border: 1px solid var(--border); color: var(--text-muted); padding: 10px 18px; border-radius: 14px; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap; transition: 0.2s; display: flex; align-items: center; gap: 8px; }
+        .sport-chip:hover, .sport-chip.active { background: var(--element); color: var(--accent); border-color: var(--accent); box-shadow: 0 4px 15px var(--accent-glow); }
+
+        .sub-nav { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 20px; scrollbar-width: none; }
+        .sub-nav::-webkit-scrollbar { display: none; }
+        .sub-chip { background: var(--element); border: 1px solid var(--border); color: var(--text-muted); padding: 6px 14px; border-radius: 10px; font-weight: 600; font-size: 12px; cursor: pointer; white-space: nowrap; transition: 0.2s; }
+        .sub-chip:hover, .sub-chip.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 800; }
+
+        /* CARTE MATCH */
+        .events-grid { display: flex; flex-direction: column; gap: 15px; }
+        .event-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; transition: 0.2s; }
+        .event-card:hover { border-color: rgba(255,255,255,0.2); }
+        .event-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); font-weight: 700; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .event-teams { font-size: 16px; font-weight: 800; text-align: center; margin-bottom: 20px; line-height: 1.4; color: var(--text-main); }
+        
+        .odds-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .odds-grid.two-cols { grid-template-columns: repeat(2, 1fr); }
+        .odds-grid.multi-cols { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+        
+        .odd-btn { background: var(--element); border: 1px solid var(--border); border-radius: 12px; padding: 12px 8px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .odd-btn:hover { border-color: var(--accent); background: var(--element-hover); transform: translateY(-2px); }
+        .odd-label { font-size: 11px; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .odd-val { font-size: 15px; font-weight: 900; color: var(--accent); }
+
+        /* CLASSEMENT */
+        .leaderboard-list { display: flex; flex-direction: column; gap: 10px; }
+        .leaderboard-item { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; }
+        .rank-badge { width: 32px; height: 32px; border-radius: 10px; background: var(--element); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; color: var(--text-muted); }
+        .rank-badge.top-1 { background: rgba(255, 214, 10, 0.15); color: var(--warning); border: 1px solid var(--warning); }
+        .rank-badge.top-2 { background: rgba(220, 220, 220, 0.15); color: #FFF; border: 1px solid #FFF; }
+        .rank-badge.top-3 { background: rgba(205, 127, 50, 0.15); color: #CD7F32; border: 1px solid #CD7F32; }
+
+        /* STATS & HISTORIQUE */
+        .stats-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px; text-align: center; }
+        .stat-card .icon { color: var(--accent); margin-bottom: 10px; display: flex; justify-content: center;}
+        .stat-val { font-size: 24px; font-weight: 900; color: var(--text-main); margin-top: 5px; }
+        .stat-val.positive { color: var(--success); }
+        .stat-val.negative { color: var(--danger); }
+        .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 700; text-transform: uppercase;}
+
+        .bets-list { display: flex; flex-direction: column; gap: 10px; }
+        .bet-row { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .status-badge { padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+        .status-pending { background: rgba(255, 159, 10, 0.15); color: var(--warning); border: 1px solid var(--warning); }
+        .status-won { background: rgba(48, 209, 88, 0.15); color: var(--success); border: 1px solid var(--success); }
+        .status-lost { background: rgba(255, 59, 48, 0.15); color: var(--danger); border: 1px solid var(--danger); }
+
+        /* BOTTOM NAVBAR FIXE */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 15px 0 25px 0; z-index: 1000; backdrop-filter: blur(15px); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text-muted); text-decoration: none; font-size: 11px; font-weight: 700; cursor: pointer; transition: 0.2s; width: 25%; }
+        .nav-item svg { width: 22px; height: 22px; stroke-width: 2.5; transition: 0.2s; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round;}
+        .nav-item:hover, .nav-item.active { color: var(--accent); }
+        .nav-item.active svg { transform: translateY(-3px); filter: drop-shadow(0 4px 6px rgba(0,229,255,0.4)); }
+
+        /* MODALE MISE */
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); display: flex; justify-content: center; align-items: center; z-index: 2000; opacity: 0; pointer-events: none; transition: 0.2s; padding: 20px; }
+        .modal.show { opacity: 1; pointer-events: auto; }
+        .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 25px; width: 100%; max-width: 400px; }
+        .input-mise { width: 100%; background: var(--element); border: 1px solid var(--border); color: white; padding: 15px; border-radius: 14px; outline: none; font-size: 18px; font-weight: 800; text-align: center; margin: 15px 0; box-sizing: border-box; }
+        .btn-confirm { background: var(--accent); color: #000; border: none; padding: 15px; border-radius: 14px; font-weight: 800; width: 100%; cursor: pointer; font-size: 15px; transition: 0.2s; }
+        .btn-confirm:hover { box-shadow: 0 4px 20px var(--accent-glow); transform: translateY(-1px); }
+        .btn-cancel { background: transparent; color: var(--text-muted); border: 1px solid var(--border); padding: 15px; border-radius: 14px; font-weight: 800; width: 100%; cursor: pointer; font-size: 15px; transition: 0.2s; margin-top: 10px;}
+        .btn-cancel:hover { background: var(--element); color: var(--text-main); }
+
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 14px; font-weight: 600; background: var(--card); border-radius: 20px; border: 1px dashed var(--border); }
+        .section-title { font-size: 18px; font-weight: 800; margin: 0 0 20px 0; display: flex; align-items: center; gap: 10px; }
+    </style>
+</head>
+<body>
+
+    <!-- BIBLIOTHÈQUE SVG -->
+    <svg style="display:none;">
+        <symbol id="icon-home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></symbol>
+        <symbol id="icon-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"></path></symbol>
+        <symbol id="icon-leaderboard" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></symbol>
+        <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></symbol>
+        <symbol id="icon-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 1 9.15 21"></path></symbol>
+        <symbol id="icon-back" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></symbol>
+        <symbol id="icon-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></symbol>
+        <symbol id="icon-wallet" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path></symbol>
+        <symbol id="icon-percent" viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19"></line><circle cx="6.5" cy="6.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle></symbol>
+    </svg>
+
+    <!-- HEADER -->
+    <div class="top-bar">
+        <a href="/demos/cloudos/v1/" class="brand" style="text-decoration:none;">
+            <svg width="20" height="20" style="stroke:var(--text-main); fill:none; stroke-width:2.5;"><use href="#icon-back"></use></svg> Bureau
+        </a>
+        <div style="display:flex; gap:10px; align-items:center;">
+            <button class="btn-sync" onclick="syncData()" id="btn-sync">
+                <svg width="14" height="14" style="stroke:currentColor; fill:none; stroke-width:2.5;"><use href="#icon-refresh"></use></svg> Sync API
+            </button>
+            <div class="balance-badge" id="balance-display">
+                0 PTS
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- VUE 1 : ACCUEIL -->
+        <div id="view-accueil" class="view-section active">
+            <h2 class="section-title">
+                <svg width="22" height="22" style="stroke:var(--accent); fill:none; stroke-width:2;"><use href="#icon-home"></use></svg> Vue d'ensemble
+            </h2>
+            
+            <h3 style="font-size: 14px; color: var(--text-muted); margin-bottom: 10px;">Vos paris récents</h3>
+            <div class="bets-list" id="home-recent-bets">
+                <!-- Rempli par JS -->
+            </div>
+        </div>
+
+        <!-- VUE 2 : PARIS (Sports & Ligues) -->
+        <div id="view-paris" class="view-section">
+            <h2 class="section-title">
+                <svg width="22" height="22" style="stroke:var(--accent); fill:none; stroke-width:2;"><use href="#icon-trophy"></use></svg> Événements
+            </h2>
+
+            <div class="sports-nav">
+                <div class="sport-chip active" onclick="selectSport('foot', this)">Football</div>
+                <div class="sport-chip" onclick="selectSport('tennis', this)">Tennis</div>
+                <div class="sport-chip" onclick="selectSport('mma', this)">MMA</div>
+                <div class="sport-chip" onclick="selectSport('f1', this)">Formule 1</div>
+                <div class="sport-chip" onclick="selectSport('rugby', this)">Rugby</div>
+                <div class="sport-chip" onclick="selectSport('esport', this)">E-Sport</div>
+            </div>
+
+            <!-- Sous-menus FOOTBALL -->
+            <div id="sub-foot" class="sub-nav">
+                <div class="sub-chip active" onclick="selectLeague('foot_l1', this)">Ligue 1</div>
+                <div class="sub-chip" onclick="selectLeague('foot_epl', this)">Premier League</div>
+                <div class="sub-chip" onclick="selectLeague('foot_liga', this)">La Liga</div>
+                <div class="sub-chip" onclick="selectLeague('foot_seriea', this)">Serie A</div>
+                <div class="sub-chip" onclick="selectLeague('foot_bundesliga', this)">Bundesliga</div>
+                <div class="sub-chip" onclick="selectLeague('foot_ldc', this)">LDC</div>
+                <div class="sub-chip" onclick="selectLeague('foot_uel', this)">Europa League</div>
+                <div class="sub-chip" onclick="selectLeague('foot_uecl', this)">Conference L.</div>
+                <div class="sub-chip" onclick="selectLeague('foot_cdm', this)">Coupe du Monde</div>
+                <div class="sub-chip" onclick="selectLeague('foot_euro', this)">Euro</div>
+            </div>
+
+            <!-- Sous-menus E-SPORT -->
+            <div id="sub-esport" class="sub-nav" style="display:none;">
+                <div class="sub-chip active" onclick="selectLeague('esport_valorant', this)">Valorant VCT</div>
+                <div class="sub-chip" onclick="selectLeague('esport_csgo', this)">CS:GO Major</div>
+                <div class="sub-chip" onclick="selectLeague('esport_lol', this)">LoL Worlds</div>
+            </div>
+
+            <div class="events-grid" id="events-container">
+                <!-- Les cartes de match s'afficheront ici -->
+            </div>
+        </div>
+
+        <!-- VUE 3 : CLASSEMENT -->
+        <div id="view-classement" class="view-section">
+            <h2 class="section-title">
+                <svg width="22" height="22" style="stroke:var(--warning); fill:none; stroke-width:2;"><use href="#icon-leaderboard"></use></svg> Classement Général
+            </h2>
+            <div class="leaderboard-list" id="leaderboard-container">
+                <!-- Rempli par JS -->
+            </div>
+        </div>
+
+        <!-- VUE 4 : STATISTIQUES PERSONNELLES -->
+        <div id="view-stats" class="view-section">
+            <h2 class="section-title">
+                <svg width="22" height="22" style="stroke:var(--accent); fill:none; stroke-width:2;"><use href="#icon-chart"></use></svg> Bilan Personnel
+            </h2>
+            
+            <div class="stats-summary">
+                <div class="stat-card">
+                    <div class="icon"><svg width="24" height="24" style="stroke:currentColor; fill:none; stroke-width:2;"><use href="#icon-target"></use></svg></div>
+                    <div class="stat-label">Taux de Réussite</div>
+                    <div class="stat-val" id="stat-winrate">0%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="icon"><svg width="24" height="24" style="stroke:currentColor; fill:none; stroke-width:2;"><use href="#icon-wallet"></use></svg></div>
+                    <div class="stat-label">Total Misé</div>
+                    <div class="stat-val" id="stat-wagered">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="icon"><svg width="24" height="24" style="stroke:currentColor; fill:none; stroke-width:2;"><use href="#icon-percent"></use></svg></div>
+                    <div class="stat-label">Profit / Perte</div>
+                    <div class="stat-val" id="stat-profit">0</div>
+                </div>
+            </div>
+
+            <h3 style="font-size: 14px; color: var(--text-muted); margin-bottom: 10px;">Historique complet</h3>
+            <div class="bets-list" id="full-history-bets">
+                <!-- Rempli par JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVBAR -->
+    <nav class="bottom-nav">
+        <a class="nav-item active" onclick="switchView('accueil', this)">
+            <svg><use href="#icon-home"></use></svg>
+            Accueil
+        </a>
+        <a class="nav-item" onclick="switchView('paris', this)">
+            <svg><use href="#icon-trophy"></use></svg>
+            Paris
+        </a>
+        <a class="nav-item" onclick="switchView('classement', this)">
+            <svg><use href="#icon-leaderboard"></use></svg>
+            Classement
+        </a>
+        <a class="nav-item" onclick="switchView('stats', this)">
+            <svg><use href="#icon-chart"></use></svg>
+            Statistiques
+        </a>
+    </nav>
+
+    <!-- MODALE DE MISE -->
+    <div class="modal" id="bet-modal">
+        <div class="modal-card">
+            <h3 style="margin-top:0; font-size:18px;">Placer un pari</h3>
+            <div style="font-size:14px; color:var(--text-muted); margin-bottom:15px;" id="m-match">Match</div>
+            <div style="background:var(--element); padding:10px; border-radius:10px; display:flex; justify-content:space-between; margin-bottom:15px; border: 1px solid var(--border);">
+                <span style="font-weight:700;">Choix : <span id="m-choice" style="color:var(--accent);"></span></span>
+                <span style="font-weight:900;">Cote : <span id="m-cote"></span></span>
+            </div>
+            
+            <input type="number" id="m-mise" class="input-mise" placeholder="Mise en PTS" oninput="calculateGain()">
+            
+            <div style="text-align:center; margin-bottom:20px; font-size:13px; color:var(--text-muted);">
+                Gain potentiel : <span id="m-gain" style="color:var(--success); font-weight:800;">0.00</span> PTS
+            </div>
+            
+            <button class="btn-confirm" onclick="submitBet()">Confirmer le pari</button>
+            <button class="btn-cancel" onclick="closeModal()">Annuler</button>
+            
+            <input type="hidden" id="m-id">
+        </div>
+    </div>
+
+    <script>
+        let currentEvents = {};
+        let currentBalance = 0;
+
+        // NAVIGATION
+        function switchView(viewId, element) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            document.getElementById('view-' + viewId).classList.add('active');
+            if(element) element.classList.add('active');
+            
+            window.scrollTo(0, 0);
+        }
+
+        // GESTION DES SPORTS ET SOUS-MENUS
+        function selectSport(sport, element) {
+            document.querySelectorAll('.sport-chip').forEach(c => c.classList.remove('active'));
+            if(element) element.classList.add('active');
+
+            document.getElementById('sub-foot').style.display = 'none';
+            document.getElementById('sub-esport').style.display = 'none';
+
+            if(sport === 'foot') {
+                document.getElementById('sub-foot').style.display = 'flex';
+                selectLeague('foot_l1', document.querySelector('#sub-foot .sub-chip'));
+            } else if(sport === 'esport') {
+                document.getElementById('sub-esport').style.display = 'flex';
+                selectLeague('esport_valorant', document.querySelector('#sub-esport .sub-chip'));
+            } else {
+                renderEvents(sport);
+            }
+        }
+
+        function selectLeague(leagueKey, element) {
+            document.querySelectorAll('.sub-chip').forEach(c => c.classList.remove('active'));
+            if(element) element.classList.add('active');
+            renderEvents(leagueKey);
+        }
+
+        // RENDU DES MATCHS
+        function renderEvents(key) {
+            const container = document.getElementById('events-container');
+            container.innerHTML = '';
+            const events = currentEvents[key] || [];
+
+            if(events.length === 0) {
+                container.innerHTML = '<div class="empty-state">Aucun événement disponible pour le moment.</div>';
+                return;
+            }
+
+            events.forEach(ev => {
+                let cotesHtml = '';
+                let keys = Object.keys(ev.cotes);
+                let gridClass = keys.length === 3 ? 'odds-grid' : (keys.length === 2 ? 'odds-grid two-cols' : 'odds-grid multi-cols');
+                
+                keys.forEach(k => {
+                    cotesHtml += `
+                        <div class="odd-btn" onclick="openBetModal('${ev.id}', '${ev.match.replace(/'/g, "\\'")}', '${k}', ${ev.cotes[k]})">
+                            <span class="odd-label">${k}</span>
+                            <span class="odd-val">${ev.cotes[k]}</span>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML += `
+                    <div class="event-card">
+                        <div class="event-header"><span>${ev.date}</span></div>
+                        <div class="event-teams">${ev.match}</div>
+                        <div class="${gridClass}">${cotesHtml}</div>
+                    </div>
+                `;
+            });
+        }
+
+        // CHARGEMENT GLOBAL DES DONNÉES
+        async function loadData() {
+            try {
+                const res = await fetch('/api/pari/data');
+                const data = await res.json();
+                
+                currentEvents = data.events;
+                currentBalance = data.balance;
+                document.getElementById('balance-display').innerText = currentBalance.toFixed(0) + " PTS";
+
+                // INIT FOOT PAR DEFAUT
+                if(document.getElementById('view-paris').classList.contains('active')) {
+                    const activeSport = document.querySelector('.sport-chip.active');
+                    if(activeSport && activeSport.innerText.includes('Foot')) selectLeague('foot_l1', document.querySelector('#sub-foot .sub-chip'));
+                } else {
+                    selectLeague('foot_l1'); // Pré-charge pour quand on cliquera
+                }
+
+                renderLeaderboard(data.leaderboard);
+                renderBets(data.my_bets);
+                renderStats(data.stats);
+
+            } catch (e) { console.error("Erreur chargement:", e); }
+        }
+
+        function renderLeaderboard(board) {
+            const container = document.getElementById('leaderboard-container');
+            container.innerHTML = '';
+            board.forEach((u, index) => {
+                let badgeClass = '';
+                if(index === 0) badgeClass = 'top-1';
+                else if(index === 1) badgeClass = 'top-2';
+                else if(index === 2) badgeClass = 'top-3';
+
+                container.innerHTML += `
+                    <div class="leaderboard-item">
+                        <div style="display:flex; align-items:center; gap:15px;">
+                            <div class="rank-badge ${badgeClass}">${index + 1}</div>
+                            <span style="font-weight:700;">${u.name}</span>
+                        </div>
+                        <span style="font-weight:900; color:var(--accent);">${u.points.toFixed(0)} PTS</span>
+                    </div>
+                `;
+            });
+        }
+
+        function renderBets(bets) {
+            const homeContainer = document.getElementById('home-recent-bets');
+            const historyContainer = document.getElementById('full-history-bets');
+            homeContainer.innerHTML = '';
+            historyContainer.innerHTML = '';
+            
+            if(bets.length === 0) {
+                homeContainer.innerHTML = '<div class="empty-state" style="padding:20px;">Aucun pari en cours.</div>';
+                historyContainer.innerHTML = '<div class="empty-state">Aucun historique de pari.</div>';
+                return;
+            }
+
+            const reversedBets = [...bets].reverse();
+
+            reversedBets.forEach((b, index) => {
+                let statusClass = b.status === 'Gagné' ? 'status-won' : (b.status === 'Perdu' ? 'status-lost' : 'status-pending');
+                let html = `
+                    <div class="bet-row">
+                        <div>
+                            <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;">${b.date}</div>
+                            <div style="font-weight:800; font-size:14px; margin-bottom:4px;">${b.match_name}</div>
+                            <div style="font-size:12px; color:var(--text-muted);">
+                                Choix: <span style="color:var(--text-main); font-weight:700;">${b.choice}</span> @${b.cote}
+                            </div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-weight:900; margin-bottom:6px;">${b.mise} PTS</div>
+                            <div class="status-badge ${statusClass}">${b.status}</div>
+                        </div>
+                    </div>
+                `;
+                if(index < 3) homeContainer.innerHTML += html;
+                historyContainer.innerHTML += html;
+            });
+        }
+
+        function renderStats(stats) {
+            document.getElementById('stat-winrate').innerText = stats.win_rate;
+            document.getElementById('stat-wagered').innerText = stats.total_wagered.toFixed(0);
+            
+            const profitEl = document.getElementById('stat-profit');
+            profitEl.innerText = (stats.profit > 0 ? '+' : '') + stats.profit.toFixed(0);
+            profitEl.className = 'stat-val ' + (stats.profit > 0 ? 'positive' : (stats.profit < 0 ? 'negative' : ''));
+        }
+
+        // SYNCHRONISATION API (Mockup SharpAPI/Générateur)
+        async function syncData() {
+            const btn = document.getElementById('btn-sync');
+            btn.innerHTML = `<svg width="14" height="14" style="stroke:currentColor; fill:none; stroke-width:2; animation:spin 1s linear infinite;"><use href="#icon-refresh"></use></svg> Sync...`;
+            try {
+                await fetch('/api/pari/sync', {method: 'POST'});
+                await loadData();
+                selectSport('foot', document.querySelector('.sport-chip')); // Reset vue sur foot
+            } catch(e) {}
+            btn.innerHTML = `<svg width="14" height="14" style="stroke:currentColor; fill:none; stroke-width:2;"><use href="#icon-refresh"></use></svg> Sync API`;
+        }
+
+        // GESTION MODALE & MISE
+        function openBetModal(id, match, choice, cote) {
+            document.getElementById('m-id').value = id;
+            document.getElementById('m-match').innerText = match;
+            document.getElementById('m-choice').innerText = choice;
+            document.getElementById('m-cote').innerText = cote;
+            document.getElementById('m-mise').value = '';
+            document.getElementById('m-gain').innerText = '0.00';
+            document.getElementById('bet-modal').classList.add('show');
+            setTimeout(() => document.getElementById('m-mise').focus(), 100);
+        }
+
+        function closeModal() { document.getElementById('bet-modal').classList.remove('show'); }
+
+        function calculateGain() {
+            const mise = parseFloat(document.getElementById('m-mise').value) || 0;
+            const cote = parseFloat(document.getElementById('m-cote').innerText) || 0;
+            document.getElementById('m-gain').innerText = (mise * cote).toFixed(2);
+        }
+
+        async function submitBet() {
+            const mise = parseFloat(document.getElementById('m-mise').value);
+            if(!mise || mise <= 0) return alert("Mise invalide.");
+            if(mise > currentBalance) return alert("Fonds insuffisants.");
+
+            const payload = {
+                event_id: document.getElementById('m-id').value,
+                match_name: document.getElementById('m-match').innerText,
+                choice: document.getElementById('m-choice').innerText,
+                cote: parseFloat(document.getElementById('m-cote').innerText),
+                mise: mise
+            };
+
+            const res = await fetch('/api/pari/place', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            
+            if(data.statut === "succes") {
+                closeModal();
+                loadData();
+            } else {
+                alert(data.erreur);
+            }
+        }
+
+        // CSS Animation for sync spinner
+        const style = document.createElement('style');
+        style.innerHTML = `@keyframes spin { 100% { transform: rotate(360deg); } }`;
+        document.head.appendChild(style);
+
+        window.onload = loadData;
+    </script>
+</body>
+</html>
