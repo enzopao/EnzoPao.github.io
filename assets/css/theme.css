@@ -22,6 +22,12 @@
 .choix-theme button:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
 #navbar:not(.scrolled):has(.nav-back) .choix-theme button:not([aria-pressed="true"]) { color: #cbd5e1; }
 html:not(.js) .choix-theme { display: none; }
+/* Petits écrans d'ordinateur : la barre reste sur une ligne */
+#navbar nav a { white-space: nowrap; }
+@media (min-width: 1024px) and (max-width: 1167.98px) {
+    #nav-links .nav-link, #navbar nav > .hidden > .nav-sub { padding-left: .55rem; padding-right: .55rem; }
+    #navbar .nav-back span { display: none; }
+}
 
 /* ---------- Fonds ---------- */
 [data-theme="dark"] body { background-color: var(--t-page); color: var(--t-titre); }
