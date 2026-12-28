@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Versions consultables | Projets · Enzo Paolini Bouillé</title>
     <meta name="description" content="Les versions successives d'agent-home et de CloudOS, consultables en ligne dans des démos interactives aux données fictives. Projets personnels d'Enzo Paolini Bouillé.">
-    <meta name="theme-color" content="#020617">
+    <meta name="theme-color" content="#ffffff">
+    <!-- Clair ou sombre : le choix fait dans cet onglet, sinon le réglage de l'appareil (rien n'est enregistré) -->
+    <script>document.documentElement.dataset.theme = (/^demo-theme:(dark|light)$/.exec(window.name) || [])[1] || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
     <link rel="icon" type="image/jpeg" href="/Image/photo-portrait.jpg">
 
     <!-- Polices et icônes hébergées sur le site : aucune requête vers un service tiers -->
@@ -27,7 +29,11 @@
             <nav id="v-onglets" class="v-onglets" aria-label="Versions du projet"></nav>
             <div class="v-outils">
                 <span class="demo-pill !ml-0 hidden md:inline-block">Données fictives</span>
-                <div class="v-tailles" role="group" aria-label="Taille de l'aperçu">
+                <div class="v-choix" role="group" aria-label="Thème">
+                    <button type="button" data-choix="light" aria-pressed="false" aria-label="Thème clair" title="Thème clair"><i class="fas fa-sun" aria-hidden="true"></i><span>Clair</span></button>
+                    <button type="button" data-choix="dark" aria-pressed="false" aria-label="Thème sombre" title="Thème sombre"><i class="fas fa-moon" aria-hidden="true"></i><span>Sombre</span></button>
+                </div>
+                <div class="v-choix v-tailles" role="group" aria-label="Taille de l'aperçu">
                     <button type="button" data-taille="ordi" aria-pressed="true" aria-label="Affichage ordinateur" title="Ordinateur"><i class="fas fa-display" aria-hidden="true"></i></button>
                     <button type="button" data-taille="tel" aria-pressed="false" aria-label="Affichage téléphone" title="Téléphone"><i class="fas fa-mobile-screen-button" aria-hidden="true"></i></button>
                 </div>
@@ -35,7 +41,7 @@
             </div>
         </div>
         <div class="v-row v-row-2">
-            <p class="v-texte"><b id="v-nom"></b> <span id="v-date" class="v-date"></span> <span id="v-resume"></span></p>
+            <p class="v-texte"><b id="v-nom"></b> <span id="v-date" class="v-date"></span> <span id="v-resume"></span> <span id="v-fixe" class="v-fixe" role="status" hidden>Cette page n'existait qu'en sombre.</span></p>
             <nav id="v-pages" class="v-pages" aria-label="Pages de la démo"></nav>
         </div>
     </header>

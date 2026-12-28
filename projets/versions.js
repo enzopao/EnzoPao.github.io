@@ -32,6 +32,40 @@
     const scene = document.querySelector('.v-scene');
     let courant = null;                                             // { projet, version, page }
 
+    /* ---------- Thème clair / sombre, commun à la visionneuse et à la démo ----------
+       Au départ : le réglage de l'appareil. Le choix reste dans l'onglet (window.name), rien n'est enregistré. */
+    const racine = document.documentElement;
+    const appareil = matchMedia('(prefers-color-scheme: dark)');
+    const theme = () => racine.dataset.theme;
+    const demo = () => { try { return cadre.contentWindow.demoTheme || null; } catch (e) { return null; } };
+    const seule = (chemin) => { $('v-seule').href = `${chemin}?theme=${theme()}`; };
+    const signaler = () => { const d = demo(); $('v-fixe').hidden = theme() === 'dark' || !d || d.deux(); };
+    function habiller(t) {
+        racine.dataset.theme = t;
+        document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#020617' : '#ffffff';
+        document.querySelectorAll('[data-choix]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.choix === t)));
+        cadre.name = `demo-theme:${t}`;
+        seule(new URL($('v-seule').href).pathname);
+        signaler();
+    }
+    function choisir(t) {
+        habiller(t);
+        const d = demo();
+        if (d) d.choisir(t);
+    }
+    document.querySelectorAll('[data-choix]').forEach((b) => b.addEventListener('click', () => {
+        window.name = `demo-theme:${b.dataset.choix}`;
+        choisir(b.dataset.choix);
+    }));
+    appareil.addEventListener('change', () => { if (!/^demo-theme:/.test(window.name)) choisir(appareil.matches ? 'dark' : 'light'); });
+    // Bouton de thème de la démo elle-même : la visionneuse suit
+    const suivre = new MutationObserver(([m]) => {
+        const t = m.target.dataset.theme;
+        if (m.target.ownerDocument !== cadre.contentDocument || !/^(dark|light)$/.test(t) || t === theme()) return;
+        window.name = `demo-theme:${t}`;
+        habiller(t);
+    });
+
     const lire = () => {
         const [p, v, ...reste] = decodeURIComponent(location.hash.slice(1)).split('/');
         const projet = Object.hasOwn(PROJETS, p) ? p : 'agent-home';
@@ -70,7 +104,8 @@
         $('v-nom').textContent = v.titre;
         $('v-date').textContent = v.date;
         $('v-resume').textContent = v.resume;
-        $('v-seule').href = adresse(c);
+        seule(adresse(c));
+        $('v-fixe').hidden = true;
         cadre.title = `Démo interactive : ${p.nom}, ${v.titre}`;
 
         $('v-onglets').replaceChildren(...Object.entries(p.versions).map(([id, x]) => {
@@ -98,10 +133,15 @@
         if (!courant) return;
         try {
             const chemin = cadre.contentWindow.location.pathname;
+            suivre.disconnect();
+            suivre.observe(cadre.contentDocument.documentElement, { attributeFilter: ['data-theme'] });
+            const d = demo();
+            if (d) d.choisir(theme());                             // choix changé pendant le chargement
+            signaler();
             const base = `/demos/${courant.projet}/${courant.version}/`;
             if (!chemin.startsWith(base)) return;
             marquerPage(chemin.slice(base.length).replace(/index\.html$/, ''));
-            $('v-seule').href = chemin;
+            seule(chemin);
         } catch (e) { /* page d'erreur du navigateur : rien à suivre */ }
     });
 
@@ -120,5 +160,6 @@
     });
 
     window.addEventListener('hashchange', afficher);
+    habiller(theme());
     afficher();
 })();

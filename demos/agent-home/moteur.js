@@ -27,13 +27,46 @@
         };
     };
     // Le thème choisi suit d'une page à l'autre, dans l'onglet seulement (window.name, rien sur le disque)
-    const demande = new URLSearchParams(location.search).get('theme');
+    const demande = (/^(dark|light)$/.exec(new URLSearchParams(location.search).get('theme') || '') || [])[0];
     const suivi = /^demo-theme:(dark|light)$/.exec(window.name || '');
     const theme = demande || (suivi && suivi[1]);
-    if (demande) window.name = `demo-theme:${demande}`;
+    if (demande) {
+        window.name = `demo-theme:${demande}`;
+        history.replaceState(history.state, '', location.pathname + location.hash);   // le choix est retenu : l'adresse redevient simple
+    }
     for (const [nom, stock] of [['localStorage', memoire(theme ? { theme } : {})], ['sessionStorage', memoire({ homelab_auth: 'true' })]]) {
         try { Object.defineProperty(window, nom, { configurable: true, get: () => stock }); } catch (e) { /* navigateur ancien */ }
     }
+
+    /* ---------- Choix clair / sombre fait dans la visionneuse du portfolio ---------- */
+    const racine = document.documentElement;
+    const medias = [];                                            // règles « prefers-color-scheme » des toutes premières pages
+    const bouton = () => document.querySelector('#bTheme, [data-theme-toggle]');
+    const reglerMedias = (t) => medias.forEach(([regle, sombre]) => { regle.media.mediaText = sombre === (t === 'dark') ? 'all' : 'not all'; });
+    document.addEventListener('DOMContentLoaded', () => {
+        for (const feuille of document.styleSheets) {
+            try {
+                for (const r of feuille.cssRules) if (r.media && /prefers-color-scheme/.test(r.media.mediaText)) medias.push([r, /dark/.test(r.media.mediaText)]);
+            } catch (e) { /* feuille illisible : ignorée */ }
+        }
+        const choix = /^demo-theme:(dark|light)$/.exec(window.name || '');
+        if (choix) reglerMedias(choix[1]);
+    });
+    window.demoTheme = {
+        // Certaines des premières pages n'ont jamais eu de thème clair
+        deux: () => Boolean(racine.dataset.theme || medias.length),
+        choisir(t) {
+            window.name = `demo-theme:${t}`;
+            reglerMedias(t);
+            if (!racine.dataset.theme || racine.dataset.theme === t) return;
+            const b = bouton();
+            if (b) {                                              // le vrai bouton de la page : graphiques et maquette 3D suivent
+                Object.defineProperty(document, 'startViewTransition', { configurable: true, value: undefined });
+                b.click();                                        // sans animation : le changement est immédiat
+                delete document.startViewTransition;
+            } else { localStorage.setItem('theme', t); racine.dataset.theme = t; }
+        },
+    };
 
     /* ---------- Recalage des dates ---------- */
     const p2 = (n) => String(n).padStart(2, '0');

@@ -26,9 +26,9 @@
     });
 
     /* ---------- Stockage en mémoire (seul le thème suit d'une page à l'autre, dans l'onglet) ---------- */
-    const demande = new URLSearchParams(location.search).get('theme');
+    const demande = (/^(dark|light)$/.exec(new URLSearchParams(location.search).get('theme') || '') || [])[0];
     const suivi = /^demo-theme:(dark|light)$/.exec(window.name || '');
-    const theme = demande || (suivi && suivi[1]) || 'dark';
+    const theme = demande || (suivi && suivi[1]) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     const memoire = (depart = {}) => {
         const m = new Map(Object.entries(depart));
         return {
@@ -37,10 +37,43 @@
             removeItem: (k) => { m.delete(String(k)); }, clear: () => m.clear(), key: (i) => [...m.keys()][i] ?? null, get length() { return m.size; },
         };
     };
-    if (demande) window.name = `demo-theme:${demande}`;
+    if (demande) {
+        window.name = `demo-theme:${demande}`;
+        history.replaceState(history.state, '', location.pathname + location.hash);   // le choix est retenu : l'adresse redevient simple
+    }
     for (const [nom, stock] of [['localStorage', memoire({ cloudos_theme: theme, weather_city: 'Lyon' })], ['sessionStorage', memoire()]]) {
         try { Object.defineProperty(window, nom, { configurable: true, get: () => stock }); } catch (e) { /* navigateur ancien */ }
     }
+
+    /* ---------- Choix clair / sombre fait dans la visionneuse du portfolio ---------- */
+    const racine = document.documentElement;
+    const medias = [];                                            // règles « prefers-color-scheme » des toutes premières pages
+    const bouton = () => document.querySelector('#bTheme, [data-theme-toggle]');
+    const reglerMedias = (t) => medias.forEach(([regle, sombre]) => { regle.media.mediaText = sombre === (t === 'dark') ? 'all' : 'not all'; });
+    document.addEventListener('DOMContentLoaded', () => {
+        for (const feuille of document.styleSheets) {
+            try {
+                for (const r of feuille.cssRules) if (r.media && /prefers-color-scheme/.test(r.media.mediaText)) medias.push([r, /dark/.test(r.media.mediaText)]);
+            } catch (e) { /* feuille illisible : ignorée */ }
+        }
+        const choix = /^demo-theme:(dark|light)$/.exec(window.name || '');
+        if (choix) reglerMedias(choix[1]);
+    });
+    window.demoTheme = {
+        // Certaines des premières pages n'ont jamais eu de thème clair
+        deux: () => Boolean(racine.dataset.theme || medias.length),
+        choisir(t) {
+            window.name = `demo-theme:${t}`;
+            reglerMedias(t);
+            if (!racine.dataset.theme || racine.dataset.theme === t) return;
+            const b = bouton();
+            if (b) {                                              // le vrai bouton de la page : graphiques et maquette 3D suivent
+                Object.defineProperty(document, 'startViewTransition', { configurable: true, value: undefined });
+                b.click();                                        // sans animation : le changement est immédiat
+                delete document.startViewTransition;
+            } else { localStorage.setItem('cloudos_theme', t); racine.dataset.theme = t; }
+        },
+    };
 
     /* ---------- Réponses ---------- */
     const vraiFetch = window.fetch.bind(window);
