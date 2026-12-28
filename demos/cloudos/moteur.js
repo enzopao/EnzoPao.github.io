@@ -79,6 +79,20 @@
         },
     };
 
+    /* ---------- Première version : saisie neutralisée ----------
+       Ses pages affichaient le texte saisi sans le filtrer. Ici, il est lu sans chevrons ni guillemets :
+       il ne peut pas devenir du code. Les versions suivantes filtrent elles-mêmes. */
+    if (VERSION === 'v1') {
+        const remplace = { '<': '‹', '>': '›', '"': '”' };
+        const propre = (s) => (typeof s === 'string' ? s.replace(/^\s*javascript:/i, '').replace(/[<>"]/g, (c) => remplace[c]) : s);
+        for (const Champ of [HTMLInputElement, HTMLTextAreaElement]) {
+            const d = Object.getOwnPropertyDescriptor(Champ.prototype, 'value');
+            Object.defineProperty(Champ.prototype, 'value', { ...d, get() { return this.type === 'hidden' ? d.get.call(this) : propre(d.get.call(this)); } });
+        }
+        const demander = window.prompt.bind(window);
+        window.prompt = (...args) => propre(demander(...args));
+    }
+
     /* ---------- Réponses ---------- */
     const vraiFetch = window.fetch.bind(window);
     let donnees = null;
