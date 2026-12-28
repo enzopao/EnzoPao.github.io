@@ -6,6 +6,9 @@
     <title>Mentions légales et confidentialité | Enzo Paolini Bouillé</title>
     <meta name="description" content="Mentions légales et politique de confidentialité du portfolio d'Enzo Paolini Bouillé : éditeur, hébergeur, données personnelles, cookies et droits RGPD.">
     <meta name="theme-color" content="#020617">
+    <!-- Thème clair ou sombre, au choix du visiteur (assets/js/theme.js) -->
+    <meta name="color-scheme" content="light dark">
+    <script src="/assets/js/theme.js"></script>
     <link rel="icon" type="image/jpeg" href="/Image/photo-portrait.jpg">
 
     <script>document.documentElement.classList.add('js');</script>
@@ -32,6 +35,7 @@
     <!-- Tailwind compilé (placé en dernier, comme le faisait le CDN). Après avoir ajouté des classes :
          npx tailwindcss@3.4.17 -i assets/css/tailwind.src.css -o assets/css/tailwind.css --minify -->
     <link rel="stylesheet" href="/assets/css/tailwind.css">
+    <link rel="stylesheet" href="/assets/css/theme.css">
 </head>
 <body class="antialiased bg-slate-50 selection:bg-indigo-500 selection:text-white">
 
@@ -53,9 +57,15 @@
                 <a href="#droits" class="nav-sub px-3 py-2 rounded-xl hover:text-indigo-500 transition-colors">Vos droits</a>
                 <a href="#propriete" class="nav-sub px-3 py-2 rounded-xl hover:text-indigo-500 transition-colors">Propriété</a>
             </div>
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div class="choix-theme" role="group" aria-label="Thème du site">
+                <button type="button" data-choix="light" aria-pressed="true" aria-label="Thème clair" title="Thème clair"><i class="fas fa-sun" aria-hidden="true"></i></button>
+                <button type="button" data-choix="dark" aria-pressed="false" aria-label="Thème sombre" title="Thème sombre"><i class="fas fa-moon" aria-hidden="true"></i></button>
+            </div>
             <a href="/" class="nav-back shrink-0 inline-flex items-center gap-2 border rounded-xl px-3 sm:px-4 py-2 text-[13px] font-bold">
                 <i class="fas fa-arrow-left text-xs nav-arrow"></i> <span class="hidden sm:inline">Retour au</span> portfolio
             </a>
+            </div>
         </nav>
     </header>
 
@@ -108,7 +118,7 @@
                 <section id="donnees" class="scroll-mt-28 bg-white rounded-2xl border border-slate-200/70 p-6 sm:p-8">
                     <h2><i class="fas fa-user-shield"></i> Données personnelles</h2>
                     <h3>Ce que le site collecte</h3>
-                    <p>Rien. Le site est statique : il n'a ni formulaire, ni compte, ni base de données. Il ne dépose aucun cookie, n'utilise aucun outil de mesure d'audience, de publicité ou de suivi, et n'enregistre rien dans votre navigateur.</p>
+                    <p>Rien. Le site est statique : il n'a ni formulaire, ni compte, ni base de données. Il ne dépose aucun cookie, n'utilise aucun outil de mesure d'audience, de publicité ou de suivi, et n'enregistre rien dans votre navigateur. Le thème choisi (clair ou sombre) n'est retenu que dans l'onglet ouvert.</p>
                     <p>Les polices, les icônes et les feuilles de style sont hébergées sur le site lui-même : consulter une page n'envoie aucune requête à un service tiers (Google Fonts, CDN…).</p>
 
                     <h3>Ce que l'hébergeur enregistre</h3>

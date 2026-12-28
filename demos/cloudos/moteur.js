@@ -28,7 +28,7 @@
     /* ---------- Stockage en mémoire (seul le thème suit d'une page à l'autre, dans l'onglet) ---------- */
     const demande = (/^(dark|light)$/.exec(new URLSearchParams(location.search).get('theme') || '') || [])[0];
     const suivi = /^demo-theme:(dark|light)$/.exec(window.name || '');
-    const theme = demande || (suivi && suivi[1]) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const theme = demande || (suivi && suivi[1]) || 'light';
     const memoire = (depart = {}) => {
         const m = new Map(Object.entries(depart));
         return {
@@ -45,6 +45,11 @@
         try { Object.defineProperty(window, nom, { configurable: true, get: () => stock }); } catch (e) { /* navigateur ancien */ }
     }
 
+    // Les deux thèmes sont déclarés au navigateur : sans cela, Safari assombrit lui-même les pages claires
+    const schema = document.createElement('style');
+    schema.textContent = ':root{color-scheme:only light}:root[data-theme="light"]{color-scheme:only light!important}:root[data-theme="dark"]{color-scheme:dark!important}';
+    document.head.prepend(schema);
+
     /* ---------- Choix clair / sombre fait dans la visionneuse du portfolio ---------- */
     const racine = document.documentElement;
     const medias = [];                                            // règles « prefers-color-scheme » des toutes premières pages
@@ -56,8 +61,7 @@
                 for (const r of feuille.cssRules) if (r.media && /prefers-color-scheme/.test(r.media.mediaText)) medias.push([r, /dark/.test(r.media.mediaText)]);
             } catch (e) { /* feuille illisible : ignorée */ }
         }
-        const choix = /^demo-theme:(dark|light)$/.exec(window.name || '');
-        if (choix) reglerMedias(choix[1]);
+        reglerMedias(theme);
     });
     window.demoTheme = {
         // Certaines des premières pages n'ont jamais eu de thème clair

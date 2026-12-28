@@ -6,6 +6,9 @@
     <title>Enzo Paolini Bouillé | Portfolio Systèmes &amp; Réseaux</title>
     <meta name="description" content="Portfolio d'Enzo Paolini Bouillé, administrateur systèmes & réseaux : formations, expériences en entreprise, compétences, réalisations professionnelles et certifications.">
     <meta name="theme-color" content="#4f46e5">
+    <!-- Thème clair ou sombre, au choix du visiteur (assets/js/theme.js) -->
+    <meta name="color-scheme" content="light dark">
+    <script src="/assets/js/theme.js"></script>
     <!-- Favicon (Onglet du navigateur) -->
     <link rel="icon" type="image/jpeg" href="/Image/photo-portrait.jpg">
 
@@ -382,6 +385,7 @@
     <!-- Tailwind compilé (placé en dernier, comme le faisait le CDN). Après avoir ajouté des classes :
          npx tailwindcss@3.4.17 -i assets/css/tailwind.src.css -o assets/css/tailwind.css --minify -->
     <link rel="stylesheet" href="/assets/css/tailwind.css">
+    <link rel="stylesheet" href="/assets/css/theme.css">
 </head>
 <body class="antialiased selection:bg-indigo-500 selection:text-white relative">
 
@@ -403,7 +407,7 @@
                             <span class="hidden sm:inline">Enzo Paolini Bouillé</span>
                             <span class="sm:hidden">Enzo P.B.</span>
                         </span>
-                        <span class="block font-mono text-[10px] text-slate-500 tracking-wide">portfolio · systèmes &amp; réseaux</span>
+                        <span class="hidden sm:block font-mono text-[10px] text-slate-500 tracking-wide">portfolio · systèmes &amp; réseaux</span>
                     </span>
                 </a>
 
@@ -418,6 +422,12 @@
                     <a href="#projets" class="nav-link px-3.5 py-2 rounded-xl hover:text-slate-900">Projets perso</a>
                 </div>
 
+                <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                <div class="choix-theme" role="group" aria-label="Thème du site">
+                    <button type="button" data-choix="light" aria-pressed="true" aria-label="Thème clair" title="Thème clair"><i class="fas fa-sun" aria-hidden="true"></i></button>
+                    <button type="button" data-choix="dark" aria-pressed="false" aria-label="Thème sombre" title="Thème sombre"><i class="fas fa-moon" aria-hidden="true"></i></button>
+                </div>
+
                 <a href="#contact" id="nav-cta" class="hidden lg:inline-flex btn-shine vibrant-gradient text-white text-[13px] font-bold px-4 py-2.5 rounded-xl shadow-md shadow-indigo-500/25 hover:shadow-lg hover:shadow-indigo-500/40 hover:-translate-y-0.5 transition-all items-center gap-2 shrink-0">
                     Contact <i class="fas fa-paper-plane text-[11px]"></i>
                 </a>
@@ -426,6 +436,7 @@
                 <button id="mobile-menu-btn" type="button" class="lg:hidden text-slate-700 p-3 -mr-1 rounded-xl hover:bg-slate-100 hover:text-indigo-600 transition-colors" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-menu">
                     <span class="burger" aria-hidden="true"><span></span><span></span><span></span></span>
                 </button>
+                </div>
             </div>
 
             <!-- Menu Déroulant Mobile -->
@@ -840,7 +851,7 @@
                         <div class="absolute top-0 right-0 w-40 h-40 bg-pink-50 rounded-bl-full -z-10 transition-transform duration-700 group-hover:scale-[1.6]" aria-hidden="true"></div>
 
                         <div class="grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 md:gap-12 items-center">
-                            <div class="relative flex items-center justify-center rounded-2xl bg-slate-50 border border-slate-100 px-6 py-8 sm:py-10 md:h-full overflow-hidden">
+                            <div class="fond-logo relative flex items-center justify-center rounded-2xl bg-slate-50 border border-slate-100 px-6 py-8 sm:py-10 md:h-full overflow-hidden">
                                 <div class="absolute inset-0 logo-grid" aria-hidden="true"></div>
                                 <img src="/Image/PleinSud.png" alt="Logo Plein Sud, partenaire technologique" width="700" height="215" loading="lazy" class="relative w-full max-w-[17rem] h-auto transition-transform duration-700 group-hover:scale-105">
                             </div>

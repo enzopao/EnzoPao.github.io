@@ -2,11 +2,13 @@
    VERSIONS CONSULTABLES (projets/versions.html)
    ========================================================= */
 .versions {
+    color-scheme: only light;
     --v-tete: #fff; --v-scene: #eef2f7; --v-titre: #0f172a; --v-corps: #475569; --v-doux: #64748b;
     --v-ligne: #e2e8f0; --v-creux: #f1f5f9; --v-survol: rgba(15, 23, 42, .06); --v-actif: #fff; --v-relief: 0 1px 3px rgba(15, 23, 42, .16);
     --v-ombre: 0 30px 70px -25px rgba(15, 23, 42, .45); --v-barre: #94a3b8;
 }
 [data-theme="dark"] .versions {
+    color-scheme: dark;
     --v-tete: #020617; --v-scene: #0b1120; --v-titre: #fff; --v-corps: #cbd5e1; --v-doux: #94a3b8;
     --v-ligne: rgba(255, 255, 255, .1); --v-creux: rgba(255, 255, 255, .06); --v-survol: rgba(255, 255, 255, .07); --v-actif: rgba(255, 255, 255, .14); --v-relief: none;
     --v-ombre: 0 30px 80px -20px #000; --v-barre: #475569;

@@ -33,9 +33,8 @@
     let courant = null;                                             // { projet, version, page }
 
     /* ---------- Thème clair / sombre, commun à la visionneuse et à la démo ----------
-       Au départ : le réglage de l'appareil. Le choix reste dans l'onglet (window.name), rien n'est enregistré. */
+       Au départ : clair (assets/js/theme.js). Le choix reste dans l'onglet (window.name), rien n'est enregistré. */
     const racine = document.documentElement;
-    const appareil = matchMedia('(prefers-color-scheme: dark)');
     const theme = () => racine.dataset.theme;
     const demo = () => { try { return cadre.contentWindow.demoTheme || null; } catch (e) { return null; } };
     const seule = (chemin) => { $('v-seule').href = `${chemin}?theme=${theme()}`; };
@@ -57,7 +56,8 @@
         window.name = `demo-theme:${b.dataset.choix}`;
         choisir(b.dataset.choix);
     }));
-    appareil.addEventListener('change', () => { if (!/^demo-theme:/.test(window.name)) choisir(appareil.matches ? 'dark' : 'light'); });
+    // Page rouverte avec le bouton « précédent » : theme.js a repris le dernier choix, la démo suit
+    window.addEventListener('pageshow', (e) => { if (e.persisted) choisir(theme()); });
     // Bouton de thème de la démo elle-même : la visionneuse suit
     const suivre = new MutationObserver(([m]) => {
         const t = m.target.dataset.theme;

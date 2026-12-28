@@ -6,6 +6,9 @@
     <title>CloudOS | Projet personnel · Enzo Paolini Bouillé</title>
     <meta name="description" content="CloudOS : portail familial auto-hébergé (drive, coffre-fort de mots de passe, finances, assistant IA…) développé en Python / Flask et mis en production derrière Nginx en HTTPS. Projet personnel d'Enzo Paolini Bouillé.">
     <meta name="theme-color" content="#020617">
+    <!-- Thème clair ou sombre, au choix du visiteur (assets/js/theme.js) -->
+    <meta name="color-scheme" content="light dark">
+    <script src="/assets/js/theme.js"></script>
     <link rel="icon" type="image/jpeg" href="/Image/photo-portrait.jpg">
 
     <script>document.documentElement.classList.add('js');</script>
@@ -17,6 +20,7 @@
     <!-- Tailwind compilé (placé en dernier, comme le faisait le CDN). Après avoir ajouté des classes :
          npx tailwindcss@3.4.17 -i assets/css/tailwind.src.css -o assets/css/tailwind.css --minify -->
     <link rel="stylesheet" href="/assets/css/tailwind.css">
+    <link rel="stylesheet" href="/assets/css/theme.css">
 </head>
 <body class="antialiased selection:bg-indigo-500 selection:text-white">
 
@@ -39,9 +43,15 @@
                 <a href="#apercu" class="nav-sub px-3 py-2 rounded-xl hover:text-indigo-500 transition-colors">Aperçu</a>
                 <a href="#versions" class="nav-sub px-3 py-2 rounded-xl hover:text-indigo-500 transition-colors">Versions</a>
             </div>
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div class="choix-theme" role="group" aria-label="Thème du site">
+                <button type="button" data-choix="light" aria-pressed="true" aria-label="Thème clair" title="Thème clair"><i class="fas fa-sun" aria-hidden="true"></i></button>
+                <button type="button" data-choix="dark" aria-pressed="false" aria-label="Thème sombre" title="Thème sombre"><i class="fas fa-moon" aria-hidden="true"></i></button>
+            </div>
             <a href="/#projets" class="nav-back shrink-0 inline-flex items-center gap-2 border rounded-xl px-3 sm:px-4 py-2 text-[13px] font-bold">
                 <i class="fas fa-arrow-left text-xs nav-arrow"></i> <span class="hidden sm:inline">Retour au</span> portfolio
             </a>
+            </div>
         </nav>
     </header>
 

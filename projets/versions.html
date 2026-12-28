@@ -6,8 +6,9 @@
     <title>Versions consultables | Projets · Enzo Paolini Bouillé</title>
     <meta name="description" content="Les versions successives d'agent-home et de CloudOS, consultables en ligne dans des démos interactives aux données fictives. Projets personnels d'Enzo Paolini Bouillé.">
     <meta name="theme-color" content="#ffffff">
-    <!-- Clair ou sombre : le choix fait dans cet onglet, sinon le réglage de l'appareil (rien n'est enregistré) -->
-    <script>document.documentElement.dataset.theme = (/^demo-theme:(dark|light)$/.exec(window.name) || [])[1] || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
+    <!-- Thème clair ou sombre, au choix du visiteur (assets/js/theme.js) -->
+    <meta name="color-scheme" content="light dark">
+    <script src="/assets/js/theme.js"></script>
     <link rel="icon" type="image/jpeg" href="/Image/photo-portrait.jpg">
 
     <!-- Polices et icônes hébergées sur le site : aucune requête vers un service tiers -->

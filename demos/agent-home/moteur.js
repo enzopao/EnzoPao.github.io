@@ -29,14 +29,19 @@
     // Le thème choisi suit d'une page à l'autre, dans l'onglet seulement (window.name, rien sur le disque)
     const demande = (/^(dark|light)$/.exec(new URLSearchParams(location.search).get('theme') || '') || [])[0];
     const suivi = /^demo-theme:(dark|light)$/.exec(window.name || '');
-    const theme = demande || (suivi && suivi[1]);
+    const theme = demande || (suivi && suivi[1]) || 'light';
     if (demande) {
         window.name = `demo-theme:${demande}`;
         history.replaceState(history.state, '', location.pathname + location.hash);   // le choix est retenu : l'adresse redevient simple
     }
-    for (const [nom, stock] of [['localStorage', memoire(theme ? { theme } : {})], ['sessionStorage', memoire({ homelab_auth: 'true' })]]) {
+    for (const [nom, stock] of [['localStorage', memoire({ theme })], ['sessionStorage', memoire({ homelab_auth: 'true' })]]) {
         try { Object.defineProperty(window, nom, { configurable: true, get: () => stock }); } catch (e) { /* navigateur ancien */ }
     }
+
+    // Les deux thèmes sont déclarés au navigateur : sans cela, Safari assombrit lui-même les pages claires
+    const schema = document.createElement('style');
+    schema.textContent = ':root{color-scheme:only light}:root[data-theme="light"]{color-scheme:only light!important}:root[data-theme="dark"]{color-scheme:dark!important}';
+    document.head.prepend(schema);
 
     /* ---------- Choix clair / sombre fait dans la visionneuse du portfolio ---------- */
     const racine = document.documentElement;
@@ -49,8 +54,7 @@
                 for (const r of feuille.cssRules) if (r.media && /prefers-color-scheme/.test(r.media.mediaText)) medias.push([r, /dark/.test(r.media.mediaText)]);
             } catch (e) { /* feuille illisible : ignorée */ }
         }
-        const choix = /^demo-theme:(dark|light)$/.exec(window.name || '');
-        if (choix) reglerMedias(choix[1]);
+        reglerMedias(theme);
     });
     window.demoTheme = {
         // Certaines des premières pages n'ont jamais eu de thème clair
