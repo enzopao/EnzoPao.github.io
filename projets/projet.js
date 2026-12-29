@@ -17,21 +17,17 @@
 
     /* ---------- Apparition au défilement ---------- */
     const reveals = document.querySelectorAll('.reveal');
-    reveals.forEach((el) => {
-        [...el.querySelectorAll('.reveal-child, .lift, .flow-link')]
-            .filter((c) => c.parentElement.closest('.reveal') === el)
-            .forEach((c, i) => c.style.setProperty('--i', i));
-    });
-    const onVisible = (el, cb, threshold = 0.12) => {
+    const onVisible = (el, cb, threshold = 0.12, rootMargin = '0px 0px -6% 0px') => {
         if (!('IntersectionObserver' in window)) { cb(); return; }
         const io = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
                 if (entry.isIntersecting) { cb(); io.disconnect(); }
             });
-        }, { threshold, rootMargin: '0px 0px -6% 0px' });
+        }, { threshold, rootMargin });
         io.observe(el);
     };
-    reveals.forEach((el) => onVisible(el, () => el.classList.add('is-visible')));
+    // Un peu avant l'entrée à l'écran : rien n'arrive vide, et rien n'est sauté
+    reveals.forEach((el) => onVisible(el, () => el.classList.add('is-visible'), 0, '100000px 0px 20% 0px'));
 
     /* ---------- Animations en pause hors de l'écran ---------- */
     if ('IntersectionObserver' in window) {
