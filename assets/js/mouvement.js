@@ -62,6 +62,46 @@
         return vers;
     };
 
+    /* ---------- Safari sur Mac : l'horloge des animations est tenue ici ----------
+       Pendant un geste au trackpad, Safari fige toute animation CSS sur sa première image,
+       puis la fait sauter à la fin (vu image par image dans Safari 27.3 : 530 ms de blocage).
+       Une animation en pause dont on avance l'heure à chaque image, elle, reste fluide.
+       Les gestes restent décrits dans mouvement.css ; ailleurs, cette partie ne fait rien. */
+    const safari = souris && /^Apple/.test(navigator.vendor);
+    // Régler l'heure d'une animation CSS recalcule les styles de la page à chaque fois ;
+    // ses étapes sont donc recopiées dans une animation simple, qui n'a pas ce coût.
+    // Tout est lu d'abord, puis tout est écrit : alterner les deux ferait recalculer la page à chaque tour.
+    const prendre = (anims) => anims.filter((a) => a.effect)
+        .map((a) => [a, a.effect.target, a.effect.getKeyframes(), { ...a.effect.getTiming(), pseudoElement: a.effect.pseudoElement }, a.effect.getComputedTiming().endTime])
+        .map(([a, cible, etapes, temps, fin]) => {
+            const simple = cible.animate(etapes, temps);
+            simple.pause();
+            a.cancel();
+            return [simple, fin];
+        });
+    const menees = new Map(); // animation en cours → [heure de départ, durée totale]
+    let imageMenee = 0;
+    const mener = (t) => {
+        menees.forEach((m, a) => {
+            if (m[0] === null) m[0] = t;
+            if (t - m[0] < m[1]) a.currentTime = t - m[0];
+            else { menees.delete(a); a.cancel(); } // le bloc est à sa place, l'effet peut partir
+        });
+        imageMenee = menees.size ? requestAnimationFrame(mener) : 0;
+    };
+    const conduire = (anims) => {
+        if (!safari) return;
+        prendre(anims).forEach(([a, fin]) => menees.set(a, [null, fin]));
+        if (menees.size && !imageMenee) imageMenee = requestAnimationFrame(mener);
+    };
+    // Barre du haut et bouton de retour : leurs transitions partent pendant le défilement
+    if (safari) ['navbar', 'back-to-top'].map((id) => document.getElementById(id)).filter(Boolean).forEach((el) => {
+        el.addEventListener('transitionrun', (e) => {
+            if (e.target !== el || e.pseudoElement || !defile || !/^(transform|translate|opacity)$/.test(e.propertyName)) return;
+            conduire(el.getAnimations().filter((a) => a.transitionProperty === e.propertyName));
+        });
+    });
+
     /* ---------- Étiquette de section : les signes se décodent de gauche à droite ---------- */
     const SIGNES = '01<>/[]{}#=+*_-';
     const decoder = (el) => {
@@ -120,11 +160,12 @@
             const item = etapes[atteint];
             const noeud = item.offsetTop + 15;
             fil.style.scale = `1 ${atteint === etapes.length - 1 ? 1 : borne((noeud - fil.offsetTop) / fil.offsetHeight, 0, 1)}`;
-            paquet.animate([
+            const trajet = paquet.animate([
                 { translate: `0 ${y}px`, scale: '.4', easing: 'cubic-bezier(.3, .7, .3, 1)' },
                 { translate: `0 ${noeud - 4}px`, scale: '1.5', offset: .78 },
                 { translate: `0 ${noeud - 4}px`, scale: '0' },
             ], { duration: 600 });
+            if (safari) conduire([trajet, ...fil.getAnimations()]);
             y = noeud - 4;
         };
         // Plusieurs étapes peuvent arriver ensemble : un seul trajet, jusqu'à la dernière
@@ -136,13 +177,13 @@
 
     /* ---------- Bandeaux : lancés vite, ils retrouvent leur allure ---------- */
     const allure = (bloc, depart, duree) => {
-        const pistes = tous('.marquee-track', bloc).flatMap((p) => p.getAnimations());
-        if (!pistes.length) return;
+        const pistes = safari ? [] : tous('.marquee-track', bloc).flatMap((p) => p.getAnimations());
         clearInterval(bloc.freinage);
         const debut = performance.now();
         const regler = () => {
             const p = borne((performance.now() - debut) / duree, 0, 1);
             const v = 1 + (depart - 1) * (1 - p) ** 3;
+            bloc.vitesse = v;
             pistes.forEach((a) => a.updatePlaybackRate(v));
             if (p === 1) clearInterval(bloc.freinage);
         };
@@ -184,8 +225,12 @@
     let ajuster;
     addEventListener('resize', () => { clearTimeout(ajuster); ajuster = setTimeout(() => situer(blocs.filter(([el]) => !el.classList.contains('vu'))), 250); });
 
-    const arriver = (lot, guet) => lot.forEach(({ target: el, isIntersecting }) => {
-        if (!isIntersecting) return;
+    const arriver = (lot, guet) => {
+        const partis = lot.filter((e) => e.isIntersecting).map((e) => e.target);
+        partis.forEach((el) => lancerArrivee(el, guet));
+        if (safari) conduire(partis.flatMap((el) => el.getAnimations({ subtree: true }).filter((a) => a.animationName && a.effect.getTiming().iterations === 1)));
+    };
+    const lancerArrivee = (el, guet) => {
         guet.unobserve(el);
         const type = el.dataset.entree || el.parentElement.dataset.entree;
         if (!el.style.getPropertyValue('--k')) situer([[el, type]]); // était caché au chargement (onglet)
@@ -198,7 +243,7 @@
         if (type === 'titre') { const etiquette = el.querySelector('.eyebrow'); if (etiquette) decoder(etiquette); }
         if (type === 'fil') el.parentElement.avancer(el);
         if (type === 'bandeaux') allure(el, 16, 1300);
-    });
+    };
     // Un bloc part quand 14 px de sa vraie place sont à l'écran (en attente, il est 96 px plus bas) ;
     // un titre part dès le bord, avant qu'on ne voie son étiquette en clair.
     // Tout ce qui est au-dessus de l'écran compte comme vu.
@@ -567,7 +612,7 @@
         const g = Math.min(de[0], a[0]);
         const etapes = [{ ...cadre(...de), easing: 'cubic-bezier(.3, .7, .4, 1)' }, cadre(...a)];
         if (de[1] === a[1]) etapes.splice(1, 0, { ...cadre(g, a[1], Math.max(de[0] + de[2], a[0] + a[2]) - g), offset: .36, easing: VIF });
-        el.animate(etapes, { duration: 380 });
+        conduire([el.animate(etapes, { duration: 380 })]);
     };
     const suivreRepere = (el, liste, choisi, poser) => {
         let place = null;
@@ -598,7 +643,20 @@
     /* ---------- Bandeaux : le défilement de la page les relance ---------- */
     tous('[data-entree="bandeaux"]').forEach((bloc) => {
         let enVue = false;
-        new IntersectionObserver(([e]) => { enVue = e.isIntersecting; }).observe(bloc);
+        // Safari sur Mac : même raison que plus haut, le script fait rouler les bandeaux tant qu'ils sont à l'écran
+        let avant = 0;
+        let pistes = [];
+        const rouler = (t) => {
+            const ecoule = Math.min(t - avant, 50) * (bloc.vitesse || 1);
+            avant = t;
+            if (!pistes.length) pistes = tous('.marquee-track.is-ready', bloc).flatMap((p) => prendre(p.getAnimations()).map(([a]) => [a, p.parentElement, 0]));
+            pistes.forEach((p) => { if (!p[1].matches(':hover')) p[0].currentTime = p[2] += ecoule; });
+            if (enVue) requestAnimationFrame(rouler);
+        };
+        new IntersectionObserver(([e]) => {
+            if (safari && e.isIntersecting && !enVue) requestAnimationFrame((t) => { avant = t; rouler(t); });
+            enVue = e.isIntersecting;
+        }).observe(bloc);
         auRepos.push((arrete) => { if (enVue && bloc.classList.contains('vu') && arrete) allure(bloc, 7, 900); });
     });
 })();
