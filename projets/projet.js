@@ -15,8 +15,7 @@
         }
     });
 
-    /* ---------- Apparition au défilement ---------- */
-    const reveals = document.querySelectorAll('.reveal');
+    /* ---------- Déclenchement à l'arrivée à l'écran ---------- */
     const onVisible = (el, cb, threshold = 0.12, rootMargin = '0px 0px -6% 0px') => {
         if (!('IntersectionObserver' in window)) { cb(); return; }
         const io = new IntersectionObserver((entries) => {
@@ -26,8 +25,6 @@
         }, { threshold, rootMargin });
         io.observe(el);
     };
-    // Un peu avant l'entrée à l'écran : rien n'arrive vide, et rien n'est sauté
-    reveals.forEach((el) => onVisible(el, () => el.classList.add('is-visible'), 0, '100000px 0px 20% 0px'));
 
     /* ---------- Animations en pause hors de l'écran ---------- */
     if ('IntersectionObserver' in window) {
@@ -48,7 +45,7 @@
         show(0);
         onVisible(el, () => {
             const start = performance.now();
-            const dur = 1600;
+            const dur = 650;
             const step = (now) => {
                 const p = Math.min((now - start) / dur, 1);
                 const eased = 1 - Math.pow(1 - p, 4);
@@ -56,7 +53,7 @@
                 if (p < 1) requestAnimationFrame(step);
             };
             requestAnimationFrame(step);
-        }, 0.6);
+        }, 0.2);
     });
 
     /* ---------- Navigation, progression, retour en haut ---------- */
@@ -98,35 +95,8 @@
         setInterval(() => {
             if (document.hidden || performance.now() - lastScroll < 150) return;
             pan = (pan + 200 * 50 / 7000) % 200;
-            titres.forEach((t) => { if (!t.closest('.en-pause')) t.style.backgroundPosition = `${pan.toFixed(1)}% center`; });
+            titres.forEach((t) => { if (!t.closest('.en-pause, .line:has(.lettre), [data-lettres]:not(.pret)')) t.style.backgroundPosition = `${pan.toFixed(1)}% center`; });
         }, 50);
-    }
-
-    /* ---------- Halo qui suit la souris ---------- */
-    if (canHover) {
-        document.querySelectorAll('.spotlight').forEach((card) => {
-            card.addEventListener('pointermove', (e) => {
-                const r = card.getBoundingClientRect();
-                card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-                card.style.setProperty('--my', `${e.clientY - r.top}px`);
-            });
-        });
-    }
-
-    /* ---------- Parallaxe des pastilles du héros ---------- */
-    const hero = document.querySelector('[data-hero]');
-    if (hero && canHover && !reduceMotion) {
-        const layers = hero.querySelectorAll('[data-depth]');
-        hero.addEventListener('pointermove', (e) => {
-            const r = hero.getBoundingClientRect();
-            const x = (e.clientX - r.left) / r.width - 0.5;
-            const y = (e.clientY - r.top) / r.height - 0.5;
-            layers.forEach((l) => {
-                const d = parseFloat(l.dataset.depth);
-                l.style.translate = `${(x * d).toFixed(1)}px ${(y * d).toFixed(1)}px`;
-            });
-        });
-        hero.addEventListener('pointerleave', () => layers.forEach((l) => { l.style.translate = '0px 0px'; }));
     }
 
     /* ---------- Terminal : lignes affichées une à une ---------- */
@@ -140,12 +110,42 @@
                 if (i >= lines.length) return;
                 const line = lines[i++];
                 line.classList.add('on');
-                const delay = line.hasAttribute('data-cmd') ? 650 : (parseInt(line.dataset.wait, 10) || 140);
+                const delay = line.hasAttribute('data-cmd') ? 260 : (parseInt(line.dataset.wait, 10) || 140) * 0.4;
                 setTimeout(next, delay);
             };
-            setTimeout(next, 250);
+            setTimeout(next, 60);
         }, 0.35);
     });
+
+    /* ---------- Fenêtres : elles sortent de l'élément cliqué et y retournent ---------- */
+    const VIF = 'cubic-bezier(.16, .84, .3, 1)';
+    const versElement = (el, source) => {
+        const a = el.getBoundingClientRect();
+        const b = source.getBoundingClientRect();
+        return `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${Math.max(b.width / a.width, 0.12)})`;
+    };
+    const sortirDe = (el, source) => {
+        if (reduceMotion || !el.animate || !source) return;
+        el.animate([
+            { transform: versElement(el, source), easing: VIF },
+            { transform: 'translate(0, -5px) scale(1.008)', offset: 0.58, easing: 'ease-in-out' },
+            { transform: 'none' },
+        ], { duration: 460 });
+    };
+    const rentrerDans = (el, source) => {
+        if (reduceMotion || !el.animate || !source) return;
+        el.animate([{ transform: 'none' }, { transform: versElement(el, source) }], { duration: 180, easing: 'cubic-bezier(.5, 0, .8, .4)' });
+    };
+    // Changement d'image ou d'application : arrive du côté demandé, lisible tout de suite
+    const glisser = (el, dir, ecart) => {
+        if (reduceMotion || !el.animate) return;
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 110 });
+        el.animate([
+            { transform: `translateX(${dir * ecart}px) scale(.95)`, easing: VIF },
+            { transform: `translateX(${dir * -5}px) scale(1.004)`, offset: 0.56, easing: 'ease-in-out' },
+            { transform: 'none' },
+        ], { duration: 460 });
+    };
 
     /* ---------- Visionneuse d'images ---------- */
     const shots = [...document.querySelectorAll('[data-shot]')];
@@ -168,17 +168,20 @@
             lastFocus = document.activeElement;
             render();
             lb.classList.add('open');
+            const partir = () => sortirDe(img, shots[i]);
+            if (img.complete && img.naturalWidth) partir(); else img.addEventListener('load', partir, { once: true });
             lb.setAttribute('aria-hidden', 'false');
             document.body.style.overflow = 'hidden';
             lb.querySelector('.lb-close').focus();
         };
         const close = () => {
+            rentrerDans(img, shots[index]);
             lb.classList.remove('open');
             lb.setAttribute('aria-hidden', 'true');
             document.body.style.overflow = '';
             if (lastFocus) lastFocus.focus();
         };
-        const go = (d) => { index = (index + d + shots.length) % shots.length; render(); };
+        const go = (d) => { index = (index + d + shots.length) % shots.length; render(); glisser(img, d, 140); };
         shots.forEach((s, i) => s.addEventListener('click', () => open(i)));
         lb.querySelector('.lb-close').addEventListener('click', close);
         lb.querySelector('.lb-prev').addEventListener('click', () => go(-1));
@@ -279,12 +282,15 @@
 
         const animateIn = (dir) => {
             if (reduceMotion || !frame.animate) return;
-            const ease = 'cubic-bezier(.22, 1, .36, 1)';
-            frame.animate([{ opacity: 0, transform: `translateX(${dir * 32}px) scale(.98)` }, { opacity: 1, transform: 'none' }], { duration: 480, easing: ease });
-            [...list.children, ...tags.children].forEach((el, k) => el.animate(
-                [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
-                { duration: 420, delay: 90 + k * 35, easing: ease, fill: 'backwards' },
-            ));
+            if (dir) glisser(frame, dir, 110);
+            // Le texte est lisible d'emblée ; seules les lignes finissent de se placer
+            [...list.children, ...tags.children].forEach((el, k) => {
+                const delay = 40 + k * 20;
+                el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 100, delay, fill: 'backwards' });
+                el.animate([{ transform: `translateX(${(dir || 1) * 26}px)`, easing: VIF }, { transform: `translateX(${(dir || 1) * -2}px)`, offset: 0.56, easing: 'ease-in-out' }, { transform: 'none' }], { duration: 420, delay, fill: 'backwards' });
+            });
+            const icone = q('.am-icon').firstElementChild;
+            if (icone) icone.animate([{ transform: 'rotate(-110deg) scale(.3)', easing: VIF }, { transform: 'rotate(8deg) scale(1.12)', offset: 0.54, easing: 'ease-in-out' }, { transform: 'none' }], { duration: 520 });
         };
 
         const open = (i) => {
@@ -294,10 +300,12 @@
             modal.classList.add('open');
             modal.setAttribute('aria-hidden', 'false');
             document.body.style.overflow = 'hidden';
+            sortirDe(panel, apps[i].card);
             animateIn(0);
             q('.am-close').focus({ preventScroll: true });
         };
         const close = () => {
+            rentrerDans(panel, apps[current].card);
             modal.classList.remove('open');
             modal.setAttribute('aria-hidden', 'true');
             document.body.style.overflow = '';

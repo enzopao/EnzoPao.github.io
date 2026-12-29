@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" class="scroll-smooth">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -34,12 +34,6 @@
             color: #0f172a;
         }
 
-        /* Scrollbars façon dashboard */
-        ::-webkit-scrollbar { width: 6px; }
-        @media (min-width: 768px) { ::-webkit-scrollbar { width: 9px; } }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: linear-gradient(#818cf8, #c084fc); border-radius: 9999px; }
-
         /* =========================================================
            DÉGRADÉS
            ========================================================= */
@@ -56,33 +50,34 @@
            NAVIGATION
            ========================================================= */
         #scroll-progress { transform: scaleX(0); transform-origin: 0 50%; }
+        @supports (animation-timeline: scroll()) {
+            #scroll-progress { animation: progression linear both; animation-timeline: scroll(root); }
+        }
+        @keyframes progression { to { transform: scaleX(1); } }
 
-        #navbar { transition: top .5s var(--ease-out); animation: nav-in 1s var(--ease-out) both; }
-        #navbar.scrolled { top: .5rem; }
-        @keyframes nav-in { from { opacity: 0; translate: 0 -120%; } to { opacity: 1; translate: 0 0; } }
+        #navbar { transition: transform .25s var(--ease-out); }
+        #navbar.scrolled { transform: translateY(-.25rem); }
+        @media (min-width: 640px) { #navbar.scrolled { transform: translateY(-.5rem); } }
 
         .glass-nav {
-            background: rgba(255, 255, 255, .72);
-            backdrop-filter: blur(18px) saturate(1.6);
-            -webkit-backdrop-filter: blur(18px) saturate(1.6);
+            background: rgba(255, 255, 255, .82);
             border: 1px solid rgba(226, 232, 240, .9);
             box-shadow: 0 8px 32px -14px rgba(15, 23, 42, .14);
-            transition: background-color .4s, box-shadow .4s;
+            transition: background-color .2s, box-shadow .2s;
         }
         #navbar.scrolled .glass-nav {
-            background: rgba(255, 255, 255, .9);
+            background: #fff;
             box-shadow: 0 14px 40px -14px rgba(79, 70, 229, .28);
         }
 
-        .nav-link { position: relative; z-index: 1; transition: color .3s; }
+        .nav-link { position: relative; z-index: 1; transition: color .15s; }
         .nav-link.active { color: #4338ca; }
-        #nav-indicator { transition: transform .55s var(--ease-out), width .55s var(--ease-out), opacity .3s; }
 
         /* Bouton burger animé */
         .burger { position: relative; display: block; width: 20px; height: 14px; }
         .burger span {
             position: absolute; left: 0; width: 100%; height: 2px; border-radius: 2px; background: currentColor;
-            transition: top .4s var(--ease-out), transform .4s var(--ease-out), opacity .25s;
+            transition: top .2s var(--ease-out), transform .2s var(--ease-out), opacity .25s;
         }
         .burger span:nth-child(1) { top: 0; }
         .burger span:nth-child(2) { top: 6px; }
@@ -95,14 +90,14 @@
         .mobile-menu {
             opacity: 0; visibility: hidden; pointer-events: none;
             transform: translateY(-10px) scale(.98); transform-origin: top center;
-            transition: opacity .3s, transform .45s var(--ease-out), visibility 0s .45s;
+            transition: opacity .15s, transform .23s var(--ease-out), visibility 0s .23s;
         }
         .mobile-menu.open {
             opacity: 1; visibility: visible; pointer-events: auto; transform: none;
-            transition: opacity .3s, transform .45s var(--ease-out), visibility 0s;
+            transition: opacity .15s, transform .23s var(--ease-out), visibility 0s;
         }
-        .mobile-menu a { opacity: 0; translate: 0 -8px; transition: opacity .3s, translate .45s var(--ease-out), background-color .2s, color .2s; }
-        .mobile-menu.open a { opacity: 1; translate: 0 0; transition-delay: calc(var(--i, 0) * 45ms + 60ms), calc(var(--i, 0) * 45ms + 60ms), 0s, 0s; }
+        .mobile-menu a { opacity: 0; translate: 0 -8px; transition: opacity .15s, translate .23s var(--ease-out), background-color .2s, color .2s; }
+        .mobile-menu.open a { opacity: 1; translate: 0 0; transition-delay: calc(var(--i, 0) * 15ms), calc(var(--i, 0) * 15ms), 0s, 0s; }
         .mobile-menu a.active { color: #4f46e5; background: #eef2ff; }
 
         /* =========================================================
@@ -144,15 +139,6 @@
             100% { transform: translate3d(20px, -10px, 0) scale(1.05); }
         }
 
-        /* Entrée au chargement */
-        .hero-in { animation: fade-up 1s var(--ease-out) var(--d, 0s) both; }
-        @keyframes fade-up { from { opacity: 0; translate: 0 26px; } to { opacity: 1; translate: 0 0; } }
-
-        /* Titre : chaque ligne glisse depuis un masque */
-        .line { display: block; overflow: hidden; padding-bottom: .14em; margin-bottom: -.14em; }
-        .line > span { display: inline-block; animation: line-up 1.15s var(--ease-out) var(--d, 0s) both; }
-        @keyframes line-up { from { transform: translateY(115%) rotate(2deg); } to { transform: none; } }
-
         /* Curseur du terminal */
         .caret {
             display: inline-block; width: 7px; height: 1.1em; margin-left: 2px; border-radius: 1px;
@@ -169,28 +155,23 @@
             animation: tour 8s linear infinite;
         }
         @keyframes tour { to { transform: rotate(360deg); } }
-        @property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
-        @keyframes spin-angle { to { --angle: 360deg; } }
         .photo-glow {
             position: absolute; inset: -1.75rem; pointer-events: none; opacity: .32;
             animation: glow-pulse 6s ease-in-out infinite;
         }
-        /* Le flou est sur un élément fixe : calculé une fois, puis seul son parent bouge */
+        /* Image déjà floutée : Safari recalculait un filter: blur() (50 ms) à chaque début d'animation, n'importe où dans la page */
         .photo-glow::before {
-            content: ""; position: absolute; inset: 0; border-radius: 3rem; filter: blur(42px);
-            background: linear-gradient(135deg, #6366f1, #a855f7, #ec4899);
+            content: ""; position: absolute; inset: -23% -27.8%;
+            background: url(/Image/halos/photo.webp) center / 100% 100% no-repeat;
         }
         @keyframes glow-pulse { 0%, 100% { opacity: .26; transform: scale(.96); } 50% { opacity: .42; transform: scale(1.03); } }
 
         /* Pastilles flottantes */
-        .parallax { transition: translate .7s var(--ease-out); }
-        .chip { animation: pop-in .9s var(--ease-spring) var(--d, 0s) both, float 6s ease-in-out var(--fd, 0s) infinite; }
-        @keyframes pop-in { from { opacity: 0; scale: .5; } to { opacity: 1; scale: 1; } }
         @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
         /* Compteurs « odomètre » */
         .odo { display: inline-block; height: 1em; line-height: 1; overflow: hidden; vertical-align: bottom; }
-        .odo-track { display: flex; flex-direction: column; transition: transform 1.8s var(--ease-out); }
+        .odo-track { display: flex; flex-direction: column; }
         .odo-track > span { display: block; height: 1em; line-height: 1; }
 
         /* Indicateur de défilement */
@@ -204,19 +185,9 @@
         .btn-shine::after {
             content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%;
             background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .45), transparent);
-            transform: skewX(-20deg); transition: left .8s var(--ease-out); pointer-events: none;
+            transform: skewX(-20deg); transition: left .3s var(--ease-out); pointer-events: none;
         }
         .btn-shine:hover::after { left: 130%; }
-
-        /* =========================================================
-           APPARITION AU DÉFILEMENT
-           ========================================================= */
-        .reveal {
-            transition: opacity .45s var(--ease-out) var(--d, 0s), translate .5s var(--ease-out) var(--d, 0s), scale .5s var(--ease-out) var(--d, 0s);
-        }
-        .js .reveal:not(.is-visible) { opacity: 0; translate: 0 20px; }
-        .js .reveal.zoom:not(.is-visible) { scale: .97; translate: 0 14px; }
-
 
         /* Titres de section */
         .eyebrow {
@@ -226,16 +197,13 @@
         }
         .eyebrow::before, .eyebrow::after { content: ""; width: 1.5rem; height: 1px; background: currentColor; opacity: .45; }
         .eyebrow-dark { color: #a5b4fc; }
-        .head-bar { height: 4px; width: 5rem; margin: 1.25rem auto 0; border-radius: 9999px; transition: transform .6s var(--ease-out) .1s; }
-        .js .reveal:not(.is-visible) .head-bar { transform: scaleX(0); }
+        .head-bar { height: 4px; width: 5rem; margin: 1.25rem auto 0; border-radius: 9999px; }
 
         /* =========================================================
            CARTES
            ========================================================= */
         .card-hover {
-            transition:
-                transform .5s var(--ease-out), box-shadow .2s, border-color .2s,
-                opacity .45s var(--ease-out) var(--d, 0s), translate .5s var(--ease-out) var(--d, 0s), scale .5s var(--ease-out) var(--d, 0s);
+            transition: transform .22s var(--ease-out), box-shadow .2s, border-color .2s;
         }
         .card-hover:hover {
             transform: translateY(-6px);
@@ -244,42 +212,23 @@
         }
         .card-dark:hover { box-shadow: 0 26px 60px -20px rgba(99, 102, 241, .5); border-color: rgba(129, 140, 248, .3); }
 
-        .icon-tile { transition: transform .6s var(--ease-spring); }
+        .icon-tile { transition: transform .3s var(--ease-spring); }
         .group:hover .icon-tile { transform: rotate(-8deg) scale(1.1); }
 
-        /* Halo qui suit la souris */
+        /* Lueur qui suit la souris : couleurs (le geste est dans mouvement.css) */
         .spotlight { position: relative; isolation: isolate; --spot: rgba(99, 102, 241, .10); --spot-border: rgba(124, 58, 237, .55); }
-        .spotlight::before {
-            content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none;
-            background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 42%);
-            opacity: 0; transition: opacity .5s;
-        }
-        .spotlight::after {
-            content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
-            background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), var(--spot-border), transparent 60%);
-            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-            -webkit-mask-composite: xor; mask-composite: exclude;
-            opacity: 0; transition: opacity .5s;
-        }
-        .spotlight:hover::before, .spotlight:hover::after { opacity: 1; }
         .spot-dark { --spot: rgba(129, 140, 248, .14); --spot-border: rgba(192, 132, 252, .6); }
 
         /* Bordure lumineuse en rotation (section sombre) */
         .glow-card { background: rgba(15, 23, 42, .55); border: 1px solid rgba(255, 255, 255, .08); border-radius: 1.5rem; }
-        .spotlight.glow-card::after {
-            background: conic-gradient(from var(--angle), transparent 0deg, transparent 200deg, #818cf8 280deg, #e879f9 330deg, transparent 360deg);
-            animation: spin-angle 4s linear infinite paused;
-        }
-        .spotlight.glow-card:hover::after { animation-play-state: running; }
+        .glow-card > .lisere > i { left: 50%; top: 50%; width: 170%; height: auto; aspect-ratio: 1; margin: 0; border-radius: 0; translate: -50% -50% !important; background: conic-gradient(transparent 0deg, transparent 200deg, #818cf8 280deg, #e879f9 330deg, transparent 360deg); animation: tour 3.2s linear infinite; }
 
         /* Frise chronologique */
         .timeline { --tl-c: #6366f1; }
         .timeline::before {
             content: ""; position: absolute; left: 0; top: .55rem; bottom: .3rem; width: 2px; border-radius: 2px;
             background: linear-gradient(to bottom, var(--tl-c), #e2e8f0 85%);
-            transform-origin: top; transition: transform .8s var(--ease-out) .1s;
         }
-        .js .reveal:not(.is-visible) .timeline::before { transform: scaleY(0); }
         .tl-dot {
             position: absolute; left: -7px; top: .45rem; width: 16px; height: 16px; border-radius: 9999px;
             background: #cbd5e1; border: 4px solid #f8fafc; box-shadow: 0 0 0 1px #e2e8f0;
@@ -290,21 +239,21 @@
             animation: ping-ring 2.2s var(--ease-out) infinite;
         }
         @keyframes ping-ring { 0% { transform: scale(.55); opacity: .9; } 100% { transform: scale(1.8); opacity: 0; } }
-        .tl-logo { transition: transform .5s var(--ease-spring); }
+        .tl-logo { transition: transform .25s var(--ease-spring); }
         .tl-item:hover .tl-logo { transform: scale(1.12) rotate(-4deg); }
 
         /* Petites cartes (certifications, puces techno) : survol */
         .lift {
-            transition: transform .4s var(--ease-out), box-shadow .4s, border-color .4s, background-color .4s, color .4s;
+            transition: transform .2s var(--ease-out), box-shadow .2s, border-color .2s, background-color .2s, color .2s;
         }
         .lift:hover { transform: translateY(-4px); }
 
         /* Barre supérieure des cartes de stage */
-        .top-bar { position: absolute; top: 0; left: 0; right: 0; height: 4px; transform: scaleX(0); transform-origin: left; transition: transform .8s var(--ease-out); }
+        .top-bar { position: absolute; top: 0; left: 0; right: 0; height: 4px; transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease-out); }
         .group:hover .top-bar { transform: scaleX(1); }
 
         /* Grand numéro en filigrane (contour) */
-        .watermark { color: transparent; -webkit-text-stroke: 1.5px #e2e8f0; transition: -webkit-text-stroke-color .6s; }
+        .watermark { color: transparent; -webkit-text-stroke: 1.5px #e2e8f0; transition: -webkit-text-stroke-color .3s; }
         .group:hover .watermark { -webkit-text-stroke-color: #c7d2fe; }
 
         /* Motif de points derrière un logo */
@@ -319,7 +268,7 @@
         /* Bouton Contact actif dans la navigation */
         #nav-cta.active { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #a5b4fc; }
 
-        .li-arrow { transition: transform .35s var(--ease-out); }
+        .li-arrow { transition: transform .17s var(--ease-out); }
         li:hover > .li-arrow { transform: translateX(4px); }
 
         /* =========================================================
@@ -350,7 +299,7 @@
         /* =========================================================
            CONTACT, TOAST, RETOUR EN HAUT
            ========================================================= */
-        .contact-icon { transition: transform .6s var(--ease-spring); }
+        .contact-icon { transition: transform .3s var(--ease-spring); }
         .group:hover .contact-icon { transform: translateY(-4px) rotate(-6deg) scale(1.08); }
 
         .hint-desktop { display: none; }
@@ -359,10 +308,10 @@
             .hint-touch { display: none; }
         }
 
-        .toast { opacity: 0; translate: -50% 20px; pointer-events: none; transition: opacity .4s, translate .5s var(--ease-out); }
+        .toast { opacity: 0; translate: -50% 20px; pointer-events: none; transition: opacity .2s, translate .25s var(--ease-out); }
         .toast.show { opacity: 1; translate: -50% 0; }
 
-        #back-to-top { opacity: 0; translate: 0 16px; pointer-events: none; transition: opacity .4s, translate .5s var(--ease-out), transform .3s var(--ease-out), box-shadow .3s; }
+        #back-to-top { opacity: 0; translate: 0 16px; pointer-events: none; transition: opacity .2s, translate .25s var(--ease-out), transform .15s var(--ease-out), box-shadow .15s; }
         #back-to-top.show { opacity: 1; translate: 0 0; pointer-events: auto; }
         #back-to-top:hover { transform: translateY(-3px); }
 
@@ -376,14 +325,12 @@
         html:not(.js) .rz-panel + .rz-panel { margin-top: 1.5rem; }
         .js .rz-nojs { display: none; }
         .js .rz-cat:not(.is-active), .js .rz-panel:not(.is-active) { display: none; }
-        .js .rz-cat.is-switched, .js .rz-panel.is-switched { animation: rz-in .45s var(--ease-out) both; }
-        @keyframes rz-in { from { opacity: 0; translate: 0 10px; } }
 
         /* =========================================================
            ANIMATIONS EN PAUSE HORS DE L'ÉCRAN
            ========================================================= */
-        .en-pause :is(.blob, .photo-glow, .photo-frame, .tl-dot, .chip, .caret, .scroll-wheel, .marquee-track, .animate-pulse, .animate-ping),
-        .en-pause :is(.photo-frame, .tl-dot)::before, .en-pause .tl-dot::after { animation-play-state: paused !important; }
+        .en-pause :is(.blob, .photo-glow, .chip, .caret, .scroll-wheel, .marquee-track, .animate-pulse, .animate-ping),
+        .en-pause .photo-frame::before, .en-pause .tl-dot::after { animation-play-state: paused !important; }
 
         /* =========================================================
            ACCESSIBILITÉ : MOUVEMENTS RÉDUITS
@@ -405,6 +352,9 @@
          npx tailwindcss@3.4.17 -i assets/css/tailwind.src.css -o assets/css/tailwind.css --minify -->
     <link rel="stylesheet" href="/assets/css/tailwind.css">
     <link rel="stylesheet" href="/assets/css/theme.css">
+    <!-- Animations communes : assets/css/mouvement.css et assets/js/mouvement.js -->
+    <link rel="stylesheet" href="/assets/css/mouvement.css">
+    <script src="/assets/js/mouvement.js" defer onerror="document.documentElement.classList.add('sans-mouvement')"></script>
 </head>
 <body class="antialiased selection:bg-indigo-500 selection:text-white relative">
 
@@ -418,7 +368,7 @@
                 <!-- Identité -->
                 <a href="#accueil" class="flex items-center gap-3 group shrink-0">
                     <span class="relative shrink-0">
-                        <img src="/Image/photo-portrait.jpg" alt="Enzo Paolini Bouillé" width="40" height="40" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover object-top ring-2 ring-white shadow-md transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6">
+                        <img src="/Image/photo-portrait.jpg" alt="Enzo Paolini Bouillé" width="40" height="40" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover object-top ring-2 ring-white shadow-md transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
                         <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white"></span>
                     </span>
                     <span class="leading-tight">
@@ -479,13 +429,13 @@
             <div class="blob w-[26rem] h-[26rem] -top-28 -left-24" style="--c:#a5b4fc; --c-sombre:#4f46e5" aria-hidden="true"></div>
             <div class="blob w-[24rem] h-[24rem] top-1/3 -right-28" style="--c:#f0abfc; --c-sombre:#a21caf; animation-delay:-7s" aria-hidden="true"></div>
             <div class="blob w-[22rem] h-[22rem] -bottom-32 left-1/3" style="--c:#c4b5fd; --c-sombre:#6d28d9; animation-delay:-13s" aria-hidden="true"></div>
-            <canvas id="network-canvas" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
+            <canvas data-reseau class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
             <div class="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-white pointer-events-none" aria-hidden="true"></div>
 
             <div class="relative z-10 max-w-6xl mx-auto w-full grid lg:grid-cols-[minmax(0,1fr)_auto] gap-12 lg:gap-16 items-center">
                 <!-- Texte -->
                 <div class="text-center lg:text-left order-2 lg:order-1">
-                    <div class="hero-in inline-flex items-center gap-2.5 mb-7 pl-3 pr-4 py-2 rounded-full bg-white/80 border border-slate-200 shadow-sm font-mono text-[11px] sm:text-xs text-slate-600" style="--d:.15s">
+                    <div data-ping class="hero-in inline-flex items-center gap-2.5 mb-7 pl-3 pr-4 py-2 rounded-full bg-white/80 border border-slate-200 shadow-sm font-mono text-[11px] sm:text-xs text-slate-600" style="--d:0s">
                         <span class="relative flex h-2 w-2">
                             <span class="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping"></span>
                             <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -493,27 +443,27 @@
                         <span><span class="text-indigo-600 font-semibold">enzo@portfolio</span><span class="text-slate-400">:~$</span> <span id="typed">whoami</span><span class="caret" aria-hidden="true"></span></span>
                     </div>
 
-                    <h1 class="text-[2.25rem] sm:text-6xl xl:text-[4.1rem] font-extrabold tracking-tight mb-6 sm:mb-8 text-slate-900 leading-[1.08]">
-                        <span class="line"><span style="--d:.3s">Administrateur</span></span>
-                        <span class="line"><span style="--d:.45s"><span class="text-vibrant">Systèmes &amp; Réseaux</span></span></span>
+                    <h1 data-lettres class="text-[2.25rem] sm:text-6xl xl:text-[4.1rem] font-extrabold tracking-tight mb-6 sm:mb-8 text-slate-900 leading-[1.08]">
+                        <span class="line"><span style="--d:.05s">Administrateur</span></span>
+                        <span class="line"><span style="--d:.16s"><span class="text-vibrant">Systèmes &amp; Réseaux</span></span></span>
                     </h1>
 
-                    <p class="hero-in text-base sm:text-lg md:text-xl text-slate-500 max-w-2xl mx-auto lg:mx-0 mb-10 leading-relaxed px-2 sm:px-0" style="--d:.65s">
+                    <p class="hero-in text-base sm:text-lg md:text-xl text-slate-500 max-w-2xl mx-auto lg:mx-0 mb-10 leading-relaxed px-2 sm:px-0" style="--d:.2s">
                         Étudiant en <span class="font-semibold text-slate-800">Bachelor</span>.
                         Mon objectif : <span class="text-indigo-600 font-medium">valider mon bachelor</span> et poursuivre vers un <span class="text-purple-600 font-medium">Master en Cybersécurité</span> pour consolider mes infrastructures.
                     </p>
 
-                    <div class="hero-in flex flex-col sm:flex-row justify-center lg:justify-start items-stretch sm:items-center gap-4 w-full px-4 sm:px-0" style="--d:.8s">
-                        <a href="#profil" class="group btn-shine vibrant-gradient text-white px-6 sm:px-8 py-4 rounded-xl font-bold shadow-lg shadow-indigo-500/30 hover:shadow-xl hover:shadow-indigo-500/40 hover:-translate-y-1 transition-all duration-300 w-full sm:w-auto flex items-center justify-center gap-2">
-                            Découvrir mon parcours <i class="fas fa-arrow-right transition-transform duration-300 group-hover:translate-x-1"></i>
+                    <div class="hero-suite flex flex-col sm:flex-row justify-center lg:justify-start items-stretch sm:items-center gap-4 w-full px-4 sm:px-0" style="--d:.26s">
+                        <a href="#profil" class="group btn-shine vibrant-gradient text-white px-6 sm:px-8 py-4 rounded-xl font-bold shadow-lg shadow-indigo-500/30 hover:shadow-xl hover:shadow-indigo-500/40 hover:-translate-y-1 transition-all duration-200 w-full sm:w-auto flex items-center justify-center gap-2">
+                            Découvrir mon parcours <i class="fas fa-arrow-right transition-transform duration-200 group-hover:translate-x-1"></i>
                         </a>
-                        <a href="/pdf/CV%20Paolini%20Bouille%CC%81%20Enzo%20alternance%20copie.pdf" target="_blank" rel="noopener" class="group bg-white/90 text-slate-900 px-6 sm:px-8 py-4 rounded-xl font-bold shadow-sm border border-slate-200 hover:border-indigo-200 hover:shadow-md hover:-translate-y-1 transition-all duration-300 w-full sm:w-auto flex items-center justify-center gap-2">
-                            <i class="fas fa-file-lines text-indigo-600 transition-transform duration-300 group-hover:-rotate-12"></i> Consulter le CV
+                        <a href="/pdf/CV%20Paolini%20Bouille%CC%81%20Enzo%20alternance%20copie.pdf" target="_blank" rel="noopener" class="group bg-white/90 text-slate-900 px-6 sm:px-8 py-4 rounded-xl font-bold shadow-sm border border-slate-200 hover:border-indigo-200 hover:shadow-md hover:-translate-y-1 transition-all duration-200 w-full sm:w-auto flex items-center justify-center gap-2">
+                            <i class="fas fa-file-lines text-indigo-600 transition-transform duration-200 group-hover:-rotate-12"></i> Consulter le CV
                         </a>
                     </div>
 
                     <!-- Chiffres clés -->
-                    <dl class="hero-in mt-12 grid grid-cols-3 gap-3 sm:gap-4 max-w-md mx-auto lg:mx-0" style="--d:.95s">
+                    <dl class="hero-suite mt-12 grid grid-cols-3 gap-3 sm:gap-4 max-w-md mx-auto lg:mx-0" style="--d:.3s">
                         <div class="rounded-2xl bg-white/70 border border-slate-200/80 px-3 py-3 sm:px-4 sm:py-4 text-center lg:text-left">
                             <dd class="text-2xl sm:text-3xl font-extrabold text-slate-900"><span class="odo" data-odometer="2">2</span></dd>
                             <dt class="mt-1.5 text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Années de stage</dt>
@@ -530,9 +480,9 @@
                 </div>
 
                 <!-- Photo -->
-                <div class="order-1 lg:order-2 flex justify-center">
-                    <div class="parallax relative" data-depth="14">
-                        <div class="hero-in relative" style="--d:.2s">
+                <div class="plateau-scene order-1 lg:order-2 flex justify-center">
+                    <div class="plateau relative" data-plateau>
+                        <div class="photo-entree relative">
                             <div class="photo-glow" aria-hidden="true"></div>
                             <div class="photo-frame relative">
                                 <img src="/Image/photo-portrait.jpg" alt="Portrait d'Enzo Paolini Bouillé" width="760" height="896" fetchpriority="high" class="w-40 sm:w-56 lg:w-[19rem] xl:w-[20.5rem] aspect-[4/5] object-cover object-top rounded-[2rem] bg-slate-100">
@@ -540,20 +490,20 @@
                         </div>
 
                         <!-- Pastilles flottantes -->
-                        <div class="parallax absolute sm:-left-28 lg:-left-14 top-10 hidden sm:block" data-depth="-26">
-                            <div class="chip flex items-center gap-2.5 bg-white/90 border border-slate-200/80 shadow-xl shadow-indigo-500/10 rounded-2xl pl-2 pr-4 py-2" style="--d:1s; --fd:-1s">
+                        <div class="etage absolute sm:-left-28 lg:-left-14 top-10 hidden sm:block" style="--z:80px; --e:.927">
+                            <div class="chip flex items-center gap-2.5 bg-white/90 border border-slate-200/80 shadow-xl shadow-indigo-500/10 rounded-2xl pl-2 pr-4 py-2" style="--d:.32s; --fd:-1s; --fx:190px; --fy:110px">
                                 <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white flex items-center justify-center text-xs"><i class="fas fa-server"></i></span>
                                 <span class="leading-tight text-left"><span class="block text-xs font-bold text-slate-800">Proxmox VE</span><span class="block font-mono text-[10px] text-slate-500">virtualisation</span></span>
                             </div>
                         </div>
-                        <div class="parallax absolute sm:-right-28 lg:-right-2 xl:-right-8 top-1/2 hidden sm:block" data-depth="22">
-                            <div class="chip flex items-center gap-2.5 bg-white/90 border border-slate-200/80 shadow-xl shadow-violet-500/10 rounded-2xl pl-2 pr-4 py-2" style="--d:1.15s; --fd:-3s">
+                        <div class="etage absolute sm:-right-28 lg:-right-2 xl:-right-8 top-1/2 hidden sm:block" style="--z:120px; --e:.89">
+                            <div class="chip flex items-center gap-2.5 bg-white/90 border border-slate-200/80 shadow-xl shadow-violet-500/10 rounded-2xl pl-2 pr-4 py-2" style="--d:.37s; --fd:-3s; --fx:-190px; --fy:-40px">
                                 <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white flex items-center justify-center text-xs"><i class="fas fa-sitemap"></i></span>
                                 <span class="leading-tight text-left"><span class="block text-xs font-bold text-slate-800">Active Directory</span><span class="block font-mono text-[10px] text-slate-500">annuaire &amp; GPO</span></span>
                             </div>
                         </div>
-                        <div class="parallax absolute sm:-left-24 lg:-left-8 -bottom-5 hidden sm:block" data-depth="-18">
-                            <div class="chip flex items-center gap-2.5 bg-white/90 border border-slate-200/80 shadow-xl shadow-pink-500/10 rounded-2xl pl-2 pr-4 py-2" style="--d:1.3s; --fd:-5s">
+                        <div class="etage absolute sm:-left-24 lg:-left-8 -bottom-5 hidden sm:block" style="--z:55px; --e:.95">
+                            <div class="chip flex items-center gap-2.5 bg-white/90 border border-slate-200/80 shadow-xl shadow-pink-500/10 rounded-2xl pl-2 pr-4 py-2" style="--d:.42s; --fd:-5s; --fx:170px; --fy:-170px">
                                 <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-fuchsia-500 to-pink-500 text-white flex items-center justify-center text-xs"><i class="fas fa-shield-halved"></i></span>
                                 <span class="leading-tight text-left"><span class="block text-xs font-bold text-slate-800">pfSense</span><span class="block font-mono text-[10px] text-slate-500">pare-feu</span></span>
                             </div>
@@ -563,7 +513,7 @@
             </div>
 
             <!-- Indicateur de défilement -->
-            <a href="#profil" class="hero-in hidden md:flex absolute bottom-8 left-1/2 -translate-x-1/2 flex-col items-center gap-2 text-slate-400 hover:text-indigo-600 transition-colors z-10" style="--d:1.4s" aria-label="Défiler vers le profil">
+            <a href="#profil" class="hero-in hidden md:flex absolute bottom-8 left-1/2 -translate-x-1/2 flex-col items-center gap-2 text-slate-400 hover:text-indigo-600 transition-colors z-10" style="--d:.45s" aria-label="Défiler vers le profil">
                 <span class="w-6 h-10 rounded-full border-2 border-current flex justify-center pt-2"><span class="scroll-wheel w-1 h-2 rounded-full bg-current"></span></span>
             </a>
         </section>
@@ -571,7 +521,7 @@
         <!-- Profil (Formations & Expériences) -->
         <section id="profil" class="py-20 md:py-28 bg-white px-4 sm:px-6">
             <div class="max-w-7xl mx-auto">
-                <div class="reveal text-center mb-12 md:mb-16">
+                <div class="text-center mb-12 md:mb-16" data-entree="titre">
                     <p class="eyebrow">01 · Parcours</p>
                     <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Mon Profil</h2>
                     <div class="head-bar vibrant-gradient"></div>
@@ -580,15 +530,15 @@
                 <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
 
                     <!-- Colonne Formation -->
-                    <article class="reveal card-hover spotlight group bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-200/70" style="--d:0s">
+                    <article class="card-hover spotlight group bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-200/70" data-entree="carte">
                         <h3 class="text-xl font-bold mb-8 flex items-center gap-4 text-slate-800 border-b border-slate-200 pb-5">
                             <span class="icon-tile w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white flex items-center justify-center shrink-0 shadow-lg shadow-indigo-500/25">
                                 <i class="fas fa-graduation-cap"></i>
                             </span>
                             Formations
                         </h3>
-                        <ol class="timeline relative ml-3 space-y-8 md:space-y-9 pb-2" style="--tl-c:#6366f1">
-                            <li class="tl-item reveal-child relative pl-7">
+                        <ol data-entree="fil" class="timeline relative ml-3 space-y-8 md:space-y-9 pb-2" style="--tl-c:#6366f1">
+                            <li class="tl-item relative pl-7">
                                 <span class="tl-dot is-active is-pulse"></span>
                                 <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mb-2">
                                     <img src="/Image/Epsi.jpeg" alt="Epsi" width="36" height="36" loading="lazy" class="tl-logo w-9 h-9 object-contain rounded-lg bg-white border border-slate-200 p-0.5 shadow-sm shrink-0">
@@ -600,7 +550,7 @@
                                 <p class="text-xs md:text-sm text-indigo-600 font-semibold mb-1.5">Epsi, Bordeaux • 2026/2029</p>
                                 <p class="text-xs md:text-sm text-slate-600 leading-relaxed">Administration systèmes, réseaux et bases de données.</p>
                             </li>
-                            <li class="tl-item reveal-child relative pl-7">
+                            <li class="tl-item relative pl-7">
                                 <span class="tl-dot"></span>
                                 <div class="flex items-center gap-3 mb-2">
                                     <img src="/Image/Lycee Gustave Eiffel.jpeg" alt="Lycée Gustave Eiffel" width="36" height="36" loading="lazy" class="tl-logo w-9 h-9 object-contain rounded-lg bg-white border border-slate-200 p-0.5 shadow-sm shrink-0">
@@ -609,7 +559,7 @@
                                 <p class="text-xs md:text-sm text-slate-500 font-medium mb-1.5">G. Eiffel, Bordeaux • 2024/2026</p>
                                 <p class="text-xs md:text-sm text-slate-600 leading-relaxed">Administration systèmes, réseaux et cybersécurité.</p>
                             </li>
-                            <li class="tl-item reveal-child relative pl-7">
+                            <li class="tl-item relative pl-7">
                                 <span class="tl-dot"></span>
                                 <div class="flex items-center gap-3 mb-2">
                                     <img src="/Image/Lycee Les IRIS.jpeg" alt="Lycée Les Iris" width="36" height="36" loading="lazy" class="tl-logo w-9 h-9 object-contain rounded-lg bg-white border border-slate-200 p-0.5 shadow-sm shrink-0">
@@ -622,15 +572,15 @@
                     </article>
 
                     <!-- Colonne Expériences -->
-                    <article class="reveal card-hover spotlight group bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-200/70" style="--d:.12s">
+                    <article class="card-hover spotlight group bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-200/70" data-entree="carte">
                         <h3 class="text-xl font-bold mb-8 flex items-center gap-4 text-slate-800 border-b border-slate-200 pb-5">
                             <span class="icon-tile w-11 h-11 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 text-white flex items-center justify-center shrink-0 shadow-lg shadow-purple-500/25">
                                 <i class="fas fa-briefcase"></i>
                             </span>
                             Expériences
                         </h3>
-                        <ol class="timeline relative ml-3 space-y-8 md:space-y-9 pb-2" style="--tl-c:#9333ea">
-                            <li class="tl-item reveal-child relative pl-7">
+                        <ol data-entree="fil" class="timeline relative ml-3 space-y-8 md:space-y-9 pb-2" style="--tl-c:#9333ea">
+                            <li class="tl-item relative pl-7">
                                 <span class="tl-dot is-active is-pulse"></span>
                                 <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mb-2">
                                     <img src="/Image/PleinSud-mini.png" alt="Plein Sud" width="88" height="36" loading="lazy" class="tl-logo w-[5.5rem] h-9 object-contain rounded-lg bg-white border border-slate-200 px-1.5 py-1 shadow-sm shrink-0">
@@ -642,7 +592,7 @@
                                 <p class="text-xs md:text-sm text-purple-600 font-semibold mb-1.5">Alternant • 2026/2027</p>
                                 <p class="text-xs md:text-sm text-slate-600 leading-relaxed">Support technique : prise en charge des appels clients, gestion des tickets et escalade vers le niveau supérieur.</p>
                             </li>
-                            <li class="tl-item reveal-child relative pl-7">
+                            <li class="tl-item relative pl-7">
                                 <span class="tl-dot"></span>
                                 <div class="flex items-center gap-3 mb-2">
                                     <img src="/Image/Nouvelle-Aquitaine.jpeg" alt="Eanna" width="36" height="36" loading="lazy" class="tl-logo w-9 h-9 object-contain rounded-lg bg-white border border-slate-200 p-0.5 shadow-sm shrink-0">
@@ -651,7 +601,7 @@
                                 <p class="text-xs md:text-sm text-slate-500 font-medium mb-1.5">Stagiaire • 2025/2026</p>
                                 <p class="text-xs md:text-sm text-slate-600 leading-relaxed">Maintenance, optimisation et déploiement des infrastructures des lycées de Bordeaux Nord.</p>
                             </li>
-                            <li class="tl-item reveal-child relative pl-7">
+                            <li class="tl-item relative pl-7">
                                 <span class="tl-dot"></span>
                                 <div class="flex items-center gap-3 mb-2">
                                     <img src="/Image/BNP Paribas.png" alt="BNP Paribas" width="36" height="36" loading="lazy" class="tl-logo w-9 h-9 object-contain rounded-lg bg-white border border-slate-200 p-0.5 shadow-sm shrink-0">
@@ -660,7 +610,7 @@
                                 <p class="text-xs md:text-sm text-slate-500 font-medium mb-1.5">Chargé d'accueil • 2024/2026</p>
                                 <p class="text-xs md:text-sm text-slate-600 leading-relaxed">Relation client et opérations bancaires de base effectuées pour les clients.</p>
                             </li>
-                            <li class="tl-item reveal-child relative pl-7">
+                            <li class="tl-item relative pl-7">
                                 <span class="tl-dot"></span>
                                 <div class="flex items-center gap-3 mb-2">
                                     <img src="/Image/SuperU.png" alt="Super U" width="36" height="36" loading="lazy" class="tl-logo w-9 h-9 object-contain rounded-lg bg-white border border-slate-200 p-0.5 shadow-sm shrink-0">
@@ -673,15 +623,15 @@
                     </article>
 
                     <!-- Colonne Certifications -->
-                    <article class="reveal card-hover spotlight group bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-200/70 md:col-span-2 lg:col-span-1" style="--d:.24s">
+                    <article class="card-hover spotlight group bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-200/70 md:col-span-2 lg:col-span-1" data-entree="carte">
                         <h3 class="text-xl font-bold mb-8 flex items-center gap-4 text-slate-800 border-b border-slate-200 pb-5">
                             <span class="icon-tile w-11 h-11 rounded-xl bg-gradient-to-br from-fuchsia-500 to-pink-500 text-white flex items-center justify-center shrink-0 shadow-lg shadow-pink-500/25">
                                 <i class="fas fa-certificate"></i>
                             </span>
                             Certifications
                         </h3>
-                        <div class="grid sm:grid-cols-2 lg:grid-cols-1 gap-4 md:gap-5">
-                            <div class="lift reveal-child bg-white p-5 rounded-2xl border border-slate-200/70 shadow-sm hover:shadow-lg hover:shadow-pink-500/10 hover:border-pink-200 sm:col-span-2 lg:col-span-1">
+                        <div class="grid sm:grid-cols-2 lg:grid-cols-1 gap-4 md:gap-5" data-entree="cascade">
+                            <div class="lift bg-white p-5 rounded-2xl border border-slate-200/70 shadow-sm hover:shadow-lg hover:shadow-pink-500/10 hover:border-pink-200 sm:col-span-2 lg:col-span-1">
                                 <div class="flex items-center gap-4 mb-3">
                                     <img src="/Image/CertiProf.png" alt="CertiProf" width="48" height="48" loading="lazy" class="w-12 h-12 object-contain bg-slate-50 p-1.5 rounded-xl border border-slate-100 shrink-0">
                                     <div>
@@ -692,11 +642,11 @@
                                 <p class="text-xs sm:text-sm text-slate-500 mb-4">Microcertification AIFM : fondamentaux de l'intelligence artificielle et de son fonctionnement.</p>
                                 <a href="/Formation/Credential%20AIFM%20-%20Enzo%20Paolini%20Bouill%C3%A9.pdf" target="_blank" rel="noopener" class="group/btn w-full inline-flex justify-center items-center gap-2 px-4 py-2.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-pink-600 bg-pink-50 rounded-xl hover:bg-pink-600 hover:text-white transition-colors">
                                     <i class="fas fa-file-pdf text-sm"></i> Certificat
-                                    <i class="fas fa-arrow-up-right-from-square text-[10px] opacity-0 -translate-x-1 group-hover/btn:opacity-100 group-hover/btn:translate-x-0 transition-all duration-300"></i>
+                                    <i class="fas fa-arrow-up-right-from-square text-[10px] opacity-0 -translate-x-1 group-hover/btn:opacity-100 group-hover/btn:translate-x-0 transition-all duration-200"></i>
                                 </a>
                             </div>
 
-                            <div class="lift reveal-child bg-white p-5 rounded-2xl border border-slate-200/70 shadow-sm hover:shadow-lg hover:shadow-pink-500/10 hover:border-pink-200">
+                            <div class="lift bg-white p-5 rounded-2xl border border-slate-200/70 shadow-sm hover:shadow-lg hover:shadow-pink-500/10 hover:border-pink-200">
                                 <div class="flex items-center gap-4 mb-3">
                                     <img src="/Image/ONU.png" alt="ONU" width="48" height="48" loading="lazy" class="w-12 h-12 object-contain bg-slate-50 p-1.5 rounded-xl border border-slate-100 shrink-0">
                                     <div>
@@ -707,11 +657,11 @@
                                 <p class="text-xs sm:text-sm text-slate-500 mb-4">Maîtrise des concepts liés à la cybercriminalité globale.</p>
                                 <a href="/Formation/Certification ONU cybercriminalite.pdf" target="_blank" rel="noopener" class="group/btn w-full inline-flex justify-center items-center gap-2 px-4 py-2.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-pink-600 bg-pink-50 rounded-xl hover:bg-pink-600 hover:text-white transition-colors">
                                     <i class="fas fa-file-pdf text-sm"></i> Certificat
-                                    <i class="fas fa-arrow-up-right-from-square text-[10px] opacity-0 -translate-x-1 group-hover/btn:opacity-100 group-hover/btn:translate-x-0 transition-all duration-300"></i>
+                                    <i class="fas fa-arrow-up-right-from-square text-[10px] opacity-0 -translate-x-1 group-hover/btn:opacity-100 group-hover/btn:translate-x-0 transition-all duration-200"></i>
                                 </a>
                             </div>
 
-                            <div class="lift reveal-child bg-white p-5 rounded-2xl border border-slate-200/70 shadow-sm hover:shadow-lg hover:shadow-pink-500/10 hover:border-pink-200">
+                            <div class="lift bg-white p-5 rounded-2xl border border-slate-200/70 shadow-sm hover:shadow-lg hover:shadow-pink-500/10 hover:border-pink-200">
                                 <div class="flex items-center gap-4 mb-3">
                                     <img src="/Image/ANSSI.png" alt="ANSSI" width="48" height="48" loading="lazy" class="w-12 h-12 object-contain bg-slate-50 p-1.5 rounded-xl border border-slate-100 shrink-0">
                                     <div>
@@ -722,7 +672,7 @@
                                 <p class="text-xs sm:text-sm text-slate-500 mb-4">Sécurité de l'authentification, d'internet et du poste de travail.</p>
                                 <a href="/Formation/Certification Mooc Anssi.pdf" target="_blank" rel="noopener" class="group/btn w-full inline-flex justify-center items-center gap-2 px-4 py-2.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-pink-600 bg-pink-50 rounded-xl hover:bg-pink-600 hover:text-white transition-colors">
                                     <i class="fas fa-file-pdf text-sm"></i> Certificat
-                                    <i class="fas fa-arrow-up-right-from-square text-[10px] opacity-0 -translate-x-1 group-hover/btn:opacity-100 group-hover/btn:translate-x-0 transition-all duration-300"></i>
+                                    <i class="fas fa-arrow-up-right-from-square text-[10px] opacity-0 -translate-x-1 group-hover/btn:opacity-100 group-hover/btn:translate-x-0 transition-all duration-200"></i>
                                 </a>
                             </div>
                         </div>
@@ -730,8 +680,8 @@
 
                 </div>
 
-                <div class="reveal mt-12 md:mt-16 text-center w-full">
-                    <a href="/pdf/CV%20Paolini%20Bouille%CC%81%20Enzo%20alternance%20copie.pdf" download class="group btn-shine inline-flex items-center justify-center gap-3 bg-slate-900 text-white px-6 sm:px-8 py-4 rounded-xl font-bold shadow-lg shadow-slate-900/20 hover:bg-indigo-600 hover:shadow-indigo-500/30 hover:-translate-y-1 transition-all duration-300 w-full sm:w-auto">
+                <div class="mt-12 md:mt-16 text-center w-full" data-entree="pastilles">
+                    <a href="/pdf/CV%20Paolini%20Bouille%CC%81%20Enzo%20alternance%20copie.pdf" download class="group btn-shine inline-flex items-center justify-center gap-3 bg-slate-900 text-white px-6 sm:px-8 py-4 rounded-xl font-bold shadow-lg shadow-slate-900/20 hover:bg-indigo-600 hover:shadow-indigo-500/30 hover:-translate-y-1 transition-all duration-200 w-full sm:w-auto">
                         <i class="fas fa-download group-hover:animate-bounce"></i> TÉLÉCHARGER LE CV (PDF)
                     </a>
                 </div>
@@ -745,22 +695,22 @@
             <div class="blob w-[30rem] h-[30rem] !opacity-[.15] -bottom-48 -right-40" style="--c:#c026d3; animation-delay:-9s" aria-hidden="true"></div>
 
             <div class="relative max-w-6xl mx-auto">
-                <div class="reveal text-center mb-12 md:mb-14">
+                <div class="text-center mb-12 md:mb-14" data-entree="titre">
                     <p class="eyebrow eyebrow-dark">02 · BTS SIO</p>
                     <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Compétences Techniques</h2>
                     <div class="head-bar vibrant-gradient"></div>
                 </div>
 
                 <!-- Tags style Dashboard -->
-                <div class="reveal flex flex-wrap justify-center gap-2 sm:gap-3 mb-10 md:mb-12">
-                    <span class="lift reveal-child px-4 sm:px-6 py-2 bg-white/[.04] border border-white/10 rounded-xl font-mono text-xs sm:text-sm text-indigo-300 flex items-center gap-2 hover:border-indigo-400/50 hover:bg-indigo-500/10 hover:shadow-lg hover:shadow-indigo-500/20 cursor-default"><i class="fas fa-microchip shrink-0"></i> Systèmes</span>
-                    <span class="lift reveal-child px-4 sm:px-6 py-2 bg-white/[.04] border border-white/10 rounded-xl font-mono text-xs sm:text-sm text-purple-300 flex items-center gap-2 hover:border-purple-400/50 hover:bg-purple-500/10 hover:shadow-lg hover:shadow-purple-500/20 cursor-default"><i class="fas fa-server shrink-0"></i> Serveurs</span>
-                    <span class="lift reveal-child px-4 sm:px-6 py-2 bg-white/[.04] border border-white/10 rounded-xl font-mono text-xs sm:text-sm text-pink-300 flex items-center gap-2 hover:border-pink-400/50 hover:bg-pink-500/10 hover:shadow-lg hover:shadow-pink-500/20 cursor-default"><i class="fas fa-network-wired shrink-0"></i> Réseaux</span>
-                    <span class="lift reveal-child px-4 sm:px-6 py-2 bg-white/[.04] border border-white/10 rounded-xl font-mono text-xs sm:text-sm text-emerald-300 flex items-center gap-2 hover:border-emerald-400/50 hover:bg-emerald-500/10 hover:shadow-lg hover:shadow-emerald-500/20 cursor-default"><i class="fas fa-shield-halved shrink-0"></i> Sécurité</span>
+                <div class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-10 md:mb-12" data-entree="pastilles">
+                    <span class="lift px-4 sm:px-6 py-2 bg-white/[.04] border border-white/10 rounded-xl font-mono text-xs sm:text-sm text-indigo-300 flex items-center gap-2 hover:border-indigo-400/50 hover:bg-indigo-500/10 hover:shadow-lg hover:shadow-indigo-500/20 cursor-default"><i class="fas fa-microchip shrink-0"></i> Systèmes</span>
+                    <span class="lift px-4 sm:px-6 py-2 bg-white/[.04] border border-white/10 rounded-xl font-mono text-xs sm:text-sm text-purple-300 flex items-center gap-2 hover:border-purple-400/50 hover:bg-purple-500/10 hover:shadow-lg hover:shadow-purple-500/20 cursor-default"><i class="fas fa-server shrink-0"></i> Serveurs</span>
+                    <span class="lift px-4 sm:px-6 py-2 bg-white/[.04] border border-white/10 rounded-xl font-mono text-xs sm:text-sm text-pink-300 flex items-center gap-2 hover:border-pink-400/50 hover:bg-pink-500/10 hover:shadow-lg hover:shadow-pink-500/20 cursor-default"><i class="fas fa-network-wired shrink-0"></i> Réseaux</span>
+                    <span class="lift px-4 sm:px-6 py-2 bg-white/[.04] border border-white/10 rounded-xl font-mono text-xs sm:text-sm text-emerald-300 flex items-center gap-2 hover:border-emerald-400/50 hover:bg-emerald-500/10 hover:shadow-lg hover:shadow-emerald-500/20 cursor-default"><i class="fas fa-shield-halved shrink-0"></i> Sécurité</span>
                 </div>
 
                 <!-- Bandeau défilant des technologies -->
-                <div class="reveal space-y-3 mb-12 md:mb-16 -mx-4 sm:mx-0" style="--d:.1s">
+                <div class="space-y-3 mb-12 md:mb-16 -mx-4 sm:mx-0" data-entree="bandeaux">
                     <div class="marquee" aria-label="Technologies systèmes et serveurs">
                         <div class="marquee-track">
                             <ul class="marquee-group">
@@ -799,29 +749,29 @@
 
                 <div class="grid md:grid-cols-2 gap-6 md:gap-8">
                     <!-- Box Systèmes -->
-                    <article class="reveal glow-card spotlight spot-dark card-hover card-dark group p-6 md:p-8" style="--d:0s">
+                    <article class="glow-card spotlight spot-dark card-hover card-dark group p-6 md:p-8" data-entree="carte">
                         <h3 class="text-xl font-bold mb-6 text-indigo-300 flex items-center gap-3">
                             <span class="icon-tile w-11 h-11 rounded-xl bg-indigo-500/15 border border-indigo-400/20 flex items-center justify-center shrink-0"><i class="fab fa-linux"></i></span>
                             Systèmes &amp; Serveurs
                         </h3>
-                        <ul class="space-y-4 text-sm sm:text-base text-slate-300">
-                            <li class="reveal-child flex items-start gap-3">
+                        <ul class="space-y-4 text-sm sm:text-base text-slate-300" data-entree="puces">
+                            <li class="flex items-start gap-3">
                                 <i class="fas fa-circle-check text-indigo-400 mt-1 shrink-0"></i>
                                 <span>Installation, configuration et maîtrise des OS majeurs (Debian, Windows Server, Kali Linux, macOS).</span>
                             </li>
-                            <li class="reveal-child flex items-start gap-3">
+                            <li class="flex items-start gap-3">
                                 <i class="fas fa-circle-check text-indigo-400 mt-1 shrink-0"></i>
                                 <span>Administration des services d'infrastructure (DHCP, DNS) et des stratégies de groupe (GPO).</span>
                             </li>
-                            <li class="reveal-child flex items-start gap-3">
+                            <li class="flex items-start gap-3">
                                 <i class="fas fa-circle-check text-indigo-400 mt-1 shrink-0"></i>
                                 <span>Gestion des droits d'accès des utilisateurs.</span>
                             </li>
-                            <li class="reveal-child flex items-start gap-3">
+                            <li class="flex items-start gap-3">
                                 <i class="fas fa-circle-check text-indigo-400 mt-1 shrink-0"></i>
                                 <span>Déploiement et sécurisation de services et applicatifs (CrowdSec, Ollama, Nginx,...).</span>
                             </li>
-                            <li class="reveal-child flex items-start gap-3">
+                            <li class="flex items-start gap-3">
                                 <i class="fas fa-circle-check text-indigo-400 mt-1 shrink-0"></i>
                                 <span>Gestion avancée d'environnements virtualisés (Proxmox VE, VirtualBox).</span>
                             </li>
@@ -829,21 +779,21 @@
                     </article>
 
                     <!-- Box Réseaux -->
-                    <article class="reveal glow-card spotlight spot-dark card-hover card-dark group p-6 md:p-8" style="--d:.12s">
+                    <article class="glow-card spotlight spot-dark card-hover card-dark group p-6 md:p-8" data-entree="carte">
                         <h3 class="text-xl font-bold mb-6 text-purple-300 flex items-center gap-3">
                             <span class="icon-tile w-11 h-11 rounded-xl bg-purple-500/15 border border-purple-400/20 flex items-center justify-center shrink-0"><i class="fas fa-wifi"></i></span>
                             Réseaux &amp; Sécurité
                         </h3>
-                        <ul class="space-y-4 text-sm sm:text-base text-slate-300">
-                            <li class="reveal-child flex items-start gap-3">
+                        <ul class="space-y-4 text-sm sm:text-base text-slate-300" data-entree="puces">
+                            <li class="flex items-start gap-3">
                                 <i class="fas fa-circle-check text-purple-400 mt-1 shrink-0"></i>
                                 <span>Configuration de switchs managés et segmentation réseau (VLAN sur Aruba, NetGear).</span>
                             </li>
-                            <li class="reveal-child flex items-start gap-3">
+                            <li class="flex items-start gap-3">
                                 <i class="fas fa-circle-check text-purple-400 mt-1 shrink-0"></i>
                                 <span>Déploiement de bornes Wi-Fi et gestion centralisée via contrôleur.</span>
                             </li>
-                            <li class="reveal-child flex items-start gap-3">
+                            <li class="flex items-start gap-3">
                                 <i class="fas fa-circle-check text-purple-400 mt-1 shrink-0"></i>
                                 <span>Administration sécurisée à distance et implémentation de règles de filtrage (Firewall).</span>
                             </li>
@@ -856,7 +806,7 @@
         <!-- Stages -->
         <section id="stages" class="py-20 md:py-28 px-4 sm:px-6 bg-slate-50">
             <div class="max-w-6xl mx-auto">
-                <div class="reveal text-center mb-12 md:mb-16">
+                <div class="text-center mb-12 md:mb-16" data-entree="titre">
                     <p class="eyebrow">03 · Entreprise</p>
                     <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Expériences en Entreprise</h2>
                     <div class="head-bar vibrant-gradient"></div>
@@ -865,14 +815,14 @@
                 <div class="grid md:grid-cols-2 gap-6 md:gap-10">
 
                     <!-- Alternance (en cours) -->
-                    <article class="reveal card-hover spotlight group bg-white p-6 md:p-10 rounded-[2rem] border border-slate-200/70 relative overflow-hidden md:col-span-2" style="--d:0s">
+                    <article class="card-hover spotlight group bg-white p-6 md:p-10 rounded-[2rem] border border-slate-200/70 relative overflow-hidden md:col-span-2" data-entree="carte">
                         <span class="top-bar vibrant-gradient" aria-hidden="true"></span>
-                        <div class="absolute top-0 right-0 w-40 h-40 bg-pink-50 rounded-bl-full -z-10 transition-transform duration-700 group-hover:scale-[1.6]" aria-hidden="true"></div>
+                        <div class="absolute top-0 right-0 w-40 h-40 bg-pink-50 rounded-bl-full -z-10 transition-transform duration-300 group-hover:scale-[1.6]" aria-hidden="true"></div>
 
                         <div class="grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 md:gap-12 items-center">
                             <div class="fond-logo relative flex items-center justify-center rounded-2xl bg-slate-50 border border-slate-100 px-6 py-8 sm:py-10 md:h-full overflow-hidden">
                                 <div class="absolute inset-0 logo-grid" aria-hidden="true"></div>
-                                <img src="/Image/PleinSud.png" alt="Logo Plein Sud, partenaire technologique" width="700" height="215" loading="lazy" class="relative w-full max-w-[17rem] h-auto transition-transform duration-700 group-hover:scale-105">
+                                <img src="/Image/PleinSud.png" alt="Logo Plein Sud, partenaire technologique" width="700" height="215" loading="lazy" class="relative w-full max-w-[17rem] h-auto transition-transform duration-300 group-hover:scale-105">
                             </div>
                             <div>
                                 <div class="flex flex-wrap items-center gap-2 mb-5">
@@ -883,18 +833,18 @@
                                 </div>
                                 <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">Plein Sud</h3>
                                 <p class="text-slate-500 font-medium mb-6 flex items-center gap-2"><i class="fas fa-headset shrink-0"></i> Support technique</p>
-                                <ul class="space-y-3 text-xs sm:text-sm text-slate-600">
-                                    <li class="reveal-child flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-pink-400 mt-1 shrink-0"></i> Prise en charge des appels clients et de leurs demandes d'assistance.</li>
-                                    <li class="reveal-child flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-pink-400 mt-1 shrink-0"></i> Création, suivi et traitement des tickets d'incident.</li>
-                                    <li class="reveal-child flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-pink-400 mt-1 shrink-0"></i> Escalade vers le niveau supérieur lorsqu'une demande dépasse mon périmètre.</li>
+                                <ul class="space-y-3 text-xs sm:text-sm text-slate-600" data-entree="puces">
+                                    <li class="flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-pink-400 mt-1 shrink-0"></i> Prise en charge des appels clients et de leurs demandes d'assistance.</li>
+                                    <li class="flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-pink-400 mt-1 shrink-0"></i> Création, suivi et traitement des tickets d'incident.</li>
+                                    <li class="flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-pink-400 mt-1 shrink-0"></i> Escalade vers le niveau supérieur lorsqu'une demande dépasse mon périmètre.</li>
                                 </ul>
                             </div>
                         </div>
                     </article>
 
-                    <article class="reveal card-hover spotlight group bg-white p-6 md:p-10 rounded-[2rem] border border-slate-200/70 relative overflow-hidden" style="--d:.1s">
+                    <article class="card-hover spotlight group bg-white p-6 md:p-10 rounded-[2rem] border border-slate-200/70 relative overflow-hidden" data-entree="carte">
                         <span class="top-bar bg-gradient-to-r from-indigo-500 to-violet-500" aria-hidden="true"></span>
-                        <div class="absolute top-0 right-0 w-28 h-28 bg-indigo-50 rounded-bl-full -z-10 transition-transform duration-700 group-hover:scale-[1.8]" aria-hidden="true"></div>
+                        <div class="absolute top-0 right-0 w-28 h-28 bg-indigo-50 rounded-bl-full -z-10 transition-transform duration-300 group-hover:scale-[1.8]" aria-hidden="true"></div>
                         <span class="absolute -bottom-10 right-5 watermark font-mono font-bold text-[7.5rem] leading-none -z-10 select-none" aria-hidden="true">01</span>
 
                         <div class="flex items-start justify-between gap-4 mb-6">
@@ -904,18 +854,18 @@
                         <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">Région Nouvelle-Aquitaine</h3>
                         <p class="text-slate-500 font-medium mb-6 sm:mb-8 flex items-center gap-2"><i class="fas fa-building shrink-0"></i> Eanna</p>
 
-                        <ul class="space-y-3 text-xs sm:text-sm text-slate-600">
-                            <li class="reveal-child flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-indigo-400 mt-1 shrink-0"></i> Assistance de niveau 1 &amp; 2 aux lycées de Bordeaux Nord.</li>
-                            <li class="reveal-child flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-indigo-400 mt-1 shrink-0"></i> Configuration d'équipements Aruba (Switchs, bornes, contrôleur).</li>
-                            <li class="reveal-child flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-indigo-400 mt-1 shrink-0"></i> Mise en production d'un hyperviseur Proxmox secondaire.</li>
-                            <li class="reveal-child flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-indigo-400 mt-1 shrink-0"></i> Déploiement de machines virtuelles et logiciels métiers.</li>
-                            <li class="reveal-child flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-indigo-400 mt-1 shrink-0"></i> Raccordement physique et logique de postes de travail.</li>
+                        <ul class="space-y-3 text-xs sm:text-sm text-slate-600" data-entree="puces">
+                            <li class="flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-indigo-400 mt-1 shrink-0"></i> Assistance de niveau 1 &amp; 2 aux lycées de Bordeaux Nord.</li>
+                            <li class="flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-indigo-400 mt-1 shrink-0"></i> Configuration d'équipements Aruba (Switchs, bornes, contrôleur).</li>
+                            <li class="flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-indigo-400 mt-1 shrink-0"></i> Mise en production d'un hyperviseur Proxmox secondaire.</li>
+                            <li class="flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-indigo-400 mt-1 shrink-0"></i> Déploiement de machines virtuelles et logiciels métiers.</li>
+                            <li class="flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-indigo-400 mt-1 shrink-0"></i> Raccordement physique et logique de postes de travail.</li>
                         </ul>
                     </article>
 
-                    <article class="reveal card-hover spotlight group bg-white p-6 md:p-10 rounded-[2rem] border border-slate-200/70 relative overflow-hidden" style="--d:.2s">
+                    <article class="card-hover spotlight group bg-white p-6 md:p-10 rounded-[2rem] border border-slate-200/70 relative overflow-hidden" data-entree="carte">
                         <span class="top-bar bg-gradient-to-r from-purple-500 to-pink-500" aria-hidden="true"></span>
-                        <div class="absolute top-0 right-0 w-28 h-28 bg-purple-50 rounded-bl-full -z-10 transition-transform duration-700 group-hover:scale-[1.8]" aria-hidden="true"></div>
+                        <div class="absolute top-0 right-0 w-28 h-28 bg-purple-50 rounded-bl-full -z-10 transition-transform duration-300 group-hover:scale-[1.8]" aria-hidden="true"></div>
                         <span class="absolute -bottom-10 right-5 watermark font-mono font-bold text-[7.5rem] leading-none -z-10 select-none" aria-hidden="true">02</span>
 
                         <div class="flex items-start justify-between gap-4 mb-6">
@@ -925,12 +875,12 @@
                         <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">Région Nouvelle-Aquitaine</h3>
                         <p class="text-slate-500 font-medium mb-6 sm:mb-8 flex items-center gap-2"><i class="fas fa-building shrink-0"></i> Eanna</p>
 
-                        <ul class="space-y-3 text-xs sm:text-sm text-slate-600">
-                            <li class="reveal-child flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-purple-400 mt-1 shrink-0"></i> Migration des postes vers un nouveau domaine Active Directory.</li>
-                            <li class="reveal-child flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-purple-400 mt-1 shrink-0"></i> Implémentation et déploiement d'images système via FOG Project.</li>
-                            <li class="reveal-child flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-purple-400 mt-1 shrink-0"></i> Configuration d'un portail captif via pare-feu pfSense.</li>
-                            <li class="reveal-child flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-purple-400 mt-1 shrink-0"></i> Installation matérielle (Upgrades SSD/NVMe) et logiciels.</li>
-                            <li class="reveal-child flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-purple-400 mt-1 shrink-0"></i> Administration du stockage réseau via NAS QNAP.</li>
+                        <ul class="space-y-3 text-xs sm:text-sm text-slate-600" data-entree="puces">
+                            <li class="flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-purple-400 mt-1 shrink-0"></i> Migration des postes vers un nouveau domaine Active Directory.</li>
+                            <li class="flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-purple-400 mt-1 shrink-0"></i> Implémentation et déploiement d'images système via FOG Project.</li>
+                            <li class="flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-purple-400 mt-1 shrink-0"></i> Configuration d'un portail captif via pare-feu pfSense.</li>
+                            <li class="flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-purple-400 mt-1 shrink-0"></i> Installation matérielle (Upgrades SSD/NVMe) et logiciels.</li>
+                            <li class="flex items-start gap-3"><i class="li-arrow fas fa-angle-right text-purple-400 mt-1 shrink-0"></i> Administration du stockage réseau via NAS QNAP.</li>
                         </ul>
                     </article>
 
@@ -941,16 +891,16 @@
         <!-- Réalisations : catégories (BTS SIO, stages, alternance) et projets, sans changer de page -->
         <section id="realisations" class="py-20 md:py-28 px-4 sm:px-6 bg-white">
             <div class="max-w-7xl mx-auto">
-                <div class="reveal text-center mb-10 md:mb-12">
+                <div class="text-center mb-10 md:mb-12" data-entree="titre">
                     <p class="eyebrow">04 · Professionnel</p>
                     <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Réalisations Professionnelles</h2>
                     <div class="head-bar vibrant-gradient"></div>
                     <p class="rz-hint mt-6 max-w-2xl mx-auto text-sm sm:text-base text-slate-500 leading-relaxed">Choisissez une catégorie, puis un projet : tout s'affiche ici, sans changer de page.</p>
                 </div>
 
-                <div class="reveal" style="--d:.08s" data-rz>
-                    <div class="rz-tabs flex justify-center mb-8 md:mb-10">
-                        <div role="tablist" aria-label="Catégories de réalisations" class="inline-flex flex-wrap justify-center gap-1 p-1.5 rounded-2xl bg-slate-100 border border-slate-200">
+                <div data-rz>
+                    <div class="rz-tabs flex justify-center mb-8 md:mb-10" data-entree="texte">
+                        <div role="tablist" data-pouce aria-label="Catégories de réalisations" class="inline-flex flex-wrap justify-center gap-1 p-1.5 rounded-2xl bg-slate-100 border border-slate-200">
                             <button type="button" role="tab" id="rz-tab-sio" aria-controls="rz-cat-sio" aria-selected="true" class="group inline-flex items-center gap-2.5 min-h-[44px] px-4 sm:px-5 rounded-xl text-sm sm:text-[15px] font-bold text-slate-600 hover:text-slate-900 transition-colors aria-selected:bg-white aria-selected:text-slate-900 aria-selected:shadow-md aria-selected:shadow-slate-900/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-slate-100">
                                 <i class="fas fa-graduation-cap text-slate-400 group-aria-selected:text-slate-500" aria-hidden="true"></i>BTS SIO<span class="font-mono text-[11px] font-bold rounded-full px-2 py-0.5 bg-slate-200 text-slate-600 group-aria-selected:bg-indigo-50 group-aria-selected:text-indigo-700"><span class="sr-only">, </span>3<span class="sr-only"> projets</span></span>
                             </button>
@@ -969,16 +919,16 @@
                         <div class="rz-grid grid lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] gap-6 lg:gap-8 items-start">
                             <div class="rz-list min-w-0">
                                 <p class="mb-3 ml-1 font-mono text-[11px] font-bold tracking-[.14em] uppercase text-slate-500">Ateliers de professionnalisation</p>
-                                <div role="tablist" aria-orientation="vertical" aria-label="Projets : BTS SIO" class="flex flex-col gap-2.5">
-                                    <button type="button" role="tab" id="rz-t-godzilla" aria-controls="rz-p-godzilla" aria-selected="true" class="flex items-center gap-3.5 w-full text-left p-2.5 rounded-2xl border-[1.5px] border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white transition-all duration-300 aria-selected:bg-white aria-selected:shadow-lg aria-selected:shadow-slate-900/10 aria-selected:border-indigo-500 focus-visible:ring-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2">
+                                <div role="tablist" aria-orientation="vertical" aria-label="Projets : BTS SIO" class="flex flex-col gap-2.5" data-entree="cascade">
+                                    <button type="button" role="tab" id="rz-t-godzilla" aria-controls="rz-p-godzilla" aria-selected="true" class="flex items-center gap-3.5 w-full text-left p-2.5 rounded-2xl border-[1.5px] border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white transition-all duration-200 aria-selected:bg-white aria-selected:shadow-lg aria-selected:shadow-slate-900/10 aria-selected:border-indigo-500 focus-visible:ring-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2">
                                         <img src="/Image/realisations/godzilla.svg" alt="" width="88" height="50" loading="lazy" decoding="async" class="w-[88px] h-[50px] shrink-0 rounded-lg object-cover bg-slate-900">
                                         <span class="flex flex-col gap-0.5 min-w-0"><span class="text-[15px] font-extrabold text-slate-900">Godzilla</span><span class="text-[13px] leading-snug text-slate-500">Déploiement d&#x27;images par le réseau</span></span>
                                     </button>
-                                    <button type="button" role="tab" id="rz-t-assiz" aria-controls="rz-p-assiz" aria-selected="false" tabindex="-1" class="flex items-center gap-3.5 w-full text-left p-2.5 rounded-2xl border-[1.5px] border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white transition-all duration-300 aria-selected:bg-white aria-selected:shadow-lg aria-selected:shadow-slate-900/10 aria-selected:border-indigo-500 focus-visible:ring-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2">
+                                    <button type="button" role="tab" id="rz-t-assiz" aria-controls="rz-p-assiz" aria-selected="false" tabindex="-1" class="flex items-center gap-3.5 w-full text-left p-2.5 rounded-2xl border-[1.5px] border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white transition-all duration-200 aria-selected:bg-white aria-selected:shadow-lg aria-selected:shadow-slate-900/10 aria-selected:border-indigo-500 focus-visible:ring-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2">
                                         <img src="/Image/realisations/assiz.svg" alt="" width="88" height="50" loading="lazy" decoding="async" class="w-[88px] h-[50px] shrink-0 rounded-lg object-cover bg-slate-900">
                                         <span class="flex flex-col gap-0.5 min-w-0"><span class="text-[15px] font-extrabold text-slate-900">Assiz</span><span class="text-[13px] leading-snug text-slate-500">Wi-Fi sécurisé en VLAN, DHCP, passerelle</span></span>
                                     </button>
-                                    <button type="button" role="tab" id="rz-t-gpopu" aria-controls="rz-p-gpopu" aria-selected="false" tabindex="-1" class="flex items-center gap-3.5 w-full text-left p-2.5 rounded-2xl border-[1.5px] border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white transition-all duration-300 aria-selected:bg-white aria-selected:shadow-lg aria-selected:shadow-slate-900/10 aria-selected:border-indigo-500 focus-visible:ring-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2">
+                                    <button type="button" role="tab" id="rz-t-gpopu" aria-controls="rz-p-gpopu" aria-selected="false" tabindex="-1" class="flex items-center gap-3.5 w-full text-left p-2.5 rounded-2xl border-[1.5px] border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white transition-all duration-200 aria-selected:bg-white aria-selected:shadow-lg aria-selected:shadow-slate-900/10 aria-selected:border-indigo-500 focus-visible:ring-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2">
                                         <img src="/Image/realisations/gpopu.svg" alt="" width="88" height="50" loading="lazy" decoding="async" class="w-[88px] h-[50px] shrink-0 rounded-lg object-cover bg-slate-900">
                                         <span class="flex flex-col gap-0.5 min-w-0"><span class="text-[15px] font-extrabold text-slate-900">Gpopu</span><span class="text-[13px] leading-snug text-slate-500">Maquette Active Directory</span></span>
                                     </button>
@@ -986,10 +936,10 @@
                                 <p class="mt-3 ml-1 text-xs leading-relaxed text-slate-500"><i class="fas fa-arrow-up-right-from-square mr-1.5 text-[10px]" aria-hidden="true"></i>Les fichiers s'ouvrent dans Google Drive, dans un nouvel onglet.</p>
                             </div>
 
-                            <div class="min-w-0">
+                            <div class="min-w-0" data-entree="carte">
                                 <article role="tabpanel" id="rz-p-godzilla" aria-labelledby="rz-t-godzilla" class="rz-panel is-active rounded-3xl border border-slate-200/80 bg-white overflow-hidden shadow-[0_24px_60px_-36px_rgba(15,23,42,.35)]">
                                     <div class="flex justify-center p-4 sm:p-6 bg-[#0b1020]">
-                                        <img src="/Image/realisations/godzilla.svg" alt="Schéma de principe : un serveur Clonezilla déploie une image système par le réseau (démarrage PXE) sur plusieurs postes clients" width="640" height="360" loading="lazy" decoding="async" class="block w-full max-w-[560px] h-auto aspect-video object-cover rounded-xl border border-white/10">
+                                        <div class="schema"><img src="/Image/realisations/godzilla.svg" alt="Schéma de principe : un serveur Clonezilla déploie une image système par le réseau (démarrage PXE) sur plusieurs postes clients" width="640" height="360" loading="lazy" decoding="async" class="block w-full max-w-[560px] h-auto aspect-video object-cover rounded-xl border border-white/10"></div>
                                     </div>
                                     <div class="flex flex-col gap-6 p-5 sm:p-7 md:p-8">
                                         <header>
@@ -1028,13 +978,13 @@
                                         <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-indigo-50 text-indigo-700 border-indigo-100">Clonezilla</span>
                                         <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-indigo-50 text-indigo-700 border-indigo-100">WAPT</span>
                                         <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-indigo-50 text-indigo-700 border-indigo-100">Debian</span>
-                                            <a href="https://drive.google.com/drive/folders/1f183xKe-m-2dlTQWhUDpn6kanaZq1gxf?usp=share_link" target="_blank" rel="noopener" class="group/btn sm:ml-auto inline-flex items-center gap-2 min-h-[46px] px-5 rounded-xl text-sm font-bold text-white hover:shadow-lg transition-all duration-300 bg-indigo-600 hover:bg-indigo-700 hover:shadow-indigo-500/30 focus-visible:ring-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"><i class="fas fa-folder-open" aria-hidden="true"></i>Dossier projet<span class="sr-only"> (Google Drive, nouvel onglet)</span><i class="fas fa-arrow-up-right-from-square text-xs transition-transform duration-300 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" aria-hidden="true"></i></a>
+                                            <a href="https://drive.google.com/drive/folders/1f183xKe-m-2dlTQWhUDpn6kanaZq1gxf?usp=share_link" target="_blank" rel="noopener" class="group/btn sm:ml-auto inline-flex items-center gap-2 min-h-[46px] px-5 rounded-xl text-sm font-bold text-white hover:shadow-lg transition-all duration-200 bg-indigo-600 hover:bg-indigo-700 hover:shadow-indigo-500/30 focus-visible:ring-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"><i class="fas fa-folder-open" aria-hidden="true"></i>Dossier projet<span class="sr-only"> (Google Drive, nouvel onglet)</span><i class="fas fa-arrow-up-right-from-square text-xs transition-transform duration-200 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" aria-hidden="true"></i></a>
                                         </div>
                                     </div>
                                 </article>
                                 <article role="tabpanel" id="rz-p-assiz" aria-labelledby="rz-t-assiz" class="rz-panel rounded-3xl border border-slate-200/80 bg-white overflow-hidden shadow-[0_24px_60px_-36px_rgba(15,23,42,.35)]">
                                     <div class="flex justify-center p-4 sm:p-6 bg-[#0d0a1a]">
-                                        <img src="/Image/realisations/assiz.svg" alt="Schéma de principe : Internet, passerelle, switch et serveur DHCP, avec un réseau Wi-Fi sécurisé isolé dans un VLAN" width="640" height="360" loading="lazy" decoding="async" class="block w-full max-w-[560px] h-auto aspect-video object-cover rounded-xl border border-white/10">
+                                        <div class="schema"><img src="/Image/realisations/assiz.svg" alt="Schéma de principe : Internet, passerelle, switch et serveur DHCP, avec un réseau Wi-Fi sécurisé isolé dans un VLAN" width="640" height="360" loading="lazy" decoding="async" class="block w-full max-w-[560px] h-auto aspect-video object-cover rounded-xl border border-white/10"></div>
                                     </div>
                                     <div class="flex flex-col gap-6 p-5 sm:p-7 md:p-8">
                                         <header>
@@ -1074,13 +1024,13 @@
                                         <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-indigo-50 text-indigo-700 border-indigo-100">VLAN</span>
                                         <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-indigo-50 text-indigo-700 border-indigo-100">Wi-Fi</span>
                                         <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-indigo-50 text-indigo-700 border-indigo-100">WPA2</span>
-                                            <a href="https://drive.google.com/drive/folders/1CvtcMeoUrMZRZGU4-QpBlFxRwSCE55fW?usp=share_link" target="_blank" rel="noopener" class="group/btn sm:ml-auto inline-flex items-center gap-2 min-h-[46px] px-5 rounded-xl text-sm font-bold text-white hover:shadow-lg transition-all duration-300 bg-indigo-600 hover:bg-indigo-700 hover:shadow-indigo-500/30 focus-visible:ring-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"><i class="fas fa-folder-open" aria-hidden="true"></i>Dossier projet<span class="sr-only"> (Google Drive, nouvel onglet)</span><i class="fas fa-arrow-up-right-from-square text-xs transition-transform duration-300 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" aria-hidden="true"></i></a>
+                                            <a href="https://drive.google.com/drive/folders/1CvtcMeoUrMZRZGU4-QpBlFxRwSCE55fW?usp=share_link" target="_blank" rel="noopener" class="group/btn sm:ml-auto inline-flex items-center gap-2 min-h-[46px] px-5 rounded-xl text-sm font-bold text-white hover:shadow-lg transition-all duration-200 bg-indigo-600 hover:bg-indigo-700 hover:shadow-indigo-500/30 focus-visible:ring-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"><i class="fas fa-folder-open" aria-hidden="true"></i>Dossier projet<span class="sr-only"> (Google Drive, nouvel onglet)</span><i class="fas fa-arrow-up-right-from-square text-xs transition-transform duration-200 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" aria-hidden="true"></i></a>
                                         </div>
                                     </div>
                                 </article>
                                 <article role="tabpanel" id="rz-p-gpopu" aria-labelledby="rz-t-gpopu" class="rz-panel rounded-3xl border border-slate-200/80 bg-white overflow-hidden shadow-[0_24px_60px_-36px_rgba(15,23,42,.35)]">
                                     <div class="flex justify-center p-4 sm:p-6 bg-[#0c0a1d]">
-                                        <img src="/Image/realisations/gpopu.svg" alt="Schéma de principe : un domaine Active Directory organisé en unités d&#x27;organisation avec des GPO, et les services DNS, DHCP et scripts d&#x27;administration" width="640" height="360" loading="lazy" decoding="async" class="block w-full max-w-[560px] h-auto aspect-video object-cover rounded-xl border border-white/10">
+                                        <div class="schema"><img src="/Image/realisations/gpopu.svg" alt="Schéma de principe : un domaine Active Directory organisé en unités d&#x27;organisation avec des GPO, et les services DNS, DHCP et scripts d&#x27;administration" width="640" height="360" loading="lazy" decoding="async" class="block w-full max-w-[560px] h-auto aspect-video object-cover rounded-xl border border-white/10"></div>
                                     </div>
                                     <div class="flex flex-col gap-6 p-5 sm:p-7 md:p-8">
                                         <header>
@@ -1119,7 +1069,7 @@
                                         <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-indigo-50 text-indigo-700 border-indigo-100">DNS</span>
                                         <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-indigo-50 text-indigo-700 border-indigo-100">DHCP</span>
                                         <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-indigo-50 text-indigo-700 border-indigo-100">GPO</span>
-                                            <a href="https://drive.google.com/drive/folders/1ettafnCaBLyZOpchSUCSeZP2H0Pn7vxH?usp=share_link" target="_blank" rel="noopener" class="group/btn sm:ml-auto inline-flex items-center gap-2 min-h-[46px] px-5 rounded-xl text-sm font-bold text-white hover:shadow-lg transition-all duration-300 bg-indigo-600 hover:bg-indigo-700 hover:shadow-indigo-500/30 focus-visible:ring-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"><i class="fas fa-folder-open" aria-hidden="true"></i>Dossier projet<span class="sr-only"> (Google Drive, nouvel onglet)</span><i class="fas fa-arrow-up-right-from-square text-xs transition-transform duration-300 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" aria-hidden="true"></i></a>
+                                            <a href="https://drive.google.com/drive/folders/1ettafnCaBLyZOpchSUCSeZP2H0Pn7vxH?usp=share_link" target="_blank" rel="noopener" class="group/btn sm:ml-auto inline-flex items-center gap-2 min-h-[46px] px-5 rounded-xl text-sm font-bold text-white hover:shadow-lg transition-all duration-200 bg-indigo-600 hover:bg-indigo-700 hover:shadow-indigo-500/30 focus-visible:ring-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"><i class="fas fa-folder-open" aria-hidden="true"></i>Dossier projet<span class="sr-only"> (Google Drive, nouvel onglet)</span><i class="fas fa-arrow-up-right-from-square text-xs transition-transform duration-200 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" aria-hidden="true"></i></a>
                                         </div>
                                     </div>
                                 </article>
@@ -1133,12 +1083,12 @@
                         <div class="rz-grid grid lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] gap-6 lg:gap-8 items-start">
                             <div class="rz-list min-w-0">
                                 <p class="mb-3 ml-1 font-mono text-[11px] font-bold tracking-[.14em] uppercase text-slate-500">Région Nouvelle-Aquitaine · Eanna</p>
-                                <div role="tablist" aria-orientation="vertical" aria-label="Projets : Stages" class="flex flex-col gap-2.5">
-                                    <button type="button" role="tab" id="rz-t-stage-1" aria-controls="rz-p-stage-1" aria-selected="true" class="flex items-center gap-3.5 w-full text-left p-2.5 rounded-2xl border-[1.5px] border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white transition-all duration-300 aria-selected:bg-white aria-selected:shadow-lg aria-selected:shadow-slate-900/10 aria-selected:border-sky-600 focus-visible:ring-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2">
+                                <div role="tablist" aria-orientation="vertical" aria-label="Projets : Stages" class="flex flex-col gap-2.5" data-entree="cascade">
+                                    <button type="button" role="tab" id="rz-t-stage-1" aria-controls="rz-p-stage-1" aria-selected="true" class="flex items-center gap-3.5 w-full text-left p-2.5 rounded-2xl border-[1.5px] border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white transition-all duration-200 aria-selected:bg-white aria-selected:shadow-lg aria-selected:shadow-slate-900/10 aria-selected:border-sky-600 focus-visible:ring-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2">
                                         <img src="/Image/realisations/stage-2025.svg" alt="" width="88" height="50" loading="lazy" decoding="async" class="w-[88px] h-[50px] shrink-0 rounded-lg object-cover bg-slate-900">
                                         <span class="flex flex-col gap-0.5 min-w-0"><span class="text-[15px] font-extrabold text-slate-900">Stage de 1re année</span><span class="text-[13px] leading-snug text-slate-500">2025 · support et infrastructure des lycées</span></span>
                                     </button>
-                                    <button type="button" role="tab" id="rz-t-stage-2" aria-controls="rz-p-stage-2" aria-selected="false" tabindex="-1" class="flex items-center gap-3.5 w-full text-left p-2.5 rounded-2xl border-[1.5px] border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white transition-all duration-300 aria-selected:bg-white aria-selected:shadow-lg aria-selected:shadow-slate-900/10 aria-selected:border-sky-600 focus-visible:ring-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2">
+                                    <button type="button" role="tab" id="rz-t-stage-2" aria-controls="rz-p-stage-2" aria-selected="false" tabindex="-1" class="flex items-center gap-3.5 w-full text-left p-2.5 rounded-2xl border-[1.5px] border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white transition-all duration-200 aria-selected:bg-white aria-selected:shadow-lg aria-selected:shadow-slate-900/10 aria-selected:border-sky-600 focus-visible:ring-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2">
                                         <img src="/Image/realisations/stage-2026.svg" alt="" width="88" height="50" loading="lazy" decoding="async" class="w-[88px] h-[50px] shrink-0 rounded-lg object-cover bg-slate-900">
                                         <span class="flex flex-col gap-0.5 min-w-0"><span class="text-[15px] font-extrabold text-slate-900">Stage de 2e année</span><span class="text-[13px] leading-snug text-slate-500">2026 · migration AD, FOG, pfSense, NAS</span></span>
                                     </button>
@@ -1146,10 +1096,10 @@
                                 <p class="mt-3 ml-1 text-xs leading-relaxed text-slate-500"><i class="fas fa-arrow-up-right-from-square mr-1.5 text-[10px]" aria-hidden="true"></i>Les fichiers s'ouvrent dans Google Drive, dans un nouvel onglet.</p>
                             </div>
 
-                            <div class="min-w-0">
+                            <div class="min-w-0" data-entree="carte">
                                 <article role="tabpanel" id="rz-p-stage-1" aria-labelledby="rz-t-stage-1" class="rz-panel is-active rounded-3xl border border-slate-200/80 bg-white overflow-hidden shadow-[0_24px_60px_-36px_rgba(15,23,42,.35)]">
                                     <div class="flex justify-center p-4 sm:p-6 bg-[#06171a]">
-                                        <img src="/Image/realisations/stage-2025.svg" alt="Stage de première année à la Région Nouvelle-Aquitaine : support aux lycées, réseau Aruba, hyperviseur Proxmox et postes de travail" width="640" height="360" loading="lazy" decoding="async" class="block w-full max-w-[560px] h-auto aspect-video object-cover rounded-xl border border-white/10">
+                                        <div class="schema"><img src="/Image/realisations/stage-2025.svg" alt="Stage de première année à la Région Nouvelle-Aquitaine : support aux lycées, réseau Aruba, hyperviseur Proxmox et postes de travail" width="640" height="360" loading="lazy" decoding="async" class="block w-full max-w-[560px] h-auto aspect-video object-cover rounded-xl border border-white/10"></div>
                                     </div>
                                     <div class="flex flex-col gap-6 p-5 sm:p-7 md:p-8">
                                         <header>
@@ -1190,13 +1140,13 @@
                                         <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-sky-50 text-sky-800 border-sky-100">Proxmox</span>
                                         <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-sky-50 text-sky-800 border-sky-100">Active Directory</span>
                                         <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-sky-50 text-sky-800 border-sky-100">Support N1/N2</span>
-                                            <a href="https://drive.google.com/drive/folders/1HyFupavBFU1mzMZJEENWI9kv6M2NslC1?usp=share_link" target="_blank" rel="noopener" class="group/btn sm:ml-auto inline-flex items-center gap-2 min-h-[46px] px-5 rounded-xl text-sm font-bold text-white hover:shadow-lg transition-all duration-300 bg-sky-700 hover:bg-sky-800 hover:shadow-sky-600/30 focus-visible:ring-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"><i class="fas fa-folder-open" aria-hidden="true"></i>Rapport de stage · 1re année<span class="sr-only"> (Google Drive, nouvel onglet)</span><i class="fas fa-arrow-up-right-from-square text-xs transition-transform duration-300 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" aria-hidden="true"></i></a>
+                                            <a href="https://drive.google.com/drive/folders/1HyFupavBFU1mzMZJEENWI9kv6M2NslC1?usp=share_link" target="_blank" rel="noopener" class="group/btn sm:ml-auto inline-flex items-center gap-2 min-h-[46px] px-5 rounded-xl text-sm font-bold text-white hover:shadow-lg transition-all duration-200 bg-sky-700 hover:bg-sky-800 hover:shadow-sky-600/30 focus-visible:ring-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"><i class="fas fa-folder-open" aria-hidden="true"></i>Rapport de stage · 1re année<span class="sr-only"> (Google Drive, nouvel onglet)</span><i class="fas fa-arrow-up-right-from-square text-xs transition-transform duration-200 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" aria-hidden="true"></i></a>
                                         </div>
                                     </div>
                                 </article>
                                 <article role="tabpanel" id="rz-p-stage-2" aria-labelledby="rz-t-stage-2" class="rz-panel rounded-3xl border border-slate-200/80 bg-white overflow-hidden shadow-[0_24px_60px_-36px_rgba(15,23,42,.35)]">
                                     <div class="flex justify-center p-4 sm:p-6 bg-[#06111f]">
-                                        <img src="/Image/realisations/stage-2026.svg" alt="Stage de deuxième année à la Région Nouvelle-Aquitaine : migration Active Directory, déploiement avec FOG Project, portail captif pfSense et NAS QNAP" width="640" height="360" loading="lazy" decoding="async" class="block w-full max-w-[560px] h-auto aspect-video object-cover rounded-xl border border-white/10">
+                                        <div class="schema"><img src="/Image/realisations/stage-2026.svg" alt="Stage de deuxième année à la Région Nouvelle-Aquitaine : migration Active Directory, déploiement avec FOG Project, portail captif pfSense et NAS QNAP" width="640" height="360" loading="lazy" decoding="async" class="block w-full max-w-[560px] h-auto aspect-video object-cover rounded-xl border border-white/10"></div>
                                     </div>
                                     <div class="flex flex-col gap-6 p-5 sm:p-7 md:p-8">
                                         <header>
@@ -1240,7 +1190,7 @@
                                         <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-sky-50 text-sky-800 border-sky-100">pfSense</span>
                                         <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-sky-50 text-sky-800 border-sky-100">QNAP</span>
                                         <span class="font-mono text-[11px] font-semibold rounded-md border px-2 py-0.5 bg-sky-50 text-sky-800 border-sky-100">Aruba</span>
-                                            <a href="https://drive.google.com/drive/folders/1lWxIJJBfH3lGmzgg9o2a1phhOvm-GC-S?usp=share_link" target="_blank" rel="noopener" class="group/btn sm:ml-auto inline-flex items-center gap-2 min-h-[46px] px-5 rounded-xl text-sm font-bold text-white hover:shadow-lg transition-all duration-300 bg-sky-700 hover:bg-sky-800 hover:shadow-sky-600/30 focus-visible:ring-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"><i class="fas fa-folder-open" aria-hidden="true"></i>Rapport de stage · 2e année<span class="sr-only"> (Google Drive, nouvel onglet)</span><i class="fas fa-arrow-up-right-from-square text-xs transition-transform duration-300 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" aria-hidden="true"></i></a>
+                                            <a href="https://drive.google.com/drive/folders/1lWxIJJBfH3lGmzgg9o2a1phhOvm-GC-S?usp=share_link" target="_blank" rel="noopener" class="group/btn sm:ml-auto inline-flex items-center gap-2 min-h-[46px] px-5 rounded-xl text-sm font-bold text-white hover:shadow-lg transition-all duration-200 bg-sky-700 hover:bg-sky-800 hover:shadow-sky-600/30 focus-visible:ring-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"><i class="fas fa-folder-open" aria-hidden="true"></i>Rapport de stage · 2e année<span class="sr-only"> (Google Drive, nouvel onglet)</span><i class="fas fa-arrow-up-right-from-square text-xs transition-transform duration-200 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" aria-hidden="true"></i></a>
                                         </div>
                                     </div>
                                 </article>
@@ -1256,7 +1206,7 @@
                             <p class="mt-5 text-2xl font-extrabold text-slate-900">Alternance chez Plein Sud</p>
                             <p class="mt-1.5 font-mono text-xs font-semibold tracking-[.08em] uppercase text-amber-700">Support technique · depuis septembre 2026</p>
                             <p class="mt-4 max-w-xl mx-auto text-[15px] sm:text-base leading-relaxed text-slate-600">Mes réalisations en alternance seront ajoutées ici au fil de l'année. En attendant, mes missions sont détaillées dans la partie Expériences.</p>
-                            <a href="#stages" class="group/btn inline-flex items-center gap-2 min-h-[46px] mt-6 px-5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700 hover:border-slate-300 hover:shadow-md transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">Voir mes expériences<i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover/btn:translate-x-1" aria-hidden="true"></i></a>
+                            <a href="#stages" class="group/btn inline-flex items-center gap-2 min-h-[46px] mt-6 px-5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700 hover:border-slate-300 hover:shadow-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">Voir mes expériences<i class="fas fa-arrow-right text-xs transition-transform duration-200 group-hover/btn:translate-x-1" aria-hidden="true"></i></a>
                         </div>
                     </div>
                 </div>
@@ -1266,7 +1216,7 @@
         <!-- Projets personnels -->
         <section id="projets" class="py-20 md:py-28 px-4 sm:px-6 bg-slate-50">
             <div class="max-w-6xl mx-auto">
-                <div class="reveal text-center mb-12 md:mb-16">
+                <div class="text-center mb-12 md:mb-16" data-entree="titre">
                     <p class="eyebrow">05 · Personnel</p>
                     <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Projets Personnels</h2>
                     <div class="head-bar vibrant-gradient"></div>
@@ -1275,11 +1225,11 @@
                 <div class="grid lg:grid-cols-2 gap-6 md:gap-8">
 
                     <!-- CloudOS -->
-                    <article class="reveal card-hover spotlight group bg-white rounded-[2rem] border border-slate-200/70 overflow-hidden flex flex-col" style="--d:0s">
+                    <article class="card-hover spotlight group bg-white rounded-[2rem] border border-slate-200/70 overflow-hidden flex flex-col" data-entree="carte">
                         <div class="relative bg-slate-950 p-5 sm:p-7 overflow-hidden">
                             <div class="absolute inset-0 dark-grid pointer-events-none" aria-hidden="true"></div>
                             <div class="halo -top-20 -right-16 w-64 h-64" style="--c:rgba(79, 70, 229, .40)" aria-hidden="true"></div>
-                            <div class="relative rounded-xl overflow-hidden border border-white/10 shadow-2xl shadow-black/50 bg-[#0c0c10] transition-transform duration-700 group-hover:-translate-y-1 group-hover:scale-[1.02]">
+                            <div data-entree="ecran" style="view-transition-name:ecran-cloudos" class="relative rounded-xl overflow-hidden border border-white/10 shadow-2xl shadow-black/50 bg-[#0c0c10] transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-[1.02]">
                                 <div class="flex items-center gap-1.5 px-3 py-2 border-b border-white/10 bg-white/[.03]" aria-hidden="true">
                                     <span class="w-2.5 h-2.5 rounded-full bg-rose-400/80"></span>
                                     <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
@@ -1298,13 +1248,13 @@
                             <h3 class="text-2xl font-extrabold text-slate-900"><a href="/projets/cloudos.html" class="stretched-link hover:text-indigo-600 transition-colors">CloudOS</a></h3>
                             <p class="text-slate-500 font-medium mb-4">Portail familial auto-hébergé</p>
                             <p class="text-sm text-slate-600 leading-relaxed mb-5">Plateforme web qui regroupe dix applications (drive, coffre-fort de mots de passe, finances, assistant IA, vidéothèque, santé, cote d'objets, quiz, échecs…) avec une console d'administration complète.</p>
-                            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 mb-6">
-                                <li class="reveal-child flex items-start gap-3"><i class="fas fa-shield-halved text-indigo-500 mt-0.5 w-4 text-center shrink-0"></i> Double authentification (TOTP), mots de passe hachés, coffre chiffré, protection CSRF et pare-feu applicatif.</li>
-                                <li class="reveal-child flex items-start gap-3"><i class="fas fa-gauge-high text-indigo-500 mt-0.5 w-4 text-center shrink-0"></i> Console d'administration : utilisateurs, connexions, pare-feu, stockage et métriques du serveur.</li>
-                                <li class="reveal-child flex items-start gap-3"><i class="fas fa-robot text-indigo-500 mt-0.5 w-4 text-center shrink-0"></i> Assistant IA hébergé en local avec Ollama, lecture d'étiquettes et de codes-barres dans le navigateur.</li>
-                                <li class="reveal-child flex items-start gap-3"><i class="fas fa-server text-indigo-500 mt-0.5 w-4 text-center shrink-0"></i> Mise en production avec Gunicorn derrière Nginx en HTTPS.</li>
+                            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 mb-6" data-entree="puces">
+                                <li class="flex items-start gap-3"><i class="fas fa-shield-halved text-indigo-500 mt-0.5 w-4 text-center shrink-0"></i> Double authentification (TOTP), mots de passe hachés, coffre chiffré, protection CSRF et pare-feu applicatif.</li>
+                                <li class="flex items-start gap-3"><i class="fas fa-gauge-high text-indigo-500 mt-0.5 w-4 text-center shrink-0"></i> Console d'administration : utilisateurs, connexions, pare-feu, stockage et métriques du serveur.</li>
+                                <li class="flex items-start gap-3"><i class="fas fa-robot text-indigo-500 mt-0.5 w-4 text-center shrink-0"></i> Assistant IA hébergé en local avec Ollama, lecture d'étiquettes et de codes-barres dans le navigateur.</li>
+                                <li class="flex items-start gap-3"><i class="fas fa-server text-indigo-500 mt-0.5 w-4 text-center shrink-0"></i> Mise en production avec Gunicorn derrière Nginx en HTTPS.</li>
                             </ul>
-                            <div class="flex flex-wrap gap-1.5 mt-auto">
+                            <div class="flex flex-wrap gap-1.5 mt-auto" data-entree="pastilles">
                                 <span class="font-mono text-[10px] font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-md px-2 py-0.5">Python</span>
                                 <span class="font-mono text-[10px] font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-md px-2 py-0.5">Flask</span>
                                 <span class="font-mono text-[10px] font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-md px-2 py-0.5">Gunicorn</span>
@@ -1314,14 +1264,14 @@
                                 <span class="font-mono text-[10px] font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-md px-2 py-0.5">Ollama</span>
                             </div>
                             <div class="mt-6 flex gap-2.5">
-                                <a href="/projets/cloudos.html" class="group/btn relative z-10 flex-1 flex items-center justify-center gap-2 bg-slate-900 text-white px-4 py-3 rounded-xl text-sm font-bold hover:bg-indigo-600 hover:shadow-lg hover:shadow-indigo-500/25 hover:-translate-y-0.5 transition-all duration-300">
-                                    Découvrir le projet <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover/btn:translate-x-1"></i>
+                                <a href="/projets/cloudos.html" class="group/btn relative z-10 flex-1 flex items-center justify-center gap-2 bg-slate-900 text-white px-4 py-3 rounded-xl text-sm font-bold hover:bg-indigo-600 hover:shadow-lg hover:shadow-indigo-500/25 hover:-translate-y-0.5 transition-all duration-200">
+                                    Découvrir le projet <i class="fas fa-arrow-right text-xs transition-transform duration-200 group-hover/btn:translate-x-1"></i>
                                 </a>
-                                <a href="/projets/versions.html#cloudos/v3" aria-label="Essayer la démo de CloudOS" class="relative z-10 shrink-0 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 hover:-translate-y-0.5 transition-all duration-300">
+                                <a href="/projets/versions.html#cloudos/v3" aria-label="Essayer la démo de CloudOS" class="relative z-10 shrink-0 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 hover:-translate-y-0.5 transition-all duration-200">
                                     <i class="fas fa-play text-xs"></i> Démo
                                 </a>
                                 <!-- Lien GitHub : à renseigner dans projets/liens.js (le bouton s'affiche alors tout seul) -->
-                                <a data-github="cloudos" hidden href="#" target="_blank" rel="noopener" aria-label="Code source de CloudOS sur GitHub" class="relative z-10 shrink-0 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 hover:-translate-y-0.5 transition-all duration-300">
+                                <a data-github="cloudos" hidden href="#" target="_blank" rel="noopener" aria-label="Code source de CloudOS sur GitHub" class="relative z-10 shrink-0 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 hover:-translate-y-0.5 transition-all duration-200">
                                     <i class="fab fa-github text-base"></i> <span class="hidden sm:inline">GitHub</span>
                                 </a>
                             </div>
@@ -1329,11 +1279,11 @@
                     </article>
 
                     <!-- agent-home -->
-                    <article class="reveal card-hover spotlight group bg-white rounded-[2rem] border border-slate-200/70 overflow-hidden flex flex-col" style="--d:.12s">
+                    <article class="card-hover spotlight group bg-white rounded-[2rem] border border-slate-200/70 overflow-hidden flex flex-col" data-entree="carte">
                         <div class="relative bg-slate-950 p-5 sm:p-7 overflow-hidden">
                             <div class="absolute inset-0 dark-grid pointer-events-none" aria-hidden="true"></div>
                             <div class="halo -top-20 -left-16 w-64 h-64" style="--c:rgba(192, 38, 211, .30)" aria-hidden="true"></div>
-                            <div class="relative rounded-xl overflow-hidden border border-white/10 shadow-2xl shadow-black/50 bg-[#0e141f] transition-transform duration-700 group-hover:-translate-y-1 group-hover:scale-[1.02]">
+                            <div data-entree="ecran" style="view-transition-name:ecran-agent-home" class="relative rounded-xl overflow-hidden border border-white/10 shadow-2xl shadow-black/50 bg-[#0e141f] transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-[1.02]">
                                 <div class="flex items-center gap-1.5 px-3 py-2 border-b border-white/10 bg-white/[.03]" aria-hidden="true">
                                     <span class="w-2.5 h-2.5 rounded-full bg-rose-400/80"></span>
                                     <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
@@ -1352,13 +1302,13 @@
                             <h3 class="text-2xl font-extrabold text-slate-900"><a href="/projets/agent-home.html" class="stretched-link hover:text-fuchsia-600 transition-colors">agent-home</a></h3>
                             <p class="text-slate-500 font-medium mb-4">Maison en 3D et agents de supervision</p>
                             <p class="text-sm text-slate-600 leading-relaxed mb-5">Une maquette 3D de la maison et huit services Python (Flask) indépendants, réunis dans un tableau de bord unique et déployés sur Debian 13 avec systemd et Nginx.</p>
-                            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 mb-6">
-                                <li class="reveal-child flex items-start gap-3"><i class="fas fa-server text-fuchsia-500 mt-0.5 w-4 text-center shrink-0"></i> Supervision par SSH des serveurs et postes (Linux, macOS, Windows) : ressources, stockages Proxmox, services, mises à jour, Wake-on-LAN.</li>
-                                <li class="reveal-child flex items-start gap-3"><i class="fas fa-network-wired text-fuchsia-500 mt-0.5 w-4 text-center shrink-0"></i> Monitoring réseau : appareils du réseau local, box internet, Tailscale, NetBird et DNS, avec alertes.</li>
-                                <li class="reveal-child flex items-start gap-3"><i class="fas fa-shield-halved text-fuchsia-500 mt-0.5 w-4 text-center shrink-0"></i> Sécurité : audit SSH, ports exposés, score de sécurité et veille des incidents (CERT-FR).</li>
-                                <li class="reveal-child flex items-start gap-3"><i class="fas fa-house text-fuchsia-500 mt-0.5 w-4 text-center shrink-0"></i> Domotique et productivité : téléviseurs et caméras placés dans leur pièce, tri des mails (IMAP) et planning (CalDAV).</li>
+                            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 mb-6" data-entree="puces">
+                                <li class="flex items-start gap-3"><i class="fas fa-server text-fuchsia-500 mt-0.5 w-4 text-center shrink-0"></i> Supervision par SSH des serveurs et postes (Linux, macOS, Windows) : ressources, stockages Proxmox, services, mises à jour, Wake-on-LAN.</li>
+                                <li class="flex items-start gap-3"><i class="fas fa-network-wired text-fuchsia-500 mt-0.5 w-4 text-center shrink-0"></i> Monitoring réseau : appareils du réseau local, box internet, Tailscale, NetBird et DNS, avec alertes.</li>
+                                <li class="flex items-start gap-3"><i class="fas fa-shield-halved text-fuchsia-500 mt-0.5 w-4 text-center shrink-0"></i> Sécurité : audit SSH, ports exposés, score de sécurité et veille des incidents (CERT-FR).</li>
+                                <li class="flex items-start gap-3"><i class="fas fa-house text-fuchsia-500 mt-0.5 w-4 text-center shrink-0"></i> Domotique et productivité : téléviseurs et caméras placés dans leur pièce, tri des mails (IMAP) et planning (CalDAV).</li>
                             </ul>
-                            <div class="flex flex-wrap gap-1.5 mt-auto">
+                            <div class="flex flex-wrap gap-1.5 mt-auto" data-entree="pastilles">
                                 <span class="font-mono text-[10px] font-semibold text-fuchsia-600 bg-fuchsia-50 border border-fuchsia-100 rounded-md px-2 py-0.5">Python</span>
                                 <span class="font-mono text-[10px] font-semibold text-fuchsia-600 bg-fuchsia-50 border border-fuchsia-100 rounded-md px-2 py-0.5">Flask</span>
                                 <span class="font-mono text-[10px] font-semibold text-fuchsia-600 bg-fuchsia-50 border border-fuchsia-100 rounded-md px-2 py-0.5">Debian 13</span>
@@ -1369,14 +1319,14 @@
                                 <span class="font-mono text-[10px] font-semibold text-fuchsia-600 bg-fuchsia-50 border border-fuchsia-100 rounded-md px-2 py-0.5">three.js</span>
                             </div>
                             <div class="mt-6 flex gap-2.5">
-                                <a href="/projets/agent-home.html" class="group/btn relative z-10 flex-1 flex items-center justify-center gap-2 bg-slate-900 text-white px-4 py-3 rounded-xl text-sm font-bold hover:bg-fuchsia-600 hover:shadow-lg hover:shadow-fuchsia-500/25 hover:-translate-y-0.5 transition-all duration-300">
-                                    Découvrir le projet <i class="fas fa-arrow-right text-xs transition-transform duration-300 group-hover/btn:translate-x-1"></i>
+                                <a href="/projets/agent-home.html" class="group/btn relative z-10 flex-1 flex items-center justify-center gap-2 bg-slate-900 text-white px-4 py-3 rounded-xl text-sm font-bold hover:bg-fuchsia-600 hover:shadow-lg hover:shadow-fuchsia-500/25 hover:-translate-y-0.5 transition-all duration-200">
+                                    Découvrir le projet <i class="fas fa-arrow-right text-xs transition-transform duration-200 group-hover/btn:translate-x-1"></i>
                                 </a>
-                                <a href="/projets/versions.html#agent-home/v4" aria-label="Essayer la démo d'agent-home" class="relative z-10 shrink-0 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 bg-white border border-slate-200 hover:border-fuchsia-300 hover:text-fuchsia-600 hover:-translate-y-0.5 transition-all duration-300">
+                                <a href="/projets/versions.html#agent-home/v4" aria-label="Essayer la démo d'agent-home" class="relative z-10 shrink-0 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 bg-white border border-slate-200 hover:border-fuchsia-300 hover:text-fuchsia-600 hover:-translate-y-0.5 transition-all duration-200">
                                     <i class="fas fa-play text-xs"></i> Démo
                                 </a>
                                 <!-- Lien GitHub : à renseigner dans projets/liens.js (le bouton s'affiche alors tout seul) -->
-                                <a data-github="agent-home" hidden href="#" target="_blank" rel="noopener" aria-label="Code source d'agent-home sur GitHub" class="relative z-10 shrink-0 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 bg-white border border-slate-200 hover:border-fuchsia-300 hover:text-fuchsia-600 hover:-translate-y-0.5 transition-all duration-300">
+                                <a data-github="agent-home" hidden href="#" target="_blank" rel="noopener" aria-label="Code source d'agent-home sur GitHub" class="relative z-10 shrink-0 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 bg-white border border-slate-200 hover:border-fuchsia-300 hover:text-fuchsia-600 hover:-translate-y-0.5 transition-all duration-200">
                                     <i class="fab fa-github text-base"></i> <span class="hidden sm:inline">GitHub</span>
                                 </a>
                             </div>
@@ -1395,7 +1345,7 @@
         <div class="blob w-[22rem] h-[22rem] !opacity-25 -bottom-32 right-[5%]" style="--c:#9333ea; animation-delay:-8s" aria-hidden="true"></div>
 
         <div class="max-w-5xl mx-auto text-center relative z-10 px-4 sm:px-6">
-            <div class="reveal mb-12">
+            <div class="mb-12" data-entree="titre">
                 <p class="eyebrow eyebrow-dark">06 · Contact</p>
                 <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Me Contacter</h2>
                 <div class="head-bar vibrant-gradient"></div>
@@ -1403,21 +1353,21 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-14">
                 <!-- LinkedIn -->
-                <a href="https://fr.linkedin.com/in/enzo-paolini-bouill%C3%A9-468b37279" target="_blank" rel="noopener" class="reveal card-hover card-dark spotlight spot-dark group bg-white/[.04] p-6 sm:p-7 rounded-3xl border border-white/10 flex flex-col items-center" style="--d:0s">
+                <a href="https://fr.linkedin.com/in/enzo-paolini-bouill%C3%A9-468b37279" target="_blank" rel="noopener" class="card-hover card-dark spotlight spot-dark group bg-white/[.04] p-6 sm:p-7 rounded-3xl border border-white/10 flex flex-col items-center" data-entree="carte">
                     <span class="contact-icon w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-500 text-white flex items-center justify-center text-2xl mb-4 shadow-lg shadow-indigo-500/30"><i class="fab fa-linkedin-in"></i></span>
                     <p class="font-bold uppercase tracking-wider text-xs sm:text-sm text-white">LinkedIn</p>
                     <p class="mt-1 text-xs text-slate-400 group-hover:text-indigo-300 transition-colors">Voir le profil <i class="fas fa-arrow-up-right-from-square text-[9px] ml-0.5"></i></p>
                 </a>
 
                 <!-- Email -->
-                <a href="mailto:enzopao.pro@gmail.com" class="reveal card-hover card-dark spotlight spot-dark group bg-white/[.04] p-6 sm:p-7 rounded-3xl border border-white/10 flex flex-col items-center" style="--d:.1s">
+                <a href="mailto:enzopao.pro@gmail.com" class="card-hover card-dark spotlight spot-dark group bg-white/[.04] p-6 sm:p-7 rounded-3xl border border-white/10 flex flex-col items-center" data-entree="carte">
                     <span class="contact-icon w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 text-white flex items-center justify-center text-2xl mb-4 shadow-lg shadow-purple-500/30"><i class="fas fa-envelope"></i></span>
                     <p class="font-bold uppercase tracking-wider text-xs sm:text-sm text-white">Email</p>
                     <p class="mt-1 text-xs text-slate-400 group-hover:text-purple-300 transition-colors break-all">enzopao.pro@gmail.com</p>
                 </a>
 
                 <!-- Téléphone -->
-                <a href="tel:+33672776613" data-copy="06 72 77 66 13" class="reveal card-hover card-dark spotlight spot-dark group bg-white/[.04] p-6 sm:p-7 rounded-3xl border border-white/10 flex flex-col items-center" style="--d:.2s">
+                <a href="tel:+33672776613" data-copy="06 72 77 66 13" class="card-hover card-dark spotlight spot-dark group bg-white/[.04] p-6 sm:p-7 rounded-3xl border border-white/10 flex flex-col items-center" data-entree="carte">
                     <span class="contact-icon w-14 h-14 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-pink-500 text-white flex items-center justify-center text-2xl mb-4 shadow-lg shadow-pink-500/30"><i class="fas fa-phone"></i></span>
                     <p class="font-bold text-base sm:text-lg text-white font-mono">06 72 77 66 13</p>
                     <p class="mt-1 text-xs text-slate-400 group-hover:text-pink-300 transition-colors">
@@ -1478,21 +1428,13 @@
         document.addEventListener('click', (e) => { if (!navbar.contains(e.target)) setMenu(false); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
-        /* ---------- Apparition au défilement ---------- */
-        const reveals = document.querySelectorAll('.reveal');
-        if ('IntersectionObserver' in window) {
-            const io = new IntersectionObserver((entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('is-visible');
-                        io.unobserve(entry.target);
-                    }
-                });
-            }, { rootMargin: '100000px 0px 20% 0px' }); // un peu avant l'entrée à l'écran : rien n'arrive vide, et rien n'est sauté
-            reveals.forEach((el) => io.observe(el));
-        } else {
-            reveals.forEach((el) => el.classList.add('is-visible'));
-        }
+        // Images du bas de page décodées à l'avance, une par une, une fois la page ouverte
+        window.addEventListener('load', () => setTimeout(async () => {
+            for (const img of document.querySelectorAll('main img[loading="lazy"]')) {
+                img.loading = 'eager';
+                await img.decode().catch(() => {});
+            }
+        }, 1200));
 
         /* ---------- Animations en pause hors de l'écran ---------- */
         if ('IntersectionObserver' in window) {
@@ -1519,7 +1461,7 @@
             el.textContent = '';
             el.append(sr, track);
             const run = () => { track.style.transform = `translateY(-${value}em)`; };
-            if (reduceMotion) run(); else setTimeout(run, 1200 + idx * 180);
+            if (reduceMotion) run(); else setTimeout(run, 330 + idx * 80);
         });
 
         /* ---------- Effet terminal ---------- */
@@ -1530,13 +1472,12 @@
             let i = 0;
             const tick = () => {
                 typed.textContent = text.slice(0, ++i);
-                if (i < text.length) setTimeout(tick, 90 + Math.random() * 80);
+                if (i < text.length) setTimeout(tick, 26 + Math.random() * 22);
             };
-            setTimeout(tick, 700);
+            setTimeout(tick, 90);
         }
 
         /* ---------- Navigation : progression, état, section active ---------- */
-        const progress = document.getElementById('scroll-progress');
         const toTop = document.getElementById('back-to-top');
         const indicator = document.getElementById('nav-indicator');
         const navLinks = [...document.querySelectorAll('#nav-links .nav-link')];
@@ -1549,62 +1490,80 @@
             if (!active || !active.offsetWidth) { indicator.style.opacity = '0'; return; }
             indicator.style.opacity = '1';
             indicator.style.width = `${active.offsetWidth}px`;
-            indicator.style.transform = `translateX(${active.offsetLeft}px)`;
+            indicator.style.translate = `${active.offsetLeft}px 0`;
         };
 
-        const onScroll = () => {
-            // Toutes les mesures d'abord, les modifications ensuite : une seule mise en page par image
-            const y = window.scrollY;
-            const vh = window.innerHeight;
-            const max = document.documentElement.scrollHeight - vh;
-            let id = sections[0].id;
-            for (const s of sections) {
-                if (s.getBoundingClientRect().top <= vh * 0.35) id = s.id;
-            }
-            if (y >= max - 4) id = sections[sections.length - 1].id;
-
-            progress.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
-            navbar.classList.toggle('scrolled', y > 24);
-            toTop.classList.toggle('show', y > vh * 0.8);
-            if (id !== current) {
-                current = id;
-                [...navLinks, ...mobileLinks, navCta].forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${id}`));
-                moveIndicator();
-            }
+        const setCurrent = (id) => {
+            if (id === current) return;
+            current = id;
+            [...navLinks, ...mobileLinks, navCta].forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${id}`));
+            moveIndicator();
         };
 
-        let ticking = false;
-        let lastScroll = -1000;
-        window.addEventListener('scroll', () => {
-            lastScroll = performance.now();
-            if (ticking) return;
-            ticking = true;
-            requestAnimationFrame(() => { onScroll(); ticking = false; });
-        }, { passive: true });
+        // Aucun calcul pendant le défilement : le navigateur prévient quand un repère passe à l'écran
+        const accueil = sections[0];
+        const last = sections[sections.length - 1];
+        let defile = false; // vrai pendant le défilement
+        const repere = (style, parent) => {
+            const r = document.createElement('div');
+            r.setAttribute('aria-hidden', 'true');
+            r.style.cssText = `position:absolute;left:0;width:1px;pointer-events:none;${style}`;
+            parent.append(r);
+            return r;
+        };
+        if ('IntersectionObserver' in window) {
+            // Haut de page : barre large
+            new IntersectionObserver(([e]) => navbar.classList.toggle('scrolled', !e.isIntersecting)).observe(repere('top:0;height:24px', accueil));
+
+            // Bouton de retour en haut : visible quand l'accueil a presque disparu
+            new IntersectionObserver(([e]) => toTop.classList.toggle('show', !e.isIntersecting), { rootMargin: '-20% 0px 0px 0px' }).observe(accueil);
+
+            // Section active : celle qui passe sur une ligne à 35 % de l'écran, ou la dernière en bas de page
+            let ligne = accueil.id;
+            let fond = false;
+            const maj = () => setCurrent(fond ? last.id : ligne);
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach((e) => { if (e.isIntersecting) ligne = e.target.id; });
+                maj();
+            }, { rootMargin: '-35% 0px -64.9% 0px' });
+            sections.forEach((s) => io.observe(s));
+            new IntersectionObserver(([e]) => { fond = e.isIntersecting; maj(); }).observe(repere('bottom:0;height:4px', last));
+        } else {
+            setCurrent(accueil.id);
+        }
         window.addEventListener('resize', moveIndicator);
-        onScroll();
         if (document.fonts) document.fonts.ready.then(moveIndicator);
+
+        // Glissement doux pour les liens du menu seulement
+        document.addEventListener('click', (e) => {
+            const a = e.target.closest('a[href^="#"]');
+            if (!a || reduceMotion) return;
+            const racine = document.documentElement;
+            racine.style.scrollBehavior = 'smooth';
+            const fin = () => { racine.style.scrollBehavior = ''; };
+            if ('onscrollend' in window) window.addEventListener('scrollend', fin, { once: true });
+            setTimeout(fin, 1500);
+        });
+
+        // Le titre animé attend la fin du défilement
+        let arret;
+        window.addEventListener('scroll', () => {
+            defile = true;
+            clearTimeout(arret);
+            arret = setTimeout(() => { defile = false; }, 120);
+        }, { passive: true });
 
         /* ---------- Dégradé du titre : 20 images/s, en attente pendant le défilement ---------- */
         if (!reduceMotion) {
             let pan = 0;
+            let titreCache = false;
             const titres = [...document.querySelectorAll('.text-vibrant')];
+            if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { titreCache = !e.isIntersecting; }).observe(titres[0]);
             setInterval(() => {
-                if (document.hidden || performance.now() - lastScroll < 150) return;
+                if (document.hidden || defile || titreCache) return;
                 pan = (pan + 200 * 50 / 7000) % 200;
-                titres.forEach((t) => { if (!t.closest('.en-pause')) t.style.backgroundPosition = `${pan.toFixed(1)}% center`; });
+                titres.forEach((t) => { if (t.closest('[data-lettres]:not(.pret), .line:has(.lettre)')) return; t.style.backgroundPosition = `${pan.toFixed(1)}% center`; });
             }, 50);
-        }
-
-        /* ---------- Halo qui suit la souris ---------- */
-        if (canHover) {
-            document.querySelectorAll('.spotlight').forEach((card) => {
-                card.addEventListener('pointermove', (e) => {
-                    const r = card.getBoundingClientRect();
-                    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-                    card.style.setProperty('--my', `${e.clientY - r.top}px`);
-                });
-            });
         }
 
         /* ---------- Bandeau défilant : duplication pour une boucle continue ---------- */
@@ -1616,110 +1575,19 @@
             track.classList.add('is-ready');
         });
 
-        /* ---------- Parallaxe de la photo et des pastilles ---------- */
-        const hero = document.getElementById('accueil');
-        const layers = hero.querySelectorAll('[data-depth]');
-        if (canHover && !reduceMotion) {
-            hero.addEventListener('pointermove', (e) => {
-                const r = hero.getBoundingClientRect();
-                const x = (e.clientX - r.left) / r.width - 0.5;
-                const y = (e.clientY - r.top) / r.height - 0.5;
-                layers.forEach((l) => {
-                    const d = parseFloat(l.dataset.depth);
-                    l.style.translate = `${(x * d).toFixed(1)}px ${(y * d).toFixed(1)}px`;
-                });
-            });
-            hero.addEventListener('pointerleave', () => layers.forEach((l) => { l.style.translate = '0px 0px'; }));
-        }
-
-        /* ---------- Réseau animé (nœuds connectés) ---------- */
-        const canvas = document.getElementById('network-canvas');
-        if (canvas && !reduceMotion) {
-            const ctx = canvas.getContext('2d');
-            const LINK = 150;
-            const MOUSE_LINK = 190;
-            const mouse = { x: -9999, y: -9999 };
-            let w = 0, h = 0, nodes = [], timer = null;
-
-            const resize = () => {
-                const dpr = Math.min(window.devicePixelRatio || 1, 2);
-                w = canvas.clientWidth;
-                h = canvas.clientHeight;
-                canvas.width = w * dpr;
-                canvas.height = h * dpr;
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                const count = Math.round(Math.min(70, Math.max(22, (w * h) / 20000)));
-                nodes = Array.from({ length: count }, () => ({
-                    x: Math.random() * w,
-                    y: Math.random() * h,
-                    vx: (Math.random() - 0.5) * 0.35,
-                    vy: (Math.random() - 0.5) * 0.35,
-                    r: Math.random() * 1.6 + 1.2,
-                }));
-            };
-
-            const draw = () => {
-                if (document.hidden || performance.now() - lastScroll < 150) return; // rien pendant le défilement
-                ctx.clearRect(0, 0, w, h);
-                for (const n of nodes) {
-                    n.x += n.vx * 2; n.y += n.vy * 2;
-                    if (n.x < 0 || n.x > w) n.vx *= -1;
-                    if (n.y < 0 || n.y > h) n.vy *= -1;
-                }
-                ctx.lineWidth = 1;
-                for (let i = 0; i < nodes.length; i++) {
-                    const a = nodes[i];
-                    for (let j = i + 1; j < nodes.length; j++) {
-                        const b = nodes[j];
-                        const d = Math.hypot(a.x - b.x, a.y - b.y);
-                        if (d < LINK) {
-                            ctx.strokeStyle = `rgba(99, 102, 241, ${(1 - d / LINK) * 0.22})`;
-                            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-                        }
-                    }
-                    const dm = Math.hypot(a.x - mouse.x, a.y - mouse.y);
-                    if (dm < MOUSE_LINK) {
-                        ctx.strokeStyle = `rgba(168, 85, 247, ${(1 - dm / MOUSE_LINK) * 0.5})`;
-                        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
-                    }
-                }
-                for (const n of nodes) {
-                    ctx.fillStyle = 'rgba(99, 102, 241, 0.45)';
-                    ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
-                }
-            };
-
-            const start = () => { if (timer === null) timer = setInterval(draw, 33); }; // 30 images/s suffisent
-            const stop = () => { clearInterval(timer); timer = null; };
-
-            resize();
-            let resizeTimer;
-            window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 200); });
-            hero.addEventListener('pointermove', (e) => {
-                const r = canvas.getBoundingClientRect();
-                mouse.x = e.clientX - r.left;
-                mouse.y = e.clientY - r.top;
-            });
-            hero.addEventListener('pointerleave', () => { mouse.x = -9999; mouse.y = -9999; });
-
-            // L'animation ne tourne que lorsque l'accueil est visible
-            if ('IntersectionObserver' in window) {
-                new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop())).observe(hero);
-            } else {
-                start();
-            }
-        }
-
         /* ---------- Réalisations : catégories et projets, sans changer de page ---------- */
         const rz = document.querySelector('[data-rz]');
         if (rz) {
             const wide = window.matchMedia('(min-width: 1024px)');
             const tabsOf = (list) => [...list.children].filter((el) => el.getAttribute('role') === 'tab');
             const select = (tab) => {
-                tabsOf(tab.parentElement).forEach((t) => {
+                const onglets = tabsOf(tab.parentElement);
+                const sens = onglets.indexOf(tab) >= onglets.findIndex((t) => t.getAttribute('aria-selected') === 'true') ? 1 : -1;
+                onglets.forEach((t) => {
                     const on = t === tab;
                     const panel = document.getElementById(t.getAttribute('aria-controls'));
                     if (on && t.getAttribute('aria-selected') !== 'true' && panel) {
+                        panel.style.setProperty('--sens', sens); // le contenu arrive du côté de l'onglet choisi
                         panel.classList.remove('is-switched');
                         void panel.offsetWidth;
                         panel.classList.add('is-switched');

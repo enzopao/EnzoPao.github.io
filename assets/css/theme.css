@@ -169,9 +169,8 @@ html:not(.js) .choix-theme { display: none; }
 [data-theme="dark"] a.bg-slate-900:hover { color: #fff; }
 
 /* ---------- Communs aux pages ---------- */
-[data-theme="dark"] ::-webkit-scrollbar-track { background: var(--t-page); }
 [data-theme="dark"] .glass-nav { background: rgba(14, 21, 38, .72); border-color: var(--t-ligne); box-shadow: 0 8px 32px -14px rgba(0, 0, 0, .6); }
-[data-theme="dark"] #navbar.scrolled .glass-nav, [data-theme="dark"] #navbar.on-light .glass-nav { background: rgba(14, 21, 38, .92); border-color: var(--t-ligne); box-shadow: 0 14px 40px -14px rgba(0, 0, 0, .7); }
+[data-theme="dark"] #navbar.scrolled .glass-nav, [data-theme="dark"] #navbar.on-light .glass-nav { background: rgb(14, 21, 38); border-color: var(--t-ligne); box-shadow: 0 14px 40px -14px rgba(0, 0, 0, .7); }
 [data-theme="dark"] .choix-theme button, [data-theme="dark"] #navbar .choix-theme button:not([aria-pressed="true"]) { color: #94a3b8; }
 [data-theme="dark"] .choix-theme button:hover, [data-theme="dark"] #navbar .choix-theme button:not([aria-pressed="true"]):hover { color: #fff; }
 [data-theme="dark"] .choix-theme button[aria-pressed="true"] { color: #fff; background: rgba(255, 255, 255, .18); box-shadow: none; }
@@ -223,3 +222,21 @@ html:not(.js) .choix-theme { display: none; }
 [data-theme="dark"] .legal dt { color: var(--t-discret); }
 [data-theme="dark"] .legal dd { color: var(--t-corps); }
 [data-theme="dark"] .legal a:not(.btn-link) { color: #a5b4fc; text-decoration-color: rgba(165, 180, 252, .4); }
+
+/* =========================================================
+   PASSAGES
+   D'une page à l'autre, la capture du projet s'agrandit jusqu'à sa place.
+   Le nouveau thème s'ouvre en cercle depuis le bouton (theme.js).
+   ========================================================= */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-group(*) { animation-duration: .46s; animation-timing-function: cubic-bezier(.2, .8, .25, 1); }
+    ::view-transition-old(root) { animation: page-part .16s ease-in both; }
+    ::view-transition-new(root) { animation: page-arrive .4s cubic-bezier(.16, .84, .3, 1) both; }
+    ::view-transition-old(*):only-child { animation: page-part .16s ease-in both; }
+    ::view-transition-new(*):only-child { animation: page-arrive .4s cubic-bezier(.16, .84, .3, 1) both; }
+    @keyframes page-part { to { opacity: 0; translate: 0 -20px; } }
+    @keyframes page-arrive { from { opacity: 0; translate: 0 40px; } }
+    .bascule-theme::view-transition-old(root), .bascule-theme::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+    .bascule-theme [style*="view-transition-name"] { view-transition-name: none !important; }
+}

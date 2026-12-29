@@ -1,0 +1,331 @@
+/* =========================================================
+   MOUVEMENT
+   Animations communes à l'accueil et aux pages de projets
+   (déclenchées par assets/js/mouvement.js).
+
+   L'idée : la page se met en réseau sous les yeux du visiteur.
+   Les règles, toutes mesurées dans Safari :
+   1. Un bloc n'est jamais invisible : en attente, il est 96 px plus bas, donc sous le bord de
+      l'écran. Rien à attendre pour lire, et rien ne manque si le script s'arrête.
+   2. On n'anime que translate, rotate et scale. Safari les fait avancer même quand la page
+      travaille, sans rien redessiner. À éviter pendant le défilement :
+      – transform et l'opacité : le bloc est redessiné au départ et à la fin, une image saute ;
+      – changer une variable (--n, --k) : même effet, elles sont donc posées au chargement ;
+      – linear(), clip-path, offset-path et les variables animées : elles se figent.
+   3. Ce qui bougera a son calque dès le départ (will-change).
+   4. Les rebonds s'écrivent en étapes, dans les @keyframes.
+   ========================================================= */
+:root {
+    --vif: cubic-bezier(.16, .84, .3, 1);
+    --elan: cubic-bezier(.34, 1.45, .5, 1);
+    --pas: 45ms; /* écart entre deux voisins qui arrivent ensemble */
+}
+
+/* Les cartes arrivent depuis leur côté : rien ne doit élargir la page */
+main > section, body > footer { overflow-x: clip; }
+main > section:not([data-hero]), body > footer { overflow-y: clip; } /* un bloc en attente, plus bas, n'allonge pas la page */
+/* Chaque section est un calque fermé. Sans cela, une rotation animée oblige Safari à découper
+   en calques tout ce qui suit dans la page, puis à tout recoller à la fin du geste. */
+main > section:not([data-hero]), body > footer { will-change: transform; }
+.scene { perspective: 1300px; }
+
+/* Voisines du texte : le survol et la pression des boutons */
+.btn-shine { transition-property: transform, box-shadow, background-color, border-color, color; }
+:is(.btn-shine, #nav-cta, .nav-link, [role="tab"]):active { scale: .96; }
+
+/* ---------------------------------------------------------
+   ATTENTE
+   --------------------------------------------------------- */
+@media screen and (prefers-reduced-motion: no-preference) {
+    .js:not(.sans-mouvement) :is([data-entree="carte"], [data-entree="ecran"], [data-entree="texte"], [data-entree="bandeaux"]):not(.vu),
+    .js:not(.sans-mouvement) :is([data-entree="cascade"], [data-entree="pastilles"], [data-entree="fil"]) > :not(.vu):not(.tl-fil):not(.tl-paquet) { translate: 0 96px; }
+
+    /* Dessinés d'avance, pas en plein défilement */
+    .js:not(.sans-mouvement) :is([data-entree="carte"], [data-entree="ecran"], [data-entree="texte"]),
+    .js:not(.sans-mouvement) :is([data-entree="cascade"], [data-entree="pastilles"], [data-entree="bandeaux"]) > *,
+    .js:not(.sans-mouvement) [data-entree="titre"] > *,
+    .js:not(.sans-mouvement) [data-entree="titre"] > .eyebrow::before,
+    .js:not(.sans-mouvement) [data-entree="titre"] > .eyebrow::after,
+    .js:not(.sans-mouvement) .head-bar::after,
+    .js:not(.sans-mouvement) .mot > span,
+    .js:not(.sans-mouvement) [data-entree="puces"] > li > i:first-child,
+    .js:not(.sans-mouvement) [data-entree="carte"] :is(.icon-tile, .contact-icon, .fond-logo > img),
+    .js:not(.sans-mouvement) [data-entree="cascade"] > * .icon-tile,
+    .js:not(.sans-mouvement) [data-entree="carte"] > :is(.rounded-bl-full, .watermark),
+    .js:not(.sans-mouvement) .a-fil :is(.tl-item, .tl-dot, .tl-logo, .tl-fil, .tl-paquet) { will-change: transform; }
+
+    /* Titre de la page : en attente des polices, puis lettre par lettre */
+    .js [data-lettres]:not(.pret) .line > span { animation: apparaitre .2s 1.2s backwards; }
+}
+
+/* ---------------------------------------------------------
+   ARRIVÉES
+   --n : rang du bloc dans sa rangée
+   --k : place dans la largeur, de -1 (à gauche) à 1 (à droite)
+   --------------------------------------------------------- */
+@keyframes apparaitre { from { opacity: 0; } to { opacity: 1; } } /* au chargement ou au clic seulement */
+
+/* Carte : vient de son côté, en 3D, et se pose */
+[data-entree="carte"].vu {
+    --retard: calc(var(--n, 0) * var(--pas));
+    animation: carte .62s var(--retard) backwards;
+}
+@keyframes carte {
+    from { translate: calc(var(--k, 0) * 120px) 96px; rotate: 1 calc(var(--k, 0) * -1.3) 0 26deg; scale: .88; animation-timing-function: var(--vif); }
+    56%  { translate: calc(var(--k, 0) * -5px) -6px; rotate: 1 calc(var(--k, 0) * -1.3) 0 -1.4deg; scale: 1.007; animation-timing-function: ease-in-out; }
+    to   { translate: 0 0; rotate: 1 calc(var(--k, 0) * -1.3) 0 0deg; scale: 1; }
+}
+
+/* Petites cartes d'une grille : même geste, plus court */
+[data-entree="cascade"] > .vu {
+    --retard: calc(var(--n, 0) * 34ms);
+    animation: pousse .54s var(--retard) backwards;
+}
+@keyframes pousse {
+    from { translate: calc(var(--k, 0) * 46px) 62px; rotate: 1 calc(var(--k, 0) * -.8) 0 30deg; scale: .86; animation-timing-function: var(--vif); }
+    56%  { translate: calc(var(--k, 0) * -2px) -5px; rotate: 1 calc(var(--k, 0) * -.8) 0 -2deg; scale: 1.01; animation-timing-function: ease-in-out; }
+    to   { translate: 0 0; rotate: 1 calc(var(--k, 0) * -.8) 0 0deg; scale: 1; }
+}
+
+/* Étiquettes et boutons : éclosent sur place */
+[data-entree="pastilles"] > .vu {
+    --retard: calc(var(--n, 0) * 22ms);
+    animation: eclore .46s var(--retard) backwards;
+}
+@keyframes eclore {
+    from { scale: .3; translate: 0 16px; animation-timing-function: var(--vif); }
+    52%  { scale: 1.09; translate: 0 -3px; animation-timing-function: ease-in-out; }
+    to   { scale: 1; translate: 0 0; }
+}
+
+/* Capture d'écran : se redresse, comme un ordinateur qu'on ouvre */
+[data-entree="ecran"] { transform-origin: 50% 100%; }
+[data-entree="ecran"].vu {
+    --retard: calc(var(--n, 0) * var(--pas));
+    animation: redresser .72s var(--retard) backwards;
+}
+@keyframes redresser {
+    from { rotate: x 58deg; scale: .84; translate: 0 44px; animation-timing-function: cubic-bezier(.2, .8, .25, 1); }
+    58%  { rotate: x -4deg; scale: 1.012; translate: 0 -4px; animation-timing-function: ease-in-out; }
+    to   { rotate: x 0deg; scale: 1; translate: 0 0; }
+}
+
+.pose { animation: none !important; } /* retour d'une page de projet : la capture voyage déjà jusqu'à sa place */
+
+/* Texte seul */
+[data-entree="texte"].vu { animation: monter .5s backwards; }
+@keyframes monter {
+    from { translate: 0 38px; animation-timing-function: var(--vif); }
+    56%  { translate: 0 -3px; animation-timing-function: ease-in-out; }
+    to   { translate: 0 0; }
+}
+
+/* Titre de section : l'étiquette se décode, les mots montent, le trait se tend */
+[data-entree="titre"].vu > * { animation: monter .5s calc(var(--n, 0) * 30ms) backwards; }
+[data-entree="titre"].vu > :is(.eyebrow, h2) { animation: none; }
+[data-entree="titre"].vu > .eyebrow::before { transform-origin: 100% 50%; animation: tirer .45s var(--vif) backwards; }
+[data-entree="titre"].vu > .eyebrow::after { transform-origin: 0 50%; animation: tirer .45s var(--vif) backwards; }
+@keyframes tirer { from { scale: 0 1; } to { scale: 1 1; } }
+.mot { display: inline-block; overflow: hidden; vertical-align: top; padding: .12em .06em .2em; margin: -.12em -.06em -.2em; }
+.mot > span { display: inline-block; transform-origin: 0 100%; }
+.vu > h2 > .mot > span { animation: mot .54s calc(var(--m, 0) * var(--pas-mot, 30ms)) backwards; }
+@keyframes mot {
+    from { translate: 0 118%; rotate: 9deg; animation-timing-function: var(--vif); }
+    56%  { translate: 0 -5%; rotate: -.8deg; animation-timing-function: ease-in-out; }
+    to   { translate: 0 0; rotate: 0deg; }
+}
+.head-bar { position: relative; overflow: hidden; }
+[data-entree="titre"].vu > .head-bar { animation: tendre .5s .05s backwards; }
+@keyframes tendre {
+    from { scale: 0 1; animation-timing-function: var(--vif); }
+    56%  { scale: 1.22 1; animation-timing-function: ease-in-out; }
+    to   { scale: 1 1; }
+}
+.head-bar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 45%; translate: -110% 0; background: linear-gradient(90deg, transparent, #fff, transparent); }
+.vu > .head-bar::after { animation: eclat .55s .28s ease-in-out; }
+@keyframes eclat { from { translate: -110% 0; } to { translate: 240% 0; } }
+
+/* Détails des cartes : l'icône pivote en place, le quart de cercle s'ouvre, le numéro monte */
+[data-entree="carte"].vu .icon-tile, [data-entree="carte"].vu .contact-icon,
+[data-entree="cascade"] > .vu .icon-tile { animation: pivoter .58s calc(var(--n, 0) * var(--pas) + 70ms) backwards; }
+@keyframes pivoter {
+    from { scale: .2; rotate: -110deg; animation-timing-function: var(--vif); }
+    54%  { scale: 1.16; rotate: 9deg; animation-timing-function: ease-in-out; }
+    to   { scale: 1; rotate: 0deg; }
+}
+[data-entree="carte"].vu > .rounded-bl-full { transform-origin: 100% 0; animation: ouvrir .7s calc(var(--n, 0) * var(--pas) + 90ms) backwards; }
+@keyframes ouvrir {
+    from { scale: 0; animation-timing-function: var(--vif); }
+    54%  { scale: 1.12; animation-timing-function: ease-in-out; }
+    to   { scale: 1; }
+}
+[data-entree="carte"].vu > .watermark { animation: monter .6s calc(var(--n, 0) * var(--pas) + 80ms) backwards; }
+[data-entree="carte"].vu .fond-logo > img { animation: eclore .6s 90ms backwards; }
+
+/* Listes : le texte est là, les puces se cochent */
+[data-entree="puces"].vu > li > i:first-child { animation: cocher .46s calc(60ms + var(--l, 0) * 55ms) backwards; }
+[data-entree="puces"] > li:nth-child(2) { --l: 1; }
+[data-entree="puces"] > li:nth-child(3) { --l: 2; }
+[data-entree="puces"] > li:nth-child(4) { --l: 3; }
+[data-entree="puces"] > li:nth-child(5) { --l: 4; }
+[data-entree="puces"] > li:nth-child(n+6) { --l: 5; }
+@keyframes cocher {
+    from { scale: .1; rotate: -90deg; animation-timing-function: var(--vif); }
+    52%  { scale: 1.35; rotate: 8deg; animation-timing-function: ease-in-out; }
+    to   { scale: 1; rotate: 0deg; }
+}
+
+/* ---------------------------------------------------------
+   FRISE : le câble avance d'étape en étape, chaque nœud s'allume
+   --------------------------------------------------------- */
+.a-fil::before { background: #e2e8f0 !important; }
+[data-theme="dark"] .a-fil::before { background: var(--t-haut) !important; }
+.tl-fil, .tl-paquet { position: absolute; margin: 0 !important; pointer-events: none; list-style: none; }
+.tl-fil {
+    left: 0; top: .55rem; bottom: .3rem; width: 2px; border-radius: 2px; transform-origin: top;
+    background: linear-gradient(to bottom, var(--tl-c), #e2e8f0 85%);
+    scale: 1 .001; transition: scale .46s cubic-bezier(.3, .7, .3, 1);
+}
+[data-theme="dark"] .tl-fil { background: linear-gradient(to bottom, var(--tl-c), var(--t-haut) 85%); }
+.tl-paquet { left: -3px; top: 0; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--tl-c), 0 0 14px 4px var(--tl-c); scale: 0; }
+[data-entree="fil"] > .tl-item.vu {
+    --retard: calc(var(--n, 0) * 60ms);
+    animation: brancher .52s var(--retard) backwards;
+}
+@keyframes brancher {
+    from { translate: 34px 0; animation-timing-function: var(--vif); }
+    56%  { translate: -3px 0; animation-timing-function: ease-in-out; }
+    to   { translate: 0 0; }
+}
+[data-entree="fil"] > .vu > .tl-dot { animation: allumer .55s calc(var(--n, 0) * 60ms + .2s) backwards; }
+@keyframes allumer {
+    from { scale: 0; animation-timing-function: var(--vif); }
+    50%  { scale: 1.5; animation-timing-function: ease-in-out; }
+    to   { scale: 1; }
+}
+[data-entree="fil"] > .vu .tl-logo { animation: eclore .5s calc(var(--n, 0) * 60ms + 60ms) backwards; }
+
+/* ---------------------------------------------------------
+   ACCUEIL ET HAUT DES PAGES DE PROJETS
+   --------------------------------------------------------- */
+.hero-in { animation: apparaitre .14s linear var(--d, 0s) backwards, monter .56s var(--d, 0s) backwards; }
+.hero-suite > * { animation: apparaitre .1s linear calc(var(--d, 0s) + var(--i, 0) * 55ms) backwards, surgir .56s calc(var(--d, 0s) + var(--i, 0) * 55ms) backwards; }
+.hero-suite > :nth-child(2) { --i: 1; }
+.hero-suite > :nth-child(3) { --i: 2; }
+.hero-suite > :nth-child(4) { --i: 3; }
+.hero-suite > :nth-child(5) { --i: 4; }
+.hero-suite > :nth-child(6) { --i: 5; }
+.hero-suite > :nth-child(7) { --i: 6; }
+.hero-suite > :nth-child(n+8) { --i: 7; }
+@keyframes surgir {
+    from { scale: .6; translate: 0 34px; animation-timing-function: var(--vif); }
+    54%  { scale: 1.05; translate: 0 -4px; animation-timing-function: ease-in-out; }
+    to   { scale: 1; translate: 0 0; }
+}
+
+/* Titre : chaque lettre sort de son masque */
+.line { display: block; overflow: hidden; padding: .06em .05em .16em; margin: -.06em -.05em -.16em; }
+.line > span { display: inline-block; position: relative; animation: none; }
+.lettre { position: absolute; display: block; white-space: pre; transform-origin: 0 100%; will-change: transform; animation: lettre .62s calc(var(--d, 0s) + var(--l, 0) * 17ms) backwards; }
+@keyframes lettre {
+    from { translate: 0 125%; rotate: 18deg; animation-timing-function: var(--vif); }
+    56%  { translate: 0 -7%; rotate: -2deg; animation-timing-function: ease-in-out; }
+    to   { translate: 0 0; rotate: 0deg; }
+}
+
+/* Photo : un plateau en 3D qui suit la souris */
+.plateau-scene { perspective: 1100px; }
+.plateau { transform-style: preserve-3d; }
+.photo-entree { animation: apparaitre .14s linear .04s backwards, balancer .86s .04s backwards; }
+@keyframes balancer {
+    from { rotate: y -68deg; scale: .7; translate: 90px 20px; animation-timing-function: cubic-bezier(.2, .8, .25, 1); }
+    52%  { rotate: y 7deg; scale: 1.02; translate: -4px 0; animation-timing-function: ease-in-out; }
+    to   { rotate: y 0deg; scale: 1; translate: 0 0; }
+}
+.etage { transform: translateZ(var(--z, 0)) scale(var(--e, 1)); }
+.chip { animation: apparaitre .1s linear var(--d, 0s) backwards, jaillir .66s var(--d, 0s) backwards, float 6s ease-in-out var(--fd, 0s) infinite; }
+@keyframes jaillir {
+    from { translate: var(--fx, 0) var(--fy, 0); scale: .2; animation-timing-function: var(--vif); }
+    54%  { translate: calc(var(--fx, 0px) * -.07) calc(var(--fy, 0px) * -.07); scale: 1.07; animation-timing-function: ease-in-out; }
+    to   { translate: 0 0; scale: 1; }
+}
+
+/* Captures du haut des pages de projets */
+.hero-cadre { perspective: 1600px; }
+.hero-screen { animation: apparaitre .14s linear .12s backwards, lever-ecran .9s .12s backwards; }
+@keyframes lever-ecran {
+    from { rotate: x 46deg; scale: .78; translate: 0 150px; animation-timing-function: cubic-bezier(.2, .8, .25, 1); }
+    56%  { rotate: x -3deg; scale: 1.01; translate: 0 -6px; animation-timing-function: ease-in-out; }
+    to   { rotate: x 0deg; scale: 1; translate: 0 0; }
+}
+.arrive .hero-screen { animation: none; } /* déjà à l'écran : la carte de l'accueil s'est agrandie */
+
+/* Barre du haut */
+#navbar { animation: descendre .6s backwards; }
+@keyframes descendre {
+    from { translate: 0 -130%; animation-timing-function: var(--vif); }
+    56%  { translate: 0 6%; animation-timing-function: ease-in-out; }
+    to   { translate: 0 0; }
+}
+#nav-indicator, .pouce { transform-origin: 0 50%; will-change: transform; } /* leur trajet : « Repères » dans mouvement.js */
+#nav-indicator { transition: opacity .15s; }
+#back-to-top { transition: opacity .15s, translate .34s var(--elan), scale .34s var(--elan), transform .15s, box-shadow .15s, background-color .15s, color .15s; }
+#back-to-top:not(.show) { scale: .4; }
+
+/* Compteurs */
+.odo-track { transition: transform .75s cubic-bezier(.3, 1.3, .45, 1); }
+
+/* ---------------------------------------------------------
+   BANDEAUX : arrivent chacun de leur côté, lancés, puis ralentissent
+   --------------------------------------------------------- */
+[data-entree="bandeaux"].vu > .marquee { animation: glisser .7s var(--vif) backwards; --cote: 220px; }
+[data-entree="bandeaux"].vu > .marquee.reverse { --cote: -220px; }
+@keyframes glisser { from { translate: var(--cote) 0; } to { translate: 0 0; } }
+
+/* ---------------------------------------------------------
+   SURVOL DES CARTES : la carte s'incline vers la souris, une lueur la suit
+   (éléments créés par le script au premier survol)
+   --------------------------------------------------------- */
+.spotlight::before, .spotlight::after { content: none !important; }
+.lueur, .lisere { position: absolute; border-radius: inherit; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.lueur { inset: 0; z-index: -1; }
+.lisere {
+    inset: -1px; padding: 1.5px; z-index: 1;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.lueur > i, .lisere > i { position: absolute; left: 0; top: 0; border-radius: 50%; }
+.lueur > i { width: 620px; height: 620px; margin: -310px 0 0 -310px; background: radial-gradient(closest-side, var(--spot), transparent); }
+.lisere > i { width: 420px; height: 420px; margin: -210px 0 0 -210px; background: radial-gradient(closest-side, var(--spot-border), transparent); }
+.survolee > .lueur, .survolee > .lisere { opacity: 1; }
+.card-hover.suivie { transition: box-shadow .2s, border-color .2s; }
+
+/* Onde au clic sur un bouton */
+.onde-clic { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: rgba(255, 255, 255, .5); pointer-events: none; animation: onde-clic .55s cubic-bezier(.2, .6, .3, 1) forwards; }
+@keyframes onde-clic { from { scale: 0; opacity: 1; } to { scale: 20; opacity: 0; } }
+
+/* ---------------------------------------------------------
+   RÉALISATIONS : curseur qui glisse, contenu qui suit le sens du choix
+   --------------------------------------------------------- */
+.a-pouce { position: relative; }
+.a-pouce > [role="tab"] { position: relative; z-index: 1; }
+.a-pouce > [role="tab"][aria-selected="true"] { background-color: transparent !important; box-shadow: none !important; }
+.pouce { position: absolute; left: 0; top: 0; z-index: 0; border-radius: .75rem; background: #fff; box-shadow: 0 2px 10px -2px rgba(15, 23, 42, .18); }
+[data-theme="dark"] .pouce { background: var(--t-haut); }
+.js .rz-cat.is-switched, .js .rz-panel.is-switched { --cote: calc(var(--sens, 1) * 56px); animation: apparaitre .1s linear, venir .5s backwards; }
+@keyframes venir {
+    from { translate: var(--cote) 0; animation-timing-function: var(--vif); }
+    56%  { translate: calc(var(--cote) * -.06) 0; animation-timing-function: ease-in-out; }
+    to   { translate: 0 0; }
+}
+.schema { position: relative; width: 100%; max-width: 560px; }
+.schema-paquet { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--c), 0 0 16px 5px var(--c); opacity: 0; pointer-events: none; }
+
+/* ---------------------------------------------------------
+   PAUSE HORS DE L'ÉCRAN
+   --------------------------------------------------------- */
+.en-pause :is(.marquee-track, .chip, .photo-glow, .blob) { animation-play-state: paused !important; }
+
+/* Impression, mouvements réduits : tout est simplement là */
+@media print { .js [data-entree], .js [data-entree] * { opacity: 1 !important; animation: none !important; } .js [data-entree], .js [data-entree] > * { translate: none !important; } .tl-fil { scale: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-delay: 0s !important; } }

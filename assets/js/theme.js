@@ -24,10 +24,26 @@
         document.addEventListener('click', (e) => {
             const b = e.target.closest('.choix-theme [data-choix]');
             if (!b) return;
-            window.name = `demo-theme:${b.dataset.choix}`;
-            appliquer(b.dataset.choix);
+            const theme = b.dataset.choix;
+            window.name = `demo-theme:${theme}`;
+            if (theme === racine.dataset.theme) return;
+            // Le nouveau thème s'ouvre en cercle depuis le bouton
+            if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { appliquer(theme); return; }
+            const r = b.getBoundingClientRect();
+            const x = r.left + r.width / 2;
+            const y = r.top + r.height / 2;
+            const rayon = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+            racine.classList.add('bascule-theme');
+            const passage = document.startViewTransition(() => appliquer(theme));
+            passage.ready.then(() => racine.animate(
+                { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${rayon}px at ${x}px ${y}px)`] },
+                { duration: 520, easing: 'cubic-bezier(.4, 0, .3, 1)', pseudoElement: '::view-transition-new(root)' },
+            )).catch(() => {});
+            passage.finished.finally(() => racine.classList.remove('bascule-theme'));
         });
     });
+    // Arrivée par un lien du site : la capture est déjà à l'écran, son entrée n'est pas rejouée
+    window.addEventListener('pagereveal', (e) => { if (e.viewTransition) racine.classList.add('arrive'); });
     // Page rouverte avec le bouton « précédent » : reprendre le dernier choix
     window.addEventListener('pageshow', (e) => { if (e.persisted) appliquer(choisi()); });
 })();
