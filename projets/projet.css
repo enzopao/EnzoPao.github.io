@@ -26,10 +26,8 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f8f
     background-image: linear-gradient(90deg, #818cf8, #c084fc, #f472b6, #c084fc, #818cf8);
     background-size: 200% auto;
     -webkit-background-clip: text; background-clip: text; color: transparent;
-    animation: gradient-pan 7s linear infinite;
 }
 .theme-fuchsia .text-vibrant { background-image: linear-gradient(90deg, #f0abfc, #c084fc, #818cf8, #c084fc, #f0abfc); background-size: 200% auto; }
-@keyframes gradient-pan { to { background-position: 200% center; } }
 
 /* ---------- Navigation ---------- */
 #scroll-progress { transform: scaleX(0); transform-origin: 0 50%; }
@@ -65,8 +63,27 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f8f
     mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 25%, transparent 80%);
 }
 .blob {
-    position: absolute; border-radius: 9999px; filter: blur(80px); opacity: .5; pointer-events: none;
+    position: absolute; opacity: .5; pointer-events: none;
     animation: blob 20s ease-in-out infinite alternate; will-change: transform;
+}
+/* Halos de couleur : dégradé déjà adouci. Un filter: blur() serait recalculé à chaque image et ralentirait le défilement. */
+.blob, .halo { --teinte: var(--c); --flou: 80px; }
+.halo { position: absolute; pointer-events: none; --flou: 64px; }
+[data-theme="dark"] .blob { --teinte: var(--c-sombre, var(--c)); }
+.blob::before, .halo::before {
+    content: ""; position: absolute; inset: calc(var(--flou) * -2.5);
+    background: radial-gradient(closest-side,
+        color-mix(in srgb, var(--teinte) 96%, transparent) 0,
+        color-mix(in srgb, var(--teinte) 94%, transparent) calc(100% - var(--flou) * 4.5),
+        color-mix(in srgb, var(--teinte) 88%, transparent) calc(100% - var(--flou) * 4),
+        color-mix(in srgb, var(--teinte) 77%, transparent) calc(100% - var(--flou) * 3.5),
+        color-mix(in srgb, var(--teinte) 61%, transparent) calc(100% - var(--flou) * 3),
+        color-mix(in srgb, var(--teinte) 42%, transparent) calc(100% - var(--flou) * 2.5),
+        color-mix(in srgb, var(--teinte) 25%, transparent) calc(100% - var(--flou) * 2),
+        color-mix(in srgb, var(--teinte) 12%, transparent) calc(100% - var(--flou) * 1.5),
+        color-mix(in srgb, var(--teinte) 5%, transparent) calc(100% - var(--flou)),
+        color-mix(in srgb, var(--teinte) 1.5%, transparent) calc(100% - var(--flou) * .5),
+        transparent 100%);
 }
 @keyframes blob {
     0%   { transform: translate3d(0, 0, 0) scale(1); }
@@ -85,15 +102,18 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f8f
 .hero-screen {
     transform: rotateX(var(--tilt, 14deg)) scale(var(--sc, .94));
     transform-origin: 50% 0;
-    transition: transform .25s linear;
+    will-change: transform;
     animation: screen-in 1.3s var(--ease-out) .35s both;
 }
 @keyframes screen-in { from { opacity: 0; translate: 0 60px; } to { opacity: 1; translate: 0 0; } }
 .screen-glow {
-    position: absolute; inset: 8% 6% -4%; border-radius: 2rem; pointer-events: none;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2), #ec4899);
-    filter: blur(60px); opacity: .35;
+    position: absolute; inset: 8% 6% -4%; pointer-events: none; opacity: .35;
     animation: glow-pulse 6s ease-in-out infinite;
+}
+/* Le flou est sur un élément fixe : calculé une fois, puis seul son parent bouge */
+.screen-glow::before {
+    content: ""; position: absolute; inset: 0; border-radius: 2rem; filter: blur(60px);
+    background: linear-gradient(135deg, var(--accent), var(--accent-2), #ec4899);
 }
 @keyframes glow-pulse { 0%, 100% { opacity: .28; transform: scale(.96); } 50% { opacity: .45; transform: scale(1.02); } }
 
@@ -241,8 +261,8 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f8f
 @media (min-width: 1024px) {
     .flow-link::after { top: 0; left: -40%; width: 40%; height: 100%; background: linear-gradient(90deg, transparent, var(--accent-2), transparent); animation-name: flow-h; }
 }
-@keyframes flow-v { to { top: 100%; } }
-@keyframes flow-h { to { left: 100%; } }
+@keyframes flow-v { to { transform: translateY(var(--course, 350%)); } }
+@keyframes flow-h { to { transform: translateX(350%); } }
 .flow-link { --stagger: calc(var(--i, 0) * 80ms + .3s); transition: opacity .6s var(--ease-out) var(--stagger); }
 .js .reveal:not(.is-visible) .flow-link { opacity: 0; }
 /* Liaison toujours verticale (schéma agent-home) */
@@ -252,7 +272,7 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f8f
 /* Bus vers les agents (agent-home) */
 .bus { position: relative; }
 .bus-line { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; translate: -50% 0; background: rgba(255, 255, 255, .1); overflow: hidden; }
-.bus-line::after { content: ""; position: absolute; left: 0; top: -30%; width: 100%; height: 30%; background: linear-gradient(transparent, var(--accent), transparent); animation: flow-v 2.2s linear infinite; }
+.bus-line::after { content: ""; position: absolute; left: 0; top: -30%; width: 100%; height: 30%; background: linear-gradient(transparent, var(--accent), transparent); --course: 433.4%; animation: flow-v 2.2s linear infinite; }
 
 /* ---------- Terminal ---------- */
 .terminal { border-radius: 1rem; overflow: hidden; background: #0b0d14; border: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 30px 70px -25px rgba(0, 0, 0, .7); }
@@ -278,8 +298,9 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f8f
 @media (min-width: 640px) {
     .agent-icon { width: 2rem; height: 2rem; font-size: .8rem; }
 }
-.status-dot { width: 6px; height: 6px; border-radius: 9999px; background: #34d399; flex-shrink: 0; animation: status-ping 2.4s var(--ease-out) var(--sd, 0s) infinite; }
-@keyframes status-ping { 0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, .6); } 100% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); } }
+.status-dot { position: relative; width: 6px; height: 6px; border-radius: 9999px; background: #34d399; flex-shrink: 0; }
+.status-dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #34d399; animation: status-ping 2.4s var(--ease-out) var(--sd, 0s) infinite; }
+@keyframes status-ping { 0% { opacity: .6; transform: scale(1); } 100% { opacity: 0; transform: scale(3); } }
 
 /* ---------- Cartes d'application cliquables + fenêtre d'aperçu ---------- */
 .app-card { position: relative; cursor: pointer; }
@@ -326,6 +347,7 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f8f
 .am-shot { display: block; cursor: zoom-in; position: relative; background: linear-gradient(110deg, #0f172a 30%, #1e293b 50%, #0f172a 70%) 0 0 / 300% 100%; animation: am-shimmer 1.6s linear infinite; }
 .am-shot img { display: block; width: 100%; height: auto; opacity: 0; transition: opacity .45s var(--ease-out); }
 .am-shot.loaded { animation: none; background: #0c0c10; }
+.app-modal:not(.open) .am-shot { animation: none; }
 .am-shot.loaded img { opacity: 1; }
 .am-shot:hover .shot-zoom, .am-shot:focus-visible .shot-zoom { opacity: 1; scale: 1; }
 .am-close:focus-visible, .am-nav:focus-visible, .am-thumb:focus-visible, .am-shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -406,3 +428,7 @@ body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f8f
     .hero-screen { transform: none !important; }
     .flow-link::after, .bus-line::after { display: none; }
 }
+
+/* ---------- Animations en pause hors de l'écran (classe posée par projet.js) ---------- */
+.en-pause :is(.blob, .screen-glow, .chip, .caret, .scroll-wheel, .phone-float, .animate-pulse),
+.en-pause :is(.flow-link, .bus-line, .status-dot)::after { animation-play-state: paused !important; }

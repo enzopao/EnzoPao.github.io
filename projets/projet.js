@@ -33,6 +33,14 @@
     };
     reveals.forEach((el) => onVisible(el, () => el.classList.add('is-visible')));
 
+    /* ---------- Animations en pause hors de l'écran ---------- */
+    if ('IntersectionObserver' in window) {
+        const veille = new IntersectionObserver((entries) => {
+            entries.forEach((e) => e.target.classList.toggle('en-pause', !e.isIntersecting));
+        }, { rootMargin: '-1px 0px' });
+        document.querySelectorAll('main > section, body > footer').forEach((s) => veille.observe(s));
+    }
+
     /* ---------- Compteurs ---------- */
     const fmt = new Intl.NumberFormat('fr-FR');
     document.querySelectorAll('[data-count]').forEach((el) => {
@@ -60,6 +68,7 @@
     const progress = document.getElementById('scroll-progress');
     const toTop = document.getElementById('back-to-top');
     const screen = document.querySelector('.hero-screen');
+    let penche = -1;
     const onScroll = () => {
         const y = window.scrollY;
         const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -69,17 +78,33 @@
         // L'écran du héros se redresse en défilant
         if (screen && !reduceMotion) {
             const p = Math.min(y / (window.innerHeight * 0.55), 1);
-            screen.style.setProperty('--tilt', `${(14 * (1 - p)).toFixed(2)}deg`);
-            screen.style.setProperty('--sc', (0.94 + 0.06 * p).toFixed(3));
+            if (p !== penche) {
+                penche = p;
+                screen.style.setProperty('--tilt', `${(14 * (1 - p)).toFixed(2)}deg`);
+                screen.style.setProperty('--sc', (0.94 + 0.06 * p).toFixed(3));
+            }
         }
     };
     let ticking = false;
+    let lastScroll = -1000;
     window.addEventListener('scroll', () => {
+        lastScroll = performance.now();
         if (ticking) return;
         ticking = true;
         requestAnimationFrame(() => { onScroll(); ticking = false; });
     }, { passive: true });
     onScroll();
+
+    /* ---------- Dégradé du titre : 20 images/s, en attente pendant le défilement ---------- */
+    if (!reduceMotion) {
+        let pan = 0;
+        const titres = [...document.querySelectorAll('.text-vibrant')];
+        setInterval(() => {
+            if (document.hidden || performance.now() - lastScroll < 150) return;
+            pan = (pan + 200 * 50 / 7000) % 200;
+            titres.forEach((t) => { if (!t.closest('.en-pause')) t.style.backgroundPosition = `${pan.toFixed(1)}% center`; });
+        }, 50);
+    }
 
     /* ---------- Halo qui suit la souris ---------- */
     if (canHover) {

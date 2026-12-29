@@ -50,9 +50,7 @@
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
-            animation: gradient-pan 7s linear infinite;
         }
-        @keyframes gradient-pan { to { background-position: 200% center; } }
 
         /* =========================================================
            NAVIGATION
@@ -117,8 +115,27 @@
             mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 30%, transparent 100%);
         }
         .blob {
-            position: absolute; border-radius: 9999px; filter: blur(80px); opacity: .5; pointer-events: none;
+            position: absolute; opacity: .5; pointer-events: none;
             animation: blob 20s ease-in-out infinite alternate; will-change: transform;
+        }
+        /* Halos de couleur : dégradé déjà adouci. Un filter: blur() serait recalculé à chaque image et ralentirait le défilement. */
+        .blob, .halo { --teinte: var(--c); --flou: 80px; }
+        .halo { position: absolute; pointer-events: none; --flou: 64px; }
+        [data-theme="dark"] .blob { --teinte: var(--c-sombre, var(--c)); }
+        .blob::before, .halo::before {
+            content: ""; position: absolute; inset: calc(var(--flou) * -2.5);
+            background: radial-gradient(closest-side,
+                color-mix(in srgb, var(--teinte) 96%, transparent) 0,
+                color-mix(in srgb, var(--teinte) 94%, transparent) calc(100% - var(--flou) * 4.5),
+                color-mix(in srgb, var(--teinte) 88%, transparent) calc(100% - var(--flou) * 4),
+                color-mix(in srgb, var(--teinte) 77%, transparent) calc(100% - var(--flou) * 3.5),
+                color-mix(in srgb, var(--teinte) 61%, transparent) calc(100% - var(--flou) * 3),
+                color-mix(in srgb, var(--teinte) 42%, transparent) calc(100% - var(--flou) * 2.5),
+                color-mix(in srgb, var(--teinte) 25%, transparent) calc(100% - var(--flou) * 2),
+                color-mix(in srgb, var(--teinte) 12%, transparent) calc(100% - var(--flou) * 1.5),
+                color-mix(in srgb, var(--teinte) 5%, transparent) calc(100% - var(--flou)),
+                color-mix(in srgb, var(--teinte) 1.5%, transparent) calc(100% - var(--flou) * .5),
+                transparent 100%);
         }
         @keyframes blob {
             0%   { transform: translate3d(0, 0, 0) scale(1); }
@@ -144,18 +161,24 @@
         @keyframes blink { 50% { opacity: 0; } }
 
         /* Photo avec bordure en rotation */
+        .photo-frame { padding: 4px; border-radius: 2.25rem; overflow: hidden; }
+        .photo-frame > img { position: relative; }
+        .photo-frame::before {
+            content: ""; position: absolute; left: 50%; top: 50%; width: 170%; aspect-ratio: 1; translate: -50% -50%;
+            background: conic-gradient(#4f46e5, #7c3aed, #db2777, #7c3aed, #4f46e5);
+            animation: tour 8s linear infinite;
+        }
+        @keyframes tour { to { transform: rotate(360deg); } }
         @property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
         @keyframes spin-angle { to { --angle: 360deg; } }
-        .photo-frame {
-            padding: 4px; border-radius: 2.25rem;
-            background: conic-gradient(from var(--angle), #4f46e5, #7c3aed, #db2777, #7c3aed, #4f46e5);
-            animation: spin-angle 8s linear infinite;
-        }
         .photo-glow {
-            position: absolute; inset: -1.75rem; border-radius: 3rem; pointer-events: none;
-            background: linear-gradient(135deg, #6366f1, #a855f7, #ec4899);
-            filter: blur(42px); opacity: .32;
+            position: absolute; inset: -1.75rem; pointer-events: none; opacity: .32;
             animation: glow-pulse 6s ease-in-out infinite;
+        }
+        /* Le flou est sur un élément fixe : calculé une fois, puis seul son parent bouge */
+        .photo-glow::before {
+            content: ""; position: absolute; inset: 0; border-radius: 3rem; filter: blur(42px);
+            background: linear-gradient(135deg, #6366f1, #a855f7, #ec4899);
         }
         @keyframes glow-pulse { 0%, 100% { opacity: .26; transform: scale(.96); } 50% { opacity: .42; transform: scale(1.03); } }
 
@@ -367,6 +390,12 @@
         @keyframes rz-in { from { opacity: 0; translate: 0 10px; } }
 
         /* =========================================================
+           ANIMATIONS EN PAUSE HORS DE L'ÉCRAN
+           ========================================================= */
+        .en-pause :is(.blob, .photo-glow, .photo-frame, .tl-dot, .chip, .caret, .scroll-wheel, .marquee-track, .animate-pulse, .animate-ping),
+        .en-pause :is(.photo-frame, .tl-dot)::before, .en-pause .tl-dot::after { animation-play-state: paused !important; }
+
+        /* =========================================================
            ACCESSIBILITÉ : MOUVEMENTS RÉDUITS
            ========================================================= */
         @media (prefers-reduced-motion: reduce) {
@@ -457,16 +486,16 @@
         <section id="accueil" class="relative min-h-[100svh] flex items-center bg-white px-4 sm:px-6 pt-28 pb-24 lg:pt-28 overflow-hidden">
             <!-- Arrière-plan animé -->
             <div class="absolute inset-0 hero-grid pointer-events-none" aria-hidden="true"></div>
-            <div class="blob w-[26rem] h-[26rem] bg-indigo-300 -top-28 -left-24" aria-hidden="true"></div>
-            <div class="blob w-[24rem] h-[24rem] bg-fuchsia-300 top-1/3 -right-28" style="animation-delay:-7s" aria-hidden="true"></div>
-            <div class="blob w-[22rem] h-[22rem] bg-violet-300 -bottom-32 left-1/3" style="animation-delay:-13s" aria-hidden="true"></div>
+            <div class="blob w-[26rem] h-[26rem] -top-28 -left-24" style="--c:#a5b4fc; --c-sombre:#4f46e5" aria-hidden="true"></div>
+            <div class="blob w-[24rem] h-[24rem] top-1/3 -right-28" style="--c:#f0abfc; --c-sombre:#a21caf; animation-delay:-7s" aria-hidden="true"></div>
+            <div class="blob w-[22rem] h-[22rem] -bottom-32 left-1/3" style="--c:#c4b5fd; --c-sombre:#6d28d9; animation-delay:-13s" aria-hidden="true"></div>
             <canvas id="network-canvas" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
             <div class="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-white pointer-events-none" aria-hidden="true"></div>
 
             <div class="relative z-10 max-w-6xl mx-auto w-full grid lg:grid-cols-[minmax(0,1fr)_auto] gap-12 lg:gap-16 items-center">
                 <!-- Texte -->
                 <div class="text-center lg:text-left order-2 lg:order-1">
-                    <div class="hero-in inline-flex items-center gap-2.5 mb-7 pl-3 pr-4 py-2 rounded-full bg-white/80 backdrop-blur border border-slate-200 shadow-sm font-mono text-[11px] sm:text-xs text-slate-600" style="--d:.15s">
+                    <div class="hero-in inline-flex items-center gap-2.5 mb-7 pl-3 pr-4 py-2 rounded-full bg-white/80 border border-slate-200 shadow-sm font-mono text-[11px] sm:text-xs text-slate-600" style="--d:.15s">
                         <span class="relative flex h-2 w-2">
                             <span class="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping"></span>
                             <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -488,22 +517,22 @@
                         <a href="#profil" class="group btn-shine vibrant-gradient text-white px-6 sm:px-8 py-4 rounded-xl font-bold shadow-lg shadow-indigo-500/30 hover:shadow-xl hover:shadow-indigo-500/40 hover:-translate-y-1 transition-all duration-300 w-full sm:w-auto flex items-center justify-center gap-2">
                             Découvrir mon parcours <i class="fas fa-arrow-right transition-transform duration-300 group-hover:translate-x-1"></i>
                         </a>
-                        <a href="/pdf/CV%20Paolini%20Bouille%CC%81%20Enzo%20alternance%20copie.pdf" target="_blank" rel="noopener" class="group bg-white/90 backdrop-blur text-slate-900 px-6 sm:px-8 py-4 rounded-xl font-bold shadow-sm border border-slate-200 hover:border-indigo-200 hover:shadow-md hover:-translate-y-1 transition-all duration-300 w-full sm:w-auto flex items-center justify-center gap-2">
+                        <a href="/pdf/CV%20Paolini%20Bouille%CC%81%20Enzo%20alternance%20copie.pdf" target="_blank" rel="noopener" class="group bg-white/90 text-slate-900 px-6 sm:px-8 py-4 rounded-xl font-bold shadow-sm border border-slate-200 hover:border-indigo-200 hover:shadow-md hover:-translate-y-1 transition-all duration-300 w-full sm:w-auto flex items-center justify-center gap-2">
                             <i class="fas fa-file-lines text-indigo-600 transition-transform duration-300 group-hover:-rotate-12"></i> Consulter le CV
                         </a>
                     </div>
 
                     <!-- Chiffres clés -->
                     <dl class="hero-in mt-12 grid grid-cols-3 gap-3 sm:gap-4 max-w-md mx-auto lg:mx-0" style="--d:.95s">
-                        <div class="rounded-2xl bg-white/70 backdrop-blur border border-slate-200/80 px-3 py-3 sm:px-4 sm:py-4 text-center lg:text-left">
+                        <div class="rounded-2xl bg-white/70 border border-slate-200/80 px-3 py-3 sm:px-4 sm:py-4 text-center lg:text-left">
                             <dd class="text-2xl sm:text-3xl font-extrabold text-slate-900"><span class="odo" data-odometer="2">2</span></dd>
                             <dt class="mt-1.5 text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Années de stage</dt>
                         </div>
-                        <div class="rounded-2xl bg-white/70 backdrop-blur border border-slate-200/80 px-3 py-3 sm:px-4 sm:py-4 text-center lg:text-left">
+                        <div class="rounded-2xl bg-white/70 border border-slate-200/80 px-3 py-3 sm:px-4 sm:py-4 text-center lg:text-left">
                             <dd class="text-2xl sm:text-3xl font-extrabold text-slate-900"><span class="odo" data-odometer="3">3</span></dd>
                             <dt class="mt-1.5 text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Projets AP</dt>
                         </div>
-                        <div class="rounded-2xl bg-white/70 backdrop-blur border border-slate-200/80 px-3 py-3 sm:px-4 sm:py-4 text-center lg:text-left">
+                        <div class="rounded-2xl bg-white/70 border border-slate-200/80 px-3 py-3 sm:px-4 sm:py-4 text-center lg:text-left">
                             <dd class="text-2xl sm:text-3xl font-extrabold text-slate-900"><span class="odo" data-odometer="3">3</span></dd>
                             <dt class="mt-1.5 text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Certifications</dt>
                         </div>
@@ -522,19 +551,19 @@
 
                         <!-- Pastilles flottantes -->
                         <div class="parallax absolute sm:-left-28 lg:-left-14 top-10 hidden sm:block" data-depth="-26">
-                            <div class="chip flex items-center gap-2.5 bg-white/90 backdrop-blur-md border border-slate-200/80 shadow-xl shadow-indigo-500/10 rounded-2xl pl-2 pr-4 py-2" style="--d:1s; --fd:-1s">
+                            <div class="chip flex items-center gap-2.5 bg-white/90 border border-slate-200/80 shadow-xl shadow-indigo-500/10 rounded-2xl pl-2 pr-4 py-2" style="--d:1s; --fd:-1s">
                                 <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white flex items-center justify-center text-xs"><i class="fas fa-server"></i></span>
                                 <span class="leading-tight text-left"><span class="block text-xs font-bold text-slate-800">Proxmox VE</span><span class="block font-mono text-[10px] text-slate-500">virtualisation</span></span>
                             </div>
                         </div>
                         <div class="parallax absolute sm:-right-28 lg:-right-2 xl:-right-8 top-1/2 hidden sm:block" data-depth="22">
-                            <div class="chip flex items-center gap-2.5 bg-white/90 backdrop-blur-md border border-slate-200/80 shadow-xl shadow-violet-500/10 rounded-2xl pl-2 pr-4 py-2" style="--d:1.15s; --fd:-3s">
+                            <div class="chip flex items-center gap-2.5 bg-white/90 border border-slate-200/80 shadow-xl shadow-violet-500/10 rounded-2xl pl-2 pr-4 py-2" style="--d:1.15s; --fd:-3s">
                                 <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white flex items-center justify-center text-xs"><i class="fas fa-sitemap"></i></span>
                                 <span class="leading-tight text-left"><span class="block text-xs font-bold text-slate-800">Active Directory</span><span class="block font-mono text-[10px] text-slate-500">annuaire &amp; GPO</span></span>
                             </div>
                         </div>
                         <div class="parallax absolute sm:-left-24 lg:-left-8 -bottom-5 hidden sm:block" data-depth="-18">
-                            <div class="chip flex items-center gap-2.5 bg-white/90 backdrop-blur-md border border-slate-200/80 shadow-xl shadow-pink-500/10 rounded-2xl pl-2 pr-4 py-2" style="--d:1.3s; --fd:-5s">
+                            <div class="chip flex items-center gap-2.5 bg-white/90 border border-slate-200/80 shadow-xl shadow-pink-500/10 rounded-2xl pl-2 pr-4 py-2" style="--d:1.3s; --fd:-5s">
                                 <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-fuchsia-500 to-pink-500 text-white flex items-center justify-center text-xs"><i class="fas fa-shield-halved"></i></span>
                                 <span class="leading-tight text-left"><span class="block text-xs font-bold text-slate-800">pfSense</span><span class="block font-mono text-[10px] text-slate-500">pare-feu</span></span>
                             </div>
@@ -722,8 +751,8 @@
         <!-- Compétences SIO -->
         <section id="sio" class="relative py-20 md:py-28 px-4 sm:px-6 bg-slate-950 text-white overflow-hidden">
             <div class="absolute inset-0 dark-grid pointer-events-none" aria-hidden="true"></div>
-            <div class="blob w-[34rem] h-[34rem] bg-indigo-600 !opacity-25 -top-48 -left-40" aria-hidden="true"></div>
-            <div class="blob w-[30rem] h-[30rem] bg-fuchsia-600 !opacity-[.15] -bottom-48 -right-40" style="animation-delay:-9s" aria-hidden="true"></div>
+            <div class="blob w-[34rem] h-[34rem] !opacity-25 -top-48 -left-40" style="--c:#4f46e5" aria-hidden="true"></div>
+            <div class="blob w-[30rem] h-[30rem] !opacity-[.15] -bottom-48 -right-40" style="--c:#c026d3; animation-delay:-9s" aria-hidden="true"></div>
 
             <div class="relative max-w-6xl mx-auto">
                 <div class="reveal text-center mb-12 md:mb-14">
@@ -1259,7 +1288,7 @@
                     <article class="reveal card-hover spotlight group bg-white rounded-[2rem] border border-slate-200/70 overflow-hidden flex flex-col" style="--d:0s">
                         <div class="relative bg-slate-950 p-5 sm:p-7 overflow-hidden">
                             <div class="absolute inset-0 dark-grid pointer-events-none" aria-hidden="true"></div>
-                            <div class="absolute -top-20 -right-16 w-64 h-64 rounded-full bg-indigo-600/40 blur-3xl pointer-events-none" aria-hidden="true"></div>
+                            <div class="halo -top-20 -right-16 w-64 h-64" style="--c:rgba(79, 70, 229, .40)" aria-hidden="true"></div>
                             <div class="relative rounded-xl overflow-hidden border border-white/10 shadow-2xl shadow-black/50 bg-[#0c0c10] transition-transform duration-700 group-hover:-translate-y-1 group-hover:scale-[1.02]">
                                 <div class="flex items-center gap-1.5 px-3 py-2 border-b border-white/10 bg-white/[.03]" aria-hidden="true">
                                     <span class="w-2.5 h-2.5 rounded-full bg-rose-400/80"></span>
@@ -1313,7 +1342,7 @@
                     <article class="reveal card-hover spotlight group bg-white rounded-[2rem] border border-slate-200/70 overflow-hidden flex flex-col" style="--d:.12s">
                         <div class="relative bg-slate-950 p-5 sm:p-7 overflow-hidden">
                             <div class="absolute inset-0 dark-grid pointer-events-none" aria-hidden="true"></div>
-                            <div class="absolute -top-20 -left-16 w-64 h-64 rounded-full bg-fuchsia-600/30 blur-3xl pointer-events-none" aria-hidden="true"></div>
+                            <div class="halo -top-20 -left-16 w-64 h-64" style="--c:rgba(192, 38, 211, .30)" aria-hidden="true"></div>
                             <div class="relative rounded-xl overflow-hidden border border-white/10 shadow-2xl shadow-black/50 bg-[#0e141f] transition-transform duration-700 group-hover:-translate-y-1 group-hover:scale-[1.02]">
                                 <div class="flex items-center gap-1.5 px-3 py-2 border-b border-white/10 bg-white/[.03]" aria-hidden="true">
                                     <span class="w-2.5 h-2.5 rounded-full bg-rose-400/80"></span>
@@ -1372,8 +1401,8 @@
     <!-- Footer / Contact -->
     <footer id="contact" class="relative pt-20 md:pt-28 pb-10 bg-slate-950 overflow-hidden">
         <div class="absolute inset-0 dark-grid pointer-events-none" aria-hidden="true"></div>
-        <div class="blob w-[26rem] h-[26rem] bg-indigo-600 !opacity-30 -top-32 left-[5%]" aria-hidden="true"></div>
-        <div class="blob w-[22rem] h-[22rem] bg-purple-600 !opacity-25 -bottom-32 right-[5%]" style="animation-delay:-8s" aria-hidden="true"></div>
+        <div class="blob w-[26rem] h-[26rem] !opacity-30 -top-32 left-[5%]" style="--c:#4f46e5" aria-hidden="true"></div>
+        <div class="blob w-[22rem] h-[22rem] !opacity-25 -bottom-32 right-[5%]" style="--c:#9333ea; animation-delay:-8s" aria-hidden="true"></div>
 
         <div class="max-w-5xl mx-auto text-center relative z-10 px-4 sm:px-6">
             <div class="reveal mb-12">
@@ -1480,6 +1509,14 @@
             reveals.forEach((el) => el.classList.add('is-visible'));
         }
 
+        /* ---------- Animations en pause hors de l'écran ---------- */
+        if ('IntersectionObserver' in window) {
+            const veille = new IntersectionObserver((entries) => {
+                entries.forEach((e) => e.target.classList.toggle('en-pause', !e.isIntersecting));
+            }, { rootMargin: '-1px 0px' });
+            document.querySelectorAll('main > section, body > footer').forEach((s) => veille.observe(s));
+        }
+
         /* ---------- Compteurs « odomètre » ---------- */
         document.querySelectorAll('[data-odometer]').forEach((el, idx) => {
             const value = parseInt(el.dataset.odometer, 10);
@@ -1531,17 +1568,19 @@
         };
 
         const onScroll = () => {
+            // Toutes les mesures d'abord, les modifications ensuite : une seule mise en page par image
             const y = window.scrollY;
-            const max = document.documentElement.scrollHeight - window.innerHeight;
-            progress.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
-            navbar.classList.toggle('scrolled', y > 24);
-            toTop.classList.toggle('show', y > window.innerHeight * 0.8);
-
+            const vh = window.innerHeight;
+            const max = document.documentElement.scrollHeight - vh;
             let id = sections[0].id;
             for (const s of sections) {
-                if (s.getBoundingClientRect().top <= window.innerHeight * 0.35) id = s.id;
+                if (s.getBoundingClientRect().top <= vh * 0.35) id = s.id;
             }
             if (y >= max - 4) id = sections[sections.length - 1].id;
+
+            progress.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
+            navbar.classList.toggle('scrolled', y > 24);
+            toTop.classList.toggle('show', y > vh * 0.8);
             if (id !== current) {
                 current = id;
                 [...navLinks, ...mobileLinks, navCta].forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${id}`));
@@ -1550,7 +1589,9 @@
         };
 
         let ticking = false;
+        let lastScroll = -1000;
         window.addEventListener('scroll', () => {
+            lastScroll = performance.now();
             if (ticking) return;
             ticking = true;
             requestAnimationFrame(() => { onScroll(); ticking = false; });
@@ -1558,6 +1599,17 @@
         window.addEventListener('resize', moveIndicator);
         onScroll();
         if (document.fonts) document.fonts.ready.then(moveIndicator);
+
+        /* ---------- Dégradé du titre : 20 images/s, en attente pendant le défilement ---------- */
+        if (!reduceMotion) {
+            let pan = 0;
+            const titres = [...document.querySelectorAll('.text-vibrant')];
+            setInterval(() => {
+                if (document.hidden || performance.now() - lastScroll < 150) return;
+                pan = (pan + 200 * 50 / 7000) % 200;
+                titres.forEach((t) => { if (!t.closest('.en-pause')) t.style.backgroundPosition = `${pan.toFixed(1)}% center`; });
+            }, 50);
+        }
 
         /* ---------- Halo qui suit la souris ---------- */
         if (canHover) {
@@ -1602,7 +1654,7 @@
             const LINK = 150;
             const MOUSE_LINK = 190;
             const mouse = { x: -9999, y: -9999 };
-            let w = 0, h = 0, nodes = [], rafId = null;
+            let w = 0, h = 0, nodes = [], timer = null;
 
             const resize = () => {
                 const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1622,9 +1674,10 @@
             };
 
             const draw = () => {
+                if (document.hidden || performance.now() - lastScroll < 150) return; // rien pendant le défilement
                 ctx.clearRect(0, 0, w, h);
                 for (const n of nodes) {
-                    n.x += n.vx; n.y += n.vy;
+                    n.x += n.vx * 2; n.y += n.vy * 2;
                     if (n.x < 0 || n.x > w) n.vx *= -1;
                     if (n.y < 0 || n.y > h) n.vy *= -1;
                 }
@@ -1649,11 +1702,10 @@
                     ctx.fillStyle = 'rgba(99, 102, 241, 0.45)';
                     ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
                 }
-                rafId = requestAnimationFrame(draw);
             };
 
-            const start = () => { if (rafId === null) rafId = requestAnimationFrame(draw); };
-            const stop = () => { if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; } };
+            const start = () => { if (timer === null) timer = setInterval(draw, 33); }; // 30 images/s suffisent
+            const stop = () => { clearInterval(timer); timer = null; };
 
             resize();
             let resizeTimer;
